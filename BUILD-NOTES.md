@@ -19318,3 +19318,10 @@ straight outer line of both boxes missing.
 
 ## Copy label: date and prescription in one copy (2026-11-28, commit only, NOT live)
 Her words: "i usually need to copy date and prescription together if i copy to paste it into brothers print app"; her picks "Prescription, then date" and "One button only". The label's Copy date and Copy prescription buttons became one **Copy label** (`data-pres-lbox="all"`, the copy icon): box 2 (the prescription), a blank line, box 1 (date, price, Use Before), the "✓ Label copied" note, both boxes marked done. A tap on one box of the label still copies only that box. Tested: the app starts; the button was not clicked in a test copy (no made-up dispense with a label).
+
+## Poooli patient label: the words before a colon bold (2026-11-28, commit only, NOT live)
+Her word, on the picture of the new label: "bold all words before colon e.g. Formula Objective, Total etc".
+- On every line of both boxes the words up to the first colon (30 characters at most, a space or the line's end after it) print
+  bold: Formula Objective, Total, Date, Use Before and any such line in her instructions. Patient, Dosage and Take lines stay bold
+  whole. A date line is now measured as one line across its bold and regular parts.
+- The label on her label printer (Brother) is unchanged.

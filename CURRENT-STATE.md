@@ -659,7 +659,8 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   CBD, the Poooli at Lotus and Acupreg; a tap on the other lasts while that prescription is open (`phPkSwap`). On the
   Poooli it is her picture of two boxes side by side, **lying along plain 57 mm paper** (57 mm short edge): left the prescription
   (Patient to how to take it; Patient, Dosage, Take bold), right her instructions with Date and Use Before under them; no heading, no
-  price; `**words**` print bold. **The words fill the boxes** (`phPkBox`; 2026-11-28, commit only, NOT live): up to 52 dots, above 28 only
+  price; `**words**` print bold, and so do **the words before a colon** on any line (her word: "bold all words before colon"; Patient,
+  Dosage and Take lines stay bold whole). **The words fill the boxes** (`phPkBox`; 2026-11-28, commit only, NOT live): up to 52 dots, above 28 only
   while every word, and every herb-and-weight or date line, stays whole; a weight never sits on a line alone (`phPkWords`); spare
   height opens the lines; never under 20 dots, past that the box runs wider. Left box 560 dots, right 482, the label about 93 mm long;
   the boxes sit 1.7 mm inside both edges of the print head; printed at 95 % darkness with the regular words outlined

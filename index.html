@@ -182342,7 +182342,8 @@ Dosage: {dosage}
       return { rows, h, s, w };
     };
     const fits = (word, bold, size) => { probe.font = phPkFont(bold ? 700 : 400, size); return probe.measureText(word.trim()).width <= width - 2 * edge; };
-    const whole = size => list.every(p => String(p.t).split("**").every((part, i) => (p.one ? [part] : phPkWords(part)).every(word => !fits(word, p.b || i % 2, 28) || fits(word, p.b || i % 2, size))));
+    const long = (p, size) => String(p.t).trim().split("**").reduce((sum, part, i) => { probe.font = phPkFont(p.b || i % 2 ? 700 : 400, size); return phPkWords(part).reduce((t, word) => t + probe.measureText(word).width, sum); }, 0);
+    const whole = size => list.every(p => p.one ? long(p, 28) > width - 2 * edge || long(p, size) <= width - 2 * edge : String(p.t).split("**").every((part, i) => phPkWords(part).every(word => !fits(word, p.b || i % 2, 28) || fits(word, p.b || i % 2, size))));
     let fit = lay(52, width);
     while (fit.s > 28 && (fit.h > room || !whole(fit.s))) fit = lay(fit.s - 1, width);
     while (fit.h > room && fit.s > 20) fit = lay(fit.s - 1, width);
@@ -182359,11 +182360,12 @@ Dosage: {dosage}
   // wider box so a herb and its weight stay on one line in big words] and [her instructions, Date and Use Before under them]
   function phPkPatientFlat(text) {
     const { b1, b2 } = presLabelBoxes(text);
-    const left = b2.split("\n").map(t => ({ t, b: /^(Patient|Dosage|Take)\b/.test(t.trim()), one: /\dg$/.test(t.trim()) }));
+    const strong = t => t.replace(/^([^:*]{1,30}:(?:\s+|$))/, "**$1**");   // the words before a colon print bold (her word 2026-11-28)
+    const left = b2.split("\n").map(t => ({ t: strong(t), b: /^(Patient|Dosage|Take)\b/.test(t.trim()), one: /\dg$/.test(t.trim()) }));
     const top = b1.split("\n").map(l => l.trim()).filter(Boolean), d = top.find(l => /^Date\b/i.test(l)), u = top.find(l => /use before/i.test(l));
     const day = d && d.match(/\d{1,2}\/\d{1,2}\/\d{2,4}/);
-    const dates = [d ? (day ? `Date: ${day[0]}` : d.replace(/\s*[-–]?\s*\$.*$/, "")) : "", u || ""].filter(Boolean).map(t => ({ t, one: true }));
-    const warn = String(PHARMACY.labelWarn || "").trim(), right = warn ? warn.split("\n").map(t => ({ t })) : [];
+    const dates = [d ? (day ? `Date: ${day[0]}` : d.replace(/\s*[-–]?\s*\$.*$/, "")) : "", u || ""].filter(Boolean).map(t => ({ t: strong(t), one: true }));
+    const warn = String(PHARMACY.labelWarn || "").trim(), right = warn ? warn.split("\n").map(t => ({ t: strong(t) })) : [];
     if (right.length && dates.length) right.push({ t: "" });
     const a = phPkBox(left, 560), b = phPkBox(right.concat(dates), 482);
     const c = phPkCanvas(24 + a.width + 26 + b.width + 24, 648), x = c.getContext("2d");
