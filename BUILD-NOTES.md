@@ -19346,3 +19346,13 @@ bottle is sqare. last column size can be whatever". Built to the mock shown to h
 - As in that mock, Total and Use Before bold their label only (the words before the colon), no longer the whole line.
 - **Tested** in a test copy with made-up wording: a short script (about 37 dots, 14.7 cm), empty Settings, no dosage, 14
   herbs (one list, readable), 28 herbs (two lists, very small, about 1 mm letters). **Not tested:** on paper or round her bottle.
+
+## Poooli patient label: box 1 as on her bottle (2026-11-28, commit only, NOT live)
+She showed the label on her bottle; built to the mock shown to her.
+- **Box 1:** heading bold, space, Patient, Formula Objective, herbs, Total, Dosage. Only the herb lines shrink to hold their grams on
+  one line. The two-list layout for long scripts is gone.
+- **Box 2:** her instructions up to the first blank line only, large (40 dots on a made-up script).
+- **Box 3:** as before. Each box takes its own largest words; there is no shared size.
+- **Tested** in a test copy with made-up wording: four herbs (words 32, herbs 26, about 14 cm), two, 14 (19) and 28 herbs (13 dots, about
+  1 mm letters), empty Settings; every herb one line; no price or time; ink 20 dots clear of both edges; the screen preview fits a 336
+  and a 620 wide space. **Not tested:** on paper, round her bottle, or with her own wording in the app.
