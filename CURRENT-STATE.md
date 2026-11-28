@@ -145,7 +145,11 @@ its colour, once a sign is ticked) · Cycle (`phApptListCdOf`: "Day n · phase")
 status dot's words on hover). Each day is its own `tbody` (a `tr.grp` head that opens the day summary, `tr.free` gaps, the Now line
 `tr.ph-apptls-now.now`, which `phApptLsNowTick` walks within the day); a Break is one row; the other clinic's booking a row with its
 service. A tap opens the popup (`data-ph-appt-pop`; the card `#phApptLsCard` is no longer drawn, so `phApptLsCardShown()` is false).
-The day stats and "Herbs to prepare today" stay under the table. The paragraph below is the list before it.
+The day stats and "Herbs to prepare today" stay under the table. Never cut (2026-11-29, BUILD-NOTES "Friday pages: nothing
+cut"): Time, Age and Grams are set pixel widths; patient and formula names wrap whole (also on the phone's compact row and a
+tall block of the Grid, where the other clinic's tag drops to its own line if the time fills the first). 641-1099px: tighter
+cells, headers wrap. In "Herbs to prepare today" a prescription with no herbs reads "no formula yet" with an "Add formula"
+button that opens Treat · Herbs; with herbs but no name, "n herbs". The paragraph below is the list before it.
 **List view**, desktop (>900px) before 2026-11-19: a lean list with a sticky card beside it (row: colour strip, time, name + practitioner tag + one
 line of focus, the plan as a pill in its family colour, a status dot; the card: plan buttons, cycle day, focus and goal in full)
 [The Appointments List: a lean list with a card beside it]. At ≤900px the compact one-line row and the phone stack are the older

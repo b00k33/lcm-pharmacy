@@ -19390,3 +19390,18 @@ muscle pain, IVF with a long name).
   figure chip / goal wraps whole, the Log list box, the phone's joined message bar, and one case-library sentence the voice check
   reads as a suggestion. **Not tested:** a real phone, her own record, paste into Zanda or Halaxy.
 - **Left as they are:** Abdomen's side view under the couch, the Herbs page's small Visit history box, the Diagnosis figure's height.
+
+## Friday pages: nothing cut, and an empty prescription says so (2026-11-29, her "Yes, fix them")
+
+- **Week grid:** the other clinic's tag was clipped beside the time; the block's time row now wraps, so the tag takes its own line.
+  A tall block (`.lg`, over 640px) wraps a long name whole.
+- **"Herbs to prepare today"** (one-day List): a booking whose prescription holds no herbs read "Untitled formula / Prepare". It now
+  reads "no formula yet" with an "Add formula" button (`data-ph-dash-pres-herbs`) that opens that prescription on Treat · Herbs; no
+  new record. A blend with herbs but no name reads "n herbs". The row's action is a 32px button, not a bare link. The Next ring's
+  tip says "No formula yet".
+- **Found on the same page:** the List cut times ("9:00..."), ages, grams and long names. Time, Age and Grams columns are set pixel
+  widths (104 / 50 / 68); names and formula names wrap; 641-1099px has tighter cells and wrapping headers; the phone's compact row
+  wraps the name. Summary and Goal stay one-line previews.
+- **Tested** in a test copy at 1220, 1000 and 360: no errors, no sideways scroll; the four audits are empty at 1220 on Week, Day,
+  List and the one-day List; the phone's three compact-row lines are the same as before this change. **Not tested:** a real phone,
+  her own record. The phone's 7-day Grid still shows names as "Z..." (37px columns), unchanged.
