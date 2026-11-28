@@ -658,14 +658,16 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   each opened prescription starts on her printer for the clinic: the label printer (Brother) at
   CBD, the Poooli at Lotus and Acupreg; a tap on the other lasts while that prescription is open (`phPkSwap`). On the
   Poooli it is **three boxes side by side** (her ask: "make 3 columns organise the layout for me"; commit only, NOT live),
-  **lying along plain 57 mm paper**, about 14 cm: 1 her heading (`presLabelHeadFor()`, its clinic follows the dispense), a line, Patient,
+  **lying along plain 57 mm paper**, about 14 to 15 cm; **her sizes, for her square refill bottle** (her words: "keep first and middle column
+  approximately 4cm wide and space between boxes 0.5cm wide ... last column size can be whatever", `PH_PK_COL`): boxes 1 and 2 480 dots,
+  60 between boxes, box 3 from 560, wider when it needs. 1 her heading (`presLabelHeadFor()`, its clinic follows the dispense), a line, Patient,
   Formula Objective, herbs, Total; 2 the dosage large (broken after "Dosage:" and the amount's comma), take-days line, a line, her
   instructions **up to their first blank line**; 3 the rest of her instructions, and pinned to the foot Date (no time, no price) and Use
   Before. No titles are added; every word is hers or the prescription's. Bold: her `**marks**`, **the words before a colon** (her word:
-  "bold all words before colon"), and the Patient, Total, Dosage, Take and Use Before lines. **One body size for all three**
-  (`phPkPatientFlat`, `phPkPatientBoxes`, `phPkFits`), the largest up to 52 dots that every box takes; herb-and-weight and date lines
-  stay whole (`phPkWords`); an address alone is set smaller; a long herb list goes side by side in a wider first box; under 20 dots a box
-  runs wider; nothing is cut. Boxes 1.7 mm inside both edges of the print head; 95 % darkness, regular words outlined. **Herb name labels:** her 15 and 30 mm rolls are **stickers on 57 mm paper** (that tall, with gaps). Print label
+  "bold all words before colon"), and the Patient, Dosage and Take lines. **One body size for all three**
+  (`phPkPatientFlat`, `phPkPatientBoxes`, `phPkFits`), the largest up to 52 dots that boxes 1 and 2 take, box 3 widening to take it too;
+  herb-and-weight and date lines stay whole (`phPkWords`); an address alone is set smaller. A script too long for 24 dots shrinks box 1
+  alone (herbs side by side when that keeps them bigger); **boxes 1 and 2 never widen**; nothing is cut. Boxes 1.7 mm inside both edges of the print head; 95 % darkness, regular words outlined. **Herb name labels:** her 15 and 30 mm rolls are **stickers on 57 mm paper** (that tall, with gaps). Print label
   in a stock row's ⋮ menu, the shelf lid menu, the one-clinic stock row (Label chip) and the herb edit panel opens a Herb label card:
   the name straight across one sticker, a **30 mm | 15 mm** bar, a **Whole | Halves** bar (Halves: the name on each half with a dashed
   line to cut along, for a lid), Print label. **Lining up (2026-11-28):** a **− Gap n mm +** bar (the space

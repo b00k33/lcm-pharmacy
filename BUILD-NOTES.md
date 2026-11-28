@@ -19337,3 +19337,12 @@ Her ask, on the two-box label: "make 3 columns organise the layout for me". Buil
   no price or time on it; ink 20 dots clear of both edges; the screen preview fits a 336 and a 620 wide space; drawn in 7 to 62 ms.
   **Not tested:** on paper, her own wording in the app.
 - The label printer (Brother) label is unchanged.
+
+## Poooli patient label: her bottle's sizes (2026-11-28, commit only, NOT live)
+Her words: "keep first and middle column approximately 4cm wide and space between boxes 0.5cm wide because my herb refill
+bottle is sqare. last column size can be whatever". Built to the mock shown to her.
+- Boxes 1 and 2 are 480 dots (4 cm), 60 dots (5 mm) between boxes, box 3 starts at 560 and widens when it needs.
+- Boxes 1 and 2 never widen: a long list shrinks box 1 alone, its herbs side by side when that keeps them bigger.
+- As in that mock, Total and Use Before bold their label only (the words before the colon), no longer the whole line.
+- **Tested** in a test copy with made-up wording: a short script (about 37 dots, 14.7 cm), empty Settings, no dosage, 14
+  herbs (one list, readable), 28 herbs (two lists, very small, about 1 mm letters). **Not tested:** on paper or round her bottle.
