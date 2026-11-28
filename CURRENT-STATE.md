@@ -659,16 +659,19 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   CBD, the Poooli at Lotus and Acupreg; a tap on the other lasts while that prescription is open (`phPkSwap`). On the
   Poooli it is her picture of two boxes side by side, **lying along plain 57 mm paper** (57 mm short edge): left the prescription
   (Patient to how to take it; Patient, Dosage, Take bold), right her instructions with Date and Use Before under them; no heading, no
-  price; `**words**` print bold. The words shrink to fit her box widths (never under 20 dots), then the box runs wider
+  price; `**words**` print bold. **The words fill the boxes** (`phPkBox`; 2026-11-28, commit only, NOT live): up to 52 dots, above 28 only
+  while every word, and every herb-and-weight or date line, stays whole; a weight never sits on a line alone (`phPkWords`); spare
+  height opens the lines; never under 20 dots, past that the box runs wider. Left box 560 dots, right 482, the label about 93 mm long;
+  the boxes sit 1.7 mm inside both edges of the print head; printed at 95 % darkness with the regular words outlined
   (`phPkPatientFlat`). **Herb name labels:** her 15 and 30 mm rolls are **stickers on 57 mm paper** (that tall, with gaps). Print label
   in a stock row's ⋮ menu, the shelf lid menu, the one-clinic stock row (Label chip) and the herb edit panel opens a Herb label card:
   the name straight across one sticker, a **30 mm | 15 mm** bar, a **Whole | Halves** bar (Halves: the name on each half with a dashed
   line to cut along, for a lid), Print label. **Lining up (2026-11-28):** a **− Gap n mm +** bar (the space
-  between two stickers, quarter millimetres, kept per roll on this device, `lcm-pk-gap3-15` / `-30` (a gap saved under an older key is not read); until set: 7.4 mm on the 15 mm roll (measured), 4.5 mm on the 30 (not measured); **the printer's feed command runs `PH_PK_STEPS` 8.5 a mm**, so the 15 mm roll takes 63 steps (fitted to her prints 2026-11-28; a long run not yet checked), turned into steps only in `phPkBytes`; a half sticker keeps a nearly-fitting name on one line and 2.5 mm clear above and below, 2026-11-28, commit only, NOT live) and a
+  between two stickers, quarter millimetres, kept per roll on this device, `lcm-pk-gap3-15` / `-30` (a gap saved under an older key is not read); until set: 7.4 mm on the 15 mm roll (measured), 4.5 mm on the 30 (not measured); **the printer's feed command runs `PH_PK_STEPS` 8.5 a mm**, so the 15 mm roll takes 63 steps (fitted to her prints 2026-11-28; a long run not yet checked), turned into steps only in `phPkBytes`; a half sticker keeps a nearly-fitting name on one line and 2.5 mm clear above and below) and a
   **▲ Move ▼** bar (higher / lower for the next print only; higher feeds on to that place on the next sticker, `phPkLead`).
   Stickers print at 95 % darkness and the small name has a thin outline (`PH_PK_THICK`). **Print labels** beside Table | Shelf ticks
   several herbs (the clinic's shelf at Lotus and Acupreg) and the
-  same card prints them all, in halves with a **Same herb | Two herbs** bar; each herb is named under the stickers and its ✕ takes it off the labels and unticks it (two rows, then they scroll; commit only, NOT live, 2026-11-28).
+  same card prints them all, in halves with a **Same herb | Two herbs** bar; each herb is named under the stickers and its ✕ takes it off the labels and unticks it (two rows, then they scroll).
 - **synth22 2026-11-25 (her picks; mocks `mock-herb-label-2026-11-25.html`, `mock-label-printer-2026-11-25.html`):** **whole grams** on a
   patient's prescription: `presCalcNumbers` rounds each herb (a half up, never under 1 g; a formula's recipe keeps its grams) and returns
   the rounded sum as `gp`; the bag, Lasts, price, stock taken, the herb table's In stock column (`presBagG`), the label, Log and Copy for

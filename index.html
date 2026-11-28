@@ -182308,9 +182308,11 @@ Dosage: {dosage}
   const phPkFont = (weight, size) => `${weight} ${size}px Arial, Helvetica, sans-serif`;
   // one paragraph as lines of runs, wrapped to the width; **words** are bold (her own mark in Settings › Label text); a word wider than the
   // line (an address) is set smaller, never cut
+  // the words a line is broken between; a weight in grams is one word with the word before it, so it never sits on a line alone
+  const phPkWords = part => (part.match(/\S+\s*|\s+/g) || []).reduce((a, w) => { if (a.length && /^\d+(\.\d+)?g\s*$/.test(w)) a[a.length - 1] += w; else a.push(w); return a; }, []);
   function phPkLines(x, t, bold, size, width) {
     const lines = [[]]; let w = 0;
-    String(t).split("**").forEach((part, i) => (part.match(/\S+\s*|\s+/g) || []).forEach(word => {
+    String(t).split("**").forEach((part, i) => phPkWords(part).forEach(word => {
       const weight = bold || i % 2 === 1 ? 700 : 400, bare = word.replace(/\s+$/, "");
       x.font = phPkFont(weight, size);
       let ww = x.measureText(bare).width;
@@ -182322,10 +182324,13 @@ Dosage: {dosage}
     }));
     return lines;
   }
-  // one of her two boxes at her width: the words as large as they fit it, never under 20 dots (about 5 pt); past that the box runs wider.
-  // paras = [{ t, b (bold) }], an empty one is a blank line
+  // one of her two boxes at her width: the words as large as fill it (her first label on paper 2026-11-28 was tiny and left the box mostly
+  // empty), up to 52 dots (about 12 pt) and, above 28, only while every word (a date or a weight: its whole line) that fitted at 28 still does; never
+  // under 20 dots, past that the box runs wider.
+  // The box stays 1.7 mm inside both edges of the head (the outer line of one edge did not print) and the words clear of its round corners.
+  // Regular words are outlined like a sticker's common name, so they print solid. paras = [{ t, b (bold), one (kept on one line) }], an empty t is a blank line
   function phPkBox(paras, width) {
-    const H = 640, bw = 4, edge = bw + 10, room = H - 2 * edge, probe = phPkCanvas(1, 1).getContext("2d"), list = paras.slice();
+    const H = 608, bw = 4, edge = bw + 22, top = bw + 16, room = H - 2 * top, probe = phPkCanvas(1, 1).getContext("2d"), list = paras.slice();
     while (list.length && !String(list[list.length - 1].t).trim()) list.pop();
     const lay = (s, w) => {
       const lh = Math.round(s * 1.18), rows = []; let h = 0;
@@ -182335,29 +182340,33 @@ Dosage: {dosage}
       });
       return { rows, h, s, w };
     };
-    let fit = lay(28, width);
+    const fits = (word, bold, size) => { probe.font = phPkFont(bold ? 700 : 400, size); return probe.measureText(word.trim()).width <= width - 2 * edge; };
+    const whole = size => list.every(p => String(p.t).split("**").every((part, i) => (p.one ? [part] : phPkWords(part)).every(word => !fits(word, p.b || i % 2, 28) || fits(word, p.b || i % 2, size))));
+    let fit = lay(52, width);
+    while (fit.s > 28 && (fit.h > room || !whole(fit.s))) fit = lay(fit.s - 1, width);
     while (fit.h > room && fit.s > 20) fit = lay(fit.s - 1, width);
     while (fit.h > room && fit.w < 1600) fit = lay(fit.s, fit.w + 40);
     const c = phPkCanvas(fit.w, H), x = c.getContext("2d");
     x.lineWidth = bw; x.beginPath();
     if (x.roundRect) x.roundRect(bw / 2, bw / 2, fit.w - bw, H - bw, 22); else x.rect(bw / 2, bw / 2, fit.w - bw, H - bw);
     x.stroke();
-    fit.rows.forEach(r => { let px = edge; r.l.forEach(seg => { x.font = seg.f; x.fillText(seg.t, px, edge + r.y + Math.round(fit.s * .9)); px += x.measureText(seg.t).width; }); });
+    const last = fit.rows.length ? fit.rows[fit.rows.length - 1].y : 0, open = last ? Math.max(1, Math.min(1.3, (room - Math.round(fit.s * 1.18)) / last)) : 1;   // room to spare opens the lines
+    fit.rows.forEach(r => { let px = edge; const y = top + Math.round(r.y * open) + Math.round(fit.s * .9); r.l.forEach(seg => { x.font = seg.f; x.fillText(seg.t, px, y); if (seg.f.startsWith("400")) { x.lineWidth = PH_PK_THICK; x.lineJoin = "round"; x.strokeText(seg.t, px, y); } px += x.measureText(seg.t).width; }); });
     return c;
   }
-  // her label as she drew it, lying down, 57 mm on the short edge: [the prescription (Patient to how to take it)] and [her instructions, Date
-  // and Use Before under them]
+  // her label as she drew it, lying down, 57 mm on the short edge and about 93 mm long: [the prescription (Patient to how to take it), the
+  // wider box so a herb and its weight stay on one line in big words] and [her instructions, Date and Use Before under them]
   function phPkPatientFlat(text) {
     const { b1, b2 } = presLabelBoxes(text);
-    const left = b2.split("\n").map(t => ({ t, b: /^(Patient|Dosage|Take)\b/.test(t.trim()) }));
+    const left = b2.split("\n").map(t => ({ t, b: /^(Patient|Dosage|Take)\b/.test(t.trim()), one: /\dg$/.test(t.trim()) }));
     const top = b1.split("\n").map(l => l.trim()).filter(Boolean), d = top.find(l => /^Date\b/i.test(l)), u = top.find(l => /use before/i.test(l));
     const day = d && d.match(/\d{1,2}\/\d{1,2}\/\d{2,4}/);
-    const dates = [d ? (day ? `Date: ${day[0]}` : d.replace(/\s*[-–]?\s*\$.*$/, "")) : "", u || ""].filter(Boolean).map(t => ({ t }));
+    const dates = [d ? (day ? `Date: ${day[0]}` : d.replace(/\s*[-–]?\s*\$.*$/, "")) : "", u || ""].filter(Boolean).map(t => ({ t, one: true }));
     const warn = String(PHARMACY.labelWarn || "").trim(), right = warn ? warn.split("\n").map(t => ({ t })) : [];
     if (right.length && dates.length) right.push({ t: "" });
-    const a = phPkBox(left, 470), b = phPkBox(right.concat(dates), 482);
+    const a = phPkBox(left, 560), b = phPkBox(right.concat(dates), 482);
     const c = phPkCanvas(24 + a.width + 26 + b.width + 24, 648), x = c.getContext("2d");
-    x.drawImage(a, 24, 4); x.drawImage(b, 24 + a.width + 26, 4);
+    x.drawImage(a, 24, (648 - a.height) / 2); x.drawImage(b, 24 + a.width + 26, (648 - b.height) / 2);
     return c;
   }
   // a picture drawn lying down, turned a quarter for the head so it prints down the paper
@@ -182366,8 +182375,8 @@ Dosage: {dosage}
     x.translate(flat.height, 0); x.rotate(Math.PI / 2); x.drawImage(flat, 0, 0);
     return c;
   }
-  function phPkPatientStrips(text) { return [phPkTurn(phPkPatientFlat(text))]; }
-  const PH_PK_THICK = 0.6;   // dots of outline on the small name, so it does not print faint
+  function phPkPatientStrips(text) { const c = phPkTurn(phPkPatientFlat(text)); c.dark = true; return [c]; }
+  const PH_PK_THICK = 0.6;   // dots of outline on the small name and the label's regular words, so they do not print faint
   // a herb's name label: the pin yin large, its common name under it
   function phPkHerbName(h) {
     if (phIsFormula(h)) return { pin: phPinyinName(h).replace(/[#*]+/g, "").trim(), eng: "" };
@@ -182495,7 +182504,7 @@ Dosage: {dosage}
         const first = await Promise.race([r.read(), wait(3000).then(() => null)]);
         if (!first || !first.value || first.value[0] !== 0x4F) throw new Error("no reply");   // it answers "OK"
         await w.write(new Uint8Array([0x10, 0x7E, 0x68, 0x79, 0x7A, 0x85, 0x0F]));
-        await w.write(new Uint8Array([0x10, 0x7E, 0x68, 0x79, 0x6E, strips.some(c => c.dark) ? 0x52 : 0x46]));   // darkness: 95 % on stickers (white breaks in the letters), 75 % on plain paper
+        await w.write(new Uint8Array([0x10, 0x7E, 0x68, 0x79, 0x6E, strips.some(c => c.dark) ? 0x52 : 0x46]));   // darkness: 95 % on her stickers (white breaks in the letters) and on the patient's label (faint at 75 %)
         const bytes = phPkBytes(strips), began = Date.now();
         for (let i = 0; i < bytes.length; i += 1024) await w.write(bytes.subarray(i, i + 1024));
         const rows = strips.reduce((n, c) => n + c.height + (c.feed || 96), 0);

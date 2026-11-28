@@ -19294,10 +19294,24 @@ Her words, on the Today book: "i love this book layout. can you make the book bi
 - **Tested** in a test copy with made-up bookings and made-up Lunch / Travel / Break Fast: 1440, 1280, 1220, 960, 800, 360; Today, Week, List; search typing, the booking card, ‹ ›, Add, the Update button in the row; tap, style, voice and title-bar audits at 1220 and 360 against the base: nothing new (the only changed line is the same appointment block fill, now on the larger block size).
 - **Not tested:** her real bookings and window; the phone is unchanged apart from the band pictures.
 
-## Poooli stickers: 63 steps, and room above and below (2026-11-28, commit only, NOT live)
+## Poooli stickers: 63 steps, and room above and below (2026-11-28, LIVE in build 20261128-230500)
 Her prints at 10:45 pm and 10:56 pm: the second job's top line was cut ("Dong Gua Zi"), each sticker higher than the one before.
 - **Measured** on the two photos, four stickers in order, where the ink starts against where it was drawn (edges fitted along each sticker's tilt, the dashed line as the ruler): 1.55, 2.05, 2.85 and 3.35 mm high, about half a millimetre a sticker, at 61 feed steps. 8 steps a mm (live since 20261128-222100) feeds 59 or 60 and would climb faster.
 - **Now** `PH_PK_STEPS` 8.5: the 15 mm roll takes 63 steps. A fit over today's prints at 90, 63 and 61 steps puts no creep between 62 and 63.5. Photos are good to about 0.3 mm a sticker: a run of six or more stickers is still the open test.
 - **Gap:** a gap tapped on the older feed was a correction for it, so the card now keeps its gap under `lcm-pk-gap3-*` and the old key is not read.
 - **Layout:** a half-sticker name that nearly fits one line is set smaller to stay on it (down to two thirds), instead of wrapping one short word under the large size. Clear above and below on the 15 mm roll: 2.5 mm on halves, 2 mm on a whole sticker (was 1.5), so whole-sticker names are a little smaller; the 30 mm roll is unchanged.
 - **Tested** in a test copy: 309 herb names drawn at the three sizes, none with ink within 2 mm of an edge; the feed values read from the print bytes (63 for each 15 mm sticker, 38 or 39 on the 30, 96 plain paper); the Gap buttons. **Not tested:** on paper.
+
+## Poooli patient label: the words fill the boxes (2026-11-28, commit only, NOT live)
+Her first patient label on paper: the words small and faint, the boxes mostly empty, the first line on the box's corner and the
+straight outer line of both boxes missing.
+- **Size:** the box started at 28 dots and only ever shrank. Now it starts at 52 and comes down until the text fits; above 28 it
+  also keeps every word whole, and every line ending in a weight or holding a date on one line. A weight is one word with the word
+  before it. Spare height opens the lines (up to 1.3). A short label prints at about 40 dots (was 28).
+- **Width:** the left box 470 to 560 dots so a herb and its weight fit on one line; the label is about 93 mm long (was 86).
+- **Edges:** the outer line, drawn 4 dots in from the edge of the 648-dot row, did not print. Both boxes now sit 20 dots in, the
+  words 26 dots from the side lines and 20 from the top one.
+- **Dark:** the patient label prints at 95 % (was 75 %), its regular words outlined like a sticker's common name.
+- **Tested** in a test copy with a made-up patient: short without and with instructions, and a long 14-herb label; ink 20 dots
+  clear of both edges; all 1208 herb stickers drawn the same as before. Picture only, no page parts changed, so the screen audits
+  were not run. **Not tested:** on paper.
