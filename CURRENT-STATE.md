@@ -58,7 +58,8 @@ edited that item, the same field changed on both = the newer stamp (else this de
 from the log (`stockEvents`, `mergeStock`). A save lands only on the version it was merged from (`update` where
 `updated_at`); beaten to it, it merges again (4 tries), and the save on closing is skipped when the version is unknown.
 Without the full copy (first run, another login) the earlier rules apply.
-**Cloud backups (2026-11-28, LIVE; the backups start only when `supabase/backup_setup.sql` has been run once):** the
+**Cloud backups (2026-11-28, LIVE and set up the same day: `supabase/backup_setup.sql` run in her project; table, row security, read-only
+grant, trigger and function checked against the file; the first copy is kept at the next save):** the
 database keeps the row as it was before each day's first change, newest 7 (`lcm_backups`, trigger `lcm_backup_keep`).
 Manage locations > Cloud history lists the days and restores one; before the setup it shows the SQL with Copy. The app
 writes no `history` column.
