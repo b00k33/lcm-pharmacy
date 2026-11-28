@@ -657,18 +657,17 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   `navigator.serial` exists). **Patient label (her rules, keep them):** a joined **Label printer | Poooli** bar on the label block,
   each opened prescription starts on her printer for the clinic: the label printer (Brother) at
   CBD, the Poooli at Lotus and Acupreg; a tap on the other lasts while that prescription is open (`phPkSwap`). On the
-  Poooli it is **three boxes side by side** (her ask: "make 3 columns organise the layout for me"; commit only, NOT live),
-  **lying along plain 57 mm paper**, about 14 to 15 cm; **her sizes, for her square refill bottle** (her words: "keep first and middle column
-  approximately 4cm wide and space between boxes 0.5cm wide ... last column size can be whatever", `PH_PK_COL`): boxes 1 and 2 480 dots,
-  60 between boxes, box 3 from 560, wider when it needs. **1 reads like the label on her bottle:** the heading bold (`presLabelHeadFor()`,
-  its clinic follows the dispense), a space, Patient (bold), Formula Objective, the herbs one a line, Total, Dosage and take days (bold);
-  2 her instructions **up to their first blank line** (mixing and timing), large; 3 the rest of her instructions, and pinned to the foot
-  under a line Date (no time, no price) and Use Before. No titles are added; every word is hers or the prescription's. Bold: her
-  `**marks**`, the heading, **the words before a colon** (her word: "bold all words before colon"), and the Patient, Dosage and Take
-  lines. **Each box takes its own largest words** (`phPkPatientFlat`, `phPkPatientBoxes`, `phPkFits`; at most 40, 42 and 40 dots,
-  `PH_PK_COL.most`); **only the herb lines shrink** so each keeps its grams on its line (under 16 dots one wraps); a short line in box 2
-  stays one line; an address alone is set smaller; box 3 widens when it would fall under 28 dots; **boxes 1 and 2 never widen**; nothing
-  is cut. Boxes 1.7 mm inside both edges of the print head; 95 % darkness, regular words outlined. **Herb name labels:** her 15 and 30 mm rolls are **stickers on 57 mm paper** (that tall, with gaps). Print label
+  Poooli it is **three boxes side by side** (her ask: "make 3 columns organise the layout for me"; commit only, NOT live), **lying along
+  plain 57 mm paper**, about 13.4 cm; **her sizes, for her square refill bottle** (her word: "make all 4cm wide each", `PH_PK_COL`): all
+  three 480 dots with 60 between. **1 reads like the label on her bottle:** the heading bold (`presLabelHeadFor()`, its clinic follows
+  the dispense), a space, Patient (bold), Formula Objective, the herbs one a line, Total, Dosage and take days (bold). **2** the first
+  two parts of her instructions (a part ends at a blank line): how to take it, a line, then what the herbs must not be taken with (her
+  word: "put the herbs reaction under the how to take"). **3** the other parts, and pinned to the foot under a line Date (no time), Use
+  Before and **Price** (her word: "find a place in 3rd column to put price too"). "Price:" is the one word added. Bold: her `**marks**`,
+  the heading, **the words before a colon** (her word: "bold all words before colon"), and the Patient, Dosage and Take lines. **Each box
+  takes its own largest words** (`phPkPatientFlat`, `phPkPatientBoxes`, `phPkFits`; at most 40 dots); **only the herb lines shrink** so
+  each keeps its grams on its line (under 16 dots one wraps); a short line in box 2 stays one line; an address alone is set smaller; **no
+  box widens**; nothing is cut. Boxes 1.7 mm inside both edges of the print head; 95 % darkness, regular words outlined. **Herb name labels:** her 15 and 30 mm rolls are **stickers on 57 mm paper** (that tall, with gaps). Print label
   in a stock row's ⋮ menu, the shelf lid menu, the one-clinic stock row (Label chip) and the herb edit panel opens a Herb label card:
   the name straight across one sticker, a **30 mm | 15 mm** bar, a **Whole | Halves** bar (Halves: the name on each half with a dashed
   line to cut along, for a lid), Print label. **Lining up (2026-11-28):** a **− Gap n mm +** bar (the space

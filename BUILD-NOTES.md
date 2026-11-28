@@ -19356,3 +19356,14 @@ She showed the label on her bottle; built to the mock shown to her.
 - **Tested** in a test copy with made-up wording: four herbs (words 32, herbs 26, about 14 cm), two, 14 (19) and 28 herbs (13 dots, about
   1 mm letters), empty Settings; every herb one line; no price or time; ink 20 dots clear of both edges; the screen preview fits a 336
   and a 620 wide space. **Not tested:** on paper, round her bottle, or with her own wording in the app.
+
+## Poooli patient label: three 4 cm boxes, the herb warning under how to take, the price (2026-11-28, commit only, NOT live)
+Her words: "make all 4cm wide each and put the herbs reaction under the how to take. find a place in 3rd column to put price too".
+- All three boxes 480 dots (4 cm), 60 between; box 3 no longer widens. The label is about 13.4 cm.
+- **Box 2** = the first two blank-line parts of her instructions with a line between (how to take; what not to take it with).
+  **Box 3** = the parts after those.
+- **Price** is the last line at the foot of box 3, as the prescription writes it, under Date and Use Before. This replaces the earlier
+  "no price" on the Poooli label.
+- **Tested** in a test copy with made-up wording: four herbs (words 32, 33, 36 dots), 14 herbs (box 1 at 19), empty Settings, a
+  one-part instruction with no price; no time on it; ink 20 dots clear of both edges. **Not tested:** on paper, round her bottle, or with
+  her own wording in the app.

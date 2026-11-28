@@ -182326,14 +182326,15 @@ Dosage: {dosage}
     return lines;
   }
   // THE PATIENT'S LABEL IN THREE COLUMNS (her 2026-11-28 "make 3 columns organise the layout for me"), lying along 57 mm paper, about 14 cm.
-  // Her refill bottle is square: boxes 1 and 2 are 4 cm wide with 5 mm between boxes, each wrapping a side; box 3 is as wide as it needs.
+  // Her refill bottle is square: all three boxes are 4 cm wide with 5 mm between them, each wrapping a side.
   // 1 reads like the label on her bottle: the heading bold (its clinic follows the dispense), the patient, formula objective, herbs, total,
-  // dosage; 2 her instructions up to their first blank line (mixing and timing), large; 3 the rest of her instructions, with Date and Use
-  // Before pinned to the foot. The words are all her own: no titles are added, and bold comes from her **marks**, the heading, the words
-  // before a colon and the Patient, Dosage and Take lines. A box is { w, top: [paras], foot: [paras] }; a para is { t, b (bold), one (kept
+  // dosage; 2 the first two parts of her instructions (a part ends at a blank line): how to take it, a line, then what the herbs must not
+  // be taken with; 3 the rest of her instructions, with Date, Use Before and the price pinned to the foot. The words are all her own: no
+  // titles are added beyond "Price:", and bold comes from her **marks**, the heading, the words before a colon and the Patient, Dosage and
+  // Take lines. A box is { w, top: [paras], foot: [paras] }; a para is { t, b (bold), one (kept
   // on one line) }, { rule: true } = a line across, an empty t = a blank line, { herbs: [paras] } = the herbs, one a line
   const PH_PK_BOX = { H: 608, bw: 4, edge: 24, top: 20 };   // the box stays 1.7 mm inside both edges of the head (an outer line did not print); the words clear of its round corners
-  const PH_PK_COL = { one: 480, gap: 60, three: 560, most: [40, 42, 40] };   // dots of 1/12 mm: boxes 1 and 2, the space between boxes, box 3 to start with; each box's largest words
+  const PH_PK_COL = { w: 480, gap: 60, most: 40 };   // dots of 1/12 mm: each box's width, the space between boxes; the largest words in a box
   function phPkWidth(probe, p, size) { return String(p.t).trim().split("**").reduce((sum, part, i) => { probe.font = phPkFont(p.b || i % 2 ? 700 : 400, size); return phPkWords(part).reduce((t, word) => t + probe.measureText(word).width, sum); }, 0); }
   function phPkLay(probe, list, s, width, lead) {
     const rows = [], rules = []; let h = 0;
@@ -182394,23 +182395,22 @@ Dosage: {dosage}
     });
     const head = trim(String(presLabelHeadFor() || "").split("\n").map(t => ({ t, b: true })));
     const first = head.concat(head.length ? [{ t: "" }] : [], trim(body));
-    // 2: her instructions up to the first blank line; 3: the rest, and at the foot Date (no time, no price) and Use Before
-    const warn = String(PHARMACY.labelWarn || "").trim().split("\n"), gap = warn.findIndex(l => !l.trim());
-    const mix = trim((gap < 0 ? warn : warn.slice(0, gap)).map(t => ({ t: strong(t), one: true })));   // a short line of hers stays one line
-    const rest = trim((gap < 0 ? [] : warn.slice(gap)).map(t => ({ t: strong(t) })));
+    // 2: the first two parts of her instructions, a line between; 3: the other parts, and at the foot Date (no time), Use Before, the price
+    const parts = String(PHARMACY.labelWarn || "").trim().split(/\n\s*\n/).filter(p => p.trim()).map(p => p.split("\n"));
+    const short = lines => lines.map(t => ({ t: strong(t), one: true }));   // a short line of hers stays one line
+    const second = short(parts[0] || []).concat(parts[1] ? [{ rule: true }].concat(short(parts[1])) : []);
+    const rest = parts.slice(2).reduce((all, p, i) => all.concat(i ? [{ t: "" }] : [], p.map(t => ({ t: strong(t) }))), []);
     const top = b1.split("\n").map(l => l.trim()).filter(Boolean), d = top.find(l => /^Date\b/i.test(l)), u = top.find(l => /use before/i.test(l));
-    const day = d && d.match(/\d{1,2}\/\d{1,2}\/\d{2,4}/);
-    const dates = [d ? { t: strong(day ? `Date: ${day[0]}` : d.replace(/\s*[-–]?\s*\$.*$/, "")), one: true } : null, u ? { t: strong(u), one: true } : null].filter(Boolean);
-    return [{ w: PH_PK_COL.one, top: first, foot: [] }, { w: PH_PK_COL.one, top: mix, foot: [] }, { w: PH_PK_COL.three, top: rest, foot: dates.length ? [{ rule: true }].concat(dates) : [] }];
+    const day = d && d.match(/\d{1,2}\/\d{1,2}\/\d{2,4}/), price = b1.match(/\$\s?\d[\d,]*(?:\.\d+)?(?:[ \t]*\([^)\n]*\))?/);
+    const foot = [d ? (day ? `Date: ${day[0]}` : d.replace(/\s*[-–]?\s*\$.*$/, "")) : "", u || "", price ? `Price: ${price[0]}` : ""].filter(Boolean).map(t => ({ t: strong(t), one: true }));
+    return [{ w: PH_PK_COL.w, top: first, foot: [] }, { w: PH_PK_COL.w, top: second, foot: [] }, { w: PH_PK_COL.w, top: rest, foot: foot.length ? [{ rule: true }].concat(foot) : [] }];
   }
-  // each box takes its own largest words; boxes 1 and 2 never widen, box 3 widens when it would fall under 28 dots; nothing is cut. Spare
-  // height opens a box's lines
+  // each box takes its own largest words; no box widens and nothing is cut. Spare height opens a box's lines
   function phPkPatientFlat(text) {
-    const probe = phPkCanvas(1, 1).getContext("2d"), boxes = phPkPatientBoxes(text);
-    const best = (box, most) => { let lo = 8, hi = most; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (phPkFits(probe, box, m, 1.18)) lo = m; else hi = m - 1; } return lo; };   // the screen redraws this often
-    const drawn = boxes.map((box, i) => {
-      let s = best(box, PH_PK_COL.most[i]);
-      if (i === 2) while (s < 28 && box.w < 1000) { box.w += 40; s = best(box, PH_PK_COL.most[i]); }
+    const probe = phPkCanvas(1, 1).getContext("2d");
+    const best = box => { let lo = 8, hi = PH_PK_COL.most; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (phPkFits(probe, box, m, 1.18)) lo = m; else hi = m - 1; } return lo; };   // the screen redraws this often
+    const drawn = phPkPatientBoxes(text).map(box => {
+      const s = best(box);
       let lead = 1.18;
       while (lead < 1.31 && phPkFits(probe, box, s, lead + .02)) lead += .02;
       return phPkBox(probe, box, s, lead);
