@@ -19367,3 +19367,26 @@ Her words: "make all 4cm wide each and put the herbs reaction under the how to t
 - **Tested** in a test copy with made-up wording: four herbs (words 32, 33, 36 dots), 14 herbs (box 1 at 19), empty Settings, a
   one-part instruction with no price; no time on it; ink 20 dots clear of both edges. **Not tested:** on paper, round her bottle, or with
   her own wording in the app.
+
+## Patient binder: audit of every page (2026-11-28, commit only, NOT live)
+Her words: "do an audit of the ui of patient profile binder and all pages, fix it up and improve it".
+Walked File and the four visit steps with five made-up patients (internal disease, new without consent, herbs follow-up,
+muscle pain, IVF with a long name).
+- **Came in for / Better / worse** had fallen back to the sliders on a computer: the tidied binder sheet (about 670-710px) was under
+  the 730px cut. `phCxCut` is 665 from 901px; the table's columns are Complaint 27, How long 15, First 7, Last 7, Today 17, Change 9,
+  More info 18.
+- A new patient without consent saw a **blank visit page**: it shows `Add consent first ›` (to Details).
+- **Next** on Log, Diet, Appointments, Visit record and Messages pointed back to IVF history: now Today's visit.
+- **Copy step** names the clinic's system (`phNotesSys`: Acupreg Zanda, Lotus Halaxy, else Cliniko); the Copy page's head button
+  reads **Copy all** again (the swap had stopped matching). A booking-list number reads "booking list", not "Cliniko".
+- **New file:** Start here is the one place for consent, the intake link and Sign in clinic (the head no longer repeats them).
+- **Diet** headings overlapped (the inline column widths beat the narrow-sheet rules). **Pulse:** "Diaph." (full word on hover), the
+  Intensity row on one line. **Cycle:** weekday letters over their days, PMS answers four a row, the top switches on one line.
+- A long name wraps whole on the spine and the phone head; a goal wraps on a phone; "Musculoskeletal Initial" no longer breaks
+  mid-word. A short page's binder reaches the foot of its tabs. No "nothing added yet" line on Diagnosis; no hanging dot on Messages.
+- Box heights and the 13px floor on the visit pages (mostly the phone); Treat: air above the therapies, Save draft flush left.
+- **Tested** in a test copy, 125 page states at 1220 and at 360: no errors, no sideways scroll; table also checked at 1100 and 1180
+  (1000 keeps the sliders). Audit lines left, on purpose: the therapies cell wraps (Treat), the plan title is a heading, a two-line
+  figure chip / goal wraps whole, the Log list box, the phone's joined message bar, and one case-library sentence the voice check
+  reads as a suggestion. **Not tested:** a real phone, her own record, paste into Zanda or Halaxy.
+- **Left as they are:** Abdomen's side view under the couch, the Herbs page's small Visit history box, the Diagnosis figure's height.
