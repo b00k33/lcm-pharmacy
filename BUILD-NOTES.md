@@ -19315,3 +19315,6 @@ straight outer line of both boxes missing.
 - **Tested** in a test copy with a made-up patient: short without and with instructions, and a long 14-herb label; ink 20 dots
   clear of both edges; all 1208 herb stickers drawn the same as before. Picture only, no page parts changed, so the screen audits
   were not run. **Not tested:** on paper.
+
+## Copy label: date and prescription in one copy (2026-11-28, commit only, NOT live)
+Her words: "i usually need to copy date and prescription together if i copy to paste it into brothers print app"; her picks "Prescription, then date" and "One button only". The label's Copy date and Copy prescription buttons became one **Copy label** (`data-pres-lbox="all"`, the copy icon): box 2 (the prescription), a blank line, box 1 (date, price, Use Before), the "✓ Label copied" note, both boxes marked done. A tap on one box of the label still copies only that box. Tested: the app starts; the button was not clicked in a test copy (no made-up dispense with a label).
