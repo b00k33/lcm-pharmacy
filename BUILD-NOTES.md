@@ -19394,7 +19394,8 @@ muscle pain, IVF with a long name).
 ## Friday pages: nothing cut, and an empty prescription says so (2026-11-29, her "Yes, fix them")
 
 - **Week grid:** the other clinic's tag was clipped beside the time; the block's time row now wraps, so the tag takes its own line.
-  A tall block (`.lg`, over 640px) wraps a long name whole.
+  A tall block (`.lg`, over 640px) wraps a long name whole, and its "Review" pill (clipped at 1220 too) takes its own line.
+  At about 1000px a very long name plus the pill can trim the foot of the phase line.
 - **"Herbs to prepare today"** (one-day List): a booking whose prescription holds no herbs read "Untitled formula / Prepare". It now
   reads "no formula yet" with an "Add formula" button (`data-ph-dash-pres-herbs`) that opens that prescription on Treat · Herbs; no
   new record. A blend with herbs but no name reads "n herbs". The row's action is a 32px button, not a bare link. The Next ring's
