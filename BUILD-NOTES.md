@@ -19258,7 +19258,7 @@ Her words: "i like the concept of a book design. mock me - lcm is a digital book
 - **Audits** (test copy, made-up bookings "Zz …" and made-up Lunch / Travel / Sleep / Haircare): tap + style + titlebar + voice at 1220 on Appointments (Today and Week), Patients, Dashboard, Inventory, the side bar and the tabs against the base: nothing new. 360: one line (the books' gold words), fixed to white / ink; the hidden-browser re-run at 360 did not report, so the fixed line was not re-measured there. No sideways scroll.
 - **Not tested:** her real bookings and her own things (which of her routines count as kept), the narrow side bar by eye, her phone, two visits at the same time inside a band.
 
-## Audit: the seven items (2026-11-28; saved, NOT live)
+## Audit: the seven items (2026-11-28; items 1 to 6 LIVE since build 20261128-225000)
 
 Her list after the whole-app audit, each marked fix. Items 1 to 6 are in the app; item 7 (opening speed) waits for her yes
 (see the end).
@@ -19282,6 +19282,7 @@ Her list after the whole-app audit, each marked fix. Items 1 to 6 are in the app
 **Tested** (pretend cloud and made-up people): 9 two-device cases (the build before fails 7), no write when nothing changed,
 the owner guard, a database where the conditional save never matches, a 1 MB merge; items 3 to 6 driven in the page; the 39
 earlier checks; tap, style, title-bar and voice audits on 80 pages at 1220 and 360, the same lines as before.
+**On the served page of that build:** the 9 two-device cases, the 4 safety checks and the 11 checks of items 3 to 6 passed.
 **Not tested:** a real Supabase database (the SQL has not been run anywhere), her two real devices, the phone.
 
 ## The book, bigger and to the edges (2026-11-28, commit only, NOT live)
