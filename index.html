@@ -182325,51 +182325,114 @@ Dosage: {dosage}
     }));
     return lines;
   }
-  // one of her two boxes at her width: the words as large as fill it (her first label on paper 2026-11-28 was tiny and left the box mostly
-  // empty), up to 52 dots (about 12 pt) and, above 28, only while every word (a date or a weight: its whole line) that fitted at 28 still does; never
-  // under 20 dots, past that the box runs wider.
-  // The box stays 1.7 mm inside both edges of the head (the outer line of one edge did not print) and the words clear of its round corners.
-  // Regular words are outlined like a sticker's common name, so they print solid. paras = [{ t, b (bold), one (kept on one line) }], an empty t is a blank line
-  function phPkBox(paras, width) {
-    const H = 608, bw = 4, edge = bw + 22, top = bw + 16, room = H - 2 * top, probe = phPkCanvas(1, 1).getContext("2d"), list = paras.slice();
-    while (list.length && !String(list[list.length - 1].t).trim()) list.pop();
-    const lay = (s, w) => {
-      const lh = Math.round(s * 1.18), rows = []; let h = 0;
-      list.forEach(p => {
-        if (!String(p.t).trim()) { h += Math.round(lh * .75); return; }
-        phPkLines(probe, p.t, p.b, s, w - 2 * edge).forEach(l => { rows.push({ l, y: h }); h += lh; });
-      });
-      return { rows, h, s, w };
+  // THE PATIENT'S LABEL IN THREE COLUMNS (her 2026-11-28 "make 3 columns organise the layout for me"), lying along 57 mm paper, about 14 cm:
+  // 1 the heading (its clinic follows the dispense), the patient, formula objective, herbs, total; 2 the dosage large, then her instructions up
+  // to their first blank line; 3 the rest of her instructions, with Date and Use Before pinned to the foot. The words are all her own: no
+  // titles are added, and bold comes from her **marks**, the words before a colon and the Patient, Total, Dosage, Take and Use Before lines.
+  // A box is { w, top: [paras], foot: [paras] }; a para is { t, b (bold), one (kept on one line), big (times the body size, while its line
+  // fits) }, { rule: true } = a line across, an empty t = a blank line, { herbs: [paras], two } = the herbs, side by side when two
+  const PH_PK_BOX = { H: 608, bw: 4, edge: 26, top: 20 };   // the box stays 1.7 mm inside both edges of the head (an outer line did not print); the words clear of its round corners
+  function phPkWidth(probe, p, size) { return String(p.t).trim().split("**").reduce((sum, part, i) => { probe.font = phPkFont(p.b || i % 2 ? 700 : 400, size); return phPkWords(part).reduce((t, word) => t + probe.measureText(word).width, sum); }, 0); }
+  function phPkLay(probe, list, s, width, lead) {
+    const rows = [], rules = []; let h = 0;
+    // the big lines share one size: the largest at which each fits its line, never under 1.2 times the body size (a longer one wraps)
+    const big = list.filter(p => p.big).reduce((m, p) => { let size = Math.round(s * p.big); while (size > Math.round(s * 1.2) && phPkWidth(probe, p, size) > width) size--; return Math.min(m, size); }, 999);
+    const text = (p, x, w) => {
+      const size = p.big ? big : s;
+      phPkLines(probe, p.t, p.b, size, w).forEach(l => { rows.push({ l, x, y: h, s: size }); h += Math.round(size * lead); });
     };
-    const fits = (word, bold, size) => { probe.font = phPkFont(bold ? 700 : 400, size); return probe.measureText(word.trim()).width <= width - 2 * edge; };
-    const long = (p, size) => String(p.t).trim().split("**").reduce((sum, part, i) => { probe.font = phPkFont(p.b || i % 2 ? 700 : 400, size); return phPkWords(part).reduce((t, word) => t + probe.measureText(word).width, sum); }, 0);
-    const whole = size => list.every(p => p.one ? long(p, 28) > width - 2 * edge || long(p, size) <= width - 2 * edge : String(p.t).split("**").every((part, i) => phPkWords(part).every(word => !fits(word, p.b || i % 2, 28) || fits(word, p.b || i % 2, size))));
-    let fit = lay(52, width);
-    while (fit.s > 28 && (fit.h > room || !whole(fit.s))) fit = lay(fit.s - 1, width);
-    while (fit.h > room && fit.s > 20) fit = lay(fit.s - 1, width);
-    while (fit.h > room && fit.w < 1600) fit = lay(fit.s, fit.w + 40);
-    const c = phPkCanvas(fit.w, H), x = c.getContext("2d");
+    list.forEach(p => {
+      if (p.rule) { h += Math.round(s * .2); rules.push(h); h += Math.round(s * .45); return; }
+      if (p.herbs) {
+        if (!p.two) { p.herbs.forEach(q => text(q, 0, width)); return; }
+        const half = Math.floor((width - 28) / 2), n = Math.ceil(p.herbs.length / 2), from = h;
+        p.herbs.slice(0, n).forEach(q => text(q, 0, half)); const end = h; h = from;
+        p.herbs.slice(n).forEach(q => text(q, half + 28, half)); h = Math.max(h, end); return;
+      }
+      if (!String(p.t).trim()) { h += Math.round(s * lead * .5); return; }
+      text(p, 0, width);
+    });
+    return { rows, rules, h };
+  }
+  // does a box take this body size: everything inside its height and, above 28, every word (a date or a weight: its whole line) that fitted
+  // its line at 28 still whole. An address (email, web) is left out: it alone is set smaller when it is too wide
+  function phPkFits(probe, box, s, lead) {
+    const width = box.w - 2 * PH_PK_BOX.edge, room = PH_PK_BOX.H - 2 * PH_PK_BOX.top;
+    const h = phPkLay(probe, box.top, s, width, lead).h + (box.foot.length ? phPkLay(probe, box.foot, s, width, lead).h : 0);
+    if (h > room) return false;
+    if (s <= 28) return true;
+    const wide = (p, w) => {
+      if (p.rule || p.big || !String(p.t || "").trim()) return true;
+      if (p.one) return phPkWidth(probe, p, 28) > w || phPkWidth(probe, p, s) <= w;
+      return String(p.t).split("**").every((part, i) => phPkWords(part).every(word => {
+        if (/@|:\/\/|www\./.test(word)) return true;
+        const one = { t: word, b: p.b || i % 2 };
+        return phPkWidth(probe, one, 28) > w || phPkWidth(probe, one, s) <= w;
+      }));
+    };
+    return box.top.concat(box.foot).every(p => p.herbs ? p.herbs.every(q => wide(q, p.two ? Math.floor((width - 28) / 2) : width)) : wide(p, width));
+  }
+  function phPkBox(probe, box, s, lead) {
+    const { H, bw, edge, top } = PH_PK_BOX, width = box.w - 2 * edge, c = phPkCanvas(box.w, H), x = c.getContext("2d");
     x.lineWidth = bw; x.beginPath();
-    if (x.roundRect) x.roundRect(bw / 2, bw / 2, fit.w - bw, H - bw, 22); else x.rect(bw / 2, bw / 2, fit.w - bw, H - bw);
+    if (x.roundRect) x.roundRect(bw / 2, bw / 2, box.w - bw, H - bw, 22); else x.rect(bw / 2, bw / 2, box.w - bw, H - bw);
     x.stroke();
-    const last = fit.rows.length ? fit.rows[fit.rows.length - 1].y : 0, open = last ? Math.max(1, Math.min(1.3, (room - Math.round(fit.s * 1.18)) / last)) : 1;   // room to spare opens the lines
-    fit.rows.forEach(r => { let px = edge; const y = top + Math.round(r.y * open) + Math.round(fit.s * .9); r.l.forEach(seg => { x.font = seg.f; x.fillText(seg.t, px, y); if (seg.f.startsWith("400")) { x.lineWidth = PH_PK_THICK; x.lineJoin = "round"; x.strokeText(seg.t, px, y); } px += x.measureText(seg.t).width; }); });
+    const put = (laid, from) => {
+      laid.rules.forEach(y => x.fillRect(edge, from + y, width, 2));
+      laid.rows.forEach(r => { let px = edge + r.x; const y = from + r.y + Math.round(r.s * .9); r.l.forEach(seg => { x.font = seg.f; x.fillText(seg.t, px, y); if (seg.f.startsWith("400")) { x.lineWidth = PH_PK_THICK; x.lineJoin = "round"; x.strokeText(seg.t, px, y); } px += x.measureText(seg.t).width; }); });
+    };
+    put(phPkLay(probe, box.top, s, width, lead), top);
+    if (box.foot.length) { const foot = phPkLay(probe, box.foot, s, width, lead); put(foot, H - top - foot.h); }
     return c;
   }
-  // her label as she drew it, lying down, 57 mm on the short edge and about 93 mm long: [the prescription (Patient to how to take it), the
-  // wider box so a herb and its weight stay on one line in big words] and [her instructions, Date and Use Before under them]
-  function phPkPatientFlat(text) {
+  function phPkPatientBoxes(text) {
     const { b1, b2 } = presLabelBoxes(text);
     const strong = t => t.replace(/^([^:*]{1,30}:(?:\s+|$))/, "**$1**");   // the words before a colon print bold (her word 2026-11-28)
-    const left = b2.split("\n").map(t => ({ t: strong(t), b: /^(Patient|Dosage|Take)\b/.test(t.trim()), one: /\dg$/.test(t.trim()) }));
+    const trim = list => { while (list.length && !list[0].herbs && !list[0].rule && !String(list[0].t).trim()) list.shift(); while (list.length && !list[list.length - 1].herbs && !String(list[list.length - 1].t || "").trim()) list.pop(); return list; };
+    const para = t => ({ t: strong(t), b: /^(Patient|Total|Dosage|Take)\b/.test(t.trim()) });
+    const lines = b2.split("\n"), at = lines.findIndex(l => /^(Dosage|Take)\b/.test(l.trim()));
+    const script = at < 0 ? lines : lines.slice(0, at), how = at < 0 ? [] : lines.slice(at);
+    // 1: the heading, a line, then the prescription; the lines that end in a weight are the herbs
+    let herbs = null;
+    const body = [];
+    script.forEach(t => {
+      if (/\d\s*g$/.test(t.trim()) && !/^Total\b/.test(t.trim())) { if (!herbs) { herbs = { herbs: [], two: false }; body.push(herbs); } herbs.herbs.push({ t: strong(t), one: true }); }
+      else body.push(Object.assign(para(t), { one: /\d\s*g$/.test(t.trim()) }));
+    });
+    const head = trim(String(presLabelHeadFor() || "").split("\n").map(t => ({ t })));
+    const first = head.concat(head.length ? [{ rule: true }] : [], trim(body));
+    // 2: the dosage large, broken after "Dosage:" and after the amount's comma, then her instructions up to the first blank line
+    const dose = [];
+    how.filter(t => t.trim()).forEach(t => {
+      const m = /^\s*(Dosage:)\s*(.*)$/.exec(t);
+      if (!m) { dose.push(para(t)); return; }
+      const cut = /^(.*?,)\s+(.*)$/.exec(m[2]);
+      [m[1]].concat(cut ? [cut[1], cut[2]] : [m[2]]).filter(Boolean).forEach(v => dose.push({ t: v, b: true, big: 1.45 }));
+    });
+    const warn = String(PHARMACY.labelWarn || "").trim().split("\n"), gap = warn.findIndex(l => !l.trim());
+    const mix = trim((gap < 0 ? warn : warn.slice(0, gap)).map(t => ({ t: strong(t) })));
+    const rest = trim((gap < 0 ? [] : warn.slice(gap)).map(t => ({ t: strong(t) })));
+    const second = dose.concat(dose.length && mix.length ? [{ rule: true }] : [], mix);
+    // 3: the rest of her instructions; at the foot Date (no time, no price) and Use Before
     const top = b1.split("\n").map(l => l.trim()).filter(Boolean), d = top.find(l => /^Date\b/i.test(l)), u = top.find(l => /use before/i.test(l));
     const day = d && d.match(/\d{1,2}\/\d{1,2}\/\d{2,4}/);
-    const dates = [d ? (day ? `Date: ${day[0]}` : d.replace(/\s*[-–]?\s*\$.*$/, "")) : "", u || ""].filter(Boolean).map(t => ({ t: strong(t), one: true }));
-    const warn = String(PHARMACY.labelWarn || "").trim(), right = warn ? warn.split("\n").map(t => ({ t: strong(t) })) : [];
-    if (right.length && dates.length) right.push({ t: "" });
-    const a = phPkBox(left, 560), b = phPkBox(right.concat(dates), 482);
-    const c = phPkCanvas(24 + a.width + 26 + b.width + 24, 648), x = c.getContext("2d");
-    x.drawImage(a, 24, (648 - a.height) / 2); x.drawImage(b, 24 + a.width + 26, (648 - b.height) / 2);
+    const dates = [d ? { t: strong(day ? `Date: ${day[0]}` : d.replace(/\s*[-–]?\s*\$.*$/, "")), one: true } : null, u ? { t: u, b: true, one: true } : null].filter(Boolean);
+    return [{ w: 560, top: first, foot: [] }, { w: 500, top: second, foot: [] }, { w: 560, top: rest, foot: dates.length ? [{ rule: true }].concat(dates) : [] }];
+  }
+  // one body size for all three, the largest (up to 52 dots, about 12 pt) that every box takes. A long herb list goes side by side in a wider
+  // first box when that keeps the words bigger; under 20 dots a box runs wider instead. Nothing is cut. Spare height opens every box's lines alike
+  function phPkPatientFlat(text) {
+    const probe = phPkCanvas(1, 1).getContext("2d"), boxes = phPkPatientBoxes(text), herbs = boxes[0].top.find(p => p.herbs);
+    const best = () => { let lo = 20, hi = 52; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (boxes.every(b => phPkFits(probe, b, m, 1.18))) lo = m; else hi = m - 1; } return lo; };   // the screen redraws this often
+    let s = best();
+    if (s < 28 && herbs && herbs.herbs.length > 5) { herbs.two = true; boxes[0].w = 1020; const t = best(); if (t > s) s = t; else { herbs.two = false; boxes[0].w = 560; } }
+    boxes.forEach(b => { while (!phPkFits(probe, b, s, 1.18) && b.w < 1800) b.w += 40; });
+    let lead = 1.18;
+    while (lead < 1.31 && boxes.every(b => phPkFits(probe, b, s, lead + .02))) lead += .02;
+    const drawn = boxes.map(b => phPkBox(probe, b, s, lead)), margin = 24, gap = 18;
+    const c = phPkCanvas(2 * margin + drawn.reduce((w, b) => w + b.width, 0) + gap * (drawn.length - 1), 648), x = c.getContext("2d");
+    let px = margin;
+    drawn.forEach(b => { x.drawImage(b, px, (648 - b.height) / 2); px += b.width + gap; });
     return c;
   }
   // a picture drawn lying down, turned a quarter for the head so it prints down the paper

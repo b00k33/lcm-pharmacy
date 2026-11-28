@@ -19325,3 +19325,15 @@ Her word, on the picture of the new label: "bold all words before colon e.g. For
   bold: Formula Objective, Total, Date, Use Before and any such line in her instructions. Patient, Dosage and Take lines stay bold
   whole. A date line is now measured as one line across its bold and regular parts.
 - The label on her label printer (Brother) is unchanged.
+
+## Poooli patient label: three columns (2026-11-28, commit only, NOT live)
+Her ask, on the two-box label: "make 3 columns organise the layout for me". Built to the mock shown to her.
+- **1** heading, line, Patient, Formula Objective, herbs, Total. **2** Dosage large, line, her instructions up to the first blank line.
+  **3** the rest of her instructions; Date and Use Before pinned to the foot under a line. The Poooli label prints her heading now.
+- **One body size** for the three, the largest that fits all; the words before a colon stay bold. The two dosage lines share one size.
+- **Long lists:** the herbs go side by side in a wider first box when that keeps the words bigger. Nothing is cut.
+- **Length:** about 14 cm for a short script (was 93 mm), 18 cm for a long one.
+- **Tested** in a test copy with a made-up heading, instructions and patients: short, empty Settings, no dosage, 14 and 28 herbs;
+  no price or time on it; ink 20 dots clear of both edges; the screen preview fits a 336 and a 620 wide space; drawn in 7 to 62 ms.
+  **Not tested:** on paper, her own wording in the app.
+- The label printer (Brother) label is unchanged.
