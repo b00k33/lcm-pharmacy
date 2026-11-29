@@ -703,16 +703,18 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   shrinks its words to fit, never under 5 pt). **Print label** (2026-11-26, `data-pres-print`, beside Copy date / Copy prescription) prints the label on screen the same way and changes nothing: no stock, log or pending state; its Date and Use Before are the screen's (now). Today's steps are picture tiles (`.ph-dose-today.pic`, `phDosePic`): Calculate ·
   Dispense · Log · More, until logged.
 - **The dispensing bench (2026-11-29, her "1, prescription design. 2 confirm prescription and print. 3 fill and dispense", "build it";
-  pick B of `mocks/mock-dispense-bench-3-2026-11-29.html`; BUILD-NOTES "Dispensing bench"):** on a computer (the `.ph-dsp-fit` page,
-  herbs on) the Dispense step is three stations, `.ph-bench3`: **1 Prescription** (Dosage & price, the herb table, then Bag · Lasts ·
-  Total, `presDoseStripHtml`) · **2 Confirm and print** (the label block as before, then her Brother QL-810W from the front with the
-  62 mm label rolling out of its slot, the print along its length: `presBnPrinterHtml`, the same `presLabelSheetHtml` in
-  `writing-mode: vertical-rl`, a box still copies) · **3 Fill and dispense** (her shelf with only this prescription's bottles from the
-  dispense's clinic shelf, "n g of N" under each, a red dot when short; her Koda bottle on a scale whose display counts up to the bag, its layers the herbs' shares,
-  `presBnFillPaint`; then Today: Dispensing for, Calculate · Dispense · Log · More, Copy for Cliniko, Visit history). A window under
-  1440px puts 2 over 3 on the right and the page scrolls as one. The label rolls, the bottles lift and the bottle fills once when the
+  then "turn this printer on the side, put it at the bottom of the screen, divide the screen into 2", "Yes, build it"; BUILD-NOTES
+  "Dispensing bench" and "...the printer on its side along the foot"):** on a computer (the `.ph-dsp-fit` page, herbs on) the Dispense
+  step is `.ph-bench3`: two halves, **1 Prescription** (Dosage & price with + Insight on its title row, the herb table) | **3 Fill and
+  dispense** (her shelf with only this prescription's bottles from the dispense's clinic shelf, "n g of N" under each, a red dot when
+  short; her Koda bottle on a scale whose display counts up to the bag, its layers the herbs' shares, `presBnFillPaint`, beside Today:
+  Dispensing for, Calculate · Dispense · Log · More; then Copy for Cliniko, Visit history), and across the foot **2 Confirm and print**
+  (Label | Text, the printer bar, Copy label, Print label; her Brother QL-810W on its side, the 62 mm label feeding right and reading
+  upright, a box still copies, `presBnPrinterHtml` + `presLabelSheetHtml`; then Bag · Lasts · Total, `presDoseStripHtml`). A long label
+  is drawn smaller (not under .85), then the band grows (`presBnFitLabel`). The printer stays at the foot and each half scrolls by itself
+  from 1180px wide and 740px tall; smaller, the page scrolls as one. The label feeds, the bottles lift and the bottle fills once when the
   prescription opens and after a dispense (`presBnAnim` = id + lastDispensedAt), never on a keystroke; none under reduced motion.
-  How it works is gone from Dispense (her "i dont use it"). The phone and 641-900px keep their layout.
+  How it works is gone from Dispense (her "i dont use it"). The phone and 641-900px keep their layout. Saved; live on her "push live".
 - **Schedule on the band (2026-11-21):** `presSchedBtnHtml(t)` before the + (phone: `.ph-pres-menu-sch` in the band's ⋯). `presSchedStart(rxId, forceForm)`
   opens `#phSchedSheet` (`schedSheet` = { rx, view: "form" | "list" }), painted by `schedSheetPaint()` at the top of every
   `renderPharmacy()` (the form's own taps all re-render through it); a form error (`phFlash`) shows inside the sheet, a save closes it
