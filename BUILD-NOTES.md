@@ -19511,3 +19511,31 @@ Her words: [her screenshot of the live Better / worse page] "moc k this page in 
 
 ## Label instructions on screen (2026-11-29, her "this is missing consumption instructions etc")
 Her screenshot of box 1 on the bench showed only Date and Use Before. The print always carried her instructions (Settings > Label text) under box 1; the screen never drew them. `presLabelSheetHtml` now writes `.wn` on screen too (marked `data-voice-skip`: her own words), every view of the label; on the bench box 1 no longer stretches, so the instructions sit under it as printed. Checks: tap + style + titlebar + voice at 1220 and 1700 empty, 360 the same as before; 2 and 12 herbs.
+
+## The label, her Brother layout (2026-11-29 / 11-30; commit only, NOT live)
+Her words: [her Brother label] "use this format and improve the text in second column where necessary"; the heading to the second column, one
+size smaller; Patient, Formula, Total and Dosage larger; a line under Use Before; "i want patient prescription names to be as short as
+possible ... show the dose at far right"; "perfect. make the patient name formula and dosage font size relative to the formula prescribed.
+larger if less herbs"; wording B for her instructions; "use your expertise to improve this font and line spacing etc ... for the whole box";
+then on 11-30 "i actually like the price put together like this" (the price back on the date line, red, over pick C), "for the view of herbs
+when the list is short, i dont want the font too big" and "maybe fit everything on same line". Mocks (git-ignored):
+`mocks/mock-label-format-2026-11-29.html`, `mocks/mock-label-price-2026-11-29.html`.
+- **One picture (`presLabelSheetHtml`, `.ph-lbl2`):** drawn at 400 x 248 px (4 px a mm) for the screen and the paper; ONE stylesheet
+  `phLbl2Css(prefix)`: on screen injected once (`phLbl2CssOn`, `#phLbl2Css`, a 7-id prefix so no older label rule reaches it), in the
+  print frame with no prefix and scaled .9449 to 100 x 62 mm. New class names (`lb-*`), so the old `.ph-lbl-sheet` / `.pan` / `.ph-lbl-box`
+  rules match nothing; the bench's tiled label rules and the 11-29 instructions rules are gone.
+- **Left (box 2):** Patient and Dosage red bold at 1.28 em, Formula Objective and Total 1.16 em, a half-line gap, each herb line name far
+  left and grams far right (`.lb-hl`). **Right:** the heading (Settings labelHead) red bold 10 px, tight; box 1 = the dates red bold, one
+  line each, the price on the date line as she typed it, a black rule; then her instructions (Settings labelWarn): a paragraph a line,
+  `**bold**`, a Text: / Email: / Phone: line red with its label bold (following ones joined), the last line red bold.
+- **Fit (`presLabelFit`, screen and print):** the left box starts at 1.3x and steps down .04 until nothing runs off, no herb line wraps
+  and the Patient line keeps one line clear of the box number; the dates shrink (--d) until each keeps one line; the instructions start
+  at 1.4x and step down until they fit. `presBnFitLabel` scales every label in #presCalc to its place (at most true size) and fits it; it
+  runs on every draw now, not only on the bench. A phone's Label block (220 px scroll box) grows to the label.
+- **Short herb names (`presLabelShortEn`):** "Pinyin / English", the pin yin keeps (Zhi); the English drops Chinese, Prepared,
+  Honey-fried, Shavings, Root, Rhizome. The copied text and the print follow (`presLabelHerbName`); the Poooli stickers are unchanged.
+- **Box numbers** stay on screen: 2 in the left box's corner, 1 on the end of the rule. A copy outlines the box it copied.
+- **Audits:** style-audit.js skips `.ph-lbl2` (a picture of the printed label: Arial, fitted sizes). Tap, style, titlebar and voice at
+  1220, 1700 and 360, 2 and 12 herbs, against 23b3061c: no new line; the old `button.ph-lbl-box.b1` tap line is gone. The rest were there before.
+- **Her step:** paste wording B into Settings › Prescriptions › Label text (her own data; the app never writes it).
+- **Not tested:** a real print on her Brother, her real heading and instructions, a dispense of a real patient.

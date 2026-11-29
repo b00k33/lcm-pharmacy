@@ -66,6 +66,7 @@
     const note = (map, key, el, extra) => { const hit = map.get(key); if (hit) hit.n++; else map.set(key, { what: key, n: 1, eg: (el.textContent || "").trim().slice(0, 24), sel: label(el), extra }); };
     root.querySelectorAll("*").forEach(el => {
       if (el.closest("svg") || /^(script|style)$/i.test(el.tagName)) return;
+      if (el.closest(".ph-lbl2")) return;   // the dispense label is a picture of the printed 100 x 62 mm label (Arial, its own fitted sizes, her 2026-11-29 layout)
       const st = cs(el), r = el.getBoundingClientRect();
       if (st.display === "none" || st.visibility === "hidden" || !(r.width > 0 && r.height > 0)) return;
       if ([...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) {

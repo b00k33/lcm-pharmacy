@@ -697,10 +697,11 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   Cliniko all read it. **The label** is her 62 mm label (`presLabelSheetHtml`, a Label | Text bar): box 2 = from "Patient:" (patient to
   dosage), box 1 = the lines before it (date, price, Use Before), split from the one Settings template (`presLabelBoxes`); a tap on a
   box or its chip (Copy date · Copy prescription) copies that box alone. Her heading and warnings are her own words in Settings › Label
-  text (`PHARMACY.labelHead` / `labelWarn`), never in the code; the screen shows the heading, only the printed label carries the
-  warnings. **Dispense** copies box 2, plays her label printer (`presPrintAnim`, 0.6 s, her pick; off under reduced motion), then
-  prints the whole label on a 100 x 62 mm page in Arial through the browser's Print (`presLabelPrint`, her "Label Printer"; each half
-  shrinks its words to fit, never under 5 pt). **Print label** (2026-11-26, `data-pres-print`, beside Copy date / Copy prescription) prints the label on screen the same way and changes nothing: no stock, log or pending state; its Date and Use Before are the screen's (now). Today's steps are picture tiles (`.ph-dose-today.pic`, `phDosePic`): Calculate ·
+  text (`PHARMACY.labelHead` / `labelWarn`), never in the code; the screen and the paper are ONE picture of her
+  Brother label (her 2026-11-29 / 11-30 layout, BUILD-NOTES "The label, her Brother layout"): box 2 left, the heading, box 1 and her
+  instructions right, each box fitted to its words. **Dispense** copies box 2, plays her label printer (`presPrintAnim`, 0.6 s, her pick; off under reduced motion), then
+  prints the whole label on a 100 x 62 mm page in Arial through the browser's Print (`presLabelPrint`, her "Label Printer"; the screen's own
+  picture scaled to 100 x 62 mm, fitted the same way, `presLabelFit`). **Print label** (2026-11-26, `data-pres-print`, beside Copy date / Copy prescription) prints the label on screen the same way and changes nothing: no stock, log or pending state; its Date and Use Before are the screen's (now). Today's steps are picture tiles (`.ph-dose-today.pic`, `phDosePic`): Calculate ·
   Dispense · Log · More, until logged.
 - **The dispensing bench (2026-11-29, her "1, prescription design. 2 confirm prescription and print. 3 fill and dispense", "build it";
   then "turn this printer on the side, put it at the bottom of the screen, divide the screen into 2", "Yes, build it"; BUILD-NOTES
@@ -728,8 +729,7 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   Past six herbs, with 470px of room, the herb table is split into two tables side by side (`presRefreshIngTable` moves the second half of
   the rows, each herb with its fix row; the plan row above both, the total under both; the − + steps rest there). Under it, the same height,
   **2 Confirm and print** (one picker Label printer · Poooli · Text, `presBnPickHtml`, in place of the two joined bars; Copy label, Print label;
-  the label drawn at its real 100 x 62 mm, 4px a mm, 3.4px in under 1060px of room: laid out at the app's type sizes and the picture scaled,
-  a long prescription laid out larger and scaled further, `presBnFitLabel`) and **3 Fill and dispense** (the cabinet, her bottle, then
+  the label drawn at its real 100 x 62 mm, 4px a mm, 3.4px in under 1060px of room: the label picture scaled to the strip, `presBnFitLabel`) and **3 Fill and dispense** (the cabinet, her bottle, then
   Dispense · Log · ⋯ · Copy for Cliniko on one row; the clinic bar in the head; Calculate and Visit history in ⋯; Today's title, the
   stock bar, the To make tag and the matched line are not shown). Under 900px of room 2 and 3 stack; under 720px dosage and herbs stack.
   The page scrolls as one (no fixed bench height). Phone and 641-900px unchanged.
