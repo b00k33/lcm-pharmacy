@@ -721,6 +721,18 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   cabinet (`.ph-bn-led`, a medical cross `.ph-bn-cross` in the page colour, a steel ledge under every row, no `.ph-shelf-board`), the
   grams on barcode shelf tickets (more than 5 bottles = `.many`, one-line tickets); her bottle and scale and her printer stand on a
   steel counter, tiles behind the printer (the Poooli view too). Controls, order and printing unchanged.
+- **The bench is tiled (2026-11-29, her "make it less busy", "make the label width print length appropriate", "do a better job tesselating
+  things", "ok build" on pick D; BUILD-NOTES "Tiled bench"; mocks/mock-dispense-tiled-2026-11-29.html and mock-dispense-tiled-long-2026-11-29.html):**
+  CSS "THE BENCH, TILED" (after the hospital block, `.ph-bench3`, from 901px). **1 Prescription** is a band across the top: Dosage & price
+  (340-380px) | the herbs, the money one line under them (Bag · Lasts · Total, cost and profit on its hover; the strip moved out of station 2).
+  Past six herbs, with 470px of room, the herb table is split into two tables side by side (`presRefreshIngTable` moves the second half of
+  the rows, each herb with its fix row; the plan row above both, the total under both; the − + steps rest there). Under it, the same height,
+  **2 Confirm and print** (one picker Label printer · Poooli · Text, `presBnPickHtml`, in place of the two joined bars; Copy label, Print label;
+  the label drawn at its real 100 x 62 mm, 4px a mm, 3.4px in under 1060px of room: laid out at the app's type sizes and the picture scaled,
+  a long prescription laid out larger and scaled further, `presBnFitLabel`) and **3 Fill and dispense** (the cabinet, her bottle, then
+  Dispense · Log · ⋯ · Copy for Cliniko on one row; the clinic bar in the head; Calculate and Visit history in ⋯; Today's title, the
+  stock bar, the To make tag and the matched line are not shown). Under 900px of room 2 and 3 stack; under 720px dosage and herbs stack.
+  The page scrolls as one (no fixed bench height). Phone and 641-900px unchanged.
 - **The visit chart heading is one line on a computer (2026-11-29, her "i like b but can you make it more terse and in one line
   instead?", "Yes, all steps"; BUILD-NOTES "One-line visit heading"; LIVE 20261129-154700):** from 901px `.ph-chd.ph-vhd`
   (`presChartHeadHtml`) = step number · step name · on Treat › Herbs the prescriptions (`presHeadRxHtml`: Older ▾, one joined bar
