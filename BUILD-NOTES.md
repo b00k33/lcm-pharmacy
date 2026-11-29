@@ -19550,3 +19550,29 @@ Her words: [her screenshot of the Guide formula card's Ren / Bing columns] "mock
 - **Kept:** every id and handler (reveal, tap-to-light from a picture, weight dots, wording pen, against, remove, add), the data, the phone's Ren / Bing switch.
 - **Checks** (test copy, made-up patient): Study, Edit, Cover signs and weights, Importance and Area, a notes-only formula, a picture's tap, a reworded sign, at 1620, 1220 and 360 (no sideways scroll, nothing cut); tap, style and voice audits empty inside the app root; title-bar findings of the kinds the version before already had.
 - **Not tested:** her real edits and window, a real finger on her phone.
+
+## Priority on every row (2026-11-30, her synth22 "go", round 1 of 3; commit only, NOT live)
+Her words (2026-11-29): "how i mark the main complaint? how do i move symptoms o group with main complaint?", "how do i mark second third
+complaints?", [her screenshot of Better / worse] "i dont need pulse summary here or those points below, they are not relevant", "how to do
+it today is not obvious. keep to medical charting theme and improve those features", [the search list] "i want it to stay so i can select
+more", her "go" to the plan (mock, git-ignored: `mocks/mock-chart-plan-2026-11-29.html`); 2026-11-30 "replace word symptom with something
+shorter" → "Sx".
+- **Priority button** on every complaint and sign row (wide table: the first column, in place of #; narrow list: under a complaint's
+  name). Menu: Complaint (★ Main, 2nd, 3rd … as one joined bar) and Sx of (another complaint). A sign picked for a place becomes a
+  complaint. One Main always stays. `rec.ccTrack.order` / `.under`, one write door `phCxPrSet`.
+- **A complaint under another** keeps its own 0–10 score and goal. Copy for Cliniko's "Came in for" and the visit summary follow her
+  order and say "with …" for what sits under each.
+- **Gone from this page:** tongue / pulse / abdomen rows; the Ren line on a return visit (first visits keep their Ren steps; a return
+  visit's weight is File › Details); drag handle and Move up / Move down. From last visit moved to Treat. The Care Plan still reads the
+  same measured signs.
+- **Tests and scans:** the last band: blood results, scans of the last year, musculoskeletal tests; a row opens its page.
+- **Search list:** a pick no longer moves it: scroll kept, a mouse press keeps the box focused, no phone auto-scroll while it is open.
+  The closing she saw did not happen in the test copy (mouse and synthetic taps at 1220, 960, 375): these are the likely causes.
+- **Found and fixed on the way:** a picked "Yes" in the search list turned pale with unreadable words on hover; long complaint names were
+  cut to "…" on a phone; the 9px "Sign" tag (now 10.5); "+ how long" stuck out of its column (a "+" alone up to 999px); two short
+  buttons in the search list (now 32px).
+- **Pages checked** (test copy, made-up patients): Better / worse on a return visit (with a pain, a sign to check, a goal, a face
+  exam), the Came in for steps on a first visit, Treat (From last visit), the Priority menu, the search list, Tests and scans, at 1220 and
+  360. Tap, style, voice and title-bar audits: nothing new; left as before: the two-line Goal button on a phone (45.8px) and the binder /
+  area-dot colours the style audit lists. Merged onto 27ab9d0b and re-checked.
+- **Not tested:** her own records, a real finger on her phone and computer.

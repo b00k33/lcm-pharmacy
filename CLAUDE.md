@@ -367,18 +367,18 @@ complaints and the signs in one list again without her word.
 **A complaint's symptoms sit under it (her 2026-11-21 "group some symptoms together e.g. bloating is the main complaint but secondary
 incldues gas constipation"; her 8 picks; memory project_lcm_complaint_symptom_groups_2026_11_21; BUILD-NOTES "Symptom groups"):** each
 complaint (Main and Also came in for alike) has its own symptoms as rows under it, a small grey elbow before each, the name, its How long (her synth22
-2026-11-21) and, from the next visit on, Gone · Better · Same · Worse (no More info, no note); "+ symptom" (on a computer on the complaint's own row, a round + on a narrower window; a phone under the group) searches Fang Bing Ren
+2026-11-21) and, from the next visit on, Gone · Better · Same · Worse (no More info, no note); "+ Sx" (on a computer on the complaint's own row, a round + on a narrower window; a phone under the group) searches Fang Bing Ren
 signs (one tap ticks the sign Yes and puts it there). A sign belongs to one complaint: the one she chose (`rec.ccTrack.sxGrp[signKey]` =
 the complaint's row key, "-" = back to Signs to check), else the one it was added under or whose words it shares, else the FIRST
 complaint of its body area (pre-filled, her pick 4; never a sign on the bar). Signs to check keeps the rest. To move one: a computer taps
 the sign's name ("Goes with" chips under it); a phone taps its name (the drawer's "Goes with") or its ▾ (Under … / Back to Signs to
-check). Grouped symptoms are never behind "+ n more". Copy for Cliniko and the visit summary add ", with Bowels (Constipation, Excessive
+check), or taps its Priority button › "Sx of" (below). Grouped symptoms are never behind "+ n more". Copy for Cliniko and the visit summary add ", with Bowels (Constipation, Excessive
 Flatulence) and Appetite (Poor)" to the complaint (one heading once). Never one score for a group (her pick 1: each tracks its own).
 **How long, goals, Ren and the Fang Bing Ren mark on Came in for (her synth22 batch 2026-11-21, picks 4-7 of mock B, all the
 recommended one; memory project_lcm_synth22_batch_2026_11_21; BUILD-NOTES "Came in for: how long, goals, Ren"):** a symptom under a
 complaint has its own How long: the sign's own since date (`rec.tri.since`, the one the Acupuncture page and Fang Bing Ren read), shown
-once she typed one (here: `rec.ccTrack.sxSinceSet[signKey]`; there: a date before the first visit); empty = a dashed "+ how long" chip in
-the How long column that opens the symptom's details at How long (`phCxSxSince`, `phCxSxSinceWrite`). **Every row can carry a Goal**
+once she typed one (here: `rec.ccTrack.sxSinceSet[signKey]`; there: a date before the first visit); empty = a dashed "+ how long" chip
+(a "+" alone on a narrower window) in the How long column that opens the symptom's details at How long (`phCxSxSince`, `phCxSxSinceWrite`). **Every row can carry a Goal**
 (main, other complaints, pains, symptoms): a word, a % better range, a time in weeks or months, set on the row's details line (Goal ·
 % better · In, before ★ Main / Goes with) and shown as ONE pale line under the row ("◎ Happiness · 30–50% better · in 1 month"); later
 visits read "by 21 Dec · 2 wk left" (or "due today" / "was due …") and, on a scored complaint, "now 38% better ✓" (✓ when inside the
@@ -408,8 +408,8 @@ behind a menu, or spread these over the card's width, without her word.
 where i need to input data nad the essentials are show and the table format is very easy to see", pick A of
 `mocks/better-worse-table-mock-2026-11-19.html`; then "audit so theres not too many different fonts - keep it simple" and "audit the
 chips as well to keep it consistent with the app code"; memory project_lcm_better_worse_galcott_2026_11_19):** one header band (the
-column names in capitals on the pale tint): # · Complaint · How long · First · Last · Today · Change · More info (a first visit: # ·
-Complaint · How long · Today · More info). Main complaint / Also came in for / Signs to check are bands; Energy is a row (am · pm · ev, three boxes).
+column names in capitals on the pale tint): Priority · Complaint · How long · First · Last · Today · Change · More info (a first visit:
+Priority · Complaint · How long · Today · More info). Main complaint / Also came in for / Signs to check / Tests and scans are bands; Energy is a row (am · pm · ev, three boxes).
 Where she types is a white 32px box on a shaded row (an empty score box has the colour's line): Today's score (Enter = the next box),
 More info; Change is worked out from Last (a dot and Better / Same / Worse with the move, never typed); a sign is the app's joined bar
 Gone · Better · Same · Worse. The ▾ by a name opens its details under the row. Two text sizes only (13, the capitals 10.5), weights
@@ -417,9 +417,23 @@ Gone · Better · Same · Worse. The ▾ by a name opens its details under the r
 table, no ⋯ on a row in it; the chart opens from ⋯ › Chart only. A phone keeps its own list. Never bring the sliders or a second
 type size back into it without her word.
 **It reads as a clinical chart (her 2026-11-29, mock A of two; "moc k this page in a more clinical display"; BUILD-NOTES "Better / worse =
-a clinical chart"):** ruled rows and columns joined to the chart heading as one sheet; complaints numbered 1, 2, 3 (their symptoms and
-signs to check are not); the Today column tinted; an empty cell stays blank (no dash, no placeholder); Change reads "Better 2" /
-"Worse 2" (the word says which way). Never put the dashes, a "+ symptom" row or the separate summary bar back without her word.
+a clinical chart"):** ruled rows and columns joined to the chart heading as one sheet; the Today column tinted; an empty cell stays
+blank (no dash, no placeholder); Change reads "Better 2" / "Worse 2" (the word says which way). Never put the dashes, a "+ Sx" row on
+the wide table or the separate summary bar back without her word.
+**Priority on every row, Sx, Tests and scans (her synth22 batch 2026-11-29 "how i mark the main complaint? how do i move symptoms o
+group with main complaint?", "i dont need pulse summary here or those points below, they are not relevant", her "go"; then
+2026-11-30 "replace word symptom with something shorter"; BUILD-NOTES "Priority on every row"):**
+- Every complaint and sign row has ONE **Priority** button (the table's first column, in place of the # numbers; under a complaint's
+  name on a phone): ★ Main, 2nd, 3rd … or Sx. Its menu: "Complaint" (★ Main, then the places) and "Sx of" (the other complaints).
+  One Main always stays; more than one is allowed. The order is also the order in Copy for Cliniko and the visit summary. No drag
+  handle and no Move up / Move down.
+- A complaint put under another is its Sx: it sits under it with the elbow and **keeps its own 0–10 score and goal**
+  (`rec.ccTrack.under`).
+- The word on screen for a symptom is **"Sx"** ("+ Sx", "Sx of", "Add Sx to …").
+- **Tongue, pulse and abdomen readings are not rows on this page** (the Care Plan still reads them). Blood results, scans and
+  musculoskeletal tests are the last band, **Tests and scans** (a row opens its page). Red flags stay.
+- **A return visit shows no Ren line here** (a first visit keeps its Ren steps, Weight among them); **From last visit sits on Treat**.
+- A tap on an answer in the search list keeps the list open, where she had it.
 **Today's visit is a steps table where the Ren card was open (her 2026-11-19 "this looks poorly designed. soo wide, no visual
 workflow / i prefer table formats", pick B of `mocks/first-visit-table-mock-2026-11-19.html`; then "move the energy to the ren section
 and merge it with the fang bing ren energy filtering diagnostics"; memory project_lcm_first_visit_tables_2026_11_19; BUILD-NOTES
@@ -431,8 +445,8 @@ step; its ✓ and answer show the moment a complaint saves), then REN: Energy (t
 am · pm · ev 1-10 numbers over Fang Bing Ren's Energy signs, Good · Low · Listless · Weak after illness · Low, sunken pulse; the numbers
 tick Low at 5 or under, Good at 8 or over, as before), Build, Face, Skin, Lips, Eyes, Muscles, then Weight. Energy is Ren's first row
 everywhere (the Ren page's tabs too); while the steps table shows, the Came in for table has no Energy row of its own. A phone shows
-the step first, the list under it. Folded (a return visit, or her tap) it is the one Ren line as before. Never bring back the
-full-width Energy line or the tabs-only Ren card without her word.
+the step first, the list under it. Folded by her tap on a first visit it is the one Ren line; a return visit shows neither (her
+2026-11-29 "they are not relevant"). Never bring back the full-width Energy line or the tabs-only Ren card without her word.
 **Her three patients: Herbs · Acu · musculoskeletal · Acu · internal disease (her 2026-11-18 three workflows, "sometimes i will suggest
 herbs"; her 8 picks, all the recommended one; memory project_lcm_three_patient_types_2026_11_18; BUILD-NOTES "Her three patients"):**
 the kind is READ, never stored (`phVisitKind`): a herbs-only booking (`phApptHerbsOnly`) = Herbs; any other booking, or none =

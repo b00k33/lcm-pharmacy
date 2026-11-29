@@ -1116,24 +1116,38 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   empty = cleared) · Change (`phCxtChg`, worked out) · More info (`data-cx-ccnote`, or a pain's `data-pm-detail`). Energy's row:
   `data-cx-en` am / pm / ev boxes (`phEnWrite`, then `phEnRefresh`). Signs: `data-cx-sx` on `.ph-tng2-seg` / `.ph-ltr-qual`.
   Details: `phCxEdRowHtml` in a full-width row under its row. Enter moves to the next score box; `phCxRefresh` keeps the cursor in a
-  table box (`phCxtSel`). The chart is closed until ⋯ › Chart (`phCxChartOpen[pk] === true`). The measured rows and red flags stay
-  rows under the table. The narrow card (a phone) is unchanged.
-- **Since 2026-11-29 (mock A, a clinical chart):** a first column `#` (`td.no`; complaints 1..n, Energy too when it is a complaint);
+  table box (`phCxtSel`). The chart is closed until ⋯ › Chart (`phCxChartOpen[pk] === true`). Red flags stay rows under the table; blood
+  results, scans and tests are the table's last band (below).
+- **Since 2026-11-29 (mock A, a clinical chart), the first column Priority since 2026-11-30:** `td.pr` (the row's Priority button);
   ruled borders, the Today column tinted; empty cells blank; Change "Better 2" with no sign. Widths come from the table's own width
   (`container: phcxt`: wide, up to 999px, up to 559px = the first-visit steps pane). The percentages above are history.
 
 ## Came in for: symptom groups (2026-11-21, her 8 picks)
 - `phCxModel` sets `r.grp` on every sign row (`phCxSxGrpMap` = `rec.ccTrack.sxGrp`, then `r.under`, then the first complaint of its
   area); `M.parts.grp[ccKey]` = its rows A to Z, out of `parts.sx` and out of the caps; the asked order is complaint, its symptoms.
-- Drawn by `phCxTblHtml` (`sxRow(r, true)` = `tr.sx.gp`; "+ symptom" is `addB(r)` in the complaint's name cell since 2026-11-29, a
-  `tr.gadd` search row only while it is open) and `phCxPartsHtml` (`phCxSignRowHtml(.., gp)`, then `.ph-cx-row.gadd`). "+ symptom" = `phCxGaddHtml` (view state `phCxGa`; its list `phCxGaResHtml` sits in the flow, not floating);
+- Drawn by `phCxTblHtml` (`sxRow(r, true)` = `tr.sx.gp`; "+ Sx" is `addB(r)` in the complaint's name cell since 2026-11-29, a
+  `tr.gadd` search row only while it is open) and `phCxPartsHtml` (`phCxSignRowHtml(.., gp)`, then `.ph-cx-row.gadd`). "+ Sx" = `phCxGaddHtml` (view state `phCxGa`; its list `phCxGaResHtml` sits in the flow, not floating);
   a result = `phCxGaAdd` (ticks Now Yes unless already Yes, writes sxGrp + sxPin). Moves = `phCxGrpSet` from `data-cx-grp="sign|cc"`
   ("Goes with" `phCxGrpLineHtml` under a tapped sign on the table and in a phone row's drawer; the ▾ menu's Under … items).
 - Words: `phCxGrpWith(name, plan)` -> { ccKey: "with ..." } read by `phCnCameIn` and `phVsFilled`.
-- Came in for (2026-11-21 synth22; heights 2026-11-29): complaint rows 37px, symptom rows 34px; each symptom under a complaint has How long ("+ how long" until
+- Came in for (2026-11-21 synth22; heights 2026-11-29): complaint rows 37px, symptom rows 34px; each symptom under a complaint has How long ("+ how long", "+" alone up to 999px, until
   set; the sign's since date); every row may carry a Goal (word · % range · time) drawn as one pale "◎" line under it, with the date due,
   time left and, on a scored complaint, how far it has come; a small FBR / Ren mark on each ticked row opens that sign's place; Ren pages
   fill from the complaints' and symptoms' Bing twins (derived); Copy for Cliniko adds "Goals: …"; `phCcGoalLines(rec)` for Summary for her.
+
+## Came in for: Priority, Sx, Tests and scans (2026-11-30, BUILD-NOTES "Priority on every row")
+- `rec.ccTrack.order` (row keys, "main" or "s:<id>"; her places) and `rec.ccTrack.under` (child key -> parent key). Read in
+  `phCxModel` (star first, then order, then rank; `r.up` through `phCxUnderTop`, which stops a loop); `M.parts` = `{ main, also, sx,
+  kids, grp }`; a parent's rows are followed by its signs, then its kids.
+- The button `phCxPrBtnHtml` (`button.ph-cx-pr[data-cx-pr]`), its menu `phCxPrMenuHtml` (`.ph-cx-prm`, fixed, in #pharmacyPage;
+  closes on Esc, outside tap, scroll, resize), one write door `phCxPrSet(name, key, "main"|"place"|"under", value)`
+  (a sign picked for a place becomes a complaint first). `phCxRemoveMain` renames the new main's key in order and under.
+- Order and "with …" words: `phCxPrioMeta` (on `phVsWithShort` / `phCxGrpWith`) and `phCxByPrio`, read by `phVsFilled` and `phCnCameIn`.
+- `phCxTestList(M)` (blood from `M.meas`, scans of the last year from `phScnList`, msk tests; never tongue / pulse / abdomen) drawn by
+  `phCxTblHtml` (`tr.tst`) and `phCxTestsListHtml` (the narrow card). `M.meas` itself is unchanged (Care Plan).
+- `phTvStepsOn` / `phTvRenHtml` return nothing on a return visit; From last visit is the head of Treat's first section
+  (`presTpMainSections`).
+- The search list keeps its scroll (`phCxsTop`) and a mouse press on it does not blur the box.
 
 ## Her design profile and the voice audit (2026-11-21, BUILD-NOTES "Her design profile")
 - ABOUT-ME.md "HER DESIGN PROFILE": three headline rules (Exact · Simple · Efficient) and eight under them, each with how it is checked.
@@ -1162,7 +1176,8 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   blurs a box in the card first (the repaint skips a focused box). The lines below about `data-tvs-up` and the table above the card are
   history.
 - `phTvRenHtml(name, cxHtml)`: open + called from `phTodayVisitHtml` (cxHtml = the empty Came in for card, or null) = `phTvStepsHtml`
-  (`.ph-tvs`, still `data-tvren-host`); folded = the one Ren line. `phTvStepsOn(name)` = the Ren card open (first visit or her tap).
+  (`.ph-tvs`, still `data-tvren-host`); folded = the one Ren line; "" on a return visit (2026-11-30). `phTvStepsOn(name)` = a first
+  visit with the Ren card open.
 - Steps: `cc` (Came in for: the empty card inside, `data-tvs-up` when it has complaints = scroll to the table above), one per Ren row
   (`rq:<subject>`, Energy first: `PH_RQ_LOOK` now starts with Energy; its pane = `.ph-tvs-en` am/pm/ev grid with `data-en` taps, then
   `phRqOneHtml`), `wt` (the `data-tvren-wt` box). View state `phTvStep` (pk -> "cc" | "rq" | "wt"); untouched = the first not done.
