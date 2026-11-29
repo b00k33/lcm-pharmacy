@@ -135669,6 +135669,21 @@ Difficult to sweat|no_sweat_tend:r`;
     });
     return out;
   }
+  // her 2026-11-30 ("the fang bing ren pulse system doesnt identify position, it just describes the whole pulse"; her picks "4 of 6 spots" and
+  // "Yes, need both"): each of the six positions (R and L Cun, Guan, Chi; a column reads its nearest, PH_PA_NEAR) is floating (a box on the Skin
+  // row, or the Floating word) or deep (below its normal depth, or the Deep word); a position that is both is neither. The whole pulse is
+  // floating, or deep, only when 4 of the 6 are. q = the other qualities on the floating positions (Floating, large needs Wide there).
+  // Fang Bing Ren only (phFbrPulseWords); the Pulse page's chips and the Patterns clues still read each box (phPulseAutoDepth)
+  function phPulseWholeDepth(marks) {
+    const pos = {}, ad = phPulseAutoDepth(marks);
+    const at = k => { const [s, c] = k.split(":"), col = (PH_PULSE_CHART[s] || []).find(x => x.id === c), g = col && PH_PA_NEAR[col.pos]; return g ? s + ":" + g : null; };
+    const P = id => pos[id] = pos[id] || { f: false, d: false, q: [] };
+    ad.floating.forEach(k => { const id = at(k); if (id) P(id).f = true; });
+    ad.deep.forEach(k => { const id = at(k); if (id) P(id).d = true; });
+    Object.keys(marks || {}).forEach(k => { const id = at(k); if (id) phPulseQuals(marks[k]).forEach(q => { const w = String(q.quality).toLowerCase(), p = P(id); if (w === "floating") p.f = true; else if (w === "deep" || w === "sunken") p.d = true; else p.q.push(w); }); });
+    const all = Object.values(pos), fl = all.filter(p => p.f && !p.d), dp = all.filter(p => p.d && !p.f);
+    return { floating: fl.length >= 4, deep: dp.length >= 4, q: fl.length >= 4 ? [...new Set(fl.flatMap(p => p.q))] : [] };
+  }
   // her arrow scales (2026-10-22): ↑ Slight pounding / ↑↑ Pounding / ↑↑↑ Robust pounding stand taller, ↓ Soft / ↓↓ Weak / ↓↓↓ Flat lower;
   // the arch height follows the count
   const PH_PA_AMP = { up1: 1.3, up2: 1.6, up3: 1.9, dn1: .75, dn2: .5, dn3: .25 };
@@ -147579,15 +147594,16 @@ Difficult to sweat|no_sweat_tend:r`;
   function phFbrPulseWords(p) {
     const out = [];
     // her 2026-11-20: a position's own normal pulse at its normal depth (PH_PULSE_TPL; Left Guan's is wiry at Blood) is no sign
-    Object.entries((p && p.pulse) || {}).forEach(([k, m]) => { const t = phPulseTplAt(k); phPulseQuals(m).forEach(q => { const w = String(q.quality).toLowerCase(); if (w !== t) out.push(w); }); });
-    // her 2026-10-22: Deep and Floating come from where she draws too (phPulseAutoDepth), the same as ticking them
-    const dp = phPulseAutoDepth((p && p.pulse) || {}); if (dp.deep.length) out.push("deep"); if (dp.floating.length) out.push("floating");
+    Object.entries((p && p.pulse) || {}).forEach(([k, m]) => { const t = phPulseTplAt(k); phPulseQuals(m).forEach(q => { const w = String(q.quality).toLowerCase(); if (w !== t && !/^(floating|deep|sunken)$/.test(w)) out.push(w); }); });
+    // her 2026-10-22: Deep and Floating come from where she draws too; her 2026-11-30: only when the whole pulse is, 4 of the 6 positions
+    // (phPulseWholeDepth). "floating:<quality>" = that quality on a floating position
+    const wd = phPulseWholeDepth((p && p.pulse) || {}); if (wd.deep) out.push("deep"); if (wd.floating) { out.push("floating"); wd.q.forEach(w => out.push("floating:" + w)); }
     const h = (p && p.hammer) || {};
     (h.rhythm || []).forEach(w => out.push(String(w).toLowerCase()));
     (h.impressions || []).forEach(w => out.push(String(w).toLowerCase()));
     if (h.wave) out.push(String(h.wave).toLowerCase());
     Object.values(h.depths || {}).forEach(arr => (arr || []).forEach(w => out.push(String(w).toLowerCase())));
-    Object.values(h.positions || {}).forEach(arr => (arr || []).forEach(w => out.push(String(w).toLowerCase())));
+    Object.values(h.positions || {}).forEach(arr => (arr || []).forEach(w => { w = String(w).toLowerCase(); if (!/^(floating|deep|sunken)$/.test(w)) out.push(w); }));   // one position is never the whole pulse (her 2026-11-30)
     if (phPulseRestRapid(h)) out.push("rate:rapid");
     return out;
   }
@@ -147689,7 +147705,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // signs, each reading only its own word; Tense, Tight and String are their own Patterns clues and tick nothing here (no sign says them)
     { key: "pulse_wiry", kind: "p", words: ["wiry"] },
     { key: "pulse_thin", kind: "p", words: ["thin"] },
-    { key: "pulse_float_large", kind: "p", words: ["floating"] },
+    { key: "pulse_float_large", kind: "p", words: ["floating"], also: ["floating:wide"] },   // her 2026-11-30 "Yes, need both": Wide on a floating position
     // her 2026-10-13 split of "faint, sinking, thin or weak" (the thin half is the pulse_thin spec above): Faint = Feeble / Feeble-Absent,
     // Weak = Weak, Empty, Yielding, Sinking = Deep, Sunken (the same words the Patterns page already files under weak and deep)
     { key: "pulse_faint", kind: "p", words: ["faint", "feeble"] },
@@ -147702,7 +147718,7 @@ Difficult to sweat|no_sweat_tend:r`;
     { key: "tongue_soft_fissured", kind: "p", words: ["soft"], also: ["crack"] },   // integrate33 run 23: Soft AND a crack (the old chart's words)
     { key: "pulse_large_flooding_tend", kind: "p", words: ["flooding excess", "full-overflowing"] },
     { key: "pulse_float_slippery_tend", kind: "p", words: ["floating", "slippery"] },
-    { key: "p_float", kind: "d", words: ["floating"] },
+    { key: "p_float", kind: "d", words: ["floating"], also: ["floating:weak", "floating:soft"] },   // her 2026-11-30: Weak or Soft on a floating position
     { key: "tongue_dusky", kind: "p", words: ["dusky", "pink"] },
     { key: "tongue_tender", kind: "p", words: ["tender"] },
     { key: "tongue_tender_red", kind: "p", words: ["tender"], also: ["red", "crimson"] }, { key: "coat_greasy_tend", kind: "p", words: ["greasy"] },   // integrate33 run 18 (the old chart's words)
