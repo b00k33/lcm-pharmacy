@@ -19647,3 +19647,26 @@ tick box, cross and area head are named in `.github/scripts/tap-audit.js`'s KEEP
 the family dot/match-bar colour are data marks, same rule as the Table view's mosaic tiles and Ren tab bars they replace).
 
 **Not tested:** her own records, a real finger, print.
+
+## Medical history: a chart band (2026-11-30, her synth22 "go", round 3 of 3; commit only, NOT live)
+Her words: [her screenshot of Exam · History] "continue making medical chart theme design to all pages". Round 1 gave Better / worse a
+ruled chart table (`.ph-cxt`); round 2 gave Came in for its search line; this round starts carrying that same chart look to the rest
+of the app, beginning with Medical history, the page she was looking at when she asked.
+
+- **The group band:** `.ph-pres-panel .ph-hx-group` (the Exam step's own copy of Medical history) now draws each question group's
+  heading as the same ruled band Better / worse's table bands use: `var(--ph-paper)` tint, `var(--ph-soft)` soft-ink capitals at
+  10.5px, a ruled line under it, the card itself a plain line border with 6px corners. It replaces the older sentence-case, hard-coded
+  `#E1EEF2` head this scope used before. The ✓ All / ✓ Asked button is untouched (not caught by the new capitals: it sits outside the
+  name's own span).
+- **Also fixed on the way:** the "Other condition" remove button (`.ph-hx-orm`) was 24px; every icon-only circle is 32px (THE LOOK),
+  so it is now.
+- **Left alone, on purpose:** the `#E1EEF2` sentence-case head is still the shared look for every OTHER card in this same panel
+  (Supplements, Blood tests, Patient details, IVF history, Fang Bing Ren sidebar, IVF fold, Stocktake, Dashboard density) -- it is a
+  real, named, documented card language of its own ("the period card, IVF history and the Log in the same card language"), not a
+  mistake. Swapping it for the chart look everywhere is real, visible work across many cards at once: a question for her before it
+  goes further, not a silent sweep.
+- **Checks** (test copy, made-up patient "Zz Chart Test"): a Yes tap, its note and presets, ✓ All / ✓ Asked, the "Nothing noted" fold,
+  Full history / Allergies only / Not needed, the figure beside it, the "Other condition" add/remove -- all unchanged in behaviour.
+  Tap, style, voice and title-bar audits empty at 1220 and 360 (the one finding, the 24px ✕, is the fix above). No console errors.
+- **Not tested:** her own records, a real finger, the modal "View history" popup (retired 2026-10-07; likely unreachable, left as it
+  was since nothing calls it that I found).

@@ -455,6 +455,12 @@ download"; 2026-11-30 "link wikipedia so i cna use it to search conditions and d
   (`PH_DX_*`) come before them. Nothing is listed until she types (NO SUGGESTIONS).
 - **Wiki** beside a condition, surgery or test and **Wikipedia** at the foot open Wikipedia's search in a new tab: only the words
   shown go, nothing of the patient.
+**Medical history reads as a chart band (her synth22 "continue making medical chart theme design to all pages", round 3 of 3; BUILD-NOTES
+"Medical history: a chart band"):** on the Exam step a question group's heading is the same ruled band Better / worse's table uses --
+pale paper tint, soft-ink capitals, ruled off from its rows (`.ph-pres-panel .ph-hx-group` / `.ph-hx-group-h`) -- not the older
+sentence-case card head; the "Other condition" remove button is 32px like every other icon-only circle. The other card heads in this
+panel (Supplements, Blood tests, Patient details, IVF history, Fang Bing Ren sidebar) still read the older way: carrying the chart
+theme to them is later work, her word first.
 **Today's visit is a steps table where the Ren card was open (her 2026-11-19 "this looks poorly designed. soo wide, no visual
 workflow / i prefer table formats", pick B of `mocks/first-visit-table-mock-2026-11-19.html`; then "move the energy to the ren section
 and merge it with the fang bing ren energy filtering diagnostics"; memory project_lcm_first_visit_tables_2026_11_19; BUILD-NOTES
