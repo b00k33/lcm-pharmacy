@@ -19600,3 +19600,50 @@ disease-name file) and, mid-build, "maybe link wikipedia so i cna use it to sear
   link not blocked. Tap, style (sizes, weights, chips, side lines, rows), voice and title-bar audits at 1220: empty; at 360: the two
   older items only (the two-line Goal button, 45.8px; the header's "+n more" condition badge, which shows once history rows are Yes).
 - **Not tested:** her own records, a real finger, a real offline open after the update.
+
+## Fang Bing Ren as chart sheets (2026-11-30, her "using the chart theme mock this page" + "use more terse language here" on Diagnosis › Fang Bing Ren Table view, then "do it for this section too" on the All signs board; mocks `mocks/mock-fbr-chart-theme-2026-11-30.png`, `mocks/mock-fbr-signs-chart-2026-11-30.png`, `mocks/mock-fbr-signs-chart-tongue-2026-11-30.png`; her "Yes, build both"; commit only, NOT live)
+
+The chart look already approved on Better / worse (BUILD-NOTES "Better / worse reads as a clinical chart") and File / the visit steps
+(BUILD-NOTES "Patient details = a medical binder") now dresses Fang Bing Ren's Table view and the All signs board: one ruled sheet under
+the chart head, joined to it, no card, no gold band. The page's own tools (Several, Ticked, ⋯) move into the chart head beside the step
+number on a computer (901px+, `data-tri-head`, `phFbrHeadToolsHtml`); below that, and always on a phone, they sit on the sheet's own bar.
+
+**Table view (`phFbrChartHtml`):** replaces the 2026-11-24 solid bars (and, on this view only, the 2026-11-25 two-card Fang check) with
+one ruled table — # · Formula (the family's own colour, a tap filters as before) · Match (a tinted track filled by its own colour) · % ·
+Key signs (every one of the eight shortlisted formulas now shows its ticked key signs and what rules it out, not only the top two; her
+"1b" picks and "A bars, FIT only" still hold on the Columns and Steps views, which keep the mosaic tiles and the two-card check unchanged).
+Clashes are a pale red band, one ruled row a clash (the subject, each answer beside its own Keep); a soft pair ("worth a look") is one Note
+row. Ask next is a 2-column grid of tick cells. The row under the funnel carries All signs (with its count), and — only while the board is
+open — "Points for `<lead formula>`", Pairs and Clear ticks (the old "Signs that say the same fact share a row" line is gone; Pairs reaches
+the same Twins sheet, Clear ticks the same `data-tri-clear` door).
+
+**All signs board:** two ruled columns (not cards); an area's own head carries a Bing and a Ren box with their own tick counts; the subject
+is a tinted left column on a computer (rowspan over its signs, no repeated sub-heading rows) and the phone's existing sub-heading-row table
+otherwise; a twin pair whose two sides are the same fact in other words shows once (`PH_FBC_ONE`, e.g. "not easily" / "absent"). The answer
+cell is the same tick box and cross as the funnel's table, in a fixed 4-column grid (dot · box · points · cross) so every row lines up. Add
+symptom is one ruled line a side, under a tinted "Bing" / "Ren" label matching the board's own columns.
+
+**Short words (`PH_FBC_SHORT`, draft; the full words are every row's hover title):** the long signs only — "dreads heat, prefers coolness"
+→ "dreads heat", "sensitive to cold" → "feels cold", "vigorous or excessive" → "vigorous", "epigastric tender or resistant on pressure" →
+"epigastric tender", "wakes in the night or very early" → "wakes", parentheticals like "(fa re wu han)" or "(heat sign)" dropped, and a few
+more of the same kind. Nothing stored changes; `phSignLabel`, the matching and the saved words are untouched.
+
+**Narrower / phone:** the Table view's formula row drops its Match bar at 900px and under and keeps # · Formula · % · Key; under 660px it
+drops to # · Formula · % with the key signs on their own row below. Ask next's two columns stack under 640px. The board's two columns stack
+under 880px (the same width Better / worse uses); a phone keeps the subject sub-heading rows, like Tongue & pulse already did.
+
+**Not drawn / not changed:** Columns and Steps views (still the funnel grid and the mosaic tiles, her 2026-10-19 / 2026-11-24 look); the
+Ticked list, Pairs (Twins) and Linked symptoms sheets (their own look, untouched); her own record (same code, `phFastIsMe`); the two-card
+Fang check on Columns / Steps; her own "no" / "auto" link states on the board (drawn, not newly tested); narrower than 360px.
+
+**Tested** (test copy, made-up patient "Alex Sample", at 1280, 960, 760 and 390 wide, real scripted taps): Ask next, a key-sign chip, a
+clash Keep, Several + filter two formulas + clear, Ticked list open/close, the ⋯ menu (open, Who answered what, Linked symptoms, close on
+a tap away), the All-signs board open, a box tick / untick / rule-out / clear, Pairs, Add symptom (saved to `PHARMACY.triLearn`), an area
+fold, the search (marks formulas, narrows the board), Others open/close, Clear ticks + Undo, every view (Columns / Steps / Table), the All
+chip, Next → Diagnosis (its own clash strip untouched) → back, no sideways scroll, `phFbrKeyCheck()` empty. Tap, style, title-bar and voice
+audits at 1220–1280 and 360, every state above: no new line (two pre-existing colour lines on `.ph-fbr-bar`'s family dots and a sidebar
+stock pill, confirmed identical pixel-for-pixel against the live page before this build); the new table row, key-sign chip, Ask next cell,
+tick box, cross and area head are named in `.github/scripts/tap-audit.js`'s KEEP list and `style-audit.js`'s DATA_MARK (their own colour and
+the family dot/match-bar colour are data marks, same rule as the Table view's mosaic tiles and Ren tab bars they replace).
+
+**Not tested:** her own records, a real finger, print.
