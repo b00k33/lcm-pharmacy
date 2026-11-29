@@ -716,7 +716,7 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   prescription opens and after a dispense (`presBnAnim` = id + lastDispensedAt), never on a keystroke; none under reduced motion.
   How it works is gone from Dispense (her "i dont use it"). The phone and 641-900px keep their layout. LIVE 20261129-145200 (the two-by-two tiles: LIVE 20261129-154700).
 - **The bench looks like a hospital pharmacy (2026-11-29, her "can you mock a medical dispensing theme ?", "Build A"; BUILD-NOTES
-  "Hospital pharmacy bench"; saved, not live):** CSS "THE BENCH AS A HOSPITAL PHARMACY" (from 901px, `.ph-bench3` only): Dosage &
+  "Hospital pharmacy bench"; LIVE 20261129-161800):** CSS "THE BENCH AS A HOSPITAL PHARMACY" (from 901px, `.ph-bench3` only): Dosage &
   price is a medication chart (teal head with ℞ `.ph-bn-rx`, ruled rows, a tinted label column); the bottles stand in a white lit
   cabinet (`.ph-bn-led`, a medical cross `.ph-bn-cross` in the page colour, a steel ledge under every row, no `.ph-shelf-board`), the
   grams on barcode shelf tickets (more than 5 bottles = `.many`, one-line tickets); her bottle and scale and her printer stand on a

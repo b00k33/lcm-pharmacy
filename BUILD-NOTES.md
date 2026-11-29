@@ -19480,7 +19480,7 @@ Her words: [her screenshot of the Treat · Herbs heading] "improve this design i
 - **Checks** (test copy, made-up patients): first visit and a returning patient with seven prescriptions and a cycle day at 1000, 1100, 1220, 1366 and 1520; Came in for, Exam, Diagnosis and Treat heads; switching and the Older pick; Schedule, ⋯, +, both chip menus; tap + style + titlebar + voice at 1220 and 360 against the base: no new line; no sideways scroll; no script error.
 - **Not tested:** her real data and window, her record by hand, a real print or dispense.
 
-## Hospital pharmacy bench (2026-11-29, her "Build A"; SAVED, live on her "push live")
+## Hospital pharmacy bench (2026-11-29, her "Build A"; LIVE 20261129-161800, her "Push live")
 Her words: [her screenshot of the live Dispense page] "i like this. can you mock a medical dispensing theme ?"; off mock A (Hospital pharmacy) / B (Script and tray), "Build A". Mock (git-ignored): `mocks/mock-dispense-medical-theme-2026-11-29.png`.
 - **Look only, the bench only** (`.ph-bench3`, computer): CSS block "THE BENCH AS A HOSPITAL PHARMACY" after the bench's own rules.
 - **Chart:** Dosage & price has a teal head with the script sign (`&#8478;`, written only in the bench), + Insight on it as a white chip, ruled rows, the labels in a tinted 66px column; the herb table has a tinted head and a hairline frame.
