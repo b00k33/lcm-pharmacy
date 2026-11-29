@@ -664,9 +664,15 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   Poooli it is **three boxes side by side** (her ask: "make 3 columns organise the layout for me"; commit only, NOT live), **lying along
   plain 57 mm paper**, about 13.4 cm; **her sizes, for her square refill bottle** (her word: "make all 4cm wide each", `PH_PK_COL`): all
   three 480 dots with 60 between. **1 reads like the label on her bottle:** the heading bold (`presLabelHeadFor()`, its clinic follows
-  the dispense), a space, Patient (bold), Formula Objective, the herbs one a line, Total, Dosage and take days (bold). **2** the first
-  two parts of her instructions (a part ends at a blank line): how to take it, a line, then what the herbs must not be taken with (her
-  word: "put the herbs reaction under the how to take"). **3** the other parts, and pinned to the foot under a line Date (no time), Use
+  the dispense), a space, Patient (bold), Formula Objective, the herbs one a line, Total, Dosage and take days (bold). **2** the dosage
+  again at the top, large (her word: "repeat the dosage in the second column at the top"; broken after "Dosage:" and the amount's comma,
+  up to 1.35 times the box's words, take days under it), then the first two parts of her instructions (a part ends at a blank line):
+  how to take it, then what the herbs must not be taken with (her word: "put the herbs reaction under the how to take"); a line between
+  each. **Email per clinic** (her pick "Yes, per clinic"; commit only, NOT live): Settings › Prescriptions › Label text has **CBD email**,
+  **Lotus email** and **Acupreg email** (`PHARMACY.labelEmails` `cbd` / `pp` / `ac`, her own entries, never in the code); the address on
+  her instructions' Email line is swapped for the dispense's clinic (`presLabelWarnFor`, `presDispShelf`) on both the Poooli and the
+  label-printer label; an empty one keeps what the instructions say.
+  **3** the other parts, and pinned to the foot under a line Date (no time), Use
   Before and **Price** (her word: "find a place in 3rd column to put price too"). "Price:" is the one word added. Bold: her `**marks**`,
   the heading, **the words before a colon** (her word: "bold all words before colon"), and the Patient, Dosage and Take lines. **Each box
   takes its own largest words** (`phPkPatientFlat`, `phPkPatientBoxes`, `phPkFits`; at most 40 dots); **only the herb lines shrink** so

@@ -19406,3 +19406,15 @@ muscle pain, IVF with a long name).
 - **Tested** in a test copy at 1220, 1000 and 360: no errors, no sideways scroll; the four audits are empty at 1220 on Week, Day,
   List and the one-day List; the phone's three compact-row lines are the same as before this change. **Not tested:** a real phone,
   her own record. The phone's 7-day Grid still shows names as "Z..." (37px columns), unchanged.
+
+## Poooli patient label: the dosage again in box 2, an email per clinic (2026-11-29, commit only, NOT live)
+After her first good print: "repeat the dosage in the second column at the top", and her pick "Yes, per clinic" for the email.
+- **Box 2** starts with the dosage, bold and larger than the box's words, take days under it, a line, how to take, a line, the herb
+  warning. Box 1 keeps its dosage. A blank dosage adds nothing.
+- **Email:** three fields in Settings, Label text (`PHARMACY.labelEmails`). The label's Email address follows the dispense's clinic on
+  the Poooli and the label-printer label; an empty field leaves the instructions as typed. No address is in the code.
+- **Tested** in a test copy with made-up wording and addresses: the three clinics with the address on its own line, on the same line,
+  in bold, missing, and with no entries; dosage with and without a comma, with take days, long, and blank; typed into the CBD field and
+  still there after a reload; tap, style, voice and title-bar audits on the Label text card at 1220 and 360 against the base (one new
+  title-bar line, the new row's own 8px margin, the same kind as the rows beside it). **Not tested:** on paper, or with her own
+  wording and addresses.

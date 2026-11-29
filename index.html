@@ -3759,6 +3759,8 @@
   #pharmacyPage .ph-store-bar-fill.zero { background: var(--ph-verdict-zero); }
   #pharmacyPage .ph-store-pct { font-size: var(--fs-meta); font-weight: 700; color: var(--ph-soft); font-variant-numeric: tabular-nums; }
   #pharmacyPage .ph-settings-field-label { display: block; font-size: var(--fs-11); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ph-soft); margin-bottom: 4px; }
+  #pharmacyPage .ph-label-emails { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 8px 0; }
+  #pharmacyPage .ph-label-emails input { width: 100%; box-sizing: border-box; height: 32px; padding: 0 12px; font: 400 var(--fs-13) var(--font-body); color: var(--ph-ink); background: var(--ph-paper); border: 1px solid var(--ph-line); border-radius: 6px; }
   #pharmacyPage .ph-label-template-input {
     width: 100%; box-sizing: border-box; min-height: 80px; resize: none;
     field-sizing: content; max-height: 320px; overflow-y: auto;
@@ -49368,6 +49370,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       <textarea id="phLabelHeadInput" class="ph-label-template-input" rows="4" spellcheck="false">${esc(PHARMACY.labelHead || "")}</textarea>
       <label class="ph-settings-field-label" for="phLabelWarnInput">Warnings</label>
       <textarea id="phLabelWarnInput" class="ph-label-template-input" rows="8" spellcheck="false">${esc(PHARMACY.labelWarn || "")}</textarea>
+      <div class="ph-label-emails">${[["cbd", "CBD"], ["pp", "Lotus"], ["ac", "Acupreg"]].map(([k, n]) => `<div><label class="ph-settings-field-label" for="phLabelEmail-${k}">${n} email</label><input type="email" id="phLabelEmail-${k}" data-ph-label-email="${k}" value="${esc((PHARMACY.labelEmails || {})[k] || "")}" autocomplete="off" spellcheck="false"></div>`).join("")}</div>
       <div class="ph-label-warn" id="phLabelTplWarn"${unknown.length ? "" : " hidden"}>${unknown.length ? `<svg class=icn aria-hidden=true><use href=#i-warn></use></svg> Unknown placeholder${unknown.length === 1 ? "" : "s"}: ${unknown.map(u => `{${esc(u)}}`).join(", ")} — this will show literally on the label until fixed.` : ""}</div>
       <div class="ph-settings-actions">
         <button type="button" class="btn-cancel" data-ph-label-tpl-reset="1">↺ Reset to default</button>
@@ -86626,6 +86629,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       // ⚙ Settings -- Label text template (STEP 6): warn live as she types,
       // but only ever touch the small warning div, never the textarea's own
       // value, so a mid-edit cursor/scroll position is never disturbed
+      if (e.target.dataset && e.target.dataset.phLabelEmail) { PHARMACY.labelEmails = Object.assign({}, PHARMACY.labelEmails, { [e.target.dataset.phLabelEmail]: e.target.value }); phDefer("saveLabelTpl", savePharmacy, 400); return; }
       if (e.target.id === "phLabelHeadInput" || e.target.id === "phLabelWarnInput") { PHARMACY[e.target.id === "phLabelHeadInput" ? "labelHead" : "labelWarn"] = e.target.value; phDefer("saveLabelTpl", savePharmacy, 400); return; }   // the printed label's heading and warnings (her 2026-11-25 synth22)
       if (e.target.id === "phLabelTemplateInput") {
         PHARMACY.labelTemplate = e.target.value;
@@ -182359,6 +182363,16 @@ Dosage: {dosage}
     const head = String(PHARMACY.labelHead || "").trim(), s = presDispShelf(), to = s === "pp" ? PH_LOC_LOGOS.lotus : s === "ac" ? PH_LOC_LOGOS.acupreg : "";
     return to ? head.replace(new RegExp(PH_LOC_LOGOS.cbd.split(" ").join(" +"), "gi"), to) : head;
   }
+  // her instructions with the Email line's address swapped for the dispense's clinic (her 2026-11-29 pick "Yes, per clinic"). The addresses
+  // are her own entries in Settings › Label text, one per clinic, never in the code; a clinic with none keeps what the instructions say
+  function presLabelWarnFor() {
+    const warn = String(PHARMACY.labelWarn || "").trim(), to = String((PHARMACY.labelEmails || {})[presDispShelf()] || "").trim();
+    if (!to) return warn;
+    const named = /(\be-?mail\b[^@]{0,60}?)[^\s*:,;()<>@]+@[^\s*,;()<>@]*[A-Za-z]/i, any = /[^\s*:,;()<>@]+@[^\s*,;()<>@]*[A-Za-z]/;
+    if (named.test(warn)) return warn.replace(named, (m, before) => before + to);
+    if (any.test(warn)) return warn.replace(any, () => to);
+    return warn.replace(/\be-?mail\b\**\s*:\**/i, m => `${m} ${to}`);
+  }
   function presLabelBoxes(text) {
     const s = String(text || ""), m = /\|?(?=Patient:)/.exec(s);
     return { b1: (m ? s.slice(0, m.index) : "").replace(/\s+$/, ""), b2: (m ? s.slice(m.index + m[0].length) : s).replace(/^\s+/, "") };
@@ -182367,7 +182381,7 @@ Dosage: {dosage}
     const { b1, b2 } = presLabelBoxes(text), red = l => /^(Patient|Dosage|Date|Use Before)\b/.test(l.trim());
     const ln = l => l.trim() ? `<div${red(l) ? ` class="rd"` : ""}>${esc(l)}</div>` : `<div class="gp"></div>`;
     const lines = x => x.split("\n").map(ln).join(""), br = x => esc(x).replace(/\n/g, "<br>");
-    const head = presLabelHeadFor(), warn = String(PHARMACY.labelWarn || "").trim();
+    const head = presLabelHeadFor(), warn = presLabelWarnFor();
     const box = (k, x) => print ? `<div class="b${k}">${lines(x)}</div>` : `<button type="button" class="ph-lbl-box b${k}" data-pres-lbox="${k}" title="Copy box ${k}"><i class="n" aria-hidden="true">${k}</i>${lines(x)}</button>`;
     return `<div class="ph-lbl-sheet"><div class="pan l">${head ? `<div class="hd">${br(head)}</div>` : ""}${box(2, b2)}</div><div class="pan r">${box(1, b1)}${print && warn ? `<div class="wn">${br(warn).split("**").map((x, i) => i % 2 ? `<b>${x}</b>` : x).join("")}</div>` : ""}</div></div>`;
   }
@@ -182423,16 +182437,19 @@ Dosage: {dosage}
   // THE PATIENT'S LABEL IN THREE COLUMNS (her 2026-11-28 "make 3 columns organise the layout for me"), lying along 57 mm paper, about 14 cm.
   // Her refill bottle is square: all three boxes are 4 cm wide with 5 mm between them, each wrapping a side.
   // 1 reads like the label on her bottle: the heading bold (its clinic follows the dispense), the patient, formula objective, herbs, total,
-  // dosage; 2 the first two parts of her instructions (a part ends at a blank line): how to take it, a line, then what the herbs must not
-  // be taken with; 3 the rest of her instructions, with Date, Use Before and the price pinned to the foot. The words are all her own: no
+  // dosage; 2 the dosage again, large, then the first two parts of her instructions (a part ends at a blank line): how to take it, and what
+  // the herbs must not be taken with; 3 the rest of her instructions, with Date, Use Before and the price pinned to the foot. The words are all her own: no
   // titles are added beyond "Price:", and bold comes from her **marks**, the heading, the words before a colon and the Patient, Dosage and
   // Take lines. A box is { w, top: [paras], foot: [paras] }; a para is { t, b (bold), one (kept
-  // on one line) }, { rule: true } = a line across, an empty t = a blank line, { herbs: [paras] } = the herbs, one a line
+  // on one line), big (larger than the box's words) }, { rule: true } = a line across, an empty t = a blank line, { herbs: [paras] } = the herbs, one a line
   const PH_PK_BOX = { H: 608, bw: 4, edge: 24, top: 20 };   // the box stays 1.7 mm inside both edges of the head (an outer line did not print); the words clear of its round corners
   const PH_PK_COL = { w: 480, gap: 60, most: 40 };   // dots of 1/12 mm: each box's width, the space between boxes; the largest words in a box
   function phPkWidth(probe, p, size) { return String(p.t).trim().split("**").reduce((sum, part, i) => { probe.font = phPkFont(p.b || i % 2 ? 700 : 400, size); return phPkWords(part).reduce((t, word) => t + probe.measureText(word).width, sum); }, 0); }
   function phPkLay(probe, list, s, width, lead) {
     const rows = [], rules = []; let h = 0;
+    // the big lines (the dosage at the top of box 2) share one size: up to 1.35 times the box's words, as large as each fits its line (never under 1.2 times: a longer one wraps)
+    let big = Math.round(s * 1.35);
+    while (big > Math.round(s * 1.2) && list.some(p => p.big && phPkWidth(probe, p, big) > width)) big--;
     const text = (p, size) => phPkLines(probe, p.t, p.b, size, width).forEach(l => { rows.push({ l, y: h, s: size }); h += Math.round(size * lead); });
     list.forEach(p => {
       if (p.rule) { h += Math.round(s * .2); rules.push(h); h += Math.round(s * .45); return; }
@@ -182442,7 +182459,7 @@ Dosage: {dosage}
         p.herbs.forEach(q => text(q, size)); return;
       }
       if (!String(p.t).trim()) { h += Math.round(s * lead * .5); return; }
-      text(p, s);
+      text(p, p.big ? big : s);
     });
     return { rows, rules, h };
   }
@@ -182454,7 +182471,7 @@ Dosage: {dosage}
     if (h > room) return false;
     if (s <= 28) return true;
     return box.top.concat(box.foot).every(p => {
-      if (p.herbs || p.rule || !String(p.t || "").trim()) return true;
+      if (p.herbs || p.rule || p.big || !String(p.t || "").trim()) return true;
       if (p.one) return phPkWidth(probe, p, 28) > width || phPkWidth(probe, p, s) <= width;
       return String(p.t).split("**").every((part, i) => phPkWords(part).every(word => {
         if (/@|:\/\/|www\./.test(word)) return true;
@@ -182490,10 +182507,20 @@ Dosage: {dosage}
     });
     const head = trim(String(presLabelHeadFor() || "").split("\n").map(t => ({ t, b: true })));
     const first = head.concat(head.length ? [{ t: "" }] : [], trim(body));
-    // 2: the first two parts of her instructions, a line between; 3: the other parts, and at the foot Date (no time), Use Before, the price
-    const parts = String(PHARMACY.labelWarn || "").trim().split(/\n\s*\n/).filter(p => p.trim()).map(p => p.split("\n"));
+    // 2: the dosage again, large (her 2026-11-29 "repeat the dosage in the second column at the top"), broken after "Dosage:" and after the
+    // amount's comma; then the first two parts of her instructions; a line between each. 3: the other parts, and at the foot Date (no
+    // time), Use Before, the price
+    const again = [];
+    b2.split("\n").map(t => t.trim()).filter(t => /^(Dosage|Take)\b/.test(t)).forEach(t => {
+      const m = /^Dosage:\s*(.*)$/.exec(t);
+      if (!m) { again.push({ t, b: true }); return; }
+      if (!m[1]) return;
+      const cut = /^(.*?,)\s+(.*)$/.exec(m[1]);
+      ["Dosage:"].concat(cut ? [cut[1], cut[2]] : [m[1]]).forEach(v => again.push({ t: v, b: true, big: true }));
+    });
+    const parts = presLabelWarnFor().split(/\n\s*\n/).filter(p => p.trim()).map(p => p.split("\n"));
     const short = lines => lines.map(t => ({ t: strong(t), one: true }));   // a short line of hers stays one line
-    const second = short(parts[0] || []).concat(parts[1] ? [{ rule: true }].concat(short(parts[1])) : []);
+    const second = [again, short(parts[0] || []), short(parts[1] || [])].filter(a => a.length).reduce((all, a, i) => all.concat(i ? [{ rule: true }] : [], a), []);
     const rest = parts.slice(2).reduce((all, p, i) => all.concat(i ? [{ t: "" }] : [], p.map(t => ({ t: strong(t) }))), []);
     const top = b1.split("\n").map(l => l.trim()).filter(Boolean), d = top.find(l => /^Date\b/i.test(l)), u = top.find(l => /use before/i.test(l));
     const day = d && d.match(/\d{1,2}\/\d{1,2}\/\d{2,4}/), price = b1.match(/\$\s?\d[\d,]*(?:\.\d+)?(?:[ \t]*\([^)\n]*\))?/);
