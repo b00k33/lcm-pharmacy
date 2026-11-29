@@ -723,7 +723,8 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   `presDispenseHeadHtml` returns "" when `presHeadRxOn`). More than 3 prescriptions: the newest two (the open one always among
   them), every one under Older ▾. `presHeadFit` (after paint, `presChartSync`, resize) narrows in steps until it is one line: chips
   lose pictures, only the open prescription stays on the bar (All ▾), Schedule with no date = picture, "Herbs:" dropped and Day
-  under Visit, a long kind cut with "…", and last two tidy lines (`.two`). Opening a prescription from the bar, Older or the phone
+  under Visit, a long kind cut with "…", and last two tidy lines (`.two`); what a later step made unnecessary comes back, and it
+  fits again when the heading's width changes or a font arrives. Opening a prescription from the bar, Older or the phone
   band stays on Herbs. The phone, 641-900px and her record without a chart sheet keep the old head and band.
 - **Schedule on the band (2026-11-21):** `presSchedBtnHtml(t)` before the + (from 901px on a visit chart it is a chip in the heading, after the prescription bar; phone: `.ph-pres-menu-sch` in the band's ⋯). `presSchedStart(rxId, forceForm)`
   opens `#phSchedSheet` (`schedSheet` = { rx, view: "form" | "list" }), painted by `schedSheetPaint()` at the top of every
