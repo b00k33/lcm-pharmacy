@@ -714,9 +714,9 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   is drawn smaller (not under .85), then the band grows (`presBnFitLabel`). The printer stays at the foot and each half scrolls by itself
   from 1180px wide and 740px tall; smaller, the page scrolls as one. The label feeds, the bottles lift and the bottle fills once when the
   prescription opens and after a dispense (`presBnAnim` = id + lastDispensedAt), never on a keystroke; none under reduced motion.
-  How it works is gone from Dispense (her "i dont use it"). The phone and 641-900px keep their layout. LIVE 20261129-145200 (the two-by-two tiles are saved, not live).
+  How it works is gone from Dispense (her "i dont use it"). The phone and 641-900px keep their layout. LIVE 20261129-145200 (the two-by-two tiles: LIVE 20261129-154700).
 - **The visit chart heading is one line on a computer (2026-11-29, her "i like b but can you make it more terse and in one line
-  instead?", "Yes, all steps"; BUILD-NOTES "One-line visit heading"; saved, not live):** from 901px `.ph-chd.ph-vhd`
+  instead?", "Yes, all steps"; BUILD-NOTES "One-line visit heading"; LIVE 20261129-154700):** from 901px `.ph-chd.ph-vhd`
   (`presChartHeadHtml`) = step number · step name · on Treat › Herbs the prescriptions (`presHeadRxHtml`: Older ▾, one joined bar
   `.ph-rxbar` "15 Nov ✓ | 29 Nov | +", Schedule, ⋯) · kind of visit · herbs answer · Visit n (· cycle Day). The "Visit chart" line,
   the part name, the date and the dark `.ph-dsp-band` are gone there (plan, phase and cycle phase = the hover on "Visit";
