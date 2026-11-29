@@ -702,6 +702,17 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   prints the whole label on a 100 x 62 mm page in Arial through the browser's Print (`presLabelPrint`, her "Label Printer"; each half
   shrinks its words to fit, never under 5 pt). **Print label** (2026-11-26, `data-pres-print`, beside Copy date / Copy prescription) prints the label on screen the same way and changes nothing: no stock, log or pending state; its Date and Use Before are the screen's (now). Today's steps are picture tiles (`.ph-dose-today.pic`, `phDosePic`): Calculate ·
   Dispense · Log · More, until logged.
+- **The dispensing bench (2026-11-29, her "1, prescription design. 2 confirm prescription and print. 3 fill and dispense", "build it";
+  pick B of `mocks/mock-dispense-bench-3-2026-11-29.html`; BUILD-NOTES "Dispensing bench"):** on a computer (the `.ph-dsp-fit` page,
+  herbs on) the Dispense step is three stations, `.ph-bench3`: **1 Prescription** (Dosage & price, the herb table, then Bag · Lasts ·
+  Total, `presDoseStripHtml`) · **2 Confirm and print** (the label block as before, then her Brother QL-810W from the front with the
+  62 mm label rolling out of its slot, the print along its length: `presBnPrinterHtml`, the same `presLabelSheetHtml` in
+  `writing-mode: vertical-rl`, a box still copies) · **3 Fill and dispense** (her shelf with only this prescription's bottles from the
+  dispense's clinic shelf, "n g of N" under each, a red dot when short; her Koda bottle on a scale whose display counts up to the bag, its layers the herbs' shares,
+  `presBnFillPaint`; then Today: Dispensing for, Calculate · Dispense · Log · More, Copy for Cliniko, Visit history). A window under
+  1440px puts 2 over 3 on the right and the page scrolls as one. The label rolls, the bottles lift and the bottle fills once when the
+  prescription opens and after a dispense (`presBnAnim` = id + lastDispensedAt), never on a keystroke; none under reduced motion.
+  How it works is gone from Dispense (her "i dont use it"). The phone and 641-900px keep their layout.
 - **Schedule on the band (2026-11-21):** `presSchedBtnHtml(t)` before the + (phone: `.ph-pres-menu-sch` in the band's ⋯). `presSchedStart(rxId, forceForm)`
   opens `#phSchedSheet` (`schedSheet` = { rx, view: "form" | "list" }), painted by `schedSheetPaint()` at the top of every
   `renderPharmacy()` (the form's own taps all re-render through it); a form error (`phFlash`) shows inside the sheet, a save closes it
@@ -711,7 +722,7 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
 Dispense always opens the full script (her "No, keep the friction"). **Three numbered steps**: 1 Calculate, 2 Dispense & copy
 label (calculates first when needed), 3 Log; Log is always its own tap, never automatic. The Total line always shows grams · days
 · cost · profit. Desktop (≥901px): the one-screen `.ph-dsp-fit` layout, supply-by-days chips (7/10/14/21/28), one Blood-moving
-caution line (`.ph-dsp-caution`), the "Plan formula" pour-in, and the script + label in full in the right column, every herb with
+caution line (`.ph-dsp-caution`), the "Plan formula" pour-in, and (since 2026-11-29) the dispensing bench above, its stations in place of the two columns; every herb with
 no inner scroll, the label in full under it, the right column the one scroller (her pick) [Dispense: the script moved into the
 right column]. No book circle on a herb row (her 2026-11-20 "i dont need this book icon in prescription page. only in the
 inventory"): How it's used lives in the herb's Inventory drawer and Guide › Herbs [How a herb is used]. **The green head names the formula her herbs make** (her synth22 2026-11-17, `phRxFmlHeadHtml`): the classics (`PH_HU_SRC`) and her own formulas, up to one herb missing, a stand-in counting (`PH_RX_STANDIN`), two formulas joined named both, then what differs ("+ Fu Ling − Da Zao"); the name opens its Guide card; worked out when drawn, never stored [The formula her herbs make]. **The per-herb shelf → after bar is the herb table's In stock column** (checked 2026-11-02, at 1440 and 375; the OPEN line that called it not built was stale): "50 → 20 g" with a bar whose fill is the share of the shelf left after this bag (`presIngStockCellCore`; green; gold once it lands at or under the low line; red "short N g" when the bag takes more than the shelf holds, "out" at zero), eased in place on every grams / dose change (`presIngStockRefresh`). Grams follow the herb total, and a manual Grams figure survives
