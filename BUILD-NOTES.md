@@ -19479,3 +19479,14 @@ Her words: [her screenshot of the Treat · Herbs heading] "improve this design i
 - **Unchanged:** phone and 641-900px (head and band), her record without a chart sheet (band), stock, labels, printing.
 - **Checks** (test copy, made-up patients): first visit and a returning patient with seven prescriptions and a cycle day at 1000, 1100, 1220, 1366 and 1520; Came in for, Exam, Diagnosis and Treat heads; switching and the Older pick; Schedule, ⋯, +, both chip menus; tap + style + titlebar + voice at 1220 and 360 against the base: no new line; no sideways scroll; no script error.
 - **Not tested:** her real data and window, her record by hand, a real print or dispense.
+
+## Hospital pharmacy bench (2026-11-29, her "Build A"; SAVED, live on her "push live")
+Her words: [her screenshot of the live Dispense page] "i like this. can you mock a medical dispensing theme ?"; off mock A (Hospital pharmacy) / B (Script and tray), "Build A". Mock (git-ignored): `mocks/mock-dispense-medical-theme-2026-11-29.png`.
+- **Look only, the bench only** (`.ph-bench3`, computer): CSS block "THE BENCH AS A HOSPITAL PHARMACY" after the bench's own rules.
+- **Chart:** Dosage & price has a teal head with the script sign (`&#8478;`, written only in the bench), + Insight on it as a white chip, ruled rows, the labels in a tinted 66px column; the herb table has a tinted head and a hairline frame.
+- **Cabinet:** `presBnFillPaint` writes `.ph-bn-led`, `.ph-bn-cross`, and `.many` over five bottles; the black board is no longer written. White walls, a light along the top, one steel ledge under every row (each place draws the full ledge at its foot, the cabinet's `overflow: hidden` cuts it), barcode tickets "55 g of 65" (one line when `.many`, and the red dot when short on the ticket's corner).
+- **Counter:** a steel strip under her scale (`--kh` = the bottle drawing's height), and steel with white tiles behind the Brother and the Poooli view.
+- **Kept to size:** the chart is no taller than before and the cabinet within a few pixels of the old shelf (two bottles at 1220px: the Today tiles sit 7px lower); at 901px fourteen herbs now stand two a row (shorter than before).
+- **Unchanged:** every control and its order, the label and printing, stock, motion (no new motion), the phone and 641-900px, the shelves in Herbs & stock.
+- **Checks** (test copy, made-up patient): 901, 1000, 1220, 1640, 1920; 0, 1, 2, 3, 5, 6, 8 and 14 herbs (no overlap, nothing outside the cabinet); short stock on another clinic's shelf; Poooli and Text views; an insight line, custom days, the herb search list; tap + style + titlebar + voice at 1220 and 360 against the base: no new line; the phone's page element for element the same.
+- **Not tested:** her real herbs and window, her record by hand, a real print or dispense.
