@@ -55,6 +55,8 @@
     "#phSidebar .ph-sb-places .ph-nav-item", "#phSidebar .ph-nav-back", "#phSidebar .ph-sb-narrow", "#phSidebar.collapsed .ph-sb-locsettings", "#phSidebar.collapsed #lcmSwPill",   // the side bar's menu: its rows, and when narrow its tiles with a name under each icon (Back, the places, the clinic, Settings, Wider: 44 or 40px, 10px corners, 10.5px names; her 2026-11-28 pick "A", mock-sidebar-clearer)
     ".ph-bdy-row",                                  // Life's Boundaries page (2026-11-29): an entry's row, card or map step that taps to open it; the boxes and "+" tags inside are drawn, not tap targets of their own
     ".ph-fbc .ph-fbc-fm", ".ph-fbc .ph-fbc-tbl .ks > .ph-cl-c", ".ph-fbc .ph-fbc-tbl > .ph-cl-fold", ".ph-fbc .v-table .ph-cl-ln.ask .ph-cl-c", ".ph-fbc .ph-fbr-row.q > .ph-fbr-main", ".ph-fbc .ph-fbr-row.q > .ph-fbr-x", ".ph-fbc .ph-bd-area > summary",   // Fang Bing Ren as chart sheets (her 2026-11-30 "Yes, build both"): the formula table's rows and ticked signs, Ask next's tick cells, the sign table's tick boxes and crosses, an area's head row
+    ".ph-me-txt",                                   // the Me drawer's row text (Steps, a habit, a meal): a row, not a chip (2026-11-30, surfaced by phHabDrwHtml reused in the day card)
+    ".ph-hab-ctk",                                   // the corner tick on today's calendar block: a small badge by design, same as the Guide's key-sign tiles
     "[data-keep-size]"                              // a control she agreed to keep at its own size: say which in the build note
   ].join(", ");
   const TAP = "button, select, a[href], input:not([type=hidden]), textarea, [role=button], [role=tab], [role=option]";

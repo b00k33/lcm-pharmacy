@@ -19670,3 +19670,44 @@ of the app, beginning with Medical history, the page she was looking at when she
   Tap, style, voice and title-bar audits empty at 1220 and 360 (the one finding, the 24px ✕, is the fix above). No console errors.
 - **Not tested:** her own records, a real finger, the modal "View history" popup (retired 2026-10-07; likely unreachable, left as it
   was since nothing calls it that I found).
+
+## Journal day view + Today's habits (her coffee-monster bullet-journal photo, "this inspired me to journal. for my personal appointments, make it handwritten font. in hte day view, give me some habits tracking too - make mock"; mocks `mocks/mock-journal-day-habits-2026-11-30.html`, her pick "B", then "i prefer comic sans font"; asked Work calendar or the Me book, her word "all the calendar views"; commit only, NOT live)
+
+**Her own calendar items read as a handwritten journal note, everywhere they draw** (`phC22LifeHtml`, class `.jnote`): the icon, the
+full title (never cut to its first word) and the time, in Comic Sans MS bold, on a small cream card (`#FBF6EA`, a soft shadow) — the
+Work calendar's Day view and Week's open-day row (`phHubJnHtml`, class `.ph-hub-blk.jn`). Patient blocks, Guide, print and every other
+font stay Inter; this is a disclosed, scoped exception to THE LOOK's "Inter only" (CLAUDE.md "Font" row), named after her word, same as
+the Reading room / Apothecary / Orchard exceptions.
+
+**"LCM as books" (2026-11-28) kept her own routines (Sleep, Gym, Haircare…) out of the Work calendar entirely** (`phBkKeep` dropped
+anything that wasn't a meal/trip/clinic/medical/travel match). Asked where the new journal look should build — Week's day view (keeping
+her 2026-11-28 Work/Me split) or the Work calendar (where her mock was drawn, reintroducing routines there) — she said "all the calendar
+views", so `phBkBands` now keeps every item (not only `phBkKeep`'s matches) in `lay.grid`, drawn as an ordinary (now journal) block;
+`phBkKeep`'s own matches are unchanged, kept at `band=1` with their existing pale-band look (CSS specificity: `.bk-band`'s rule hides
+everything but its own corner label, so a meal/trip/clinic/medical/travel item never shows the journal card — checked, not a clash).
+
+**Today's habits card** (`phHabDayCardHtml`, one function, calling the SAME `phHabDrwHtml()` the Me drawer already draws — no second
+renderer, per ONE APP WELL INTEGRATED): shown in the Appointments Day view's side column, beside Up next, only when exactly one day is
+shown (`n === 1 && c22`, widens the rail to 280px, `:has(.ph-hab-daycard)`); and at the foot of Week's open-day row, today only
+(`D.k === phHabTk()`). No phone equivalent, matching Up next's own existing desktop-only reach — not a gap I opened, the same branch
+(`window.innerWidth > 900`) already hid Up next on a phone.
+
+**Fixes found by the audits, applied in this pass** (not left for a later one, per "Audit = apply"): `.jt`/`.tm.jn` moved off literal
+15px/12.5px onto the scale tokens (`--fs-13`/`--fs-11-5`); their weight moved from 600 to 700 (Comic Sans MS has no true 600 face; the
+style audit read the rendered weight as 400, i.e. synthesised back to regular) and the `.jnote` container itself set to 600 (chipLooks
+reads the role=button container's own weight, not its children's); the gold-brown time colour (`#8C7B57`) swapped for `var(--ph-ink)` /
+`var(--ph-soft)` (THE LOOK's four colours on this page; gold is not one of them without `{palette:"app"}`, which Appointments does not
+set); `.ph-hab-ctk`'s border (1.5px → 1px, app-wide — a pre-existing miss, first visible now that more personal blocks draw). The Me
+drawer's reused row text and tick (`.ph-me-txt`, `.ph-hab-tk.sm`) are tap/style-audited here for the first time (the drawer itself
+apparently never was): `.ph-me-txt` and its section heading button (`h4.ph-me-h4go button`) are named KEEP / NOT_CHIP as a row and a
+heading, not a chip (same reasoning as `.ph-tl-row`, `[class*='head']`); `.ph-hab-tk.sm` is bumped to 32px scoped to `.ph-hab-daycard`
+only, matching the existing `.ph-hab-row .ph-hab-tk.sm` precedent ("the tap audit wants 32, the mock drew 28") — the Me drawer itself is
+untouched, left at its own 20px, not mine to change without her word.
+- **Tested** (made-up profile "Zz Me Test", made-up appointments): the Appointments Day view and Week's open-day row, both at 1220 and
+  at 360. Tap, style and voice audits empty at both widths on both surfaces (the Day view's one unrelated finding, `b.ph-aps-bdg` at
+  10px, is Up next's own pre-existing badge, not touched here). Titlebar-audit's findings on this page are a pre-existing artifact of
+  scanning the whole scrolled page (confirmed by diffing with/without the new card: the same "Day"/"3 days"/"Show the Today side" rows
+  appear either way) — the top bar itself is unchanged, so titlebar-audit was not run as "done" on this page; untouched.
+- **Not tested:** a real device's Comic Sans MS fallback (Windows ships it; no fallback font was checked), Week's open-day row through
+  the real UI click path (the test profile's navigation to "My day" kept landing back on Patient profile; verified instead by
+  injecting `phHubWeekHtml()`'s own markup into the page and reading/auditing it directly, same CSS, same functions).
