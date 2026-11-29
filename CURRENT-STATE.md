@@ -708,14 +708,24 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   step is `.ph-bench3`: two halves, **1 Prescription** (Dosage & price with + Insight on its title row, the herb table) | **3 Fill and
   dispense** (her shelf with only this prescription's bottles from the dispense's clinic shelf, "n g of N" under each, a red dot when
   short; her Koda bottle on a scale whose display counts up to the bag, its layers the herbs' shares, `presBnFillPaint`, beside Today:
-  Dispensing for, Calculate · Dispense · Log · More; then Copy for Cliniko, Visit history), and across the foot **2 Confirm and print**
+  Dispensing for, Calculate · Dispense · Log · More, two by two from 901 to 1399px; then Copy for Cliniko, Visit history), and across the foot **2 Confirm and print**
   (Label | Text, the printer bar, Copy label, Print label; her Brother QL-810W on its side, the 62 mm label feeding right and reading
   upright, a box still copies, `presBnPrinterHtml` + `presLabelSheetHtml`; then Bag · Lasts · Total, `presDoseStripHtml`). A long label
   is drawn smaller (not under .85), then the band grows (`presBnFitLabel`). The printer stays at the foot and each half scrolls by itself
   from 1180px wide and 740px tall; smaller, the page scrolls as one. The label feeds, the bottles lift and the bottle fills once when the
   prescription opens and after a dispense (`presBnAnim` = id + lastDispensedAt), never on a keystroke; none under reduced motion.
-  How it works is gone from Dispense (her "i dont use it"). The phone and 641-900px keep their layout. LIVE 20261129-145200.
-- **Schedule on the band (2026-11-21):** `presSchedBtnHtml(t)` before the + (phone: `.ph-pres-menu-sch` in the band's ⋯). `presSchedStart(rxId, forceForm)`
+  How it works is gone from Dispense (her "i dont use it"). The phone and 641-900px keep their layout. LIVE 20261129-145200 (the two-by-two tiles are saved, not live).
+- **The visit chart heading is one line on a computer (2026-11-29, her "i like b but can you make it more terse and in one line
+  instead?", "Yes, all steps"; BUILD-NOTES "One-line visit heading"; saved, not live):** from 901px `.ph-chd.ph-vhd`
+  (`presChartHeadHtml`) = step number · step name · on Treat › Herbs the prescriptions (`presHeadRxHtml`: Older ▾, one joined bar
+  `.ph-rxbar` "15 Nov ✓ | 29 Nov | +", Schedule, ⋯) · kind of visit · herbs answer · Visit n (· cycle Day). The "Visit chart" line,
+  the part name, the date and the dark `.ph-dsp-band` are gone there (plan, phase and cycle phase = the hover on "Visit";
+  `presDispenseHeadHtml` returns "" when `presHeadRxOn`). More than 3 prescriptions: the newest two (the open one always among
+  them), every one under Older ▾. `presHeadFit` (after paint, `presChartSync`, resize) narrows in steps until it is one line: chips
+  lose pictures, only the open prescription stays on the bar (All ▾), Schedule with no date = picture, "Herbs:" dropped and Day
+  under Visit, a long kind cut with "…", and last two tidy lines (`.two`). Opening a prescription from the bar, Older or the phone
+  band stays on Herbs. The phone, 641-900px and her record without a chart sheet keep the old head and band.
+- **Schedule on the band (2026-11-21):** `presSchedBtnHtml(t)` before the + (from 901px on a visit chart it is a chip in the heading, after the prescription bar; phone: `.ph-pres-menu-sch` in the band's ⋯). `presSchedStart(rxId, forceForm)`
   opens `#phSchedSheet` (`schedSheet` = { rx, view: "form" | "list" }), painted by `schedSheetPaint()` at the top of every
   `renderPharmacy()` (the form's own taps all re-render through it); a form error (`phFlash`) shows inside the sheet, a save closes it
   with the one toast ("✓ Scheduled for 5 Dec — name"). While the sheet shows the form, the page's `#schedForm` stays empty (one copy of
