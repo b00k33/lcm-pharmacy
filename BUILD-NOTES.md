@@ -19539,3 +19539,14 @@ when the list is short, i dont want the font too big" and "maybe fit everything 
   1220, 1700 and 360, 2 and 12 herbs, against 23b3061c: no new line; the old `button.ph-lbl-box.b1` tap line is gone. The rest were there before.
 - **Her step:** paste wording B into Settings › Prescriptions › Label text (her own data; the app never writes it).
 - **Not tested:** a real print on her Brother, her real heading and instructions, a dispense of a real patient.
+
+## Fang Bing Ren pages as a textbook (2026-11-30, her "Build A"; commit only, NOT live)
+Her words: [her screenshot of the Guide formula card's Ren / Bing columns] "mock how this page can have less reptitive redundant language"; then "stick to a theme of medical studious book/library design - show me mock"; off mock A (Textbook pages) / B (One table), "Build A". Mock (git-ignored): `mocks/mock-ren-bing-said-once-2026-11-30.html`.
+- **Where:** the card's two pages only (`phGdfColHtml`): Group = Importance, any Cover with signs or weights, notes-only formulas. The by-area table and the Compare tab are unchanged.
+- **Said once:** the page head is Ren / Bing and the count (subtitles and the Weight / Symptom head gone); a level line carries its weight dots once; each subject sits once in a right-aligned small-capitals margin with its signs under one another (`.gf-sj`); "or" stands before the second sign of one line (the joined OR box gone); the tap hints over the pictures gone.
+- **A row keeps its own dots** when its level mixes weights, in Edit, by Area and with Weights covered (`.gf-row.own`).
+- **Library look:** double rule under the page head, a rule under each level, a hairline under each subject, cream paper from 641px.
+- **Narrow pages** (`.gf-pg` is a size container): under 340px the subject sits above its signs (a laptop with the shelf open); under 300px the dots and Edit's buttons go under the words. Edit puts the subject above at every width.
+- **Kept:** every id and handler (reveal, tap-to-light from a picture, weight dots, wording pen, against, remove, add), the data, the phone's Ren / Bing switch.
+- **Checks** (test copy, made-up patient): Study, Edit, Cover signs and weights, Importance and Area, a notes-only formula, a picture's tap, a reworded sign, at 1620, 1220 and 360 (no sideways scroll, nothing cut); tap, style and voice audits empty inside the app root; title-bar findings of the kinds the version before already had.
+- **Not tested:** her real edits and window, a real finger on her phone.
