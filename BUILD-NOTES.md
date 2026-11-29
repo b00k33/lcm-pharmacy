@@ -19447,7 +19447,7 @@ Her ask, through her Case Study Manager: add a comparison to Fang Bing Ren for t
 - **Ranking:** unchanged; no weight added or edited (the signs already score for these formulas).
 - **Checks** (test copy): Wu Ling San's card, Zhen Wu Tang's card, Compare (Tables, Formula cards) at 1220 and 360: tap + style + titlebar + voice the same lines as the base, nothing new.
 
-## Dispensing bench: the printer on its side along the foot (2026-11-29, saved; live on her "push live")
+## Dispensing bench: the printer on its side along the foot (2026-11-29, LIVE 20261129-145200, her "Push live")
 Her words: "make a mock where you turn this printer on the side, put it at the bottom of the screen, divide the screen into 2"; then "Yes, build it". Mock (git-ignored): `mocks/mock-dispense-sideways-2026-11-29.html`.
 - **Layout (computer, `.ph-bench3`):** two halves, `1 Prescription` (dose sheet, herb table) | `3 Fill and dispense`, and across the foot `2 Confirm and print`: Label | Text, the printer bar, Copy label, Print label in a column; the printer; the label; Bag · Lasts · Total (its sheet moved from column 1 into column 2's markup, the same ids). Station numbers unchanged (her order of work).
 - **Printer and label:** `presBnPrinterHtml` draws the QL-810W lying on its side (lid left, slot right); the same `presLabelSheetHtml` feeds out to the right and reads upright (`phBnFeed`; the vertical `writing-mode` is gone, and with it the Dosage line cut off at the strip's left edge). `.ph-bn-view` wraps the label, the template warning and the Text view.

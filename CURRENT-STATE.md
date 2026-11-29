@@ -714,7 +714,7 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   is drawn smaller (not under .85), then the band grows (`presBnFitLabel`). The printer stays at the foot and each half scrolls by itself
   from 1180px wide and 740px tall; smaller, the page scrolls as one. The label feeds, the bottles lift and the bottle fills once when the
   prescription opens and after a dispense (`presBnAnim` = id + lastDispensedAt), never on a keystroke; none under reduced motion.
-  How it works is gone from Dispense (her "i dont use it"). The phone and 641-900px keep their layout. Saved; live on her "push live".
+  How it works is gone from Dispense (her "i dont use it"). The phone and 641-900px keep their layout. LIVE 20261129-145200.
 - **Schedule on the band (2026-11-21):** `presSchedBtnHtml(t)` before the + (phone: `.ph-pres-menu-sch` in the band's ⋯). `presSchedStart(rxId, forceForm)`
   opens `#phSchedSheet` (`schedSheet` = { rx, view: "form" | "list" }), painted by `schedSheetPaint()` at the top of every
   `renderPharmacy()` (the form's own taps all re-render through it); a form error (`phFlash`) shows inside the sheet, a save closes it
