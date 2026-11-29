@@ -257,6 +257,7 @@ dropdowns: A–Z. A new list is A–Z from its first build.
 - **The visit summary card tops every visit (her 2026-11-20 "build all three", after a clinic's copy-forward notes):** `phVsumHtml` on the
   Better / worse step, read on draw from where each fact lives (phase, weeks or CD, next IVF date, next visit; Medicines, Allergies,
   History, Last scan, Care team, Last visit). It is her word for a summary card on the visit; the one-line Journey band stays retired.
+  On a computer it opens from the "Last <date>" words in the chart heading, not from a bar of its own (her 2026-11-29, mock A).
 - **Musculoskeletal is one step at a time (her 2026-11-19 "i dont like the long scroll on this page. help redesign it", after "this is
   too small for me to click - make it larger in the context of the whole page"; 8 picks, all the recommended one):** the 5-step bar
   (Pain · Palpate · Diagnosis · Points · Re-test) is the page's tabs, one screen a step (`phMskStep`, the host's `data-mk-step`; a
@@ -366,7 +367,7 @@ complaints and the signs in one list again without her word.
 **A complaint's symptoms sit under it (her 2026-11-21 "group some symptoms together e.g. bloating is the main complaint but secondary
 incldues gas constipation"; her 8 picks; memory project_lcm_complaint_symptom_groups_2026_11_21; BUILD-NOTES "Symptom groups"):** each
 complaint (Main and Also came in for alike) has its own symptoms as rows under it, a small grey elbow before each, the name, its How long (her synth22
-2026-11-21) and, from the next visit on, Gone · Better · Same · Worse (no More info, no note); "+ symptom" under the group searches Fang Bing Ren
+2026-11-21) and, from the next visit on, Gone · Better · Same · Worse (no More info, no note); "+ symptom" (on a computer on the complaint's own row, a round + on a narrower window; a phone under the group) searches Fang Bing Ren
 signs (one tap ticks the sign Yes and puts it there). A sign belongs to one complaint: the one she chose (`rec.ccTrack.sxGrp[signKey]` =
 the complaint's row key, "-" = back to Signs to check), else the one it was added under or whose words it shares, else the FIRST
 complaint of its body area (pre-filled, her pick 4; never a sign on the bar). Signs to check keeps the rest. To move one: a computer taps
@@ -391,7 +392,7 @@ its subject by the existing grouping, marked "Ren". **The mark (her pick "See th
 for this one place, her newer word):** a row ticked on Fang Bing Ren carries a small "FBR" (a Bing sign) or "Ren" (a Ren page sign)
 tag, the app's Sign tag look, inside the name (`phCxFbmHtml`); a tap goes there (`phCxFbrJump`): a Ren page's step on a first visit,
 else Fang Bing Ren Looking at the row's complaint, the sign's chip lit where it shows. **Shorter rows (her pick "Shorter rows" only):**
-the Came in for table's complaint rows 36px, symptom rows 33px, "+ symptom" 36px (were 44 / 44 / 41); a long name still wraps whole,
+the Came in for table's complaint rows 37px, symptom rows 34px, no row of its own for "+ symptom" (since 2026-11-29, mock A); a long name still wraps whole,
 never cut. Never bring the 44px rows back, cut a symptom's name to "…", or make a goal a separate proposal row, without her word.
 **A complaint's details open under its row, a pain's with its body drawing (her 2026-11-19 "how do i add details to the chief complaint
 or any complaints? ... where you add the visual pain diagram" + "keep it simple and simplified"; her pick B of three mocks
@@ -407,14 +408,18 @@ behind a menu, or spread these over the card's width, without her word.
 where i need to input data nad the essentials are show and the table format is very easy to see", pick A of
 `mocks/better-worse-table-mock-2026-11-19.html`; then "audit so theres not too many different fonts - keep it simple" and "audit the
 chips as well to keep it consistent with the app code"; memory project_lcm_better_worse_galcott_2026_11_19):** one header band (the
-column names in capitals on the pale tint): Complaint · How long · First · Last · Today · Change · More info (a first visit: Complaint ·
-How long · Today · More info). Main complaint / Also came in for / Signs to check are bands; Energy is a row (am · pm · ev, three boxes).
+column names in capitals on the pale tint): # · Complaint · How long · First · Last · Today · Change · More info (a first visit: # ·
+Complaint · How long · Today · More info). Main complaint / Also came in for / Signs to check are bands; Energy is a row (am · pm · ev, three boxes).
 Where she types is a white 32px box on a shaded row (an empty score box has the colour's line): Today's score (Enter = the next box),
 More info; Change is worked out from Last (a dot and Better / Same / Worse with the move, never typed); a sign is the app's joined bar
 Gone · Better · Same · Worse. The ▾ by a name opens its details under the row. Two text sizes only (13, the capitals 10.5), weights
 400 / 600 / 700; every box, chip and circle the app's own (32px, 6px corners, `.ph-tng2-seg` for the bar). No slider, no Progress
 table, no ⋯ on a row in it; the chart opens from ⋯ › Chart only. A phone keeps its own list. Never bring the sliders or a second
 type size back into it without her word.
+**It reads as a clinical chart (her 2026-11-29, mock A of two; "moc k this page in a more clinical display"; BUILD-NOTES "Better / worse =
+a clinical chart"):** ruled rows and columns joined to the chart heading as one sheet; complaints numbered 1, 2, 3 (their symptoms and
+signs to check are not); the Today column tinted; an empty cell stays blank (no dash, no placeholder); Change reads "Better 2" /
+"Worse 2" (the word says which way). Never put the dashes, a "+ symptom" row or the separate summary bar back without her word.
 **Today's visit is a steps table where the Ren card was open (her 2026-11-19 "this looks poorly designed. soo wide, no visual
 workflow / i prefer table formats", pick B of `mocks/first-visit-table-mock-2026-11-19.html`; then "move the energy to the ren section
 and merge it with the fang bing ren energy filtering diagnostics"; memory project_lcm_first_visit_tables_2026_11_19; BUILD-NOTES

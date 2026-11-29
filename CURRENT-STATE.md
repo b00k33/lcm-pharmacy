@@ -1118,16 +1118,19 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   Details: `phCxEdRowHtml` in a full-width row under its row. Enter moves to the next score box; `phCxRefresh` keeps the cursor in a
   table box (`phCxtSel`). The chart is closed until ⋯ › Chart (`phCxChartOpen[pk] === true`). The measured rows and red flags stay
   rows under the table. The narrow card (a phone) is unchanged.
+- **Since 2026-11-29 (mock A, a clinical chart):** a first column `#` (`td.no`; complaints 1..n, Energy too when it is a complaint);
+  ruled borders, the Today column tinted; empty cells blank; Change "Better 2" with no sign. Widths come from the table's own width
+  (`container: phcxt`: wide, up to 999px, up to 559px = the first-visit steps pane). The percentages above are history.
 
 ## Came in for: symptom groups (2026-11-21, her 8 picks)
 - `phCxModel` sets `r.grp` on every sign row (`phCxSxGrpMap` = `rec.ccTrack.sxGrp`, then `r.under`, then the first complaint of its
   area); `M.parts.grp[ccKey]` = its rows A to Z, out of `parts.sx` and out of the caps; the asked order is complaint, its symptoms.
-- Drawn by `phCxTblHtml` (`sxRow(r, true)` = `tr.sx.gp`, then `tr.gadd`) and `phCxPartsHtml` (`phCxSignRowHtml(.., gp)`, then
-  `.ph-cx-row.gadd`). "+ symptom" = `phCxGaddHtml` (view state `phCxGa`; its list `phCxGaResHtml` sits in the flow, not floating);
+- Drawn by `phCxTblHtml` (`sxRow(r, true)` = `tr.sx.gp`; "+ symptom" is `addB(r)` in the complaint's name cell since 2026-11-29, a
+  `tr.gadd` search row only while it is open) and `phCxPartsHtml` (`phCxSignRowHtml(.., gp)`, then `.ph-cx-row.gadd`). "+ symptom" = `phCxGaddHtml` (view state `phCxGa`; its list `phCxGaResHtml` sits in the flow, not floating);
   a result = `phCxGaAdd` (ticks Now Yes unless already Yes, writes sxGrp + sxPin). Moves = `phCxGrpSet` from `data-cx-grp="sign|cc"`
   ("Goes with" `phCxGrpLineHtml` under a tapped sign on the table and in a phone row's drawer; the ▾ menu's Under … items).
 - Words: `phCxGrpWith(name, plan)` -> { ccKey: "with ..." } read by `phCnCameIn` and `phVsFilled`.
-- Came in for (2026-11-21 synth22): complaint rows 36px, symptom rows 33px; each symptom under a complaint has How long ("+ how long" until
+- Came in for (2026-11-21 synth22; heights 2026-11-29): complaint rows 37px, symptom rows 34px; each symptom under a complaint has How long ("+ how long" until
   set; the sign's since date); every row may carry a Goal (word · % range · time) drawn as one pale "◎" line under it, with the date due,
   time left and, on a scored complaint, how far it has come; a small FBR / Ren mark on each ticked row opens that sign's place; Ren pages
   fill from the complaints' and symptoms' Bing twins (derived); Copy for Cliniko adds "Goals: …"; `phCcGoalLines(rec)` for Summary for her.
@@ -1173,7 +1176,8 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
 ## Visit summary card, care team, Embryo transfer note (2026-11-20, her "build all three")
 The Better / worse (Came in for) step opens with the visit summary card (`phVsumHtml`): phase · pregnant weeks or CD · next IVF date ·
 next visit chips, then Medicines · Allergies · History · Last scan · Care team · Last visit lines, each a door to its page, all read on
-draw and never stored (the alert stays in the sidebar only). Patient details has a third card, Care team (`rec.care`: IVF clinic,
+draw and never stored (the alert stays in the sidebar only). On a computer the summary opens from the words in the chart heading
+(`phTvqHead`, `.ph-vhd > .vl`, called from `presHeadFit`, `phTvqPaint` and the details' toggle); its own bar is hidden there. Patient details has a third card, Care team (`rec.care`: IVF clinic,
 Specialist, GP, Midwife). A transfer's ✎ fields end with the Embryo transfer note (Time, Doctor, Grade, Lining, Peak E2, OHSS; Pre-ET /
 Post-ET points and Advice given), stored on the transfer. BUILD-NOTES "Visit summary card, care team, Embryo transfer note".
 
