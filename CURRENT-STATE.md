@@ -1149,6 +1149,17 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   (`presTpMainSections`).
 - The search list keeps its scroll (`phCxsTop`) and a mouse press on it does not blur the box.
 
+## The search line (2026-11-30, BUILD-NOTES "The search line")
+- Words: `PH_DX_HX` (history rows with their list keys), `PH_DX_COND`, `PH_DX_ALLERGY`, `PH_DX_SURG`, `PH_DX_BLOOD` (+
+  `PH_BLD_MARKERS`), `PH_DX_SCAN`; disease names `dx-names.json` (`PH_DX_URL`, `phDxLoad`). `phDxNorm` reads both spellings
+  (haemorrhoid = hemorrhoid). To renew the file: `perl .github/scripts/make-dx-names.pl mondo-simple.obo dx-names.json`, then change
+  the `?d=` date in `PH_DX_URL` and in the sw.js SHELL.
+- View state `phSl` (what this open list added, answers given, result boxes still empty). Writes: `phSlAdd`, `phSlUndo`, `phSlSet`
+  through `phSlWrite` (= `phCxWrite`). Log `rec.ccTrack.hxAdd` = today's `{ d, t, n, k, id, prev, note0, other, tick }`.
+- Drawn: `phSlAdds`, `phSlBox` (the line under a chip), `phSlBandList` (table `tr.hx`, narrow `phSlHxListHtml`), `phSlTests` and
+  `phSlScanRow` (Tests and scans). `phSlFit` keeps the list on screen. Its taps are a capture listener, before the card's.
+- Typing in a box under a chip saves after a pause (`phSlFlush`, also run before any redraw); no redraw under the cursor.
+
 ## Her design profile and the voice audit (2026-11-21, BUILD-NOTES "Her design profile")
 - ABOUT-ME.md "HER DESIGN PROFILE": three headline rules (Exact · Simple · Efficient) and eight under them, each with how it is checked.
   The personal wording behind them is private (memory), never in this public repo.
@@ -2474,12 +2485,12 @@ Energy, signs and From last visit stay as they were.
 done bookings newest first, `phPastBookDays`; 5 chips + Older ▾) scores an earlier visit in the same table under a gold line
 (`phCxAt` view state, `phCxDayOf`; complaints + pains + notes only; the earliest scored day becomes the baseline);
 "N earlier visits · none scored" until one is.
-**Sign search** (her pick; it replaced "+ add"): an always-visible box under "Compass · came in for" (`phCxsHtml`) searching the
-Fang Bing Ren signs (`phCxsOptions`, the Fang Bing Ren page's `phCsToks` / `phCsScore`). A result = that page's question row, Now Yes / No · Usu Yes /
-No (a Bing sign and its Ren twin = one row), saved through `phTriWrite` (the same answer again clears it); a Yes pins its row
-under the lit complaint; a fixed sign's result says "Fixed" where others say "✓ in Compass". The list stays open for the next tick
-(Esc / a tap elsewhere closes it), 8 rows then "Show all N", then "Add as a complaint" / "Add to Watch"; ↑↓ + Enter = Now Yes,
-Shift+Enter = Usu Yes, Enter with no row lit = her words as a complaint.
+**The search line** (since 2026-11-30; it began as Sign search, her pick, which replaced "+ add"): an always-visible box on the Came
+in for card (`phCxsHtml`, `phCxsResHtml`). Signs come from `phCxsOptions` (the Fang Bing Ren page's `phCsToks` / `phCsScore`; a Bing
+sign and its Ren twin = one row), saved through `phTriWrite` (the same answer again clears it); a Yes pins its row under the lit
+complaint. 8 signs then "Show all n signs"; other words from `phDxFind`, 6 then "Show more words". Above the signs: a word typed
+exactly, and her own words when no sign holds every typed word. ↑↓ + Enter = Now Yes on a sign row, Shift+Enter = Usu Yes, Enter
+with no row lit = her words as a complaint.
 **A pain on any plan** (her "allow for adding pain symptoms for all types of treatment plans"): words naming a place on the body
 (`PH_PAIN_REGIONS.parse`) put "Add pain · <place>" on top of the list (`phCxsPainOpt`), and Enter with no row lit adds the pain
 instead of a complaint (`phCxPainAdd`, to the pain map of the plan on screen via `phPmWrite`, Undo in the toast). A pain map makes

@@ -9,7 +9,7 @@ Also read ABOUT-ME.md before any work — build to this user's preferences.
 - **ABOUT-ME.md** = how she likes to work, and its **HER DESIGN PROFILE** (Exact · Simple · Efficient, her 2026-11-21): read it before designing or mocking. This repo is PUBLIC: nothing about her health, identity, family or chart goes in any file, comment or commit message here.
 DESIGN-CONVENTIONS.md was merged into this file on 2026-10-21; its stub went to the Recycle Bin on 2026-10-27 (git history keeps it).
 **The folder (tidy 2026-10-27):** the root holds the app (index.html, intake.html, chart.html, manifest.json,
-chart.webmanifest, sw.js, icons/, screenshots/, supabase/, foods-au.json, eggs.html, eating-eggs.html, ninety-days-wide.mp4, ninety-days-poster.jpg), these docs, fang-bing-ren-questionnaire.html (kept on purpose, untracked), the September specs the code and memory point to
+chart.webmanifest, sw.js, icons/, screenshots/, supabase/, foods-au.json, dx-names.json, eggs.html, eating-eggs.html, ninety-days-wide.mp4, ninety-days-poster.jpg), these docs, fang-bing-ren-questionnaire.html (kept on purpose, untracked), the September specs the code and memory point to
 (CLINIKO-LETTERS, FACIAL-PARALYSIS-SPEC, INTAKE-LINK-FROM-HISTORY-SPEC, PHASE-VISITS-SPEC, SCRIPT-NAME-REVIEW, VISIT-NOTE-SPEC),
 and only the mocks still being worked on. A mock, guide or audit named anywhere in these docs or the code lives in `mocks/`
 under the same name once its work is live (move it there then). Data snapshots and app exports go in `backups/`, screenshots
@@ -434,6 +434,27 @@ group with main complaint?", "i dont need pulse summary here or those points bel
   musculoskeletal tests are the last band, **Tests and scans** (a row opens its page). Red flags stay.
 - **A return visit shows no Ren line here** (a first visit keeps its Ren steps, Weight among them); **From last visit sits on Treat**.
 - A tap on an answer in the search list keeps the list open, where she had it.
+**The search line (her synth22 batch 2026-11-29 "i want it to add complaints from medical dictionary database and all objective
+medical complaints", "i type in cancer and tehre are options to select cancer for patient or family history etc", her "yes,
+download"; 2026-11-30 "link wikipedia so i cna use it to search conditions and diseases"; mock
+`mocks/mock-came-in-for-history-2026-11-29.html`; BUILD-NOTES "The search line"):**
+- The Came in for box reads **"Search complaints, signs, history and allergies"**. Its list is one table, **Match · Now · Usually ·
+  Add to**: Fang Bing Ren signs (Now and Usually Yes · No; Add to Complaint), then history, allergy, surgery, blood and scan words
+  and disease names. Add to: a condition = Complaint · Patient · Family; an allergen = Complaint · Allergy; a surgery = Complaint ·
+  Surgery; a blood test = Blood result; a scan = Scan; her own words ("+ Add "x" as typed", only when no word matches exactly) =
+  Complaint · Patient · Family · Watch.
+- A picked chip opens its own line: when (Current · Past) and Year; who (Mother … Child); a surgery's year; a result. **When and who
+  are the first words of that history note** ("Past · 2019; her words", "Mother; her words"), never a second field.
+- **A pick never closes the list:** Done, Esc or a tap away does. The foot is "n picked", Wikipedia, Done.
+- What the line added today shows under the table: **Medical history · added today**, and in **Tests and scans**, each with ×. **A ×
+  or a second tap takes back only what the line added; an answer already on file is never cleared from here.**
+- Every pick writes where the fact already lives (complaints, `rec.history` / `historyOther`, `rec.surgeries`, `rec.bloods`,
+  `rec.scans`); a condition added to Patient or Family ends "Allergies only" / "Not needed".
+- Disease names are `dx-names.json` (Mondo Disease Ontology, CC BY 4.0, trimmed and respelled by `.github/scripts/make-dx-names.pl`),
+  fetched at the first search, listed in the sw.js SHELL so it works offline, credited at the foot of Settings. Her own words
+  (`PH_DX_*`) come before them. Nothing is listed until she types (NO SUGGESTIONS).
+- **Wiki** beside a condition, surgery or test and **Wikipedia** at the foot open Wikipedia's search in a new tab: only the words
+  shown go, nothing of the patient.
 **Today's visit is a steps table where the Ren card was open (her 2026-11-19 "this looks poorly designed. soo wide, no visual
 workflow / i prefer table formats", pick B of `mocks/first-visit-table-mock-2026-11-19.html`; then "move the energy to the ren section
 and merge it with the fang bing ren energy filtering diagnostics"; memory project_lcm_first_visit_tables_2026_11_19; BUILD-NOTES
@@ -1450,7 +1471,7 @@ read its section there in full. When a build changes a part, rewrite that part's
   and the sw.js SHELL list.
 - GitHub Pages (`b00k33/lcm-pharmacy`) publishes only index.html,
   intake.html, chart.html, chart.webmanifest, manifest.json, sw.js, icons/,
-  screenshots/, foods-au.json, eggs.html, eating-eggs.html and the film's two files, ninety-days-wide.mp4 and ninety-days-poster.jpg (`.github/workflows/pages.yml`). The .md files, mocks and
+  screenshots/, foods-au.json, dx-names.json, eggs.html, eating-eggs.html and the film's two files, ninety-days-wide.mp4 and ninety-days-poster.jpg (`.github/workflows/pages.yml`). The .md files, mocks and
   backups are never published. Never Netlify.
 - **eggs.html is made, never edited:** after any change to the EGGS code (or the Iron parts it borrows) run
   `perl .github/scripts/make-eggs-page.pl` from the repo root and commit eggs.html with it. If the Meals body's drawing changes,

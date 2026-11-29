@@ -19576,3 +19576,27 @@ shorter" → "Sx".
   360. Tap, style, voice and title-bar audits: nothing new; left as before: the two-line Goal button on a phone (45.8px) and the binder /
   area-dot colours the style audit lists. Merged onto 27ab9d0b and re-checked.
 - **Not tested:** her own records, a real finger on her phone and computer.
+
+## The search line (2026-11-30, her synth22 "go", round 2 of 3; commit only, NOT live)
+
+Her words: "this is the main page i will be inputting information about patient complaitns and signs symptoms subjective nad
+objective data that they mention e.g. blood test scans etc etc", "i want it to add complaints from medical dictionary database and
+all objective medical complaints", "can you mock a way where i can input medical history to this line?", then "yes, download" (the
+disease-name file) and, mid-build, "maybe link wikipedia so i cna use it to search conditions and diseases". Mock:
+`mocks/mock-came-in-for-history-2026-11-29.html`.
+
+- **One list** under the Came in for box: signs (Now / Usually / Add to Complaint), history, allergy, surgery, blood and scan words,
+  disease names; Add to chips; a line under a picked chip; a foot with "n picked", Wikipedia and Done.
+- **Added today** is a band under the table (history, allergies, surgery) and rows in Tests and scans, each with ×. Only what the
+  line added can be taken back from here.
+- **Disease names:** Mondo `mondo-simple.obo`, release 2026-11-03 (CC BY 4.0), trimmed by `.github/scripts/make-dx-names.pl` to
+  human conditions a patient might name (4690; no genetic subtypes, no animal or obsolete terms), respelled to Australian English,
+  `dx-names.json` (272 KB, 71 KB gzipped). In the sw.js SHELL and the Pages file list.
+- **Differs from the mock:** Watch stays as a chip on her typed words (the old "Add to Watch"); the Wiki chips and the foot's
+  Wikipedia are new; the old "Fixed" / "in Compass" tags on a sign row went (the Complaint chip shows it); sign words are shown
+  with capitals.
+- **Tested** (test copy, made-up patients, real clicks and scripted ones): every kind of Add to added and taken back, an answer
+  already on file left alone, typing a year and a result, arrows + Enter + Esc, a first visit and a return visit, the Wikipedia
+  link not blocked. Tap, style (sizes, weights, chips, side lines, rows), voice and title-bar audits at 1220: empty; at 360: the two
+  older items only (the two-line Goal button, 45.8px; the header's "+n more" condition badge, which shows once history rows are Yes).
+- **Not tested:** her own records, a real finger, a real offline open after the update.
