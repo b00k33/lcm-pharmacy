@@ -32707,6 +32707,15 @@
   .ph-prn .lb { padding: 6px 7px; border: 1px solid #2A2A2A; border-radius: 5px; background: #FBF8EF; color: #111; font: 400 7px/1.25 Arial, Helvetica, sans-serif; box-shadow: 0 4px 10px rgba(0, 0, 0, .18); transform: translateY(-100%); transition: transform .6s cubic-bezier(.3, .1, .3, 1); }
   .ph-prn.go .lb { transform: none; }
   .ph-prn .lb b { color: #E01B1B; }
+  /* the Poooli's picture (phPkAnim): above the toast that says it is printing; the paper feeds up out of the slot */
+  .ph-prn.poo { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); width: 220px; margin-left: -98px; }
+  .ph-prn.poo > svg { display: block; overflow: visible; }
+  .ph-prn.poo .fd { left: 36px; top: auto; bottom: 170px; width: 124px; margin: 0; }
+  .ph-prn.poo .fd.cut { -webkit-mask-image: linear-gradient(transparent, #000 48px); mask-image: linear-gradient(transparent, #000 48px); }
+  .ph-prn.poo .pp { position: absolute; left: 6px; bottom: 0; display: block; max-width: none; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .3)); transform: translateY(100%); transition: transform .6s cubic-bezier(.3, .1, .3, 1); }
+  .ph-prn.poo.go .pp { transform: none; }
+  .ph-prn.poo .lt { opacity: 0; transition: opacity .3s ease; }
+  .ph-prn.poo.go .lt { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { #pharmacyPage .ph-dose-pic .mv, #pharmacyPage .ph-lbl-box, .ph-prn, .ph-prn .lb { transition: none; } }
   @media (max-width: 640px) {
     #pharmacyPage .ph-lbl-sheet { flex-direction: column; }
@@ -182413,7 +182422,7 @@ Dosage: {dosage}
   function phPkGap(tall) { try { const v = Math.round(+localStorage.getItem("lcm-pk-gap3-" + tall)); if (v >= 3 && v <= 144) return v; } catch (e) { /* the starting gap */ } return PH_PK_GAPS[tall] || PH_PK_GAP; }
   var phPkMove = 0;   // mm: under 0 = higher, over 0 = lower
   function phPkLead(tall, move) { const pitch = tall * 12 + phPkGap(tall), d = Math.round(move * 12); return d ? ((d % pitch) + pitch) % pitch : 0; }
-  function phPkLed(c, lead) { const n = phPkCanvas(c.width, lead + c.height); n.getContext("2d").drawImage(c, 0, lead); n.feed = c.feed; n.dark = c.dark; return n; }
+  function phPkLed(c, lead) { const n = phPkCanvas(c.width, lead + c.height); n.getContext("2d").drawImage(c, 0, lead); n.lead = lead; n.feed = c.feed; n.dark = c.dark; return n; }
   function phPkCanvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = "#000"; x.strokeStyle = "#000"; x.textBaseline = "alphabetic"; return c; }
   const phPkFont = (weight, size) => `${weight} ${size}px Arial, Helvetica, sans-serif`;
   // one paragraph as lines of runs, wrapped to the width; **words** are bold (her own mark in Settings › Label text); a word wider than the
@@ -182652,12 +182661,57 @@ Dosage: {dosage}
     });
     return new Uint8Array(out);
   }
+  // THE PICTURE OF HER POOOLI PRINTING (2026-11-29 "Use pooli as the abimation for pooli printing"): the printer drawn as it is (a square
+  // in a mint green sleeve, white face, round button, half-dome light, lime wrist strap, paper out of the toothed slot on top), and the
+  // label that is really being sent feeding up out of it: one 0.6 s move, as the label printer's picture does; none under reduced motion.
+  // The paper is the roll as it comes out: a patient's label lengthwise on the 57 mm, stickers on their backing (the first six)
+  function phPkAnimPaper(strips) {
+    const list = strips.slice(0, 6), gap = list[0].feed || 0, lead = gap ? gap + 24 : 36, tail = gap ? 24 : 36;
+    const full = phPkCanvas(684, lead + list.reduce((n, c, i) => n + c.height + (i ? gap : 0), 0) + tail), x = full.getContext("2d");
+    if (gap) { x.fillStyle = "#cfe4ea"; x.fillRect(0, 0, full.width, full.height); }
+    let y = lead;
+    list.forEach(c => {
+      if (gap) { x.fillStyle = "#fff"; x.beginPath(); if (x.roundRect) x.roundRect(12, y + (c.lead || 0), 660, c.height - (c.lead || 0), 24); else x.rect(12, y + (c.lead || 0), 660, c.height - (c.lead || 0)); x.fill(); x.globalCompositeOperation = "multiply"; }
+      x.drawImage(c, Math.round((684 - c.width) / 2), y); x.globalCompositeOperation = "source-over";
+      y += c.height + gap;
+    });
+    x.globalCompositeOperation = "destination-out"; x.beginPath(); x.moveTo(0, 0);   // the torn top edge
+    for (let px = 0; px < 684; px += 24) { x.lineTo(px + 12, 14); x.lineTo(px + 24, 0); }
+    x.fill();
+    const small = document.createElement("canvas"); small.width = 336; small.height = Math.round(full.height * 336 / 684);
+    const s = small.getContext("2d"); s.imageSmoothingQuality = "high"; s.drawImage(full, 0, 0, small.width, small.height);
+    return small;
+  }
+  function phPkPicSvg() {
+    const strap = "M176 32c14-14 35-9 37 13 2 24-13 55-11 82 1 20 18 25 17 3-1-27-13-66-29-90";
+    const dome = "M58 161a40 40 0 0 1 80 0z";
+    return `<svg width="220" height="196" viewBox="0 0 220 196"><defs><linearGradient id="phPooS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BDF3DF"/><stop offset=".55" stop-color="#8FE3C6"/><stop offset="1" stop-color="#68C7A8"/></linearGradient><linearGradient id="phPooF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDFDFB"/><stop offset="1" stop-color="#E4E6E1"/></linearGradient><radialGradient id="phPooL" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#FEFFDA"/><stop offset=".5" stop-color="#E9FD6E"/><stop offset="1" stop-color="#BEDF48"/></radialGradient></defs>
+      <ellipse cx="99" cy="189" rx="86" ry="6" fill="#0B3B4B" opacity=".18"/>
+      <path d="${strap}" fill="none" stroke="#74B824" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${strap}" fill="none" stroke="#ADEB44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="196" y="55" width="22" height="9" rx="3.5" fill="#9CDD37" stroke="#74B824" transform="rotate(8 207 59)"/>
+      <rect x="10" y="22" width="176" height="167" rx="30" fill="#52AF91"/><rect x="10" y="18" width="176" height="165" rx="30" fill="url(#phPooS)"/><rect x="14" y="20" width="168" height="158" rx="27" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+      <rect x="37" y="23" width="122" height="10" rx="3" fill="#E7EAE5"/><rect x="40" y="25" width="116" height="2.6" fill="#41594F"/><path d="M40 30.4${"l2-3l2 3".repeat(29)}v1.6H40z" fill="#F7F8F5" stroke="#9AA39D" stroke-width=".4"/>
+      <rect x="22" y="38" width="152" height="138" rx="20" fill="#55B597"/><rect x="24" y="39" width="148" height="135" rx="18" fill="url(#phPooF)"/>
+      <circle cx="98" cy="80" r="27" fill="#BFC4BF"/><circle cx="98" cy="78" r="26" fill="#202224"/><circle cx="98" cy="78" r="19.5" fill="url(#phPooF)"/><path d="M90 85.5V78a8 8 0 0 1 16 0v7.5" fill="none" stroke="#202224" stroke-width="5" stroke-linecap="round"/>
+      <path d="M51 167a47 47 0 0 1 94 0z" fill="#202224" stroke="#202224" stroke-width="3" stroke-linejoin="round"/><path d="${dome}" fill="#C5CCAB"/><path class="lt" d="${dome}" fill="url(#phPooL)"/></svg>`;
+  }
+  function phPkAnim(strips) {
+    if (!strips.length || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return null;
+    document.querySelectorAll(".ph-prn").forEach(e => e.remove());
+    const paper = phPkAnimPaper(strips), tall = Math.round(paper.height / 3), room = Math.max(80, window.innerHeight - 262);
+    const el = document.createElement("div"); el.className = "ph-prn poo"; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `${phPkPicSvg()}<div class="fd${tall > room ? " cut" : ""}" style="height:${Math.min(tall, room)}px"><img class="pp" src="${paper.toDataURL()}" width="112" height="${tall}" alt=""></div>`;
+    document.body.appendChild(el);
+    const go = () => { void el.offsetWidth; el.classList.add("go"); }, img = el.querySelector("img");
+    if (img.decode) img.decode().then(go, go); else go();
+    setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 250); }, 2400);
+    return el;
+  }
   let phPkBusy = false;
   async function phPkPrint(strips) {
     if (phPkBusy || !phPkCan()) return;
     phPkBusy = true;
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    let port = null, done = false;
+    let port = null, done = false, pic = null;
     try {
       // the printer's serial service: Chrome can also keep other Bluetooth services of the same printer, which never answer
       const spp = "00001101-0000-1000-8000-00805f9b34fb";
@@ -182676,6 +182730,7 @@ Dosage: {dosage}
         await w.write(new Uint8Array([0x1B, 0x1C, 0x73, 0x65, 0x74, 0x20, 0x6D, 0x6D, 0x05, 0x08]));
         const first = await Promise.race([r.read(), wait(3000).then(() => null)]);
         if (!first || !first.value || first.value[0] !== 0x4F) throw new Error("no reply");   // it answers "OK"
+        try { pic = phPkAnim(strips); } catch (e) { /* the print matters, not its picture */ }
         await w.write(new Uint8Array([0x10, 0x7E, 0x68, 0x79, 0x7A, 0x85, 0x0F]));
         await w.write(new Uint8Array([0x10, 0x7E, 0x68, 0x79, 0x6E, strips.some(c => c.dark) ? 0x52 : 0x46]));   // darkness: 95 % on her stickers (white breaks in the letters) and on the patient's label (faint at 75 %)
         const bytes = phPkBytes(strips), began = Date.now();
@@ -182692,6 +182747,7 @@ Dosage: {dosage}
       presSavedToast("✓ Printed on the Poooli");
     } catch (e) {
       try { await port.close(); } catch (x) { /* never opened */ }
+      if (pic) pic.remove();
       presSavedToast("The Poooli isn't answering: nothing printed");
     }
     phPkBusy = false;
@@ -182813,7 +182869,7 @@ Dosage: {dosage}
   }
   // her label printer feeds the label out (0.6 s, her pick over the app's 0.2 s, this one button), then Print opens; nothing moves under reduced motion
   function presPrintAnim(text, then) {
-    if (phPkOn()) { then(); return; }   // the picture is her label printer: the Poooli prints at once
+    if (phPkOn()) { then(); return; }   // this picture is her label printer: the Poooli shows its own as it prints (phPkAnim)
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { then(); return; }
     const ls = presLabelBoxes(text).b2.split("\n").filter(l => l.trim()).slice(0, 9);
     const el = document.createElement("div"); el.className = "ph-prn"; el.setAttribute("aria-hidden", "true");

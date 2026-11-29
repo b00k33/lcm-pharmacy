@@ -19418,3 +19418,13 @@ After her first good print: "repeat the dosage in the second column at the top",
   still there after a reload; tap, style, voice and title-bar audits on the Label text card at 1220 and 360 against the base (one new
   title-bar line, the new row's own 8px margin, the same kind as the rows beside it). **Not tested:** on paper, or with her own
   wording and addresses.
+
+## Poooli printing picture (2026-11-29, commit only, NOT live)
+"Use pooli as the abimation for pooli printing": when a label prints on the Poooli, her own Poooli is drawn printing it.
+- `phPkAnim(strips)` is called from `phPkPrint` after the printer's "OK", so the patient label (Dispense, Print label) and the herb
+  stickers (the label card) share it. `phPkPicSvg` draws the printer; `phPkAnimPaper` makes the paper from the strips being sent.
+- A long run of stickers is cut off at the top of the screen with a fade; the picture takes no taps (`pointer-events: none`).
+- The bytes sent to the printer are unchanged (`phPkLed` now also notes its lead, for the picture only).
+- **Tested** in a test copy with made-up labels and a pretend printer: answered, silent, failed part way, reduced motion; the label
+  printer's picture unchanged; one sticker, halves, eight herbs; at 1024, 1220 and 360 wide, no sideways scroll. The tap, style, voice
+  and title-bar audits were not run: no control, text or page layout changed. **Not tested:** with the real printer.
