@@ -700,8 +700,13 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   text (`PHARMACY.labelHead` / `labelWarn`), never in the code; the screen and the paper are ONE picture of her
   Brother label (her 2026-11-29 / 11-30 layout, BUILD-NOTES "The label, her Brother layout"): box 2 left, the heading, box 1 and her
   instructions right, each box fitted to its words. **Dispense** copies box 2, plays her label printer (`presPrintAnim`, 0.6 s, her pick; off under reduced motion), then
-  prints the whole label on a 100 x 62 mm page in Arial through the browser's Print (`presLabelPrint`, her "Label Printer"; the screen's own
-  picture scaled to 100 x 62 mm, fitted the same way, `presLabelFit`). **Print label** (2026-11-26, `data-pres-print`, beside Copy date / Copy prescription) prints the label on screen the same way and changes nothing: no stock, log or pending state; its Date and Use Before are the screen's (now). Today's steps are picture tiles (`.ph-dose-today.pic`, `phDosePic`): Calculate ·
+  prints the whole label in Arial through the browser's Print (`presLabelPrint`, her "Label Printer"), onto her Brother's fixed 62 mm-wide continuous
+  roll: the two boxes sit side by side as on screen, then the whole sheet is rotated 90 degrees onto the printed strip (2026-11-30 "i need to read it
+  horizontally"), so she reads it by turning the strip on its side; the page's own length is cut to the label's own measured width, never a guess. Over
+  150 g the bag splits into 200 g-bottle labels (her 2026-11-30 pick, "Label: over 150 g, a label for every 200 g bottle"), each its own rotated page
+  (`.ph-lbl-pg`). **A weighing popup on Dispense** (2026-11-30, `presDispenseFillPopup`): the moment she presses Dispense, a small named window opens
+  with the same herb list and grams as the label's box 2 (never a second set of numbers), for her to keep open at the shelf while she weighs. **Print
+  label** (2026-11-26, `data-pres-print`, beside Copy date / Copy prescription) prints the label on screen the same way and changes nothing: no stock, log or pending state; its Date and Use Before are the screen's (now). Today's steps are picture tiles (`.ph-dose-today.pic`, `phDosePic`): Calculate ·
   Dispense · Log · More, until logged.
 - **The dispensing bench (2026-11-29, her "1, prescription design. 2 confirm prescription and print. 3 fill and dispense", "build it";
   then "turn this printer on the side, put it at the bottom of the screen, divide the screen into 2", "Yes, build it"; BUILD-NOTES

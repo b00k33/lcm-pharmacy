@@ -185286,28 +185286,84 @@ Dosage: {dosage}
   }, true);
   // route 1: the whole label (heading, both boxes, warnings) on a 100 x 62 mm page in Arial, through the browser's Print (her "Label Printer", the QL-810W)
   // her 2026-11-26 "my label printer can print red": pure red (#FF0000, the colour a black and red roll prints as red) and print-color-adjust exact; the dialog's Colour and the printer's 2-colour mode are hers to set
+  // her "after i press dispense, i want a popup of the herbs and scale so i can view it at the dispense area": the
+  // exact herb list and grams already on the label (box 2, presLabelBoxes, the FULL formula -- never one bottle's
+  // share) -- never a second set of numbers -- in a plain, big-print window she can keep open or carry to a second
+  // screen while she weighs at the shelf. One named window, reused on the next dispense rather than piling up
+  // (`lcmDispenseFill`); a blocked popup is never fatal, the label and the copy still went ahead.
+  function presDispenseFillPopup(text) {
+    const esc2 = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const rows = String(presLabelBoxes(text).b2).replace(/\s+$/, "").split("\n").map(l => {
+      const t = l.trim();
+      if (!t) return "";
+      if (/^Patient\b/.test(t)) return `<div class="pt">${esc2(t)}</div>`;
+      if (/^Dosage\b/.test(t)) return `<div class="ds">${esc2(t)}</div>`;
+      if (/^(Formula Objective|Total)\b/.test(t)) return `<div class="tl">${esc2(t)}</div>`;
+      const m = /^(.*\S)\s+(\d+(?:\.\d+)?\s?g)$/.exec(t);
+      return m ? `<div class="hl"><span>${esc2(m[1])}</span><span>${esc2(m[2])}</span></div>` : `<div>${esc2(t)}</div>`;
+    }).join("");
+    let w; try { w = window.open("", "lcmDispenseFill", "width=420,height=640"); } catch (e) { return; }
+    if (!w) return;
+    w.document.open();
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Dispense</title><style>
+      html,body{margin:0;padding:0;background:#fff;color:#141F23;font:400 20px/1.4 Inter,system-ui,sans-serif}
+      .wrap{padding:22px 24px 32px}
+      .pt{font-size:26px;font-weight:700;color:#D4201C}
+      .ds{font-size:20px;font-weight:700;color:#D4201C;margin-bottom:16px}
+      .tl{font-size:22px;font-weight:700;margin:16px 0 8px;padding-top:12px;border-top:1px solid #D3DEE2}
+      .hl{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #D3DEE2;font-size:23px}
+      .hl span:last-child{font-weight:700;white-space:nowrap}
+    </style></head><body><div class="wrap">${rows}</div></body></html>`);
+    w.document.close();
+    try { w.focus(); } catch (e) { /* still opened */ }
+  }
   function presLabelPrint(text) {
     const list = [].concat(text);   // a label a bottle (her 2026-11-30): one page each, all the same length
     if (phPkOn()) { phPkPrint(list.flatMap(x => phPkPatientStrips(x))); return; }   // her 2026-11-28: the Poooli, straight from the browser
     // her 2026-11-30 "adjust the label size so it doesn't extend like that": her Brother's driver is set to a
     // 62mm-wide continuous roll, not the 100 x 62mm die-cut stock this was built for -- a page 100mm wide meant
     // the second box (the dates and her instructions) didn't fit beside the first and spilled onto a second
-    // sheet. One column, 62mm wide (248px at the screen's own 4px/mm), stacked instead of side by side; the
-    // page's own length is measured off the label once it has settled, so nothing trails blank paper either.
-    const boxCss = phLbl2Css("") + ".ph-lbl2{transform:scale(.9449);transform-origin:0 0;flex-direction:column;width:248px;height:auto}"
-      + ".ph-lbl2 .lb-pan{flex:none;width:100%}.ph-lbl2+.ph-lbl2{break-before:page}";
+    // sheet. One column, 62mm wide (248px at the screen's own 4px/mm), stacked instead of side by side.
+    // Then "i need to read it horizontally": the roll is still only 62mm wide (hardware, fixed), so each label
+    // is drawn its own natural way round (the two boxes side by side, reading left to right) and the WHOLE
+    // sheet is rotated 90 degrees onto the printed strip; she reads it by turning the strip so its length runs
+    // left to right, same as any long label. Each bottle's label (her 2026-11-30 multi-bottle pick) keeps its
+    // own page, still rotated the same way; a page's own length is measured off the widest label's natural
+    // WIDTH once it has settled, so nothing trails blank paper either.
+    const boxCss = phLbl2Css("") + ".ph-lbl2{transform:scale(.9449);transform-origin:0 0;width:1000px;height:248px}"
+      + ".ph-lbl2 .lb-pan{flex:none;height:100%}"
+      + ".ph-lbl-pg{position:relative;width:248px}.ph-lbl-pg+.ph-lbl-pg{break-before:page}"
+      + ".ph-lbl-rot{position:absolute;top:0;left:248px;height:248px;transform-origin:0 0;transform:rotate(90deg)}";
     const f = document.createElement("iframe");
-    f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+    f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:-3000px;bottom:0;width:2000px;height:600px;border:0;visibility:hidden";
     f.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><title>Label</title>`
       + `<style id="phLblPage">@page{size:62mm 60mm;margin:0}html,body{margin:0;padding:0;overflow:visible}</style>`
-      + `<style>${boxCss}</style></head><body>${list.map(x => presLabelSheetHtml(x, true)).join("")}</body></html>`;
-    // each box fits itself as on screen (larger with fewer herbs, smaller until nothing is cut off the paper);
-    // then the page is cut to the label's own measured length, not a guess
+      + `<style>${boxCss}</style></head><body>${list.map(x => `<div class="ph-lbl-pg"><div class="ph-lbl-rot">${presLabelSheetHtml(x, true)}</div></div>`).join("")}</body></html>`;
+    // each bottle's two boxes sit side by side, inside a generous 1000px canvas so no line wraps early; then its sheet
+    // shrinks to what the two panels actually used (their own scrollWidth, which ignores their overflow:hidden -- a
+    // plain "auto" width on the sheet itself can't be measured directly here, since it sits inside the rotated
+    // wrapper: getBoundingClientRect on anything inside a rotate(90deg) ancestor reads back width and height swapped,
+    // in viewport space, not the sheet's own unrotated size), fitted once more at that true width. The scale
+    // transform is a known constant (.9449, the 4px/mm design corrected to real mm), so the physical width is worked
+    // out directly, never measured through the rotation. The page is cut to the widest label's own measured length
+    // (now its natural WIDTH, before the rotation), not a guess. Each bottle's own ".ph-lbl-pg" keeps its normal-flow
+    // place (so break-before:page still works across bottles); its rotated child positions against it, not the page.
     f.onload = () => {
       try {
-        const doc = f.contentDocument, sheets = [...doc.querySelectorAll(".ph-lbl2")];
-        sheets.forEach(presLabelFit);
-        const mm = Math.ceil(Math.max(...sheets.map(x => x.getBoundingClientRect().height)) / 3.7795) + 2;
+        const doc = f.contentDocument, rots = [...doc.querySelectorAll(".ph-lbl-rot")];
+        let maxW = 0;
+        rots.forEach(rot => {
+          const sheet = rot.querySelector(".ph-lbl2");
+          presLabelFit(sheet);
+          const pans = [...sheet.querySelectorAll(".lb-pan")];
+          const needed = Math.min(1000, pans.reduce((a, p) => a + p.scrollWidth, 0) + 8 + 12);
+          sheet.style.width = needed + "px";
+          presLabelFit(sheet);
+          const w = needed * 0.9449;
+          rot.style.width = w + "px";
+          if (w > maxW) maxW = w;
+        });
+        const mm = Math.ceil(maxW / 3.7795) + 2;
         const pg = doc.getElementById("phLblPage");
         if (pg) pg.textContent = `@page{size:62mm ${mm}mm;margin:0}html,body{margin:0;padding:0;overflow:visible}`;
         f.contentWindow.focus(); f.contentWindow.print();
@@ -185674,6 +185730,7 @@ Dosage: {dosage}
     // the banner reports it honestly either way, never a false "copied".
     const gp = parseFloat((document.getElementById("presGrams") || {}).value) || 0;
     const lt = presLabelText(t, gp);   // her 2026-11-25 synth22: Dispense copies box 2 (the prescription) and prints the whole label
+    presDispenseFillPopup(lt);   // called here, synchronously off her Dispense tap, so the browser never treats it as a blocked popup
     presCopyTextToClipboard(presLabelBoxes(lt).b2, ok => {
       const copyNote = ok ? " · box 2 copied" : ` · <span class="ph-ing-warn"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> label not copied — copy it from ⋯ More</span>`;
       phFlash = `Stock deducted for <b>${deducted.length}</b> ingredient${deducted.length === 1 ? "" : "s"} of ${esc(phDispName(t.name, presIsFormula(t)))}${copyNote} — now press <b>Log</b> to log it <button type="button" class="ph-undo-btn" data-pres-dispense-undo="${t.id}">↩ Undo deduct</button>`;

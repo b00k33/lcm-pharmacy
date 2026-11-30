@@ -19812,3 +19812,47 @@ rendered content, both correct).
 
 Commit only; live on her word. BUILD-NOTES, CURRENT-STATE ("Habits & routines, one page" and "My valley" paragraphs
 rewritten in place, not logged) and CLAUDE.md's Goal carve-out line in the same commit.
+
+## Dispense: the label reads horizontally, and a weighing popup (2026-11-30, PA Coder Acupreg)
+
+Her screenshot of the Brother print dialog (two sheets, the one-column 62mm fix from earlier the same day still
+reading top to bottom) with "i need to read it horizontally", then, mid-turn, "after i press dispense, i want a
+popup of the herbs and scale so i can view it at the dispense area".
+
+**Reading it sideways:** the roll is still only 62mm wide (hardware, fixed — her driver's own continuous-roll
+setting, not something this build can change). `presLabelPrint` now draws each label its ordinary way round again
+(the two boxes side by side, as the on-screen Label tab and the tiled bench already show it) inside a generous
+canvas, measures what the two boxes actually used, then rotates the WHOLE sheet 90 degrees onto the printed strip
+(CSS `transform:rotate(90deg)`, a `.ph-lbl-rot` wrapper sized and positioned to land inside the 62mm page): she
+reads the printed strip by turning it so its length runs left to right, the same way any long label reads. The
+page's own length is worked out from the label's own measured WIDTH before the rotation (the scale factor, .9449,
+is a known constant — never measured back off the rotated element, since `getBoundingClientRect()` on anything
+inside a rotated ancestor reads width and height swapped, in viewport space, not the sheet's own unrotated size:
+this cost two false starts before it was found). **Built onto the 2026-11-30 "over 150g, a label for every 200g
+bottle" commit already on session-a** (not mine, undocumented there): each bottle's label keeps its own page
+(`.ph-lbl-pg`, `break-before:page`) and its own rotation; the page's length is the WIDEST bottle label's.
+
+**The dispense popup** (`presDispenseFillPopup`): the moment she presses Dispense, before the stock write's async
+clipboard callback, a plain named window (`lcmDispenseFill`, reused on the next dispense rather than piling up)
+opens with the exact herb list and grams already on the label (box 2, the same `presLabelBoxes` read the label and
+the clipboard copy use — never a second set of numbers), big print, so she can keep it open or carry it to a second
+screen while she weighs at the shelf. Called synchronously off the real Dispense tap (not from inside the clipboard
+callback) so the browser treats it as a trusted, user-gesture popup rather than a blocked one. A blocked popup
+(this happens in headless/automated testing; not expected in her own Chrome) is never fatal — the label and the
+stock deduction go ahead regardless.
+
+**Checked:** the rotation math against the real `presLabelPrint` (copied into a safe, non-printing test clone, since
+calling the real function's own `.print()` hangs automated testing on a native print dialog) for a 3-herb, a
+15-herb and a 2-bottle (over 150g) formula — all came out at sensible page lengths (85mm, 115mm, 85mm for a
+half-share each), the unrotated sheet screenshotted for legibility (clean two-column layout, readable text, no
+cut-off lines) and the rotated sheet screenshotted too (confirms the physical footprint: 62mm the fixed way, the
+length the rotated way). Ran the real Dispense button on a seeded 15-herb test prescription (made-up herbs and
+grams, patient "Zz Lua Test", removed after): confirmed the popup fires synchronously off the real tap (the test
+harness's own popup blocker caught it, which is itself proof it was wired to the click, not an async callback) and
+the label-print call received the correct label text.
+**Not tested:** a real popup window actually opening in her own Chrome (this harness blocks `window.open` even on a
+real click, so only the call site is confirmed, not the window itself); a real print on her Brother with the
+rotated image; whether a 2nd or 3rd bottle label's own page break prints cleanly end to end on her printer (checked
+on screen only, via the safe clone).
+
+Commit only; live on her word.
