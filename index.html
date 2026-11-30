@@ -185210,14 +185210,31 @@ Dosage: {dosage}
   // her 2026-11-26 "my label printer can print red": pure red (#FF0000, the colour a black and red roll prints as red) and print-color-adjust exact; the dialog's Colour and the printer's 2-colour mode are hers to set
   function presLabelPrint(text) {
     if (phPkOn()) { phPkPrint(phPkPatientStrips(text)); return; }   // her 2026-11-28: the Poooli, straight from the browser
-    // the screen's own picture (400 x 248 px) scaled to 100 x 62 mm (377.95 px)
-    const css = "@page{size:100mm 62mm;margin:0}html,body{margin:0;padding:0}body{width:100mm;height:62mm;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}"
-      + phLbl2Css("") + ".ph-lbl2{transform:scale(.9449)}";
+    // her 2026-11-30 "adjust the label size so it doesn't extend like that": her Brother's driver is set to a
+    // 62mm-wide continuous roll, not the 100 x 62mm die-cut stock this was built for -- a page 100mm wide meant
+    // the second box (the dates and her instructions) didn't fit beside the first and spilled onto a second
+    // sheet. One column, 62mm wide (248px at the screen's own 4px/mm), stacked instead of side by side; the
+    // page's own length is measured off the label once it has settled, so nothing trails blank paper either.
+    const boxCss = phLbl2Css("") + ".ph-lbl2{transform:scale(.9449);transform-origin:0 0;flex-direction:column;width:248px;height:auto}"
+      + ".ph-lbl2 .lb-pan{flex:none;width:100%}";
     const f = document.createElement("iframe");
     f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
-    f.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><title>Label</title><style>${css}</style></head><body>${presLabelSheetHtml(text, true)}</body></html>`;
-    // each box fits itself as on screen (larger with fewer herbs, smaller until nothing is cut off the paper)
-    f.onload = () => { try { presLabelFit(f.contentDocument.querySelector(".ph-lbl2")); f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { /* the copy above still landed */ } setTimeout(() => f.remove(), 60000); };
+    f.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><title>Label</title>`
+      + `<style id="phLblPage">@page{size:62mm 60mm;margin:0}html,body{margin:0;padding:0;overflow:visible}</style>`
+      + `<style>${boxCss}</style></head><body>${presLabelSheetHtml(text, true)}</body></html>`;
+    // each box fits itself as on screen (larger with fewer herbs, smaller until nothing is cut off the paper);
+    // then the page is cut to the label's own measured length, not a guess
+    f.onload = () => {
+      try {
+        const doc = f.contentDocument, sheet = doc.querySelector(".ph-lbl2");
+        presLabelFit(sheet);
+        const mm = Math.ceil(sheet.getBoundingClientRect().height / 3.7795) + 2;
+        const pg = doc.getElementById("phLblPage");
+        if (pg) pg.textContent = `@page{size:62mm ${mm}mm;margin:0}html,body{margin:0;padding:0;overflow:visible}`;
+        f.contentWindow.focus(); f.contentWindow.print();
+      } catch (e) { /* the copy above still landed */ }
+      setTimeout(() => f.remove(), 60000);
+    };
     document.body.appendChild(f);
   }
   // her label printer feeds the label out (0.6 s, her pick over the app's 0.2 s, this one button), then Print opens; nothing moves under reduced motion

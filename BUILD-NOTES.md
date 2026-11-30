@@ -19731,3 +19731,26 @@ touches. Desktop (901px+, the tiled bench, `.ph-bench3`) is untouched -- it alre
 both still work exactly as before; a second herb typed ambiguously (Bai Shao) still opened the by-design picker rather than
 guessing. Tap, style, voice and title-bar audits empty at 1220 and 360. No console errors.
 **Not tested:** her own phone, a real finger, the tiled bench past 901px with more than six herbs (the two-table split).
+
+## The Brother label: one column, 62mm wide (2026-11-30, her "adjust the label size so it doesn't extend like that"; commit only, NOT live)
+Her screenshots, with real patients' prescriptions: the printed label split onto 2 sheets, the herbs and her instructions
+pushed onto the second one, "2 sheets of paper" in the print dialog. Found with her: her Brother's Windows driver is set to
+a 62mm-wide CONTINUOUS roll, not the 100 x 62mm die-cut stock the label was built for -- the page only had 62mm of width,
+so the second of the label's two side-by-side boxes (the dates and her instructions) didn't fit beside the first (patient,
+formula, herbs, dosage) and spilled onto a new sheet.
+
+**The fix, in `presLabelPrint` only** (the hidden print iframe; the on-screen "Label" tab and the tiled bench's own picture
+are untouched): the two boxes now stack in ONE column, 62mm wide (`flex-direction:column`, `width:248px` at the screen's
+own 4px/mm), instead of sitting side by side at 100mm. The page's own length is no longer a guess: after the label settles
+(`presLabelFit`, unchanged), its real rendered height is measured and written into the print page's own `@page` size, so
+the printed sheet is cut to the label's own length -- not a fixed tall page with blank paper trailing it, which was the
+shape of her very first screenshot of this same mismatch.
+
+**Checks** (test copy, "Zz Chart Test", a 7-herb formula standing in for her longer real ones): the label built at exactly
+62.0mm wide, no herb or dosage line cut off or overflowing sideways (checked each herb line's width against its box,
+including a long one, "Shan Zhu Yu / Asiatic Cornelian Cherry"); the measured page length came out sensible (66mm) for 7
+herbs, so a 12-herb formula like hers will run longer but still on one sheet, never split. Tap and style audits empty
+except one pre-existing table finding (button.del spills in a row) in the Ingredients table itself -- unrelated to this
+fix (the print iframe never touches that table) and not introduced by it. No console errors.
+**Not tested:** a real print on her Brother with the roll actually continuous-feeding that length; whether her printer's
+own queue/driver honours a tall `@page` height on a 62mm continuous roll the way Chrome's print preview does.
