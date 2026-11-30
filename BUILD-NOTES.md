@@ -20013,3 +20013,29 @@ to restore the shared branch before anything still only reachable through local 
 not buried here.
 
 Commit only; live on her word.
+
+## Skin photos: facial areas, same mechanism as Tongue's shots (2026-11-30)
+A screenshot of the Comparison table's Skin row (several face photos undifferentiated) with **"when i organise patient
+skin photos, its usually for skin issues like acne. i need to organise it to right cheek, left cheek etc"**.
+
+**Generalized Tongue's shot mechanism to any type:** `PH_REN_SHOTS_BY_TYPE` (`{list, cmpByType}` per type) replaces every
+hardcoded `kind === "tongue"` check across capture, the phone auto-import, the single-photo viewer, Records → Photos and the
+patient's own gallery / Comparison table (~20 call sites: `phRenRowKeyOf`, `phRenRowLabel`, `phRenCmpGroupOf`, `phRenRowsFor`,
+`phRenNeedsSort`, `phRenViewSetLabel`, capture/import, the viewer's shot bar, bulk relabel, gallery filter chips).
+`PH_REN_TONGUE_SHOTS` is now one entry in the map (`cmpByType: true` — one organ, several techniques, so natural / flash /
+side / sublingual still share one compare pool); nothing about Tongue's own behaviour changed.
+
+**Skin's five areas** (`PH_REN_SKIN_AREAS`): Forehead · Right cheek · Left cheek · Nose · Chin, keys pure lowercase a-z (the
+phone-import shot regex is lowercase-only on purpose; matched rather than widened). `cmpByType: false` — unlike Tongue's
+shots, each area tracks against itself only (a right-cheek photo never pairs with a left-cheek one in Compare), since the
+clinical use is each area's own acne over time, not one organ shot several ways.
+
+**Verified (seeded skin photos across all 5 areas + a regression tongue photo, removed after):** the Comparison table splits
+Skin into its own rows under "Body" (Tongue stays under its own group); By visit / By type group and filter correctly; the
+shot/area chips show on every tile and the single-photo viewer's top bar; a tap writes and toasts correctly; bulk relabel
+offers both Tongue's and Skin's own buttons; `phRenCmpGroupOf` confirmed Tongue shares one pool while each Skin area is its
+own. Checked at 1220px and 360px. tap-audit.js/style-audit.js introduce zero new findings (the only findings are the
+pre-existing `.ph-cap-tchip` / `.ph-gal-datebtn` sizing issue named in the prior build's note, now also showing on
+Skin-labelled instances of the same shared chip class).
+
+Commit only; live on her word.

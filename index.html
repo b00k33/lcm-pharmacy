@@ -83785,7 +83785,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       const renViewFace = e.target.closest("[data-ren-view-face]");
       if (renViewFace && phRenCropState && phRenCropState.viewOnly) { phRenViewSetKind(renViewFace.dataset.renViewFace); return; }
       const renViewShot = e.target.closest("[data-ren-view-shot]");
-      if (renViewShot && phRenCropState && phRenCropState.viewOnly && phRenCropState.kind === "tongue") {
+      if (renViewShot && phRenCropState && phRenCropState.viewOnly && PH_REN_SHOTS_BY_TYPE[phRenCropState.kind]) {
         const st = phRenCropState, want = renViewShot.dataset.renViewShot;
         const next = st.viewShot === want ? "" : want;
         const rec = (phRenPhotosFor(st.patientKey) || []).find(r => r.id === st.viewId);
@@ -83855,7 +83855,9 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         const r = (phRecPhotosCache || []).find(x => x.id === id);
         if (!r) return;
         const next = r.shot === shot ? "" : shot;   // the lit chip tapped again = shot off (the viewer's own rule)
-        phRecPhotosLabel(id, w => { w.kind = "tongue"; if (next) w.shot = next; else delete w.shot; }, next ? `Tongue · ${PH_REN_SHOT_LABEL[next] || next}` : "Shot removed");
+        // these chips only ever show on a tile whose kind already has shots/areas (phRecPhotosChipsHtml), so kind itself
+        // never changes here -- only its shot/area
+        phRecPhotosLabel(id, w => { if (next) w.shot = next; else delete w.shot; }, next ? `${PH_REN_TYPE_LABEL[r.kind]} · ${PH_REN_SHOT_LABEL[next] || next}` : "Shot removed");
         return;
       }
       const rpTypeOpen = e.target.closest("[data-recphotos-type-open]");
@@ -84313,9 +84315,11 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         if (!key0) return;
         const before = (phRenPhotosFor(key0) || []).find(r => r.id === id);
         const beforeKind = before ? before.kind : "", beforeShot = before ? before.shot : "";
-        const next = before && before.kind === "tongue" && before.shot === shot ? "" : shot;
-        phRenBulkPatch([id], key0, w => { w.kind = "tongue"; if (next) w.shot = next; else delete w.shot; })
-          .then(() => { phRenPhotosSecRefresh(key0); presSavedToast(next ? `Filed as Tongue · ${PH_REN_SHOT_LABEL[next] || next}` : "Shot removed", { undo: () => phRenBulkPatch([id], key0, w => { w.kind = beforeKind; if (beforeShot) w.shot = beforeShot; else delete w.shot; }).then(() => phRenPhotosSecRefresh(key0)) }); })
+        const next = before && before.shot === shot ? "" : shot;
+        // these chips only ever show on a tile whose kind already has shots/areas (phRenGalChipsHtml), so kind itself
+        // never changes here -- only its shot/area
+        phRenBulkPatch([id], key0, w => { if (next) w.shot = next; else delete w.shot; })
+          .then(() => { phRenPhotosSecRefresh(key0); presSavedToast(next ? `Filed as ${PH_REN_TYPE_LABEL[beforeKind]} · ${PH_REN_SHOT_LABEL[next] || next}` : "Shot removed", { undo: () => phRenBulkPatch([id], key0, w => { w.kind = beforeKind; if (beforeShot) w.shot = beforeShot; else delete w.shot; }).then(() => phRenPhotosSecRefresh(key0)) }); })
           .catch(() => { phRenPhotosSecRefresh(key0); presSavedToast("Couldn't relabel that photo"); });
         return;
       }
@@ -84331,11 +84335,11 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         const sec = galRel.closest("[data-ren-photos]");
         const key = sec ? sec.dataset.renPhotos : null;
         const ids = Array.from(presPhotosPicked);
-        const to = galRel.dataset.galRelabel || "", isTongue = to.indexOf("tongue:") === 0;
-        const kind = isTongue ? "tongue" : to, shot = isTongue ? to.slice(7) : "";
+        const to = galRel.dataset.galRelabel || "", ti = to.indexOf(":"), hasShot = ti > 0 && PH_REN_SHOTS_BY_TYPE[to.slice(0, ti)];
+        const kind = hasShot ? to.slice(0, ti) : to, shot = hasShot ? to.slice(ti + 1) : "";
         presPhotosRelabelOpen = false;
         if (!key || !ids.length || !kind) { phRenPhotosSecRefresh(); return; }
-        phRenBulkPatch(ids, key, w => { w.kind = kind; if (kind === "tongue" && shot) w.shot = shot; else delete w.shot; })
+        phRenBulkPatch(ids, key, w => { w.kind = kind; if (hasShot && shot) w.shot = shot; else delete w.shot; })
           .then(n => { presPhotosPicked.clear(); presPhotosSelect = false; phRenPhotosSecRefresh(key); presSavedToast(`${n} photo${n === 1 ? "" : "s"} relabelled`); })
           .catch(() => { phRenPhotosSecRefresh(); presSavedToast("Couldn't relabel those photos"); });
         return;
@@ -88874,7 +88878,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       const batchTypeSel = e.target.closest("[data-ren-confirm-batch-type]");
       if (batchTypeSel && phRenConfirmState && phRenConfirmState.batch) {
         const x = phRenConfirmState.batch[+batchTypeSel.dataset.renConfirmBatchType];
-        if (x) { x.type = batchTypeSel.value; if (x.type !== "tongue") x.shot = ""; renderPhRenConfirmModal(); }
+        if (x) { x.type = batchTypeSel.value; if (!PH_REN_SHOTS_BY_TYPE[x.type]) x.shot = ""; renderPhRenConfirmModal(); }
         return;
       }
       const batchShotSel = e.target.closest("[data-ren-confirm-batch-shot]");
@@ -91824,7 +91828,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     return groups.map(g => {
       const sorted = g.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
       const ids = sorted.map(r => r.id);
-      const rowLabel = phRenRowKeyOf(g[0]).indexOf("tongue") === 0 ? `Tongue · ${phRenRowLabel(phRenRowKeyOf(g[0]))}` : (PH_REN_TYPE_LABEL[phRenTypeOf(g[0])] || "Photo");
+      const rk0 = phRenRowKeyOf(g[0]), ti0 = rk0.indexOf(":");
+      const rowLabel = ti0 > 0 ? `${PH_REN_TYPE_LABEL[rk0.slice(0, ti0)]} · ${phRenRowLabel(rk0)}` : (PH_REN_TYPE_LABEL[phRenTypeOf(g[0])] || "Photo");
       return `<div class="ph-recphotos-group">
         <div class="ph-recphotos-grouph">${esc(phRecPhotosPatientName(g[0].patientKey))} · ${esc(rowLabel)} · ${esc(phShortDate(phRenDateKeyOf(g[0])))} <span class="n">${g.length} copies</span></div>
         <div class="ph-recphotos-grid">${sorted.map(r => `<div class="ph-recphotos-dupitem">
@@ -91862,10 +91867,12 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       // the key letters (<kbd>) show on the ringed tile only (CSS), her question-card precedent
       return `<div class="ph-recphotos-chips types">${types.map((t, i) => `<button type="button" class="ph-cap-tchip" data-recphotos-type="${id}|${t.key}">${i < 9 ? `<kbd>${i + 1}</kbd>` : ""}${esc(t.label)}</button>`).join("")}<button type="button" class="ph-cap-tchip type" data-recphotos-type-open="${id}" aria-expanded="true"><kbd>Esc</kbd>Keep ${esc(curLabel.toLowerCase())}</button></div>`;
     }
-    const typeChip = `<button type="button" class="ph-cap-tchip type${kind === "unsorted" ? " need" : ""}" data-recphotos-type-open="${id}" aria-expanded="false" title="T opens the list · 1 2 3 4 = tongue Natural / Flash / Sublingual / Side"><kbd>T</kbd>${esc(curLabel)} ▾</button>`;
-    if (kind !== "tongue") return `<div class="ph-recphotos-chips">${typeChip}</div>`;
+    const shotsDef = PH_REN_SHOTS_BY_TYPE[kind];
+    const hint = shotsDef ? `T opens the list · 1-${shotsDef.list.length} = ${shotsDef.list.map(s => s.short).join(" / ")}` : "T opens the list";
+    const typeChip = `<button type="button" class="ph-cap-tchip type${kind === "unsorted" ? " need" : ""}" data-recphotos-type-open="${id}" aria-expanded="false" title="${esc(hint)}"><kbd>T</kbd>${esc(curLabel)} ▾</button>`;
+    if (!shotsDef) return `<div class="ph-recphotos-chips">${typeChip}</div>`;
     const shot = r.shot || "";
-    return `<div class="ph-recphotos-chips">${PH_REN_TONGUE_SHOTS.map((s, i) => `<button type="button" class="ph-cap-tchip${shot === s.key ? " on" : need ? " need" : ""}" data-recphotos-shot="${id}|${s.key}" aria-pressed="${shot === s.key}"><kbd>${i + 1}</kbd>${esc(s.short)}</button>`).join("")}${typeChip}</div>`;
+    return `<div class="ph-recphotos-chips">${shotsDef.list.map((s, i) => `<button type="button" class="ph-cap-tchip${shot === s.key ? " on" : need ? " need" : ""}" data-recphotos-shot="${id}|${s.key}" aria-pressed="${shot === s.key}"><kbd>${i + 1}</kbd>${esc(s.short)}</button>`).join("")}${typeChip}</div>`;
   }
   // repaint ONE tile in place (never the page: a tap must not move her)
   // (her 2026-10-15 "screen keeps glitching": the photo node is KEPT -- a
@@ -91956,7 +91963,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   }
   // file a tile as a type from its list (a tap, or the 1-9 keys with the list open)
   function phRecPhotosTypePick(id, kind, byKey) {
-    phRecPhotosLabel(id, w => { w.kind = kind; if (kind !== "tongue") delete w.shot; }, `Filed as ${PH_REN_TYPE_LABEL[kind] || kind}`, byKey);
+    phRecPhotosLabel(id, w => { w.kind = kind; if (!PH_REN_SHOTS_BY_TYPE[kind]) delete w.shot; }, `Filed as ${PH_REN_TYPE_LABEL[kind] || kind}`, byKey);
   }
   // ---- keys (her 2026-10-15 "let me use keyboard to organise the photos";
   // reverses her 2026-10-14 "taps only") ----
@@ -92006,10 +92013,12 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       e.preventDefault();
       const n = +k;
       if (listOpen) { const items = cur.querySelectorAll("[data-recphotos-type]"); if (items[n - 1]) phRecPhotosTypePick(id, items[n - 1].dataset.recphotosType.split("|")[1], true); return; }
-      const s = PH_REN_TONGUE_SHOTS[n - 1], r = (phRecPhotosCache || []).find(x => x.id === id);
-      if (!s || !r) return;
-      const next = r.kind === "tongue" && r.shot === s.key ? "" : s.key;
-      phRecPhotosLabel(id, w => { w.kind = "tongue"; if (next) w.shot = next; else delete w.shot; }, next ? `Tongue · ${PH_REN_SHOT_LABEL[next] || next}` : "Shot removed", true);
+      const r = (phRecPhotosCache || []).find(x => x.id === id);
+      if (!r) return;
+      const kind = PH_REN_SHOTS_BY_TYPE[r.kind] ? r.kind : "tongue", s = PH_REN_SHOTS_BY_TYPE[kind].list[n - 1];
+      if (!s) return;
+      const next = r.kind === kind && r.shot === s.key ? "" : s.key;
+      phRecPhotosLabel(id, w => { w.kind = kind; if (next) w.shot = next; else delete w.shot; }, next ? `${PH_REN_TYPE_LABEL[kind]} · ${PH_REN_SHOT_LABEL[next] || next}` : "Shot removed", true);
     }
   }
   document.addEventListener("keydown", phRecPhotosKey);
@@ -92039,8 +92048,9 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   function phRecPhotosBarHtml() {
     if (!phRecPhotosSelect) return "";
     const n = phRecPhotosPicked.size;
-    const types = PH_REN_PHOTO_TYPES.filter(t => t.key !== "unsorted" && t.key !== "tongue" && (phRecPhotosBulkMore || PH_RECPHOTOS_COMMON_TYPES.includes(t.key)));
-    return `<div class="ph-recphotos-bar"><span class="n">${n ? `${n} picked · label as` : "Tick photos, then a label"}</span>${PH_REN_TONGUE_SHOTS.map(s => `<button type="button" class="ph-cap-tchip" data-recphotos-bulk="tongue:${s.key}"${n ? "" : " disabled"}>Tongue · ${esc(s.short)}</button>`).join("")}${types.map(t => `<button type="button" class="ph-cap-tchip" data-recphotos-bulk="${t.key}"${n ? "" : " disabled"}>${esc(t.label)}</button>`).join("")}<button type="button" class="ph-cap-tchip type" data-recphotos-bulk-more="1">${phRecPhotosBulkMore ? "Fewer types" : "More types ▾"}</button></div>`;
+    const types = PH_REN_PHOTO_TYPES.filter(t => t.key !== "unsorted" && !PH_REN_SHOTS_BY_TYPE[t.key] && (phRecPhotosBulkMore || PH_RECPHOTOS_COMMON_TYPES.includes(t.key)));
+    const shotBtns = (typeKey, label) => PH_REN_SHOTS_BY_TYPE[typeKey].list.map(s => `<button type="button" class="ph-cap-tchip" data-recphotos-bulk="${typeKey}:${s.key}"${n ? "" : " disabled"}>${label} · ${esc(s.short)}</button>`).join("");
+    return `<div class="ph-recphotos-bar"><span class="n">${n ? `${n} picked · label as` : "Tick photos, then a label"}</span>${shotBtns("tongue", "Tongue")}${shotBtns("skin", "Skin")}${types.map(t => `<button type="button" class="ph-cap-tchip" data-recphotos-bulk="${t.key}"${n ? "" : " disabled"}>${esc(t.label)}</button>`).join("")}<button type="button" class="ph-cap-tchip type" data-recphotos-bulk-more="1">${phRecPhotosBulkMore ? "Fewer types" : "More types ▾"}</button></div>`;
   }
   function phRecPhotosBarRefresh() {
     const bar = document.querySelector("#phRecPhotosBody .ph-recphotos-bar");
@@ -92074,20 +92084,21 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   }
   async function phRecPhotosBulk(to) {
     const ids = [...phRecPhotosPicked]; if (!ids.length) return;
-    const isTongue = to.indexOf("tongue:") === 0, shot = isTongue ? to.slice(7) : "", kind = isTongue ? "tongue" : to;
+    const ti = to.indexOf(":"), hasShot = ti > 0 && PH_REN_SHOTS_BY_TYPE[to.slice(0, ti)];
+    const kind = hasShot ? to.slice(0, ti) : to, shot = hasShot ? to.slice(ti + 1) : "";
     const befores = new Map();
     ids.forEach(id => { const r = (phRecPhotosCache || []).find(x => x.id === id); if (r) befores.set(id, { kind: r.kind, shot: r.shot }); });
     const n = await phRecPhotosWriteMany(ids, () => ({ kind, shot }));
     if (n < ids.length) presSavedToast(`${ids.length - n} couldn't be saved.`);
     phRecPhotosPicked.clear(); phRecPhotosSelect = false;
     phRecPhotosRefresh();
-    const label = isTongue ? `Tongue · ${PH_REN_SHOT_LABEL[shot] || shot}` : (PH_REN_TYPE_LABEL[to] || to);
+    const label = hasShot ? `${PH_REN_TYPE_LABEL[kind]} · ${PH_REN_SHOT_LABEL[shot] || shot}` : (PH_REN_TYPE_LABEL[to] || to);
     phCycToast(`${n} labelled ${label}`, async () => { await phRecPhotosWriteMany(ids, id => befores.get(id) || { kind: "unsorted" }); phRecPhotosRefresh(); presSavedToast("Put back"); });
   }
   function phRecPhotosCaption(r) {
-    const rowKey = phRenRowKeyOf(r);
-    if (rowKey.indexOf("tongue") !== 0) return PH_REN_TYPE_LABEL[phRenTypeOf(r)] || "Photo";
-    return rowKey === "tongue" ? "Tongue" : `Tongue · ${phRenRowLabel(rowKey)}`;
+    const rowKey = phRenRowKeyOf(r), t = phRenTypeOf(r);
+    if (!PH_REN_SHOTS_BY_TYPE[t]) return PH_REN_TYPE_LABEL[t] || "Photo";
+    return rowKey === t ? PH_REN_TYPE_LABEL[t] : `${PH_REN_TYPE_LABEL[t]} · ${phRenRowLabel(rowKey)}`;
   }
   function phRecPhotosThumbHtml(r) {
     const name = phRecPhotosPatientName(r.patientKey);
@@ -92158,7 +92169,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       list.forEach(r => { const k = phRenRowKeyOf(r); if (!byRow.has(k)) byRow.set(k, []); byRow.get(k).push(r); });
       const order = phRenRowsFor(k => byRow.has(k)).map(row => row.key).filter(k => byRow.has(k));
       byRow.forEach((_, k) => { if (!order.includes(k)) order.push(k); });
-      const label = k => k.indexOf("tongue:") === 0 ? `Tongue · ${phRenRowLabel(k)}` : k === "tongue" ? "Tongue · unsorted" : phRenRowLabel(k);
+      const label = k => { const i = k.indexOf(":"); return i > 0 ? `${PH_REN_TYPE_LABEL[k.slice(0, i)]} · ${phRenRowLabel(k)}` : PH_REN_SHOTS_BY_TYPE[k] ? `${PH_REN_TYPE_LABEL[k]} · unsorted` : phRenRowLabel(k); };
       return cmpBar + order.map(k => phRecPhotosGroupHtml(label(k), byRow.get(k).sort((a, b) => b.createdAt - a.createdAt))).join("");
     }
     const byDay = new Map();
@@ -101675,9 +101686,9 @@ or changing anything in Cliniko.
           return `<div class="ph-cap-chips">${primary.map(chip).join("")}${rest.length ? `<button type="button" class="ph-cap-tchip ghost" data-cap-more-toggle="1" aria-expanded="${showRest}">${showRest ? "Fewer ⌃" : "More types ⌄"}</button>` : ""}</div>
           ${showRest ? `<div class="ph-cap-chips">${rest.map(chip).join("")}</div>` : ""}`;
         })()}
-        ${st.type === "tongue" ? `<div class="ph-cap-shots">
+        ${PH_REN_SHOTS_BY_TYPE[st.type] ? `<div class="ph-cap-shots">
           <div class="ph-cap-shotlab">which shot · optional</div>
-          <div class="ph-cap-chips">${PH_REN_TONGUE_SHOTS.map(s => `<button type="button" class="ph-cap-tchip${st.shot === s.key ? " on" : ""}" data-cap-shot="${s.key}" aria-pressed="${st.shot === s.key}">${esc(s.label)}</button>`).join("")}</div>
+          <div class="ph-cap-chips">${PH_REN_SHOTS_BY_TYPE[st.type].list.map(s => `<button type="button" class="ph-cap-tchip${st.shot === s.key ? " on" : ""}" data-cap-shot="${s.key}" aria-pressed="${st.shot === s.key}">${esc(s.label)}</button>`).join("")}</div>
         </div>` : ""}
         <button type="button" class="ph-cap-bigcam" data-cap-shoot="1"><span><svg class=icn aria-hidden=true><use href=#i-camera></use></svg></span>Take photo</button>
         <div class="ph-cap-count">${st.savedIds.length ? `<b>✓ ${st.savedIds.length} saved</b> this visit${typeLabels ? ` — ${esc(typeLabels)}` : ""}` : `nothing taken yet`}</div>
@@ -101934,14 +101945,15 @@ or changing anything in Cliniko.
         if (!m) { unfiled++; continue; }
         try {
           const blob = await phRenRelayDownload(it.path);
-          // the trailing _s<shot> the phone adds to a tongue photo (2026-09-09).
-          // Read separately from the main match so a file WITHOUT it -- anything
-          // sent by an older phone build -- still imports exactly as before.
+          // the trailing _s<shot> the phone adds to a tongue photo (2026-09-09) or a skin photo (2026-11-30). Read
+          // separately from the main match so a file WITHOUT it -- anything sent by an older phone build -- still
+          // imports exactly as before. Shot/area keys stay pure lowercase a-z on purpose (see PH_REN_SKIN_AREAS), so
+          // this regex never needs widening the way the type regex above did for fpSmile/mskFront's mixed case.
           const ms = /_s([a-z]+)\.jpg$/.exec(it.path);
           const shot = ms && PH_REN_SHOT_LABEL[ms[1]] ? ms[1] : "";
           // a meal photo (MEAL PHOTOS, 2026-11-02): kind "meal", its meal from the trailing _m<slot>
           const kind = PH_REN_TYPE_LABEL[m[1]] || m[1] === "meal" || PH_MBT_SHOTS.some(s => s[0] === m[1]) ? m[1] : "other", mm = kind === "meal" ? /_m([blds])\.jpg$/.exec(it.path) : null, rr = mm ? /_d[^_]+_[a-z0-9]+_r([a-z0-9]+)_m[blds].jpg$/.exec(it.path) : null;
-          const candidate = { kind, dateKey: m[2], blob, ...(shot && m[1] === "tongue" ? { shot } : {}) };
+          const candidate = { kind, dateKey: m[2], blob, ...(shot && PH_REN_SHOTS_BY_TYPE[m[1]] ? { shot } : {}) };
           const dup = await phRenFindDuplicate(it.patientKey, candidate);
           if (dup) { dupSkips++; }
           else {
@@ -101949,7 +101961,7 @@ or changing anything in Cliniko.
               id: uid(), patientKey: it.patientKey, kind,
               dateKey: m[2], blob, mime: "image/jpeg", createdAt: Date.now(), relayedAt: Date.now(),   // an import is never relayed again
               filename: `phone-${m[1]}-${m[2]}.jpg`,
-              ...(shot && m[1] === "tongue" ? { shot } : {}),
+              ...(shot && PH_REN_SHOTS_BY_TYPE[m[1]] ? { shot } : {}),
               ...(mm ? { meal: mm[1] } : {}), ...(rr ? { srcId: rr[1] } : {}),   // srcId: the phone's own id for it (FOOD ON THE PHOTO: its dots)
             });
             await phRenLoadPhotosFor(it.patientKey);
@@ -102285,7 +102297,27 @@ or changing anything in Cliniko.
     { key: "sublingual", label: "Sublingual",    short: "Sublingual" },
     { key: "side",       label: "Tongue side",   short: "Side" },
   ];
-  const PH_REN_SHOT_LABEL = PH_REN_TONGUE_SHOTS.reduce((m, s) => (m[s.key] = s.label, m), {});
+  // her ask 2026-11-30 ("when i organise patient skin photos, its usually for skin issues like acne. i need to organise it to
+  // right cheek, left cheek etc"): the same idea as the tongue shots, a second organ split into named AREAS rather than camera
+  // techniques -- right/left cheek, acne's usual spread. Unlike the tongue's four shots (one organ, several ways of shooting
+  // it, so they share one compare pool), these are different PARTS of the face: right-cheek acne and left-cheek acne are
+  // tracked apart, so skin does NOT share a compare pool across areas (see PH_REN_SHOTS_BY_TYPE's cmpByType below).
+  // keys are pure lowercase a-z on purpose, the same reason the tongue's shots are (see the phone-import note below)
+  const PH_REN_SKIN_AREAS = [
+    { key: "forehead", label: "Forehead",    short: "Forehead" },
+    { key: "cheekr",   label: "Right cheek", short: "R cheek" },
+    { key: "cheekl",   label: "Left cheek",  short: "L cheek" },
+    { key: "nose",     label: "Nose",        short: "Nose" },
+    { key: "chin",     label: "Chin",        short: "Chin" },
+  ];
+  // one place names every type that splits into a second-level list (the tongue's shots, the skin's areas): every row-key,
+  // label, capture, viewer-bar, gallery-filter and bulk-relabel spot below reads this map rather than naming "tongue"
+  // itself, so a third such type is one entry here, not a search-and-copy through a dozen call sites.
+  const PH_REN_SHOTS_BY_TYPE = {
+    tongue: { list: PH_REN_TONGUE_SHOTS, cmpByType: true },    // one organ, several techniques: natural vs flash of the SAME tongue pair up
+    skin:   { list: PH_REN_SKIN_AREAS,   cmpByType: false },   // different parts of the face: each area tracks against itself only
+  };
+  const PH_REN_SHOT_LABEL = Object.values(PH_REN_SHOTS_BY_TYPE).reduce((m, def) => (def.list.forEach(s => m[s.key] = s.label), m), {});
   // her answer: old tongue photos are LEFT ALONE and labelled as she goes, so
   // "no shot" is a real, permanent state -- it reads as a plain Tongue photo
   // and is never hidden from any list (same principle as phRenTypeOf's "other")
@@ -102297,25 +102329,28 @@ or changing anything in Cliniko.
   // phLtrEnsureTonguePhoto (the letter's photo) and the visit panel's own
   // tile can never pick a different "best" tongue shot from each other.
   const PH_TONGUE_SHOT_RANK = { natural: 0, "": 1, side: 2, sublingual: 3, flash: 4 };
-  // A ROW in the photo table / a tile in the strip. Every type is its own row
-  // as before, except tongue, which splits by shot. "tongue" with no shot
-  // keeps the plain Tongue row so nothing she already owns moves or vanishes.
+  // A ROW in the photo table / a tile in the strip. Every type is its own row as before, except a type in PH_REN_SHOTS_BY_TYPE,
+  // which splits by shot/area. The bare type (no shot) keeps its own plain row so nothing already filed moves or vanishes.
   const phRenRowKeyOf = rec => {
     const t = phRenTypeOf(rec);
-    if (t !== "tongue") return t;
+    if (!PH_REN_SHOTS_BY_TYPE[t]) return t;
     const s = phRenShotOf(rec);
-    return s ? `tongue:${s}` : "tongue";
+    return s ? `${t}:${s}` : t;
   };
   const phRenRowLabel = rowKey => {
-    if (rowKey.indexOf("tongue:") !== 0) return PH_REN_TYPE_LABEL[rowKey] || "Other";
-    return PH_REN_SHOT_LABEL[rowKey.slice(7)] || "Tongue";
+    const i = rowKey.indexOf(":");
+    if (i < 0) return PH_REN_TYPE_LABEL[rowKey] || "Other";
+    return (PH_REN_SHOTS_BY_TYPE[rowKey.slice(0, i)] && PH_REN_SHOT_LABEL[rowKey.slice(i + 1)]) || PH_REN_TYPE_LABEL[rowKey.slice(0, i)] || "Other";
   };
-  // compare is deliberately NOT scoped to the row -- every tongue row shares
-  // one compare group so a natural-light shot can sit beside a flash shot
-  const phRenCmpGroupOf = rowKey => rowKey.indexOf("tongue") === 0 ? "tongue" : rowKey;
-  // the row list, in display order: each type in its usual place, tongue
-  // expanded into whichever shot rows actually hold photos (plus the plain
-  // Tongue row when unlabelled ones exist)
+  // compare is scoped to the row by default (right cheek pairs only with right cheek); a type marked cmpByType (the tongue's
+  // shots: one organ, several techniques) shares ONE pool across its whole type instead, so a natural-light shot can sit
+  // beside a flash shot of the same tongue
+  const phRenCmpGroupOf = rowKey => {
+    const i = rowKey.indexOf(":"), t = i < 0 ? rowKey : rowKey.slice(0, i), def = PH_REN_SHOTS_BY_TYPE[t];
+    return (def && def.cmpByType) ? t : rowKey;
+  };
+  // the row list, in display order: each type in its usual place, a PH_REN_SHOTS_BY_TYPE type expanded into whichever
+  // shot/area rows actually hold photos (plus its own plain "unsorted" row when unlabelled ones exist)
   const phRenRowsFor = have => {
     const rows = [];
     // A facial-movement or MSK-posture row appears once it actually holds
@@ -102324,15 +102359,16 @@ or changing anything in Cliniko.
     // EXISTS, so an empty "Smile"/"Hip level" row on an unrelated patient's
     // timeline would be pure noise.
     PH_REN_PHOTO_TYPES.filter(t => (!t.face && !t.msk) || (have && have(t.key))).forEach(t => {
-      if (t.key !== "tongue") { rows.push({ key: t.key, label: t.label, type: t.key, shot: "" }); return; }
+      const def = PH_REN_SHOTS_BY_TYPE[t.key];
+      if (!def) { rows.push({ key: t.key, label: t.label, type: t.key, shot: "" }); return; }
       // her ask 2026-09-14: a tongue photo saved with no shot chosen yet (now
       // the normal quick-capture default, not just pre-2026-09-09 legacy) reads
       // as "Tongue · unsorted" everywhere -- the strip, the table, the viewer --
       // so it visibly still needs a shot picked, not just "Tongue" as if done.
       // her ask 2026-09-19 ("allow me to see unsorted photos first"): that row
       // now leads the tongue rows, same as the Unsorted type leads the list.
-      if (!have || have("tongue")) rows.push({ key: "tongue", label: "Tongue · unsorted", type: "tongue", shot: "" });
-      PH_REN_TONGUE_SHOTS.forEach(s => rows.push({ key: `tongue:${s.key}`, label: s.label, type: "tongue", shot: s.key }));
+      if (!have || have(t.key)) rows.push({ key: t.key, label: `${t.label} · unsorted`, type: t.key, shot: "" });
+      def.list.forEach(s => rows.push({ key: `${t.key}:${s.key}`, label: s.label, type: t.key, shot: s.key }));
     });
     return rows;
   };
@@ -102370,10 +102406,9 @@ or changing anything in Cliniko.
     if (phRenCaptureStarting) return;
     phRenCaptureStarting = true;
     window.addEventListener("focus", () => { phRenCaptureStarting = false; }, { once: true });
-    // `shot` is the tongue shot she picked (her 2026-09-09 four: natural /
-    // flash / sublingual / side). Only ever set on a tongue capture; ignored
-    // everywhere else, so no other photo type can pick one up by accident.
-    const shot = (opts && opts.shot && (type || "") === "tongue" && PH_REN_SHOT_LABEL[opts.shot]) ? opts.shot : "";
+    // `shot` is the tongue shot (her 2026-09-09 four) or the skin area (her 2026-11-30 five) she picked. Only ever set on a
+    // type PH_REN_SHOTS_BY_TYPE lists; ignored everywhere else, so no other photo type can pick one up by accident.
+    const shot = (opts && opts.shot && PH_REN_SHOTS_BY_TYPE[type || ""] && PH_REN_SHOT_LABEL[opts.shot]) ? opts.shot : "";
     phRenCapture = { patientKey, patientName, type: type || "other", dateKey: dateKey || keyOf(TODAY), again: false,
       shot, via: (opts && opts.via) || "", gallery: !!(opts && opts.gallery), profile: !!(opts && opts.profile) };
     const inp = document.getElementById("phRenPhotoFileInput");
@@ -102451,7 +102486,7 @@ or changing anything in Cliniko.
         // renderHxScreen() here, that used to double-rebuild it on every
         // single save, batch or not.
         await phRenLoadPhotosFor(cap.patientKey);
-        phFlashShow(`Saved ${esc(cap.shot ? PH_REN_SHOT_LABEL[cap.shot] : cap.type === "tongue" ? "Tongue · unsorted" : PH_REN_TYPE_LABEL[cap.type])} · ${phRenKb(blob.size)}.`);
+        phFlashShow(`Saved ${esc(cap.shot ? PH_REN_SHOT_LABEL[cap.shot] : PH_REN_SHOTS_BY_TYPE[cap.type] ? `${PH_REN_TYPE_LABEL[cap.type]} · unsorted` : PH_REN_TYPE_LABEL[cap.type])} · ${phRenKb(blob.size)}.`);
       }
       // 📷 capture-sheet extras (2026-09-01): tick the sheet's counter --
       // capsheet-only UI, unrelated to whether this save syncs.
@@ -102766,9 +102801,9 @@ or changing anything in Cliniko.
             <img src="${x.objectUrl}" alt="Photo ${i + 1}">
             <button type="button" class="ph-ren-batch-drop" data-ren-confirm-drop="${i}" title="Leave this one out" aria-label="Leave photo ${i + 1} out">×</button>
             ${preTagged ? "" : `<select class="ph-ren-batch-tag" data-ren-confirm-batch-type="${i}" aria-label="Tag for photo ${i + 1}">${phRenKindOptsHtml(typeOpts, x.type)}</select>
-            ${x.type === "tongue" ? `<select class="ph-ren-batch-shot" data-ren-confirm-batch-shot="${i}" aria-label="Which tongue shot for photo ${i + 1}">
+            ${PH_REN_SHOTS_BY_TYPE[x.type] ? `<select class="ph-ren-batch-shot" data-ren-confirm-batch-shot="${i}" aria-label="Which shot for photo ${i + 1}">
                 <option value=""${x.shot ? "" : " selected"}>No shot</option>
-                ${PH_REN_TONGUE_SHOTS.map(s => `<option value="${s.key}"${x.shot === s.key ? " selected" : ""}>${esc(s.short)}</option>`).join("")}
+                ${PH_REN_SHOTS_BY_TYPE[x.type].list.map(s => `<option value="${s.key}"${x.shot === s.key ? " selected" : ""}>${esc(s.short)}</option>`).join("")}
               </select>` : ""}`}
           </span>`).join("")}</div>
         ${phRenConfirmDateHtml(target.dateKey)}
@@ -104255,8 +104290,11 @@ or changing anything in Cliniko.
   // what the ‹ › counter calls the set: "3 of 12 natural light shots",
   // "1 of 2 unsorted tongue photos", "2 of 4 abdomen photos"
   function phRenViewSetLabel(rowKey) {
-    if (rowKey === "tongue") return "unsorted tongue photos";
-    if (rowKey.indexOf("tongue:") === 0) return `${phRenRowLabel(rowKey).toLowerCase()} shots`;
+    const i = rowKey.indexOf(":"), t = i < 0 ? rowKey : rowKey.slice(0, i);
+    if (PH_REN_SHOTS_BY_TYPE[t]) {
+      if (i < 0) return `unsorted ${(PH_REN_TYPE_LABEL[t] || "").toLowerCase()} photos`;
+      return `${phRenRowLabel(rowKey).toLowerCase()} shots`;
+    }
     return `${(PH_REN_TYPE_LABEL[rowKey] || "").toLowerCase()} photos`.trim();
   }
   function phRenViewStateFrom(patientKey, rec, set) {
@@ -104337,7 +104375,8 @@ or changing anything in Cliniko.
     const cur = PH_REN_TYPE_LABEL[k0] && k0 !== "unsorted" ? (phRenIsFaceView(k0) ? "face" : k0) : "";
     const kinds = phRenTypesFor(st.patientKey, k => k === cur).filter(t => t.key !== "unsorted" && !t.face);
     const kind = `<span class="ph-rv-dd"><select data-ren-view-kind="1" aria-label="Photo kind" title="Photo kind">${cur ? "" : `<option value="" selected>${st.kind === "unsorted" ? "Unsorted" : "Photo"}</option>`}${phRenKindOptsHtml(kinds, cur)}</select></span>`;
-    const shot = st.kind === "tongue" ? `<div class="ph-tng2-seg" role="group" aria-label="Shot">${PH_REN_TONGUE_SHOTS.map(s => `<button type="button" class="ph-ltr-qual${st.viewShot === s.key ? " on" : ""}" data-ren-view-shot="${s.key}" aria-pressed="${st.viewShot === s.key}"><span class="l">${esc(s.label)}</span><span class="s">${esc(s.short)}</span></button>`).join("")}</div>` : "";
+    const shotDef = PH_REN_SHOTS_BY_TYPE[st.kind];
+    const shot = shotDef ? `<div class="ph-tng2-seg" role="group" aria-label="Shot">${shotDef.list.map(s => `<button type="button" class="ph-ltr-qual${st.viewShot === s.key ? " on" : ""}" data-ren-view-shot="${s.key}" aria-pressed="${st.viewShot === s.key}"><span class="l">${esc(s.label)}</span><span class="s">${esc(s.short)}</span></button>`).join("")}</div>` : "";
     const rec = (phRenPhotosFor(st.patientKey) || []).find(r => r.id === st.viewId);
     const date = rec ? `<input type="date" class="ph-rv-date" data-ren-view-date="1" value="${esc(phRenDateKeyOf(rec))}" max="${keyOf(TODAY)}" min="2000-01-01" aria-label="Photo date" title="Photo date">` : "";
     // the Face views (her 2026-10-29 pick): Rest · Brows … Whistle as the tongue's joined bar; a tap files the photo as that view
@@ -104356,7 +104395,7 @@ or changing anything in Cliniko.
     if (!rec) return;
     const write = { ...rec, kind: want };
     delete write.objectUrl;
-    if (want !== "tongue") delete write.shot;   // a shot only ever means something on tongue
+    if (!PH_REN_SHOTS_BY_TYPE[want]) delete write.shot;   // a shot only ever means something on a type that has shots/areas
     const toRest = want === "face" && phRenIsFaceView(st.kind);   // a movement filed back as Rest says "Rest", not "Face"
     phRenPhotoPut(write).then(async () => {
       delete phRenPhotoCache[st.patientKey];
@@ -119968,8 +120007,8 @@ Difficult to sweat|no_sweat_tend:r`;
   // on file is never re-stored a second time just to become the avatar.
   let phPfAvatarPickKey = null, phPfAvatarPickName = "";
   function phPfAvatarPickTileHtml(r, curId) {
-    const shot = phRenShotOf(r);
-    const label = phRenTypeOf(r) === "tongue" && shot ? `Tongue · ${esc(PH_REN_SHOT_LABEL[shot] || shot)}` : esc(PH_REN_TYPE_LABEL[phRenTypeOf(r)] || "Photo");
+    const shot = phRenShotOf(r), kind = phRenTypeOf(r);
+    const label = PH_REN_SHOTS_BY_TYPE[kind] && shot ? `${PH_REN_TYPE_LABEL[kind]} · ${esc(PH_REN_SHOT_LABEL[shot] || shot)}` : esc(PH_REN_TYPE_LABEL[kind] || "Photo");
     const day = esc(presBandDay(phRenDateKeyOf(r)));
     const cur = r.id === curId;
     return `<button type="button" class="ph-pfav-tile${cur ? " cur" : ""}" data-pf-avpick-tile="${esc(r.id)}" title="${label} · ${day}${cur ? " · current avatar" : ""}">
@@ -124058,9 +124097,9 @@ Difficult to sweat|no_sweat_tend:r`;
   let phRenGalTypeOpen = "";
   let presPhotosRelabelOpen = false;     // the Relabel chip row is showing
   let presPhotosDateOpen = false;        // the Change date row is showing
-  // "unsorted" = still needs her: the Unsorted type, or a tongue photo whose
-  // shot (natural light / flash / side / sublingual) hasn't been picked yet
-  const phRenNeedsSort = rowKey => (rowKey === "unsorted" || rowKey === "tongue") ? 1 : 0;
+  // "unsorted" = still needs her: the Unsorted type, or a bare PH_REN_SHOTS_BY_TYPE row (a tongue photo whose shot, or a
+  // skin photo whose area, hasn't been picked yet)
+  const phRenNeedsSort = rowKey => (rowKey === "unsorted" || !!PH_REN_SHOTS_BY_TYPE[rowKey]) ? 1 : 0;
   // her §5 pick "C · Both" (2026-09-26): a one-by-one sorter, walked through
   // the shared photo viewer -- Skip moves on without resolving; the shot/type
   // handlers themselves call phRenSortFlowNext once a photo they touch no
@@ -124151,7 +124190,7 @@ Difficult to sweat|no_sweat_tend:r`;
       if (phRenGalFilter === "all") return true;
       if (phRenGalFilter === "unsorted") return phRenNeedsSort(rk);
       if (phRenTypeOf(r) !== phRenGalFilter) return false;
-      if (phRenGalFilter === "tongue" && phRenGalShot) return phRenShotOf(r) === phRenGalShot;
+      if (PH_REN_SHOTS_BY_TYPE[phRenGalFilter] && phRenGalShot) return phRenShotOf(r) === phRenGalShot;
       return true;
     });
   }
@@ -124168,9 +124207,10 @@ Difficult to sweat|no_sweat_tend:r`;
       return `<div class="ph-gal-chips2 types">${types.map(t => `<button type="button" class="ph-cap-tchip" data-gal-type="${id}|${t.key}">${esc(t.label)}</button>`).join("")}<button type="button" class="ph-cap-tchip type" data-gal-type-open="${id}" aria-expanded="true">Keep ${esc(curLabel.toLowerCase())}</button></div>`;
     }
     const typeChip = `<button type="button" class="ph-cap-tchip type${kind === "unsorted" ? " need" : ""}" data-gal-type-open="${id}" aria-expanded="false">${esc(curLabel)} ▾</button>`;
-    if (kind !== "tongue") return `<div class="ph-gal-chips2">${typeChip}</div>`;
+    const shotsDef = PH_REN_SHOTS_BY_TYPE[kind];
+    if (!shotsDef) return `<div class="ph-gal-chips2">${typeChip}</div>`;
     const shot = r.shot || "";
-    return `<div class="ph-gal-chips2">${PH_REN_TONGUE_SHOTS.map(s => `<button type="button" class="ph-cap-tchip${shot === s.key ? " on" : need ? " need" : ""}" data-gal-shot2="${id}|${s.key}" aria-pressed="${shot === s.key}">${esc(s.short)}</button>`).join("")}${typeChip}</div>`;
+    return `<div class="ph-gal-chips2">${shotsDef.list.map(s => `<button type="button" class="ph-cap-tchip${shot === s.key ? " on" : need ? " need" : ""}" data-gal-shot2="${id}|${s.key}" aria-pressed="${shot === s.key}">${esc(s.short)}</button>`).join("")}${typeChip}</div>`;
   }
   // the matching one-tap date fix: a quiet 📅 button beside the date label
   // opens the browser's own native picker on a hidden input (the
@@ -124181,7 +124221,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   function phRenGalTileHtml(r, key, selecting) {
     const rk = phRenRowKeyOf(r), needs = phRenNeedsSort(rk), d = phRenPhotoDateLabel(phRenDateKeyOf(r));
-    const lbl = rk === "tongue" ? "Tongue · unsorted" : phRenRowLabel(rk);
+    const lbl = PH_REN_SHOTS_BY_TYPE[rk] ? `${PH_REN_TYPE_LABEL[rk]} · unsorted` : phRenRowLabel(rk);
     if (selecting) {
       const on = presPhotosPicked.has(r.id);
       const cap = `<span class="t${needs ? " needs" : ""}">${esc(lbl)}</span><span class="d">${esc(d)}</span>`;
@@ -124212,7 +124252,7 @@ Difficult to sweat|no_sweat_tend:r`;
     have.forEach(k => { if (!rows.some(r => r.k === k)) rows.push({ k, l: phRenRowLabel(k) }); });
     // her 2026-10-29 picks: the rows sit under the kinds' headings (Tongue · Face · Body · Records) once there are two or more, and a
     // plain Face photo reads as Rest beside the facial-palsy views
-    const grpOf = k => PH_REN_TYPE_GROUP[k.indexOf("tongue") === 0 ? "tongue" : k] || "";
+    const grpOf = k => { const i = k.indexOf(":"); return PH_REN_TYPE_GROUP[i < 0 ? k : k.slice(0, i)] || ""; };
     const heads = new Set(rows.map(r => grpOf(r.k))).size > 1;
     if (rows.some(r => r.k !== "face" && phRenIsFaceView(r.k))) rows.forEach(r => { if (r.k === "face") r.l = "Rest"; });
     let lastG = null;
@@ -124238,7 +124278,7 @@ Difficult to sweat|no_sweat_tend:r`;
           ? `<td>${rs.map(r => `<button type="button" class="ph-gal-cell${phRenCmpCls(r.id, row.k)}" data-ren-tl-open="${esc(r.id)}" data-ren-tl-row="${row.k}" data-ren-tl-patient="${esc(key)}" title="${esc(row.l)} · ${esc(phRenPhotoDateLabel(dk))}"><img src="${r.objectUrl || ""}" alt="${esc(row.l)}"></button>`).join("")}</td>`
           : `<td><span class="ph-gal-none">not taken</span></td>`);
       }).join("");
-      return `${gh}<tr><th class="rh${row.k === "tongue" || row.k === "unsorted" ? " needs" : ""}">${esc(row.l)}</th>${cells}</tr>`;
+      return `${gh}<tr><th class="rh${PH_REN_SHOTS_BY_TYPE[row.k] || row.k === "unsorted" ? " needs" : ""}">${esc(row.l)}</th>${cells}</tr>`;
     }).join("");
     const sz = Math.max(0, Math.min(3, phRenGalTblSize)), w = PH_GAL_TSIZE[sz][1];
     return `${chips}<div class="ph-gal-tablewrap"><table class="ph-gal-table${w ? "" : " fit"}${pair ? " pair" : ""}" data-gal-ttbl="1" style="--cw:${w}px;--n:${dates.length}"><thead><tr><th class="rh"></th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
@@ -124252,8 +124292,9 @@ Difficult to sweat|no_sweat_tend:r`;
     const typeChips = phRenTypesFor(key, k => !!counts[k]).filter(t => t.key !== "unsorted" && counts[t.key])
       .map(t => `<button type="button" class="ph-gal-chip${phRenGalFilter === t.key ? " on" : ""}" data-gal-filter="${t.key}">${esc(t.label)} <i>${counts[t.key]}</i></button>`).join("");
     const chips = `<div class="ph-gal-chips"><button type="button" class="ph-gal-chip${phRenGalFilter === "all" ? " on" : ""}" data-gal-filter="all">All <i>${sorted.length}</i></button><button type="button" class="ph-gal-chip warn${phRenGalFilter === "unsorted" ? " on" : ""}" data-gal-filter="unsorted"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> Unsorted <i>${unsortedN}</i></button>${typeChips}</div>`;
-    const shotRow = phRenGalFilter === "tongue" && mode !== "table"
-      ? `<div class="ph-gal-chips shots"><div class="ph-recphotos-seg" role="group" aria-label="Shot"><button type="button" class="ph-recphotos-segbtn${!phRenGalShot ? " on" : ""}" data-gal-shot="">Any shot</button>${PH_REN_TONGUE_SHOTS.map(s => `<button type="button" class="ph-recphotos-segbtn${phRenGalShot === s.key ? " on" : ""}" data-gal-shot="${s.key}" title="${esc(s.label)}">${esc(s.short)}</button>`).join("")}</div></div>` : "";
+    const galShotsDef = PH_REN_SHOTS_BY_TYPE[phRenGalFilter];
+    const shotRow = galShotsDef && mode !== "table"
+      ? `<div class="ph-gal-chips shots"><div class="ph-recphotos-seg" role="group" aria-label="Shot"><button type="button" class="ph-recphotos-segbtn${!phRenGalShot ? " on" : ""}" data-gal-shot="">Any shot</button>${galShotsDef.list.map(s => `<button type="button" class="ph-recphotos-segbtn${phRenGalShot === s.key ? " on" : ""}" data-gal-shot="${s.key}" title="${esc(s.label)}">${esc(s.short)}</button>`).join("")}</div></div>` : "";
     const seg = `<div class="ph-recphotos-seg" role="tablist">${[["visit", "By visit"], ["type", "By type"], ["table", "Comparison table"]].map(([m, l]) => `<button type="button" class="ph-recphotos-segbtn${mode === m ? " on" : ""}" data-gal-mode="${m}">${l}</button>`).join("")}</div>`;
     const slider = mode === "table"
       ? `<label class="ph-gal-size"><span>Size</span><input type="range" min="0" max="3" step="1" value="${Math.max(0, Math.min(3, phRenGalTblSize))}" data-gal-tsize="1" aria-label="Photo size"><b class="ph-gal-tsl">${PH_GAL_TSIZE[Math.max(0, Math.min(3, phRenGalTblSize))][0]}</b></label>`
@@ -124268,8 +124309,9 @@ Difficult to sweat|no_sweat_tend:r`;
     if (selecting && picked && presPhotosDelArm) {
       panel = `<div class="ph-confirm-strip"><span>Delete ${picked} photo${picked === 1 ? "" : "s"}? You get one Undo afterwards.</span><button type="button" class="btn-save" data-pres-photos-delete-yes="1">Delete ${picked}</button><button type="button" class="btn-cancel" data-pres-photos-delete-no="1">Keep them</button></div>`;
     } else if (selecting && picked && presPhotosRelabelOpen) {
-      const types = phRenTypesFor(key, () => false).filter(t => t.key !== "unsorted" && t.key !== "tongue");
-      panel = `<div class="ph-gal-panel"><span class="lab">Relabel ${picked} as</span>${PH_REN_TONGUE_SHOTS.map(s => `<button type="button" class="ph-ck-chip" data-gal-relabel="tongue:${s.key}">Tongue · ${esc(s.short)}</button>`).join("")}${types.map(t => `<button type="button" class="ph-ck-chip" data-gal-relabel="${t.key}">${esc(t.label)}</button>`).join("")}</div>`;
+      const types = phRenTypesFor(key, () => false).filter(t => t.key !== "unsorted" && !PH_REN_SHOTS_BY_TYPE[t.key]);
+      const relabelShotBtns = (typeKey, label) => PH_REN_SHOTS_BY_TYPE[typeKey].list.map(s => `<button type="button" class="ph-ck-chip" data-gal-relabel="${typeKey}:${s.key}">${label} · ${esc(s.short)}</button>`).join("");
+      panel = `<div class="ph-gal-panel"><span class="lab">Relabel ${picked} as</span>${relabelShotBtns("tongue", "Tongue")}${relabelShotBtns("skin", "Skin")}${types.map(t => `<button type="button" class="ph-ck-chip" data-gal-relabel="${t.key}">${esc(t.label)}</button>`).join("")}</div>`;
     } else if (selecting && picked && presPhotosDateOpen) {
       panel = `<div class="ph-gal-panel"><span class="lab">Change date of ${picked}</span><input type="date" id="phGalDate" value="${keyOf(TODAY)}" max="${keyOf(TODAY)}" min="2000-01-01"><button type="button" class="btn-save" data-gal-date-apply="1">Apply</button><button type="button" class="btn-cancel" data-pres-photos-date="1">Close</button></div>`;
     } else if (selecting) {
@@ -124285,7 +124327,7 @@ Difficult to sweat|no_sweat_tend:r`;
       else if (mode === "type") {
         const groups = new Map();
         list.slice().sort(needFirst).forEach(r => { const k = phRenRowKeyOf(r); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
-        body = [...groups.entries()].map(([k, rs]) => `<div class="ph-gal-group"><div class="ph-gal-gh${phRenNeedsSort(k) ? " needs" : ""}">${esc(k === "tongue" ? "Tongue · unsorted" : phRenRowLabel(k))} <i>${rs.length}</i></div><div class="ph-gal-grid">${rs.map(r => phRenGalTileHtml(r, key, selecting)).join("")}</div></div>`).join("");
+        body = [...groups.entries()].map(([k, rs]) => `<div class="ph-gal-group"><div class="ph-gal-gh${phRenNeedsSort(k) ? " needs" : ""}">${esc(PH_REN_SHOTS_BY_TYPE[k] ? `${PH_REN_TYPE_LABEL[k]} · unsorted` : phRenRowLabel(k))} <i>${rs.length}</i></div><div class="ph-gal-grid">${rs.map(r => phRenGalTileHtml(r, key, selecting)).join("")}</div></div>`).join("");
       } else {
         const rec = phPatientPeek(name);
         const sess = (rec && Array.isArray(rec.acuSessions)) ? rec.acuSessions : [];
