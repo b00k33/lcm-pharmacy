@@ -20113,3 +20113,35 @@ findings once the chip's border/weight were fixed; the one line left in each run
 circles reading "other:140") is pre-existing and unrelated to this build.
 
 Commit only; live on her word.
+
+## Formula Refill: the dispensing shelf, expanded to a popup window (2026-11-30)
+
+Two screenshots of the real weigh panel (a jar bench mid-weigh, and the Formula refill list with it open) and **"make it
+so i can expnad the dispensing shelf to a new popup window and its larger"** — she wants to carry the weighing bench to a
+second screen, next to her physical bench scale.
+
+**Built:** a new **"⤢ Expand"** beside "Not now" on the weigh card (`phRfcMkHtml`, a `forPopup` flag hides it inside the
+popup itself) opens a real, separate OS window (`phRfcPopOpen`, `window.open`, 940×920) — never a same-page overlay; the
+main panel's `#phRfcSide` stays exactly as it is. The popup mirrors THIS SAME state (`phRfcMk`) through the real
+tap/finish/close functions already on the page (`phRfcWeighTap`, `phRfcWeighAll`, `phRfcMkGrams`, `phRfcMkFinish`,
+`phRfcMkClose`) — never a second copy of the weighing logic — wired to its own click/input/keydown listeners. Every path
+that already repaints the main panel (`phRfcPaintSide`, `phRfcMkGrams`, `phRfcMkFinish`'s own `go`) now also calls
+`phRfcPopRefresh`, so the window stays in sync whichever side she taps. Its styling is the app's own, copied whole (every
+`<style>` tag's text, `phRfcPopStyleText`) rather than a second, hand-kept CSS subset, inside the same
+`#pharmacyPage`/`#phRfcSide` scope every existing selector and JS `.matches()` check already expects; `zoom: 1.55` makes
+it "larger" (an existing precedent in this codebase, the Guide's mini preview). One window, reused — a second "⤢ Expand"
+tap refocuses it rather than opening a new one — and it closes itself when the weighing session it mirrors ends (Finish or
+Not now), same as the main panel.
+
+**Verified (seeded a made-up test jar + recipe, removed after, no real login):** tapping a jar, Tick all, editing grams
+and Not now from inside the popup all correctly mutate the shared state and update both windows; Finish closes the popup
+with the main row. Checked at 1220px and 360px: the Expand button itself (28-32px, 6px corners, 13px/600, the app's own
+`.ph-rfc-btn.ghost` class) is clean on tap-audit.js and style-audit.js; the few lines either left (the sidebar's clinic
+switcher and brand text, the ⋯ "More" footer link) are pre-existing and unrelated to this build.
+
+**Not possible to verify directly here:** this sandbox's own browser automation blocks `window.open()` outright (it
+returns null even called directly, not only via a simulated click); the logic above was proven correct by temporarily
+standing a fake window object in for `window.open`, never by watching a real second OS window — a real popup, carried to
+a second screen, is hers to confirm on her own machine.
+
+Commit only; live on her word.

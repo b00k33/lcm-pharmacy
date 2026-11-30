@@ -79009,6 +79009,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         if (e.target.closest("[data-rfc-mk-order]")) { const M0 = phRfcMk, h1 = M0 && PHARMACY.herbs.find(x => x.id === M0.id), r1 = h1 && phRefillCanMake(h1, M0.grams); if (r1 && r1.shorts && r1.shorts.length) phRfcOrder(r1.shorts); return; }
         if (e.target.closest("[data-rfc-mk-close]")) { phRfcMkClose(); return; }
         if (e.target.closest("[data-rfc-mk-finish]")) { phRfcMkFinish(); return; }
+        if (e.target.closest("[data-rfc-mk-popout]")) { phRfcPopOpen(); return; }
         const rfcUn = e.target.closest("[data-rfc-unsnooze]");
         if (rfcUn) {
           const id = rfcUn.dataset.rfcUnsnooze, h = PHARMACY.herbs.find(x => x.id === id);
@@ -188730,6 +188731,9 @@ Dosage: {dosage}
   // panel shows another formula's facts: its row's "Weighing…" brings the list back. View state only, nothing stored.
   let phRfcSide = null;   // { k: "facts" | "weigh", id }
   let phRfcSideFresh = false, phRfcFactsSeen = "";
+  // her 2026-11-30 "expand the dispensing shelf to a new popup window and its larger": the bench window she can
+  // carry to a second screen while she weighs; see phRfcPopOpen below. One window, reused (never piles up).
+  let phRfcPopWin = null;
   // Make: the same numbers the workbench weighs (presCalcNumbers at the batch grams); tap each herb as it goes in, the
   // ring, bowl and jar count up, Finish runs the SAME save (phDispenseGate -> refMakeCommit)
   let phRfcMk = null;   // { id, grams, done: Set of row indexes, pop, shownBowl, shownPct } -- view state only
@@ -188775,6 +188779,7 @@ Dosage: {dosage}
       const tmp = document.createElement("div"); tmp.innerHTML = phRfcSideHtml();
       if (wg) [".ph-bench", ".ft"].forEach(s => { const a = wg.querySelector(s), b = tmp.querySelector(s); if (a && b) a.replaceWith(b); });
       if (host) phRfcSideSettle(host);
+      phRfcPopRefresh();
     }
     { const gE = document.querySelector("#phRfcSide [data-rfc-mk-g]"), bE = document.querySelector("#phRfcSide [data-rfc-mk-b]"), h2 = PHARMACY.herbs.find(x => x.id === M.id), rc2 = h2 && phRefillRecipe(h2), rs2 = rc2 ? phRound2(refRecipeSum(rc2)) : 0;
       if (gE && gE !== el) gE.value = M.grams;
@@ -188889,7 +188894,7 @@ Dosage: {dosage}
       <g class="top"><path d="M34 166h192q8 0 8 6v4H26v-4q0-6 8-6z" fill="url(#phBenchPan)"/><rect x="26" y="174" width="208" height="3" rx="1.5" fill="#7FA3B3"/>${vessel}</g>
     </svg><div class="jl"><b>${phFmtG(jar0 || 0)} → ${phFmtG(phRound2((jar0 || 0) + total))} g</b><span>Jar</span></div></div><div class="ctr"></div></div>`;
   }
-  function phRfcMkHtml(h, recipe) {
+  function phRfcMkHtml(h, recipe, forPopup) {
     const M = phRfcMk, { items, w } = phRfcMkNums(recipe, M.grams);
     const total = phRound2(w.reduce((s, g) => s + g, 0));
     const done = new Set([...M.done].filter(i => i < items.length));
@@ -188906,6 +188911,7 @@ Dosage: {dosage}
     // table are gone (the shelf is the list and the progress)
     return `<div class="ph-rfc-wg b2">
       <div class="wh"><div class="t"><b>${esc(phRfcTitle(h.name))} <input type="text" inputmode="numeric" class="ph-rfc-wgg field-bare" data-rfc-mk-g="1" value="${phRound2(M.grams)}" autocomplete="off" aria-label="Grams to make" title="Grams to make"><span class="u">g</span>${rsum > 0 ? ` <input type="text" inputmode="decimal" class="ph-rfc-wgg field-bare" data-rfc-mk-b="1" value="${phRound2(M.grams / rsum)}" autocomplete="off" aria-label="Batches to make" title="Batches of the recipe (${phFmtG(rsum)} g each)"><span class="u">batch</span>` : ""}</b></div>
+        ${forPopup ? "" : `<button type="button" class="ph-rfc-btn ghost" data-rfc-mk-popout="1" title="Open this bench in its own, larger window">⤢ Expand</button>`}
         <button type="button" class="ph-rfc-btn ghost" data-rfc-mk-close="1">Not now</button></div>
       ${phMkShelf() ? "" : `<div class="mkto"><b class="ph-clin-tag" style="--cl:var(--ph-ink)">Choose a clinic</b><span>Finish asks which shelf this is for</span></div>`}
       ${phRfcBenchHtml(M, items, w, total, h, jar0)}
@@ -189004,6 +189010,7 @@ Dosage: {dosage}
         phRfcMk = null; if (phRfcSide && phRfcSide.k === "weigh") phRfcSide = null;
         refMakeCommit(recipe, M.grams, cost, resolved, { inRow: true, shelf: ms });
         phRfcShowToast(`${phRfcTitle(h.name)} made · jar now ${phFmtG(phQty(before + M.grams))} g`);
+        phRfcPopRefresh();   // the bench window closes itself with the panel it mirrors
       };
       if (row && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         row.classList.add("made", "glow");
@@ -189011,6 +189018,61 @@ Dosage: {dosage}
         setTimeout(go, 650);
       } else go();
     });
+  }
+  // her 2026-11-30 "expand the dispensing shelf to a new popup window and its larger": a real, separate window she
+  // can carry to a second screen while she weighs at her bench -- not a same-page overlay (the main panel's
+  // #phRfcSide stays exactly as it is). It mirrors THIS SAME state (phRfcMk) through the real tap/finish/close
+  // functions above, never a second copy of the weighing logic: every state-mutating path already repaints through
+  // phRfcPaintSide / phRfcMkGrams / phRfcMkFinish's own `go`, and each of those now also calls phRfcPopRefresh, so
+  // the window stays in sync whichever side (main panel or popup) she actually taps. One window, reused; it closes
+  // itself when the weighing session it mirrors ends (Finish or Not now), same as the main panel does.
+  function phRfcPopStyleText() {
+    return [...document.querySelectorAll("style")].filter(s => s.id !== "lcm-splash").map(s => s.textContent).join("\n");
+  }
+  function phRfcPopOpen() {
+    if (!(phRfcMk && phRfcSide && phRfcSide.k === "weigh")) return;
+    if (phRfcPopWin && !phRfcPopWin.closed) { phRfcPopRefresh(); try { phRfcPopWin.focus(); } catch (e) {} return; }
+    let w; try { w = window.open("", "lcmRfcBench", "width=940,height=920"); } catch (e) { return; }
+    if (!w) return;
+    phRfcPopWin = w;
+    w.document.open();
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Weigh — bigger</title><style>${phRfcPopStyleText()}
+      html,body{background:#fff}
+      #phRfcPopWrap{zoom:1.55;max-width:900px;margin:0 auto;padding:20px 24px 28px}
+    </style></head><body class="${esc(document.body.className)}"><div id="pharmacyPage"><div id="phRfcSide" class="in"><div id="phRfcPopWrap"><div id="phRfcPopInner"></div></div></div></div></body></html>`);
+    w.document.close();
+    const act = fn => { fn(); phRfcPopRefresh(); };
+    w.document.addEventListener("click", e => {
+      const t = e.target; if (!t || !t.closest) return;
+      if (t.closest("[data-rfc-weigh-all]")) { act(phRfcWeighAll); return; }
+      if (t.closest("[data-rfc-weigh-next]")) { act(phRfcWeighNext); return; }
+      const wgh = t.closest("[data-rfc-weigh]"); if (wgh) { act(() => phRfcWeighTap(wgh.dataset.rfcWeigh)); return; }
+      if (t.closest("[data-rfc-mk-finish]")) { phRfcMkFinish(); setTimeout(phRfcPopRefresh, 700); return; }   // the 650ms glow on the main row; phRfcMkFinish's own `go` also calls phRfcPopRefresh once it lands
+      if (t.closest("[data-rfc-mk-close]")) { act(phRfcMkClose); return; }
+    });
+    ["input", "change"].forEach(ev => w.document.addEventListener(ev, e => {
+      const t = e.target; if (!t || !t.matches || !t.matches("[data-rfc-mk-g], [data-rfc-mk-b]")) return;
+      act(() => phRfcMkGrams(t, ev === "change"));
+    }));
+    w.document.addEventListener("keydown", e => {
+      const t = e.target;
+      if (e.key === "Enter" && t && t.matches && t.matches("[data-rfc-mk-g], [data-rfc-mk-b]")) { e.preventDefault(); act(() => phRfcMkGrams(t, true)); t.blur(); }
+    });
+    w.addEventListener("pagehide", () => { if (phRfcPopWin === w) phRfcPopWin = null; });
+    phRfcPopRefresh();
+    try { w.focus(); } catch (e) {}
+  }
+  function phRfcPopRefresh() {
+    const w = phRfcPopWin;
+    if (!w) return;
+    if (w.closed) { phRfcPopWin = null; return; }
+    const inner = w.document.getElementById("phRfcPopInner");
+    if (!inner) return;
+    const open = phRfcMk && phRfcSide && phRfcSide.k === "weigh";
+    const h = open && PHARMACY.herbs.find(x => x.id === phRfcMk.id), recipe = h && phRefillRecipe(h);
+    if (!open || !h || !recipe) { w.close(); phRfcPopWin = null; return; }
+    inner.innerHTML = phRfcMkHtml(h, recipe, true);
+    phRfcSideSettle(w.document.getElementById("phRfcSide"));
   }
   function phRfcSideHtml() {
     const S = phRfcSide; if (!S) return "";
@@ -189084,6 +189146,7 @@ Dosage: {dosage}
     phRfcSideFresh = false;
     if (html) phRfcSideSettle(host);
     phRfcMarkOpenRow();
+    phRfcPopRefresh();
   }
   // motion only on change: the ring, gold line, jar and bowl were drawn where they last stood; move them to now
   function phRfcSideSettle(host) {

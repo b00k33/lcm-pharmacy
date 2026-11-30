@@ -931,6 +931,12 @@ round buttons. The phone keeps its chips and Scheduled line.
   `t.ingredients` by itself (kept on the log entry, `entry.addOnDropped`) so the next refill is back to the base formula, and
   `phReverseEntry` restores it on any undo (toast, History, Log delete).
 
+- **The weigh card opens in its own window (2026-11-30, BUILD-NOTES "Formula Refill: the dispensing shelf, expanded to a
+  popup window"):** an **"⤢ Expand"** beside "Not now" on the weigh card opens a real, separate window (`phRfcPopOpen`,
+  940×920, zoomed larger) she can carry to a second screen while weighing — never a same-page overlay. It mirrors the SAME
+  weighing state as the main panel through the existing tap/finish/close functions (never a second copy of the logic), stays
+  in sync whichever side she taps (`phRfcPopRefresh`), and closes itself when the weighing session ends.
+
 ## Stock per clinic: CBD · Acupreg · Lotus (never mixed)
 - **Shelves:** `h.qty` = CBD, `h.qtyAC` = Acupreg, `h.qtyPP` = Lotus (`PH_SHELVES`; undefined = not kept there; `qtyACUnw` /
   `qtyPPUnw` = kept, not weighed yet). The clinic switch on every Herbs & stock page (`phClinicRowHtml`, `phClinicNow`) picks the shelf
