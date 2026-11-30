@@ -19889,3 +19889,34 @@ or committed.
 and turned down, nothing from it is in this commit.
 
 Commit only; live on her word.
+
+## Dispense: the real Batch bench, not an approximation (2026-11-30)
+
+Sent a hand-drawn mock of the weighing animation for a patient's Dispense step (CSS jars, a ruler, a plain scale).
+**Her correction: "no, i want it exactly like in the refill page."** Rebuilt as a faithful reuse instead — extracted
+and verified the real `phRfcBenchHtml`/`phBtSvg`/`phBtLieSvg`/`phGranuleColour` functions and their CSS into a
+standalone mock fed a made-up patient's 12 herbs (mocks/mock-dispense-bench-exact-2026-11-30.html), confirmed in a
+headless-Edge render (real supplier bottles, the low-stock dot, the lid-lift-and-pour, the LCD count-up), then her
+"yes build it into dispense."
+
+**What changed:** `presBnFillPaint` (station 3, "Fill and dispense") no longer draws its own tray-of-slots + Koda
+jar — it now calls the same `phRfcBenchHtml` the Formula refill "Make" bench uses, fed this prescription's own
+herbs/grams instead of a batch recipe (`phRfcBenchHtml` gained an optional 7th `shelfOv` argument so Dispense reads
+**her clinic's own shelf** (`presDispShelf()`) instead of the Refill page's `phMkShelf()`). A new, separate weigh
+state (`presBnWeigh`/`presBnWeighState`, keyed by the prescription id + its last-dispensed-at, so a new prescription
+or a fresh dispense starts clean) drives it — `presBnWeighTap`/`presBnWeighNext`/`presBnWeighAll` mirror the Batch
+bench's own `phRfcWeighTap`/`phRfcWeighNext`/`phRfcWeighAll`, but answered through a click listener scoped to
+`#presBnFill` itself (not the Refill page's global `[data-rfc-weigh]` delegate, which reads `phRfcMk` — the two
+weighing sessions never cross). A **Weighed** / **Tick all** footer sits under the bench, matching Batch.
+**No ×N bottle badge and no batch-count field** — a patient's dose is one weigh, not a multiple (the bottles' real
+×N markup still renders from the shelf's own stock, untouched).
+**CSS:** the tiled Dispense layout's own `.ph-pres-col-right` grid (her 2026-11-29 "do a better job tessellating
+things" redesign, 6×`#pharmacyPage` specificity) merged its `tray`+`koda` areas into one `fill` area spanning the
+full width, so Today/Next/⋯ sit under the bench instead of beside a narrow Koda column.
+**Checked:** a standalone-seeded patient (12 herbs, real stock/low figures, no sign-in) in the Browser pane — real
+Koda/GMP/Jingshen/Evergreen bottles drew with her real low-stock dot (Bai Zhu, 0 g); Weighed and Tick all both
+animate the lid-lift-and-pour/LCD exactly as Batch; the Dispense button (data-pres-dispense, unchanged) sits below,
+untouched.
+**Not touched:** `presDispenseCommit`, the label/printer station, Confirm-and-print's button-flow mock (she hasn't
+picked an option yet).
+Commit only; live on her word.
