@@ -19920,3 +19920,38 @@ untouched.
 **Not touched:** `presDispenseCommit`, the label/printer station, Confirm-and-print's button-flow mock (she hasn't
 picked an option yet).
 Commit only; live on her word.
+
+## File panel cards: Medical history's chart band, extended to the rest (2026-11-30, PA Coder 3D seat)
+
+Her synth22 item: "audit each of these pages in the files and mock a medical chart theme redesign." Confirmed scope with
+the Lotus seat first (their round 3 had already done Medical history under Exam, commit `802a2238`, NOT live, and
+deliberately left every other shared `#E1EEF2` card head for a later round) — no overlap, they handed this slice to
+the 3D seat.
+
+Audited every remaining card in `.ph-pres-panel` still on the old plain `#E1EEF2` sentence-case head: **Supplements**,
+**Blood tests**, **IVF history**, **Appointments history** (also used by Cliniko's older-visits list, `.ph-clkv`),
+**Cliniko visits** (the side-by-side grid), and the **question cards** (Ren / Change of life / period). Mocked
+(Artifact https://claude.ai/artifact/EE5rsHEuf3SBdp6rFR5LGD), she said **"build it."**
+
+**Found in passing: Patient details (`.ph-pd-card > h4`) was NOT actually on the old head** — my own audit fork had
+listed it from Lotus's commit message, but the real code already carries a soft-ink uppercase label of its own
+(`background: var(--ph-paper)` on the card, `color: var(--ph-soft)`, uppercase, `.08em` letter-spacing). Left it
+untouched; building the exact 802a2238 look onto it would have been a second redesign, not what she asked for.
+
+**Built:** carried 802a2238's exact approved values (`background: var(--ph-paper); color: var(--ph-soft); font: 700
+var(--fs-10-5)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase;`) onto the 6 real selectors:
+`.ph-pres-panel .ph-supp-tbl thead th`, `.ph-appthist-hd`, `.ph-clkg thead th`, `.ph-pres-panel .ph-pfw-card > .ph-pfw-hd`
+(+ its `h3`), `.ph-pres-panel .ph-ivf-fold > .ph-ivf-foldhd` (+ its `b`), `.ph-pres-panel .ph-bld-tbl thead th`. Added a
+`border-bottom: 1px solid var(--ph-line)` only where the head didn't already sit on a bordered table row (Appointments
+history, the question cards, IVF fold) — the three table heads (Supplements/Blood tests/Cliniko) already have a cell
+border from their base table rules, so nothing new was added there. No field, row, column or control changed anywhere;
+six lines of CSS, nothing else.
+
+**Checked, not run live:** the real UI needs her Supabase sign-in, so this was verified by direct diff review rather
+than a fresh render — every value used is byte-identical to 802a2238's own already-tested pattern (same token names,
+same 10.5px/700-weight/uppercase shape, same "neutral" colour family, same box-sizing: border-box so the new
+border-bottom doesn't grow any header's height), and none of the six are chips, fold heads being an explicit tap-audit
+exception already on its KEEP list. No new tap-audit/style-audit/titlebar-audit/voice-audit finding is expected; none
+of CLAUDE.md's three weights, five sizes, or colour law were departed from.
+
+Commit only; live on her word.
