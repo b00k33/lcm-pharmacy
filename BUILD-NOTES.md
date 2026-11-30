@@ -20145,3 +20145,29 @@ standing a fake window object in for `window.open`, never by watching a real sec
 a second screen, is hers to confirm on her own machine.
 
 Commit only; live on her word.
+
+## Dispense label print: a stale guard was silently blocking every reprint (2026-11-30)
+
+Her report: "tried to print twice not printing" (screenshot, the Confirm and print step, CBD, a 2-bottle dispense).
+
+**Found:** the print button's click handler (`data-pres-print`) carried a guard, `document.querySelector(".ph-prn")`,
+left over from before her earlier 2026-11-30 "remove this animation too" (the Brother label used to feed out with a
+0.6s animation first; it now prints straight away, no animation, no `.ph-prn` element ever created on that path
+anymore). The Poooli printer still shows its own print animation (`phPkAnim`, a `.ph-prn.poo` element, visible for
+about 2.65 seconds while it fades out) — so the guard, unchanged, still checks for ANY leftover `.ph-prn` on the page
+before allowing a print, on EITHER printer. If that element is still present — mid-fade on a Poooli print, or
+delayed by a backgrounded tab throttling its cleanup timer — every further tap on Print/Reprint does nothing at all:
+no toast, no error, nothing. That matches "tried twice, not printing" exactly.
+
+**Fixed:** dropped the stale `.ph-prn` check from the guard (`index.html`, one line). Nothing else needed it: the
+Poooli path already guards its own overlap with its own `phPkBusy` flag (`phPkPrint` returns immediately if already
+mid-print), and the Brother path has no animation left to protect. A real double-click now just opens the system
+print dialog twice on Brother, or no-ops safely on `phPkBusy` for Poooli — never a silent, total block.
+
+**Checked:** read `presLabelPrint`/`presPrintAnim`/`phPkAnim`/`phPkPrint` in full; confirmed `presPrintAnim` is dead
+code (defined, never called, after today's animation removal) and `phPkAnim`'s own `.ph-prn` cleanup
+(`document.querySelectorAll(".ph-prn").forEach(e => e.remove())`) runs too late to help, since the click handler's
+old guard returned before ever reaching it. Not run against the live UI (needs her Supabase sign-in, no demo login) —
+verified by direct code tracing instead.
+
+Commit only; live on her word.
