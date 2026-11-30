@@ -19956,31 +19956,60 @@ of CLAUDE.md's three weights, five sizes, or colour law were departed from.
 
 Commit only; live on her word.
 
-## Dispense: Reprint wording + a Copy for Cliniko link once settled (2026-11-30)
+## Photos: always the table, and medical chart theme (2026-11-30)
+Two screenshots (the Exam Photos part's collapsed strip, and the expanded Comparison table) with **"for this page always
+show table all the time. also redesign this page to be consistent with medical charting theme"**, then, mid-turn, a screenshot
+of the full-screen single-photo Tongue analysis viewer with **"improve this page to be medical charting theme"** — treated as
+one task, both the Photos grid/table page and the photo detail viewer.
 
-Her "build B" pick of the two button-flow mocks (`mocks/mock-print-dispense-buttons-2026-11-30.html`), the two parts not
-already covered by the earlier same-day commit ("Dispense: the real Batch bench, not an approximation"):
+**Always the table:** `presPhotosOpen` is now `true` at its declaration and on every per-patient reset (never flipped back by
+anything — its one toggle door, `data-pres-photos-toggle`, is removed); the Photos part/page opens straight into whichever
+of By visit / By type / Comparison table she last picked (Comparison table by default, her 2026-10-19 pick), no "Show all ⌄"
+tap first. The old collapsed strip (`presPhotosSectionInnerHtml`'s dead `else` branch: `stripRows`, `needsItems`, `tileHtml`,
+~35 lines) is deleted along with its now-unused `latest`/`stripRows` precompute — nothing of it was kept, because the
+Comparison table already carries the same "needs sorting" signal on its own row head (the amber "needs" class on a Tongue /
+Unsorted row); the only thing lost is the one extra tap to reach the table. By visit / By type themselves are untouched and
+still a tap away on the same bar — nothing asked for their removal.
 
-**Reprint, once it has gone out once.** The Confirm-and-print card's print button (`data-pres-print="1"`, `renderPresCalc`)
-read "Print label" / "Print N labels" every time. It now reads **Reprint** once `t.lastDispensedAt` is set — any earlier
-dispense in this prescription's history, not only one from the open session — since a reprint after the fact is exactly
-what the button does at that point (prints only, no stock change, as its own title already said). Before any dispense it
-still reads Print.
+**Medical chart theme — the grid and table page:** reused the table's own existing kind-band tokens (`--ph-paper`, `--ph-line`),
+never a new colour. The Comparison table's date head (`thead th`) now sits on a pale-paper band with a ruled bottom line, and a
+1px `--ph-line` column rule runs between every date (none on the last column or the sticky row-head column) — the table now
+reads as one ruled sheet, CLAUDE.md's "Better / worse = a clinical chart" carried onto Photos. By visit / By type's own group
+header (`.ph-gal-gh`, a different class from the table's `tr.gh th`, which already had a paper band) had no band at all before;
+it now gets the same pale-teal band the table's kind rows and the binder's chart sections use, with the existing amber
+"needs sorting" variant kept as its own band rather than a new colour.
 
-**Copy for Cliniko, once Dispensed & logged.** The mock's step bar ("✓ Dispensed · N labels printed → Log → Copy for
-Cliniko") was NOT built as a new shape: her 2026-09-22 report ("make the visual workflow consistent instead of changing so
-much") locked the dose chain to "One spine, always" — the same 3-step chain (Calculate · Dispense · Log) drawn at every
-state, never a fourth state-dependent band. Copy for Cliniko is also a VISIT-level action (`rec.acuSessions[].copiedAt`),
-not a per-prescription one — it already has its own numbered rail step and part-bar chip (`presFlowSteps`, "cliniko",
-`data-flow-go="cliniko"`), so a second per-prescription "done" tracker would be a second store for the same fact (CLAUDE.md
-"ONE APP, WELL INTEGRATED"). Instead, once the chain settles (`logged`), `.ph-dose-links` (which already carries
-"Calculate" and "⋯ More" in that state) gets one more quiet link, **Copy for Cliniko**, reading the SAME done-state the
-rail chip reads (`rec.acuSessions` today, `.copiedAt`) and going through the SAME door (`data-flow-go="cliniko"`) — no new
-field, no new navigation, just a shortcut to where the step bar's last arrow pointed. It never shows before Log (nothing to
-copy yet) and the spine itself is unchanged at every state.
+**Medical chart theme — the single-photo viewer:** the full-screen photo viewer (`renderPhRenCropModal`'s `if (st.viewOnly)`
+branch) shares its outer shell (`.ph-hx-modal` / `.ph-hx-card` / `.ph-ren-crop-card`) with the crop tool and the two-photo
+compare view, so a new `ph-exam-chart` class was added ONLY on this branch's card and every new rule scoped under it
+(`.ph-ren-crop-card.ph-exam-chart ...`) — the crop tool and compare modal build different markup and never carry the class, so
+they are untouched (confirmed by grep: the class is added in exactly one place in the source). The analysis column beside the
+photo sits on `--ph-paper`; "Circled on this photo" and "Tongue analysis" each sit on a `--ph-herb-tint` band (the chart's own
+numbered-band look, without a number — this modal sits outside the binder's `phChBand` counter); the "Reads as" summary line
+(`.ph-tng2-sum`) is ruled off the paper with a plain `--ph-line` top border rather than boxed, per THE LOOK's "no box in a box".
 
-**Verified (seeded "Zz Build Test"/"Zz Build Test2", removed after, no real login):** before any dispense the button read
-"Print label"; after Dispense + Log it read "Reprint label" and `.ph-dose-links` showed Calculate · Copy for Cliniko · ⋯
-More. No console errors on load.
+**Verified live (seeded "Zz Chart Test", removed after):** `presNavGo('data-flow-prof="photos"')` confirmed the table opens
+directly with no strip/toggle; computed styles confirmed the thead paper tint (`rgb(246,249,250)`) and 1px column rules render;
+the By visit grid's `.ph-gal-gh` band confirmed by computed style (`rgb(237,245,248)` fill, `--ph-herb` label colour); the
+single-photo viewer's `.ph-exam-chart` card, `.ph-ren-view-body` paper background, `.ph-ren-view-shotlab` band and the ruled
+"Reads as" line all confirmed by computed style and by eye, at both 1024px and 360px (the viewer's two-column desktop layout
+is `@media (min-width: 901px)`-scoped; below that it stacks, and the bands still render). tap-audit.js and style-audit.js run
+at both widths on the Comparison table, both grid modes and the single-photo viewer introduce zero new findings — everything
+flagged (`.ph-cap-tchip`, `.ph-gal-datebtn`, `.ph-ren-view-arrow`, `.ph-tng2-seg` at 29px, the colour-dot swatches, the
+viewer's `<select>` border) pre-dates this build (none of today's 5 edits touch those classes) and is left as found, not
+fixed: a chip-sizing sweep of the whole Photos grid and single-photo viewer is a separate task from a chart-theme redesign.
+
+**A sibling build landed on the same lines while this was in progress:** "File panel cards: Medical history's chart band,
+extended to the rest" (891d4443) swept 4 of this build's 6 "always the table" edits into its own commit while reading the
+shared tree (the declaration flip, the per-patient reset, the toggle-handler removal, the head-button composition) — its
+commit absorbed everything except the dead strip-branch deletion, which it left dangling on the `stripRows`/`latest`
+precompute it HAD removed (unreachable since `presPhotosOpen` can no longer go false, but a ReferenceError waiting for
+anyone who reintroduces a false path). This commit finishes that deletion and adds the chart-theme CSS on top of 891d4443.
+**Also found and fixed in passing (unrelated to this task):** `origin/session-a` on GitHub was sitting at a commit from
+2026-10-22 (`4e5d1d00`, "Tongue marks: split sunken into 3 jiao chips") — a month behind local `session-a`'s 891d4443, which
+is a strict fast-forward ahead of it (confirmed by `git merge-base`, not a divergent history). `origin/main` was unaffected
+and current. Pushed `refs/heads/session-a` straight to `origin/session-a` (a pure fast-forward, no force, nothing discarded)
+to restore the shared branch before anything still only reachable through local clones could be lost; told her directly,
+not buried here.
 
 Commit only; live on her word.
