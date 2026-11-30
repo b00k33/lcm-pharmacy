@@ -19856,3 +19856,36 @@ rotated image; whether a 2nd or 3rd bottle label's own page break prints cleanly
 on screen only, via the safe clone).
 
 Commit only; live on her word.
+
+## Formula refill bench: slightly larger herb jar + name (2026-11-30, PA Coder 3D seat)
+
+Her screenshots of the weighing bench (Chai Gui Tang, CBD): "make this larger i cant read the individual herbs" +
+"make this page look like herbal apothecary and clinic show mock". Mocked the second ask first — CBD's own modern-clinic
+surface (stone bench, timber slats) extended onto this one bench card, which hadn't had it yet (Artifact
+https://claude.ai/artifact/WTWguknzY8DEvB6z5NGWb8). **She declined it:** "no i liked the previous bench i just want the
+herb name and bottle slightly larger." Built only that.
+
+**What changed (`.ph-rfc-wg.b2 .ph-bench-shelf`, index.html):** the bottle's own SVG height 86px → 112px (+30%), and
+`--bh` (the shelf-plank line's position, tied to the svg height + its 5px border-bottom) 91px → 117px to match. Nothing
+else: same `max-width: calc(var(--n) * 76px)` per-herb column width, same weight (`.w`) and badge (`.xn`/`.ok`) font
+sizes, same colours, no new class. The herb's name is drawn ON the bottle's own label inside the SVG (`phBtSvg`'s
+`phBtTx` call, a fixed font-size="10.5" in the SVG's own user units) — scaling the bottle's rendered size scales its
+label with it, so one CSS change grows both the jar and the name together, exactly as asked.
+
+**Checked:** the real `--bh`/svg-height relationship (`--bh` = svg height + the 5px plank-line border) kept so the
+shelf's plank still sits right under the bottles. Built a standalone test harness using the live `phBtSvg`/`phBtTx`/
+`phBtDefs`/`phBtLines` functions and the real (modified) CSS, rendered a 12-herb formula (Chai Gui Tang's own size) and
+a 4-herb formula at 1220px and at 360px: at 1220px every name reads clearly without hovering (screenshot); at 360px with
+12 herbs the columns still shrink to fit (same as before the change — the shelf is one row, never wraps), small but
+with no clipping or overlap, same pre-existing behaviour as today, just scaled. Could not drive the real live page (it
+needs her Supabase sign-in, no demo/offline login available) — verified against the isolated real functions and CSS
+instead, not the production-logged-in UI.
+**Audits:** the bench's `.bt` buttons are already taller than tap-audit's 52px "row or tile, not measured" floor both
+before and after this change (91px before, 117px after, plus the weight label) — confirmed in the script
+(`.github/scripts/tap-audit.js` line `if (h > 52) return;`), so neither this change nor the one it replaces needed a
+new KEEP entry; no font-size, weight or colour changed, so style-audit is unaffected. No audit-script edit was needed
+or committed.
+**Not built:** the apothecary/clinic restyle shown in the declined mock — the mock stays as a record of what was shown
+and turned down, nothing from it is in this commit.
+
+Commit only; live on her word.
