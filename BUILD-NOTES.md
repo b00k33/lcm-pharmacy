@@ -19754,3 +19754,61 @@ except one pre-existing table finding (button.del spills in a row) in the Ingred
 fix (the print iframe never touches that table) and not introduced by it. No console errors.
 **Not tested:** a real print on her Brother with the roll actually continuous-feeding that length; whether her printer's
 own queue/driver honours a tall `@page` height on a 62mm continuous roll the way Chrome's print preview does.
+
+## Habits: a weekly Goal mode, Fasting's Aim, My valley ticks in place (2026-11-30, PA Coder 3D seat)
+
+Her synth22 batch, "start with the Habits and valley pass" (built after the approved mock): three pieces on My day >
+Habits & routines and My valley, her own record only, nothing patient-facing.
+
+**1. Goal gets a per-habit mode, "days in a row" (default, every existing habit, unchanged) or "a week"** (her pick, over
+a Days-picker-only alternative): a small joined bar next to the Goal field in the habit pop-up (`data-hr-gm`, `f.gm`,
+saved as `d.hab[id].gm`, "dr" | "wk"). `phHabGoalMode(h)` reads it (default "dr"). A week-mode habit's row reads "n of
+goal this week" then "n weeks" once met (`phHabWeekRun`, mirroring `phFastWeeksOn`'s "this week counts once it gets
+there, until then it never breaks the run"; `phHabWk(h, phHubWeekKeys(w))` already existed and does the per-week
+done/planned count, no new day-level logic needed). The toggle only shows for a habit she set up herself, never for a
+self-ticking one (Fasting/Steps/Herbs) — their Goal field is unchanged. Validation caps a week-mode goal at 1–7 (it is
+a day count) instead of 0–999.
+
+**Disclosed, not asked:** a week-mode habit's own "Grows in My valley" pick is still there and still saves, but
+`phVlyDays` only feeds a `dr`-mode habit's Goal into the valley's ladder (`days.goals`) for now — the ladder's rungs
+(3 · 7 · 14 · 30 · 66) are shaped for days in a row, and reusing her typed weekly number as a day-offset the same way
+would make a nonsensical ladder the first time anyone tries it. Her word is needed on how a weekly count should climb
+it before that wiring goes in; CLAUDE.md's "Habits are ticked and carry a goal that grows My valley" line now carries
+this carve-out.
+
+**2. Fasting's "I want to edit this" (her "fast 4 days a week of 16 hours"):** not a new editor. Opening Fasting's own
+pop-up (from the Habits page's "Ticks itself" row) now also shows an "Aim" block underneath its Goal field — the exact
+same lo–hi-days-a-week / planned-weekdays / goal-hours control Meals' own Fasting card already has (`phHrFastAimHtml`
+builds the same markup `phFastPageHtml`'s goal bar + aim row do; it is wrapped `data-fast-host="1"` so the app's
+EXISTING click/change listeners for `data-fast-goal` / `data-fast-aim` / `data-fast-wd` / `data-fast-goalin` already
+handle it — same data, same `phFastAim`/`phFastGoalH`, reached from a second place, not a second system). One new
+wrinkle: `phHubRepaint` (fired by those existing writes) doesn't touch the habit sheet's own DOM node, so the sheet
+repaints itself too after a tap inside that block (`phHrPaint`, the same "after the page's own click-away handlers
+have seen this tap" idiom already used elsewhere in this file).
+
+**3. My valley: a habit quest ticks in place, instead of only "Open Habits"** (her "directly update my habits so i can
+see the valley change from my input"): the floating quest card for `hab` (the aggregate "more than half her habits
+today" quest) now lists today's trackable habits with the same small tick the Me drawer already uses
+(`phVlyHabTicksHtml`, reusing `phHabTickHtml`/the existing `[data-hab-tk]` tick door) instead of its "Open Habits"
+button, while that quest isn't done yet. Fitness and Meals quest cards are untouched (still navigate), per her literal
+"my habits". The one real wrinkle here: a tick calls the ordinary `phHabTick`, which calls `phHubRepaint`, which on
+the valley page rebuilds the WHOLE page (`phVlyHtml`) and resets `phVlyCardId` — closing the card she is looking at.
+Fixed by reading which card a tick happened inside (`data-vly-ticks="hab"`) before that write runs, then re-opening
+the same card (`phVlyCardShow`) right after: she keeps watching the valley answer her tap, never bounced back to the
+closed state.
+
+**Tested:** headless Edge at 1220 and 360 wide, script-driven (not hand-checked): a new habit's default mode unchanged;
+switching it to "a week" through the real pop-up (click the toggle, type the goal, Save) and reading it back; an
+untouched self-ticking habit (Fasting) stays "in a row"; Fasting's Aim block toggling a weekday and a goal-hours
+button through the real listeners, with the sheet's own display updating to match; opening My valley, opening the
+`hab` quest card, ticking a habit in the card and confirming (a) the tick actually wrote and (b) the card is STILL
+open afterward, showing the new state, not closed or navigated away. Tap/style/title-bar/voice audits run across 7
+states (the Habits list before/after, the week-mode sheet, Fasting's Aim block open and its Other-hours field open,
+the closed and open valley card) at 1220 and 360: one real finding (the valley card's small 20px tick, already used
+unaudited elsewhere, newly exercised by this build) named and added, `.vcard .ph-hab-tk.sm` in tap-audit's KEEP.
+**Not tested:** her own real habits/record, a real finger, the valley's own screenshot capture (a known flaky harness
+quirk with this canvas-painted page, not a product issue — checked instead via its actual on-screen position/size and
+rendered content, both correct).
+
+Commit only; live on her word. BUILD-NOTES, CURRENT-STATE ("Habits & routines, one page" and "My valley" paragraphs
+rewritten in place, not logged) and CLAUDE.md's Goal carve-out line in the same commit.

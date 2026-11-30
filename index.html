@@ -6325,6 +6325,8 @@
   #pharmacyPage .ph-hr-sheet .gline { display: flex; align-items: center; gap: 8px; }
   #pharmacyPage .ph-hr-sheet .gline .ph-fast-fld { width: 76px; background: var(--ph-white); border: 1px solid var(--ph-line); box-sizing: border-box; }
   #pharmacyPage .ph-hr-sheet .gline em { font: 400 var(--fs-13)/1.2 var(--font-body); font-style: normal; color: var(--ph-soft); }
+  #pharmacyPage .ph-hr-sheet .gline { flex-wrap: wrap; }
+  #pharmacyPage .ph-hr-sheet .ph-hr-fastaim { display: flex; flex-direction: column; gap: 8px; }
   #pharmacyPage .ph-hr-sheet .grows { display: flex; flex-wrap: wrap; gap: 6px; }
   #pharmacyPage .ph-hr-sheet .grows .ph-hub-chip { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 8px; }
   #pharmacyPage .ph-hr-sheet .grows .ph-hub-chip[aria-pressed="true"] .gi { background: var(--ph-white); border-radius: 50%; }
@@ -25918,6 +25920,8 @@
   #pharmacyPage .ph-vly .vcard .h { display: flex; align-items: center; gap: 7px; }
   #pharmacyPage .ph-vly .vcard .h .icn { color: var(--ph-herb); }
   #pharmacyPage .ph-vly .vcard .rw { display: flex; align-items: center; gap: 6px; font-size: var(--fs-11-5, 11.5px); font-weight: 600; }
+  #pharmacyPage .ph-vly .vcard .vtk { display: flex; flex-direction: column; gap: 6px; }
+  #pharmacyPage .ph-vly .vcard .vtkr { display: flex; align-items: center; gap: 8px; font-size: var(--fs-11-5, 11.5px); font-weight: 600; }
   #pharmacyPage .ph-vly .vcard .rw .icn { color: var(--ph-herb); }
   #pharmacyPage .ph-vly .vcard .fade { display: flex; align-items: baseline; gap: 6px; font-weight: 700; }
   #pharmacyPage .ph-vly .vcard .fade::before, #pharmacyPage .ph-vly .q.slip .ln::before, #pharmacyPage .ph-vly .q.lost .ln::before { content: ""; flex: none; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: #E3B21E; vertical-align: middle; }
@@ -69363,6 +69367,16 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   const phHrIsGym = h => !!h && !h.au && !h.ml && /\bgym\b/i.test(String(h.t || ""));
   function phHabGoal(h) { const e = phHrEnt(h.id); if (e && e.goal !== undefined) { const n = Math.round(+e.goal); return n > 0 && n <= 999 ? n : 0; } return h.au === "fast" ? 30 : phHrIsGym(h) ? 5 : 0; }
   function phHabGrow(h) { const e = phHrEnt(h.id); if (e && e.grow !== undefined) return phHrGrowName(e.grow) ? e.grow : ""; return h.au === "fast" ? "fall" : phHrIsGym(h) ? "seed" : ""; }
+  // her pick 2026-11-30 ("Add a weekly-count mode to Goal"): a habit's Goal is "days in a row" (default, every existing habit) or "days a week"
+  function phHabGoalMode(h) { const e = phHrEnt(h.id); return e && e.gm === "wk" ? "wk" : "dr"; }
+  // weeks in a row she kept a weekly-goal habit's target, back from this one (this week counts once it gets there; until then it
+  // never breaks the run -- the same pattern as phFastWeeksOn)
+  function phHabWeekRun(h) {
+    const goal = phHabGoal(h);
+    let n = 0;
+    for (let w = 0; w < 104; w++) { const [done] = phHabWk(h, phHubWeekKeys(w)); if (done >= goal) n++; else if (w) break; }
+    return n;
+  }
   // where a goal lands in the valley: the part, the step its thing is, and whether this habit IS that part's own activity (then the
   // goal says when it first arrives; any other pairing only adds the thing, it never takes one away)
   const PH_HR_TREE = { Gym: "gym", F45: "f45", Stretching: "str", Bouldering: "bould" };
@@ -69448,8 +69462,12 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     return phHrC(h.id, k, red ? "red" : k === tk ? "due" : "open", tip(red ? (k === tk ? "missed last time" : "missed twice") : k === tk ? "today" : s === -3 ? "before Habits" : "missed"), "");
   }
   function phHrHabRow(h, keys, sel, tk, from) {
-    const goal = phHabGoal(h), grow = phHabGrow(h), run = goal ? phHabRun(h) : 0, warn = phHabWarn(h);
-    const gl = goal ? `<button type="button" class="gl${run >= goal ? " got" : ""}" data-hr-open="${esc(h.id)}" data-hr-focus="goal" title="${run} of ${goal} in a row"><span class="gbar"><i style="width:${Math.round(Math.min(1, run / goal) * 100)}%"></i></span><span class="gt">${phHrGrowIc(grow)}${run >= goal ? `${run} in a row` : `${run} of ${goal}`}${grow ? ` · ${phHrGrowName(grow)}` : ""}</span></button>` : "";
+    const goal = phHabGoal(h), grow = phHabGrow(h), gm = phHabGoalMode(h), warn = phHabWarn(h);
+    const run = goal ? (gm === "wk" ? phHabWk(h, phHubWeekKeys(0))[0] : phHabRun(h)) : 0;
+    const weeksRun = gm === "wk" && goal ? phHabWeekRun(h) : 0;
+    const text = !goal ? "" : gm === "wk" ? (run >= goal ? `${weeksRun} week${weeksRun === 1 ? "" : "s"}` : `${run} of ${goal} this week`) : (run >= goal ? `${run} in a row` : `${run} of ${goal}`);
+    const title = !goal ? "" : gm === "wk" ? `${run} of ${goal} this week` : `${run} of ${goal} in a row`;
+    const gl = goal ? `<button type="button" class="gl${run >= goal ? " got" : ""}" data-hr-open="${esc(h.id)}" data-hr-focus="goal" title="${title}"><span class="gbar"><i style="width:${Math.round(Math.min(1, run / goal) * 100)}%"></i></span><span class="gt">${phHrGrowIc(grow)}${text}${grow ? ` · ${phHrGrowName(grow)}` : ""}</span></button>` : "";
     return `<div class="r h" role="row"><button type="button" class="nmb" data-hr-open="${esc(h.id)}" data-keep-size="1"><b>${esc(h.t)}</b><small>${phHrHabSubTxt(h)}</small></button><span class="gc">${gl}</span>${keys.map(k => `<span class="cell${k === tk ? " td" : ""}${k === sel ? " sel" : ""}">${phHrHabDay(h, k, tk, from, warn)}</span>`).join("")}</div>`;
   }
   // when she recorded a routine on a day: "HH:MM", "" (recorded, no time kept), null (not recorded). A meal's record is Had it
@@ -69793,9 +69811,22 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const g = h ? h.g : e && phHabG(e.g) || "";
     const f = { id: id || "", au, ml: !!(h && h.ml), day: day && !h ? day : "", skip: !!(day && it && it.ex && it.ex[day] === 0), kind: !id || h ? "h" : "r",
       t: h ? h.t : it ? String(it.t || "") : "", wd: id ? wd : [], plain: id ? plain : true, s: it && it.s || "", e: it && it.e || "", cat: it ? phMeRtCat(it) : "Other",
-      goal: h ? String(phHabGoal(h) || "") : kept, grow: h ? phHabGrow(h) : keptGrow, aft: h ? h.aft : e && e.aft || "", two: h ? h.two : e && e.two || "", idn: g ? phHabIdn(g) : "", g, menu: false };
+      goal: h ? String(phHabGoal(h) || "") : kept, grow: h ? phHabGrow(h) : keptGrow, gm: h ? phHabGoalMode(h) : (e && e.gm === "wk" ? "wk" : "dr"), aft: h ? h.aft : e && e.aft || "", two: h ? h.two : e && e.two || "", idn: g ? phHabIdn(g) : "", g, menu: false };
     f.was = JSON.stringify(f);
     return f;
+  }
+  // her 2026-11-30 ask ("fast 4 days a week of 16 hours, I want to edit this"): not a new editor -- the same Aim (lo-hi days a
+  // week + planned weekdays) and Goal-hours control Meals' own Fasting card already has (phFastAim/phFastGoalH), reached from
+  // here too. Wrapped in data-fast-host so the EXISTING global listeners (and phFastWrite's repaint hook) already handle it.
+  function phHrFastAimHtml() {
+    const bf = phFastTo() === "bf", gh = phFastGoalH(), custom = !bf && !PH_FAST_GOALS.includes(gh), aim = phFastAim();
+    const goalBar = PH_FAST_GOALS.map(h => `<button type="button" class="${!bf && h === gh ? "on" : ""}" data-fast-goal="${h}" aria-pressed="${!bf && h === gh}">${h} h</button>`).join("")
+      + `<button type="button" class="${bf ? "on" : ""}" data-fast-bf="1" aria-pressed="${bf}" title="To your breakfast">Breakfast</button>`
+      + `<button type="button" class="${custom ? "on" : ""}" data-fast-oth="1" aria-expanded="${phFastOthOpen}">${custom ? `${gh} h` : "Other"} ▾</button>`;
+    const oth = phFastOthOpen ? `<label class="ph-fast-fld"><input type="number" min="1" max="72" step="0.5" value="${gh}" data-fast-goalin aria-label="Goal in hours"> h</label>` : "";
+    const aimRow = `<div class="ph-fast-row"><span class="k">Aim</span><span class="ph-fast-aim"><label class="ph-fast-fld"><input type="number" min="1" max="7" step="1" value="${aim.lo}" data-fast-aim="lo" aria-label="Aim: at least"></label>–<label class="ph-fast-fld"><input type="number" min="1" max="7" step="1" value="${aim.hi}" data-fast-aim="hi" aria-label="Aim: at most"></label>a week<span class="ph-fast-jbar wd" role="group" aria-label="Planned days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" class="${aim.wd.includes(i) ? "on" : ""}" data-fast-wd="${i}" aria-pressed="${aim.wd.includes(i)}" title="${PH_ME_DOWS[i]}">${"SMTWTFS"[i]}</button>`).join("")}</span></span></div>`;
+    const goalRow = `<div class="ph-fast-row"><span class="k">Goal</span><span class="ph-fast-jbar goalbar">${goalBar}</span></div>`;
+    return `${goalRow}${oth}${aimRow}`;
   }
   function phHrFormHtml() {
     const f = phHrSt, isNew = !f.id, hab = f.kind === "h";
@@ -69810,8 +69841,12 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const times = f.au ? "" : `<div class="two">${fld("Start", `<label class="ph-fast-fld"><input type="time" data-hr-f="s" value="${esc(f.s)}" aria-label="Start"></label>`)}${fld("End", `<label class="ph-fast-fld"><input type="time" data-hr-f="e" value="${esc(f.e)}" aria-label="End"></label>`)}</div>`;
     const grp = f.au ? "" : fld("Group", `<select class="ph-fast-fld" data-hr-f="cat" aria-label="Group">${PH_ME_RT_CATS.map(c => `<option${c === f.cat ? " selected" : ""}>${c}</option>`).join("")}</select>`);
     const self = f.au || f.ml, aft = phHabList().filter(x => x.id !== f.id && !x.au);
+    const wk = f.gm === "wk" && !f.au, goalLbl = wk ? "Goal, days a week" : "Goal, days in a row", goalExtra = wk ? 'inputmode="numeric" maxlength="1"' : 'inputmode="numeric" maxlength="3"';
+    const gmBar = f.au ? "" : bar("data-hr-gm", [["dr", "in a row"], ["wk", "a week"]], f.gm, "Goal, in a row or a week");
+    const fastAim = f.au === "fast" ? fld("Fasting", `<div class="ph-hr-fastaim" data-fast-host="1">${phHrFastAimHtml()}</div>`) : "";
     const habit = !hab ? "" : `<div class="hab">
-      ${fld("Goal", `<span class="gline">${txt("goal", f.goal, "Goal, days in a row", 'inputmode="numeric" maxlength="3"')}<em>days in a row</em></span>`)}
+      ${fld("Goal", `<span class="gline">${txt("goal", f.goal, goalLbl, goalExtra)}<em>${wk ? "days a week" : "days in a row"}</em>${gmBar}</span>`)}
+      ${fastAim}
       ${fld("Grows in My valley", `<span class="grows" role="group" aria-label="Grows in My valley">${PH_HR_GROW.map(([g, w]) => `<button type="button" class="ph-hub-chip" data-hr-grow="${g}" aria-pressed="${f.grow === g}">${phHrGrowIc(g)}${w}</button>`).join("")}</span>`)}
       ${self ? "" : fld("After", `<select class="ph-fast-fld" data-hr-f="aft" aria-label="After">${[["", ""]].concat(aft.map(x => [x.id, x.t])).map(([id, t]) => `<option value="${esc(id)}"${id === f.aft ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`)}
       ${self ? "" : fld("Smallest · 2 min", txt("two", f.two, "Smallest"))}
@@ -69862,8 +69897,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const t = String(f.t || "").trim().slice(0, 120);
     if (!f.au && !t) return phHrNudge('[data-hr-f="t"]');
     if (!f.au && f.plain && !f.wd.length) { const el = phHrHost() && phHrHost().querySelector("[data-hr-wd]"); if (el) { phApptNudge(el.closest(".fl")); el.focus(); } return; }
+    const goalMax = f.gm === "wk" && !f.au ? 7 : 999;
     const goal = String(f.goal || "").trim() === "" ? 0 : Math.round(+f.goal);
-    if (f.kind === "h" && !(goal >= 0 && goal <= 999)) return phHrNudge('[data-hr-f="goal"]');
+    if (f.kind === "h" && !(goal >= 0 && goal <= goalMax)) return phHrNudge('[data-hr-f="goal"]');
     const s = /^\d{2}:\d{2}$/.test(f.s) ? f.s : "", e0 = /^\d{2}:\d{2}$/.test(f.e) ? f.e : "", e = s ? (e0 && e0 !== s ? e0 : phLcmHm(phC22Min(s) + 60)) : "";
     const wasH = !isNew && was.kind === "h", g = f.g || (f.au ? "" : phHabGuess({ t, s })) || "cr", snap = phHrSnap(id, g);
     if (!isNew && JSON.stringify(Object.assign({}, f, { menu: false, was: undefined })) === JSON.stringify(Object.assign({}, was, { menu: false, was: undefined }))) { phHrClose(); return; }
@@ -69890,6 +69926,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         delete n.off; delete n.rt; delete n.pr;
         if (fresh || goal !== (was.goal === "" ? 0 : +was.goal)) n.goal = goal;
         if (fresh || f.grow !== was.grow) n.grow = f.grow;
+        if (fresh || f.gm !== was.gm) n.gm = f.gm === "wk" ? "wk" : "dr";
         if (!f.au && !f.ml) { if (f.aft !== was.aft || isNew) { if (f.aft) n.aft = f.aft; else delete n.aft; } const two = String(f.two || "").trim().slice(0, 60); if (f.two !== was.two || isNew) { if (two) n.two = two; else delete n.two; } }
         M[id] = n;
         const idn = String(f.idn || "").trim().slice(0, 120);
@@ -69930,6 +69967,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       else if ((el = T.closest("[data-hr-wd]"))) { const d = +el.dataset.hrWd; f.wd = f.wd.includes(d) ? f.wd.filter(x => x !== d) : PH_HR_DAYS.filter(x => x === d || f.wd.includes(x)); phHrPaint(); }
       else if ((el = T.closest("[data-hr-skip]"))) { f.skip = el.dataset.hrSkip === "1"; phHrPaint(); }
       else if ((el = T.closest("[data-hr-grow]"))) { f.grow = f.grow === el.dataset.hrGrow ? "" : el.dataset.hrGrow; phHrPaint(); }
+      else if ((el = T.closest("[data-hr-gm]"))) { f.gm = el.dataset.hrGm; phHrPaint(); }
       else if (T.closest("[data-hr-menu]")) { f.menu = !f.menu; phHrPaint(); }
       else if (T.closest("[data-hr-pause]")) phHrPause();
       else if (T.closest("[data-hr-del]")) phHrDelete();
@@ -69961,6 +69999,11 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     else if ((el = T.closest("[data-hab-resume]"))) { const e0 = phHrEnt(el.dataset.habResume); if (phHabSet(el.dataset.habResume, e0 && e0.pr ? { off: 1, rt: 1, pr: 0 } : { off: 0, rt: 0 }, "✓ Resumed")) { phHabPausedOpen = phHabPausedList().length > 0; phMeRepaint(true); phHubRepaint(); } }
     else if (T.closest("[data-hab-vfold]")) { phHabVtOpen = !phHabVtOpen; phHubRepaint(); }
   });
+  // the Fasting Aim control inside the sheet (phHrFastAimHtml) is the real Meals one, its taps caught by Meals' own
+  // existing [data-fast-host] listeners; after those write and repaint elsewhere, repaint the sheet itself too (it keeps
+  // its own appended node, untouched by a page repaint), same idiom as "after the page's own click-away handlers have seen this tap"
+  document.addEventListener("click", e => { const T = e.target; if (T && T.closest && T.closest("#phHrSheet [data-fast-host]")) setTimeout(() => { if (phHrSt) phHrPaint(); }, 0); });
+  document.addEventListener("change", e => { const T = e.target; if (T && T.closest && T.closest("#phHrSheet [data-fast-host]")) setTimeout(() => { if (phHrSt) phHrPaint(); }, 0); });
   ["input", "change"].forEach(type => document.addEventListener(type, e => {
     const T = e.target;
     if (!phHrSt || !T || !T.dataset || !T.dataset.hrF || !T.closest("#phHrSheet")) return;
@@ -70057,7 +70100,11 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const T = e.target, el = T && T.closest ? T.closest("#pharmacyPage [data-hab-tk]") : null;
     if (!el) return;
     e.preventDefault(); e.stopPropagation();
+    // a tick inside the My valley quest card (phVlyHabTicksHtml): phHubRepaint (inside phHabTick) rebuilds the whole valley page
+    // and closes the card (phVlyHtml resets phVlyCardId); read which card this was BEFORE that happens, reopen it after
+    const vlyBox = T.closest("[data-vly-ticks]"), vlyId = vlyBox ? vlyBox.dataset.vlyTicks : "";
     phHabTick(el.dataset.habTk, +el.dataset.habV || 1);
+    if (vlyId) setTimeout(() => { phVlyCardId = vlyId; phVlyPinned = true; phVlyCardShow(vlyId); }, 0);
   }, true);
   document.addEventListener("click", e => {
     const T = e.target;
@@ -71494,7 +71541,9 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const mins = {}, minsOn = k => k in mins ? mins[k] : (mins[k] = phHubClin(k).reduce((s, c) => s + c.m, 0));
     // a habit's goal brings its thing (one habit owns a part: the one furthest along); her routines green the floor
     const goals = [], rts = phHrRoutines(start);
-    habits.forEach(h => { const at = phHabGoal(h), g = at ? phHabGrow(h) : "", m = g ? phHrVly(h, g) : null; if (m) goals.push(Object.assign({ h, at }, m)); });
+    // a week-mode habit's Grows pick is kept but not yet fed to the valley ladder (its "at" would be a weekly count, not days in
+    // a row, and the ladder's steps are shaped for days -- her word needed before it climbs the same ladder; disclosed, not asked)
+    habits.forEach(h => { if (phHabGoalMode(h) !== "dr") return; const at = phHabGoal(h), g = at ? phHabGrow(h) : "", m = g ? phHrVly(h, g) : null; if (m) goals.push(Object.assign({ h, at }, m)); });
     goals.filter(q => q.own).sort((a, b) => phHabRun(b.h) / b.at - phHabRun(a.h) / a.at).forEach((q, i, L) => { if (L.findIndex(x => x.p === q.p) < i) q.own = false; });
     const out = [];
     for (let k = start, i = 0; k <= tk && i < 367; k = phHubAdd(k, 1), i++) {
@@ -71644,6 +71693,13 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   }
   function phVlyCardHide() { phVlyCardId = ""; phVlyPinned = false; const c = document.getElementById("phVlyCard"); if (c) c.hidden = true; document.querySelectorAll("#phVlyMarks .mk").forEach(e => e.classList.remove("open")); }
   const phVlyBar = f => `<span class="prog"><i style="width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"></i></span>`;
+  // her 2026-11-30 ask ("directly update my habits so i can see the valley change from my input"): the hab quest's own card
+  // ticks today's habits in place, instead of only navigating to Habits (fit/meals keep navigating, per her literal "my habits")
+  function phVlyHabTicksHtml() {
+    const tk = phHabTk(), L = phHabList().filter(h => h.tick && phHabSt(h, tk) !== -1);
+    if (!L.length) return "";
+    return `<div class="vtk" data-vly-ticks="hab">${L.map(h => `<span class="vtkr">${phHabTickHtml(h, { sm: 1 })}<b>${esc(h.t)}</b></span>`).join("")}</div>`;
+  }
   function phVlyCardShow(id) {
     const card = document.getElementById("phVlyCard"), c = document.getElementById("phVlyCan"); if (!card || !c) return;
     let html = "", at = null;
@@ -71652,7 +71708,11 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       if (l) { at = l.at; html = `<div class="h">${phVlyIc("vly-gift")}<b>${l.title}</b></div><div>${l.n} of ${l.need} ${PH_VLY_P[l.k][3]}</div>${phVlyBar(l.n / l.need)}<div class="rw">${l.left} to go</div>`; }
     } else {
       const q = phVlyQuests().find(x => x.id === id);
-      if (q) { at = phVlyWhere(id); html = `<div class="h">${phVlyIc(q.icon)}<b>${q.title}</b></div>${q.state ? `<div class="fade${q.miss > 1 ? " lost" : ""}">${q.state}</div>` : ""}<div>${q.line}</div>${phVlyBar(q.frac)}${q.reward ? `<div class="rw">${phVlyIc("vly-gift")}${q.reward}</div>` : ""}${q.done ? `<div class="rw">${phVlyIc("check")}Done today</div>` : q.rest ? `<div class="rw">${q.rest}</div>` : ""}${q.done ? "" : `<button type="button" class="ph-hub-chip go" data-vly-go="${q.go}">${PH_VLY_GO[q.go]}</button>`}`; }
+      if (q) {
+        at = phVlyWhere(id);
+        const habTicks = id === "hab" && !q.done ? phVlyHabTicksHtml() : "", goBtn = q.done || id === "hab" ? "" : `<button type="button" class="ph-hub-chip go" data-vly-go="${q.go}">${PH_VLY_GO[q.go]}</button>`;
+        html = `<div class="h">${phVlyIc(q.icon)}<b>${q.title}</b></div>${q.state ? `<div class="fade${q.miss > 1 ? " lost" : ""}">${q.state}</div>` : ""}<div>${q.line}</div>${phVlyBar(q.frac)}${q.reward ? `<div class="rw">${phVlyIc("vly-gift")}${q.reward}</div>` : ""}${q.done ? `<div class="rw">${phVlyIc("check")}Done today</div>` : q.rest ? `<div class="rw">${q.rest}</div>` : ""}${habTicks}${goBtn}`;
+      }
     }
     if (!html) { phVlyCardHide(); return; }
     phVlyCardId = id; card.innerHTML = html; card.hidden = false;
