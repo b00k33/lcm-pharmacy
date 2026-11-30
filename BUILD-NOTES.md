@@ -19955,3 +19955,32 @@ exception already on its KEEP list. No new tap-audit/style-audit/titlebar-audit/
 of CLAUDE.md's three weights, five sizes, or colour law were departed from.
 
 Commit only; live on her word.
+
+## Dispense: Reprint wording + a Copy for Cliniko link once settled (2026-11-30)
+
+Her "build B" pick of the two button-flow mocks (`mocks/mock-print-dispense-buttons-2026-11-30.html`), the two parts not
+already covered by the earlier same-day commit ("Dispense: the real Batch bench, not an approximation"):
+
+**Reprint, once it has gone out once.** The Confirm-and-print card's print button (`data-pres-print="1"`, `renderPresCalc`)
+read "Print label" / "Print N labels" every time. It now reads **Reprint** once `t.lastDispensedAt` is set — any earlier
+dispense in this prescription's history, not only one from the open session — since a reprint after the fact is exactly
+what the button does at that point (prints only, no stock change, as its own title already said). Before any dispense it
+still reads Print.
+
+**Copy for Cliniko, once Dispensed & logged.** The mock's step bar ("✓ Dispensed · N labels printed → Log → Copy for
+Cliniko") was NOT built as a new shape: her 2026-09-22 report ("make the visual workflow consistent instead of changing so
+much") locked the dose chain to "One spine, always" — the same 3-step chain (Calculate · Dispense · Log) drawn at every
+state, never a fourth state-dependent band. Copy for Cliniko is also a VISIT-level action (`rec.acuSessions[].copiedAt`),
+not a per-prescription one — it already has its own numbered rail step and part-bar chip (`presFlowSteps`, "cliniko",
+`data-flow-go="cliniko"`), so a second per-prescription "done" tracker would be a second store for the same fact (CLAUDE.md
+"ONE APP, WELL INTEGRATED"). Instead, once the chain settles (`logged`), `.ph-dose-links` (which already carries
+"Calculate" and "⋯ More" in that state) gets one more quiet link, **Copy for Cliniko**, reading the SAME done-state the
+rail chip reads (`rec.acuSessions` today, `.copiedAt`) and going through the SAME door (`data-flow-go="cliniko"`) — no new
+field, no new navigation, just a shortcut to where the step bar's last arrow pointed. It never shows before Log (nothing to
+copy yet) and the spine itself is unchanged at every state.
+
+**Verified (seeded "Zz Build Test"/"Zz Build Test2", removed after, no real login):** before any dispense the button read
+"Print label"; after Dispense + Log it read "Reprint label" and `.ph-dose-links` showed Calculate · Copy for Cliniko · ⋯
+More. No console errors on load.
+
+Commit only; live on her word.
