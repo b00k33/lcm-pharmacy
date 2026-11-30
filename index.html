@@ -40733,6 +40733,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-pres-panel.ph-dsp-fit .ph-pres-body.ph-cockpit.ph-bench3 .ph-bn-bench { width: max-content; max-width: 100%; height: var(--bn-h); margin: 0 auto; }
   #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-pres-panel.ph-dsp-fit .ph-pres-body.ph-cockpit.ph-bench3 .ph-bn-slot { flex: none; }
   #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-pres-panel.ph-dsp-fit .ph-pres-body.ph-cockpit.ph-bench3 .ph-bn-strip { box-sizing: border-box; width: calc(100 * var(--bn-mm)); height: calc(62 * var(--bn-mm)); overflow: hidden; }
+  /* a label a bottle (her 2026-11-30): the labels lie side by side out of the printer, a row more when they do not fit */
+  #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-pres-panel.ph-dsp-fit .ph-pres-body.ph-cockpit.ph-bench3 .ph-bn-slot:has(> .ph-bn-strip + .ph-bn-strip) { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 8px; }
   /* 3: the cabinet and her bottle, then one row: Dispense · Log · ⋯ · Copy for the notes system; the clinic in the head */
   #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-pres-panel.ph-dsp-fit .ph-pres-body.ph-cockpit.ph-bench3 > .ph-pres-col-right { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "hd hd hd" "tray tray koda" "foot next next"; gap: 8px 10px; align-content: stretch; min-height: 0; padding: 10px 12px 12px; border-radius: 10px; background: #fff; overflow: visible; }
   #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-pres-panel.ph-dsp-fit .ph-pres-body.ph-cockpit.ph-bench3 > .ph-pres-col-right > .ph-bn-hd { min-height: 32px; margin: 0; }
@@ -184002,7 +184004,19 @@ Dosage: {dosage}
   // open-prescription screen: live DOM fields, exactly what the old
   // presVarBlockPieces read (her ask: fill from the prescription that's
   // actually open, never recalculate)
-  function presLabelValues(t, gp) {
+  // her 2026-11-30 ("when i dispense more than 150g, i need 2 or 3 labels because i will dispense in 200g bottles"; pick A): over 150 g the bag
+  // goes into 200 g bottles, a label each listing that bottle's share (each herb's grams / n), its Total saying "Bottle 1 of 2". The count is
+  // filled in (151-400 g = 2, then one per 200 g) and hers to change on the label card (1, 2 or 3), kept for this prescription while it is open
+  var presBottles = {};
+  function presBottleN(t, gp) {
+    if (!t || !(gp > 150) || (!presEffectiveIngs(t).length && presLabelPillEntry(t))) return 1;
+    return presBottles[t.id] || Math.max(2, Math.ceil(gp / 200));
+  }
+  function presLabelTexts(t, gp) {
+    const n = presBottleN(t, gp);
+    return Array.from({ length: n }, (_, i) => presLabelText(t, gp, n > 1 ? { i: i + 1, n } : null));
+  }
+  function presLabelValues(t, gp, bot) {
     const name = phDispName(t.name, false);
     const formulaLine = presActualFormula(t);
     // her ask 2026-09-15: the label's objective line ("Formula Objective:"
@@ -184010,7 +184024,8 @@ Dosage: {dosage}
     // falls back to the actual formula so the line still prints something
     // for a script where she never typed an objective.
     const objective = ((document.getElementById("presFormulaText") || {}).value || t.formula || "").trim() || formulaLine;
-    const { items, price, gp: gpR } = presCalcNumbers(t, gp);
+    const { items: items0, price, gp: gp0 } = presCalcNumbers(t, gp);
+    const items = bot ? items0.map(x => Object.assign({}, x, { grams: (x.grams || 0) / bot.n })) : items0, gpR = bot ? gp0 / bot.n : gp0;
     const v = presLabelValuesCore({
       name, formulaLine, objective, items, gp: gpR, price,
       dosage: presDosageText(), instr: presInstructionText(), now: new Date(),
@@ -184025,6 +184040,7 @@ Dosage: {dosage}
       v.total = ""; v.dosage = pe.dosage || ""; v.takeDays = "";
       if (boxPrice > 0) v.price = `${phMoney(boxPrice)} (incl. GST)`;
     }
+    else if (bot) v.total += ` · Bottle ${bot.i} of ${bot.n}`;
     return v;
   }
   // today's Black Pearl dispense on this prescription (the newest), or null
@@ -184033,8 +184049,8 @@ Dosage: {dosage}
     return t && t.id ? (PHARMACY.log || []).filter(e => e && e.kind === "dispense" && e.presId === t.id && e.date === today && Array.isArray(e.products) && e.products.length)
       .sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null : null;
   }
-  function presLabelText(t, gp) {
-    return presLabelFinalize(presLabelValues(t, gp)).text;
+  function presLabelText(t, gp, bot) {
+    return presLabelFinalize(presLabelValues(t, gp, bot)).text;
   }
   // copies exactly what the block above is showing -- recomputed fresh from
   // the same presLabelText() call the block itself renders from, so screen
@@ -184545,7 +184561,9 @@ Dosage: {dosage}
     // her STEP 4 ask: what's on screen and what gets copied must be
     // identical, character for character -- so this renders the exact
     // string presLabelCopy() copies, never a separately laid-out preview.
-    const { text, unknown } = presLabelFinalize(presLabelValues(t, gp));
+    const { text: text0, unknown } = presLabelFinalize(presLabelValues(t, gp));
+    const bottles = presBottleN(t, gp), texts = bottles > 1 ? presLabelTexts(t, gp) : [text0], text = texts[0];
+    const botSeg = gp > 150 && !(!presEffectiveIngs(t).length && presLabelPillEntry(t)) ? `<span class="ph-tng2-seg" role="group" aria-label="Bottles">${[1, 2, 3].map(k => `<button type="button" class="ph-ltr-qual${bottles === k ? " on" : ""}" data-pres-bottles="${k}" aria-pressed="${bottles === k}">${k} bottle${k === 1 ? "" : "s"}</button>`).join("")}</span>` : "";
     // the bench (her 2026-11-29): the label rolls out once when the prescription opens and when it is dispensed (a real change), never on a keystroke
     const bnOn = el.classList.contains("ph-bn-lbl"), bnKey = t.id + "|" + (t.lastDispensedAt || ""), bnIn = bnOn && presBnAnim !== bnKey;
     if (bnOn) presBnAnim = bnKey;
@@ -184562,21 +184580,21 @@ Dosage: {dosage}
       <div class="ph-label-block ph-lbl-b">
         <div class="ph-label-block-head">
           ${bnOn ? presBnPickHtml() : ""}<span class="ph-tng2-seg"${bnOn ? " hidden" : ""} role="group" aria-label="Label view"><button type="button" class="ph-ltr-qual${presLabelView === "text" ? "" : " on"}" data-pres-lview="label" aria-pressed="${presLabelView !== "text"}">Label</button><button type="button" class="ph-ltr-qual${presLabelView === "text" ? " on" : ""}" data-pres-lview="text" aria-pressed="${presLabelView === "text"}">Text</button></span>
-          ${bnOn ? "" : phPkBarHtml()}
+          ${bnOn ? "" : phPkBarHtml()}${botSeg}
           <span class="ph-label-copied" id="presLabelCopied" hidden>✓ Copied</span>
           <!-- her 2026-11-28 "i usually need to copy date and prescription together ... into brothers print app", her picks "Prescription, then
                date" and "One button only": one Copy label (box 2, a blank line, box 1); a tap on a box of the label still copies only that box -->
           <button type="button" class="ph-load-btn" data-pres-lbox="all"><svg class=icn aria-hidden=true><use href=#i-copy></use></svg>Copy label</button>
-          <button type="button" class="ph-load-btn" data-pres-print="1" title="Prints only, no stock change"><svg class=icn aria-hidden=true><use href=#i-print></use></svg>Print label</button>
+          <button type="button" class="ph-load-btn" data-pres-print="1" title="Prints only, no stock change"><svg class=icn aria-hidden=true><use href=#i-print></use></svg>Print ${bottles > 1 ? bottles + " labels" : "label"}</button>
         </div>
         ${bnOn ? `<div class="ph-bn-view">` : ""}
         ${unknown.length ? `<div class="ph-label-warn"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> Unknown placeholder${unknown.length === 1 ? "" : "s"} in your <svg class=icn aria-hidden=true><use href=#i-gear></use></svg> Settings template: ${unknown.map(u => `{${esc(u)}}`).join(", ")}</div>` : ""}
-        <div class="ph-lbl-wrap"${presLabelView === "text" ? " hidden" : ""}>${phPkOn() ? phPkLabelHtml(text) : bnOn ? presBnPrinterHtml(text, bnIn) : presLabelSheetHtml(text)}</div>
-        <pre class="ph-label-text"${presLabelView === "text" ? "" : " hidden"}>${esc(text)}</pre>
+        <div class="ph-lbl-wrap"${presLabelView === "text" ? " hidden" : ""}>${phPkOn() ? phPkLabelHtml(text) : bnOn ? presBnPrinterHtml(texts, bnIn) : texts.map(x => presLabelSheetHtml(x)).join("")}</div>
+        <pre class="ph-label-text"${presLabelView === "text" ? "" : " hidden"}>${esc(texts.join("\n\n"))}</pre>
         ${bnOn ? `</div>` : ""}
       </div>`;
     presBnFitLabel();
-    if (bnOn) presBnFillPaint(items, gpR, bnIn);
+    if (bnOn) presBnFillPaint(items, gpR, bnIn, bottles);
   }
   // 📋 Copy label -- the Dose Timeline's one-click shortcut (her ask
   // 2026-07-27: no pop-up label box; the old separate "🏷 Label window"
@@ -184650,7 +184668,7 @@ Dosage: {dosage}
     return `<div class="ph-bn-hd"><i aria-hidden="true">${n}</i>${["", "Prescription", "Confirm and print", "Fill and dispense"][n]}</div>`;
   }
   // her Brother QL-810W lying on its side (the lid to the left, the slot to the right), the label feeding out of the slot
-  function presBnPrinterHtml(text, roll) {
+  function presBnPrinterHtml(text, roll) {   // text: one label, or a label a bottle (they feed out one under the other)
     return `<div class="ph-bn-bench${roll ? " in" : ""}">
       <svg class="ph-bn-prn" viewBox="0 0 136 306" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs><linearGradient id="phBnPb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D2D8DA"/></linearGradient><linearGradient id="phBnPt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#454E53"/><stop offset="1" stop-color="#1E2427"/></linearGradient></defs>
@@ -184661,7 +184679,7 @@ Dosage: {dosage}
         <circle cx="64" cy="40" r="9" fill="#EEF1F2" stroke="#B8C0C3"/><circle cx="64" cy="40" r="3.4" fill="#2E7D4F"/>
         <g transform="translate(68 266) rotate(-90)"><text x="0" y="0" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#5A6468">brother</text><text x="0" y="18" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#8A9396">QL-810W</text></g>
       </svg>
-      <div class="ph-bn-slot"><div class="ph-bn-strip">${presLabelSheetHtml(text)}</div></div>
+      <div class="ph-bn-slot">${[].concat(text).map(x => `<div class="ph-bn-strip">${presLabelSheetHtml(x)}</div>`).join("")}</div>
     </div>`;
   }
   // the label keeps the band's height: a long prescription is drawn smaller (as the print shrinks its words), and the band and the printer
@@ -184691,7 +184709,7 @@ Dosage: {dosage}
   window.addEventListener("resize", () => { clearTimeout(presBnFitLabel.t); presBnFitLabel.t = setTimeout(presBnFitLabel, 150); });
   // station 3: the prescription's own bottles in the pharmacy cabinet (the clinic this dispense takes from), each with the grams to take of what it holds,
   // and the Koda bottle, its layers the herbs in their share of the bag
-  function presBnFillPaint(items, gpR, roll) {
+  function presBnFillPaint(items, gpR, roll, bottles) {
     const host = document.getElementById("presBnFill"); if (!host) return;
     const s = presDispShelf(), qOf = h => s === "cbd" ? +h.qty || 0 : +h[PH_SHELVES[s].f] || 0;
     const on = items.filter(x => x.h && x.grams > 0);
@@ -184707,7 +184725,7 @@ Dosage: {dosage}
         <rect x="22" y="62" width="106" height="170" rx="14" fill="url(#phBnKb)" stroke="#C9CFD1"/>
         <g clip-path="url(#phBnKk)">${lay}</g><rect x="40" y="40" width="70" height="26" rx="4" fill="url(#phBnKc)"/>
         <g stroke="#0F3F22" stroke-width="1.4" opacity=".55"><path d="M48 42v22M56 42v22M64 42v22M72 42v22M80 42v22M88 42v22M96 42v22M104 42v22"/></g></svg>
-        <span class="ph-bn-kt"><span class="l">Koda bottle</span><b>${gpR > 0 ? phFmtG(gpR) + " g" : "—"}</b></span></div></div>`;
+        <span class="ph-bn-kt">${bottles > 1 ? `<span class="l">${bottles} Koda bottles</span><b>${phFmtG(Math.round(gpR / bottles * 100) / 100)} g each</b>` : `<span class="l">Koda bottle</span><b>${gpR > 0 ? phFmtG(gpR) + " g" : "—"}</b>`}</span></div></div>`;
     phLidFit(host);
     // the scale's display counts up with the fill (once, with the bottles; a keystroke shows the figure at once)
     const sc = host.querySelector(".ph-bn-sc");
@@ -184766,7 +184784,7 @@ Dosage: {dosage}
       const t = l.trim(); if (!t) return `<div class="lb-gp"></div>`;
       if (/^Patient\b/.test(t)) return `<div class="lb-rd lb-big lb-pt"><span>${esc(t)}</span></div>`;
       if (/^Dosage\b/.test(t)) return `<div class="lb-rd lb-big">${esc(t)}</div>`;
-      if (/^(Formula Objective|Total)\b/.test(t)) return `<div class="lb-big">${esc(t)}</div>`;
+      if (/^(Formula Objective|Total)\b/.test(t)) return `<div class="lb-big">${esc(t).replace(/ · (Bottle \d+ of \d+)$/, " <b class=\"lb-rd\">$1</b>")}</div>`;   // a label a bottle: "Bottle 1 of 2" in red
       const m = /^(.*\S)\s+(\d+(?:\.\d+)?\s?g)$/.exec(t);
       return m ? `<div class="lb-hl"><span>${esc(m[1])}</span><span>${esc(m[2])}</span></div>` : `<div>${esc(t)}</div>`;
     }).join("");
@@ -185269,26 +185287,27 @@ Dosage: {dosage}
   // route 1: the whole label (heading, both boxes, warnings) on a 100 x 62 mm page in Arial, through the browser's Print (her "Label Printer", the QL-810W)
   // her 2026-11-26 "my label printer can print red": pure red (#FF0000, the colour a black and red roll prints as red) and print-color-adjust exact; the dialog's Colour and the printer's 2-colour mode are hers to set
   function presLabelPrint(text) {
-    if (phPkOn()) { phPkPrint(phPkPatientStrips(text)); return; }   // her 2026-11-28: the Poooli, straight from the browser
+    const list = [].concat(text);   // a label a bottle (her 2026-11-30): one page each, all the same length
+    if (phPkOn()) { phPkPrint(list.flatMap(x => phPkPatientStrips(x))); return; }   // her 2026-11-28: the Poooli, straight from the browser
     // her 2026-11-30 "adjust the label size so it doesn't extend like that": her Brother's driver is set to a
     // 62mm-wide continuous roll, not the 100 x 62mm die-cut stock this was built for -- a page 100mm wide meant
     // the second box (the dates and her instructions) didn't fit beside the first and spilled onto a second
     // sheet. One column, 62mm wide (248px at the screen's own 4px/mm), stacked instead of side by side; the
     // page's own length is measured off the label once it has settled, so nothing trails blank paper either.
     const boxCss = phLbl2Css("") + ".ph-lbl2{transform:scale(.9449);transform-origin:0 0;flex-direction:column;width:248px;height:auto}"
-      + ".ph-lbl2 .lb-pan{flex:none;width:100%}";
+      + ".ph-lbl2 .lb-pan{flex:none;width:100%}.ph-lbl2+.ph-lbl2{break-before:page}";
     const f = document.createElement("iframe");
     f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
     f.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><title>Label</title>`
       + `<style id="phLblPage">@page{size:62mm 60mm;margin:0}html,body{margin:0;padding:0;overflow:visible}</style>`
-      + `<style>${boxCss}</style></head><body>${presLabelSheetHtml(text, true)}</body></html>`;
+      + `<style>${boxCss}</style></head><body>${list.map(x => presLabelSheetHtml(x, true)).join("")}</body></html>`;
     // each box fits itself as on screen (larger with fewer herbs, smaller until nothing is cut off the paper);
     // then the page is cut to the label's own measured length, not a guess
     f.onload = () => {
       try {
-        const doc = f.contentDocument, sheet = doc.querySelector(".ph-lbl2");
-        presLabelFit(sheet);
-        const mm = Math.ceil(sheet.getBoundingClientRect().height / 3.7795) + 2;
+        const doc = f.contentDocument, sheets = [...doc.querySelectorAll(".ph-lbl2")];
+        sheets.forEach(presLabelFit);
+        const mm = Math.ceil(Math.max(...sheets.map(x => x.getBoundingClientRect().height)) / 3.7795) + 2;
         const pg = doc.getElementById("phLblPage");
         if (pg) pg.textContent = `@page{size:62mm ${mm}mm;margin:0}html,body{margin:0;padding:0;overflow:visible}`;
         f.contentWindow.focus(); f.contentWindow.print();
@@ -185331,17 +185350,19 @@ Dosage: {dosage}
       return;
     }
     // her 2026-11-26 yes to a reprint that leaves the stock alone: the label on screen goes to her printer; nothing is deducted or logged
+    const botB = el.closest("[data-pres-bottles]");
+    if (botB) { if (presOpenId) { presBottles[presOpenId] = +botB.dataset.presBottles; renderPresCalc(); } return; }
     if (el.closest("[data-pres-print]")) {
       const t = PRESC.items.find(x => x.id === presOpenId); if (!t || presIsFormula(t) || document.querySelector(".ph-prn")) return;
       const gp = parseFloat((document.getElementById("presGrams") || {}).value) || 0;
       const pills = !presEffectiveIngs(t).length && presLabelPillEntry(t);   // a pills-only dispense has no grams: its label still prints
       if (!pills && (!gp || !presEffectiveIngs(t).length)) { presSavedToast(!gp ? "Enter the grams first" : "Add a herb first"); return; }
-      const lt = presLabelText(t, gp); presPrintAnim(lt, () => presLabelPrint(lt));
+      const lts = presLabelTexts(t, gp); presPrintAnim(lts[0], () => presLabelPrint(lts.length > 1 ? lts : lts[0]));
       return;
     }
     const b = el.closest("[data-pres-lbox]"); if (!b) return;
     const t = PRESC.items.find(x => x.id === presOpenId); if (!t || presIsFormula(t)) return;
-    const gp = parseFloat((document.getElementById("presGrams") || {}).value) || 0, k = b.dataset.presLbox, bx = presLabelBoxes(presLabelText(t, gp));
+    const gp = parseFloat((document.getElementById("presGrams") || {}).value) || 0, k = b.dataset.presLbox, bx = presLabelBoxes(presLabelTexts(t, gp)[0]);   // over 150 g: the first bottle's label
     presCopyTextToClipboard(k === "all" ? [bx.b2, bx.b1].filter(Boolean).join("\n\n") : k === "1" ? bx.b1 : bx.b2, ok => {
       document.querySelectorAll(".ph-lbl2 [data-pres-lbox]").forEach(x => x.classList.toggle("done", ok && (k === "all" || x.dataset.presLbox === k)));
       const c = document.getElementById("presLabelCopied");
