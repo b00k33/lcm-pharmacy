@@ -20071,3 +20071,45 @@ copy yet) and the spine itself is unchanged at every state.
 More. No console errors on load.
 
 Commit only; live on her word.
+
+## Dispense: an "+ Add-on" herb, riding in this bag only (2026-11-30)
+
+Her screenshot of the real Dispense page (Treat step 4, made-up data only) with **"sometimes i am giving patients an add on
+to add to their current formula. help me do that show mock."** Two mock options sent (`mock-dispense-addon-2026-11-30.html`):
+A, an inline tag among the ordinary rows, and B, the add-on herbs under their own band, same table. She picked **"add on
+doesnt need supply row"** (no second duration control — it rides in the base formula's own Supply/Dose/Grams, already true of
+every row via `presIngBagScale`) then **"b"**.
+
+**Built: Option B, its own band, same table.** `parseIngredientLine` parses and strips a trailing "· add-on" marker (the one
+format both ingredient-list serializers now share, `presIngLineOf`), returning `addOn: true`; it round-trips through the
+textarea, `presCommitTemplateFields`'s remap into `t.ingredients`, and a new **"+ Add-on"** chip beside "+ Add"
+(`presIngredientsEditorHtml`) that sets a transient `presPickAddOn` flag before calling the SAME resolution chain "+ Add"
+already uses (a single herb, an ambiguous match, or a recipe pour-in) — no second, parallel add path. `presIngSort` sorts
+add-on rows as their own trailing block (after formulas, after plain herbs); `presRefreshIngTable` draws one **"ADD-ON · THIS
+DISPENSE ONLY"** band row ahead of the first one, in the same tint + ink-text pattern as the table's own total row (teal, not
+the mock's gold — the colour law keeps gold/amber for warnings only); the two-column "Cockpit" split is guarded so its cut
+point never lands the band as the last row of one column, orphaned from its own herbs. An add-on herb counts in the bag's
+grams, price, stock and the printed label exactly like any other today (nothing herb-agnostic needed — the existing
+per-row scaling already treats every ingredient alike). The only difference is after: `presSavePrescription` strips add-on
+rows off `t.ingredients` right after a successful Save & log (kept on the log entry as `entry.addOnDropped`, with the same
+rollback-on-save-failure the rest of that function already has), so the next refill is back to exactly the base formula —
+nothing to remember to undo. `phReverseEntry` — the one shared undo door (the toast, 📖 History, 📜 Log delete alike) —
+restores `entry.addOnDropped` back onto the prescription's `ingredients` in the same `pt` lookup it already uses to restore
+the dispense marker, so every undo path gets this back for free.
+
+**Caught before it shipped:** the mock's own gold/amber "Add-on" styling was never checked against her four-colour law before
+building it; re-reading `.ph-gal-gh`'s real CSS while implementing showed the correct non-warning informational style is the
+teal family (`--ph-herb-tint` / `--ph-herb`), which is what the real band uses. Also caught by style-audit: the first "+
+Add-on" chip used a 1.5px teal-line "Button" look (TAPPABLE THINGS' older wording) — THE LOOK's newer "ONE CHIP LOOK" line
+supersedes it to a 1px line for every chip and button alike, so it's a plain white chip now, same family as "+ Add" without
+taking its solid fill (one solid button a screen stays "+ Add").
+
+**Verified (seeded a made-up "Zz Test Addon" prescription, removed after, no real login):** the band renders correctly with
+1, 2 and 4 add-on herbs; a 4-base/4-add-on list exercises the two-column split's exact orphan case and the band stays
+with its rows; the raw "Edit as a plain list" box shows the "· add-on" marker and round-trips it; Save & log drops the
+add-on herb off `t.ingredients` while the dispensed label/log still show it; Undo (`phReverseEntry`) restores it with its
+flag intact. Checked at 1220px and 360px (phone shows the chip and band identically). tap-audit.js and style-audit.js: zero
+findings once the chip's border/weight were fixed; the one line left in each run (`span.n`, the patient rail's step-number
+circles reading "other:140") is pre-existing and unrelated to this build.
+
+Commit only; live on her word.

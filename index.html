@@ -22904,6 +22904,19 @@
   #pharmacyPage #presIngTable .ph-ing-total td { font-size: var(--fs-14); font-weight: 700; padding-top: 4px; background: var(--ph-green-tint); border-bottom: none; }
   #pharmacyPage #presIngTable .ph-ing-total-label,
   #pharmacyPage #presIngTable .ph-ing-total-num { color: var(--ph-ink); }
+  /* the "add-on" band (her 2026-11-30 "sometimes i am giving patients an add on to add to
+     their current formula", pick "b" -- its own band, same table, one combined total): a
+     heading row ahead of the add-on herbs, same tint + ink-text pattern as the total row
+     above (never a teal word -- the colour law reserves teal for marks, not text) */
+  #pharmacyPage #presIngTable .ph-table tr.ing-band td { font-size: var(--fs-10-5); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ph-ink); background: var(--ph-herb-tint); border-bottom: none; padding: 6px 8px 4px; }
+  #pharmacyPage #presIngTable .ph-table tr.addon td { background: var(--ph-herb-tint); }
+  /* "+ Add-on" (THE LOOK's one chip look: "+ Add" already is this screen's one solid main
+     action, so this stays the plain chip -- white, a 1px line, never a second fill) */
+  #pharmacyPage .ph-build-add .ph-addon-chip {
+    display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 12px;
+    border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); color: var(--ph-ink);
+    font-family: var(--font-body); font-size: var(--fs-13); font-weight: 600; white-space: nowrap; cursor: pointer;
+  }
   /* chunky, obvious action buttons (her ask, Galcott's solid orange as the
      reference) — same green family, just scaled up and bolder so nothing is a
      mis-tap on the phone */
@@ -43794,14 +43807,24 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     if (h.arrivedDate === keyOf(TODAY)) return false;
     return h.low == null || h.low <= 0 || (h.qty || 0) >= h.low * 1.3;
   };
-  // "Dang Gui 6" / "Dang Gui — 6g" / "Dang Gui, 6" → {name, grams}; a plain name is fine too
+  // "Dang Gui 6" / "Dang Gui — 6g" / "Dang Gui, 6" → {name, grams}; a plain name is fine too.
+  // A trailing "· add-on" marks a herb added just for this dispense (Dispense's "+ Add-on",
+  // her 2026-11-30 "sometimes i am giving patients an add on to add to their current formula") —
+  // stripped before the grams match so it never confuses the name/grams split.
   function parseIngredientLine(line) {
-    const t = line.trim();
+    let t = line.trim();
+    if (!t) return null;
+    let addOn = false;
+    const am = t.match(/^(.*?)\s*·\s*add-on\s*$/i);
+    if (am) { addOn = true; t = am[1].trim(); }
     if (!t) return null;
     const m = t.match(/^(.+?)[\s,:–—-]+([\d.]+)\s*g?$/i);
-    if (m && m[1].trim()) return { name: m[1].trim(), grams: parseFloat(m[2]) };
-    return { name: t };
+    if (m && m[1].trim()) return addOn ? { name: m[1].trim(), grams: parseFloat(m[2]), addOn: true } : { name: m[1].trim(), grams: parseFloat(m[2]) };
+    return addOn ? { name: t, addOn: true } : { name: t };
   }
+  // the one serializer for an ingredient line (presWriteIngs + presRefreshIngTable's
+  // live re-sort both write this format — never duplicate the string here)
+  const presIngLineOf = i => `${i.name} — ${i.grams || 0}${i.addOn ? " · add-on" : ""}`;
   // a jar merged into another (phTwinMerge, her 2026-11-01 data-check pick) leaves its name on the keeper as h.aka, so a
   // prescription line or an old log item still naming the twin lands on the one jar
   const findHerbByName = name => {
@@ -49361,6 +49384,10 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     // and leave the marker claiming a dispense that no longer exists
     const pt = PRESC.items.find(p => p.lastDispenseLogId === entry.id);
     if (pt) {
+      // an add-on herb this dispense dropped off the formula (presSavePrescription, her
+      // 2026-11-30 "b") goes straight back on, the same shared door every undo of a
+      // dispense already goes through (the toast, History, Log delete alike)
+      if ((entry.addOnDropped || []).length) pt.ingredients = pt.ingredients.concat(entry.addOnDropped.map(i => ({ ...i, addOn: true })));
       // an earlier dispense of this prescription may still be on record: the marker falls back to it
       const prev = PHARMACY.log.filter(x => (!x.kind || x.kind === "dispense") && x.at && phPatientKey(x.patient) === phPatientKey(entry.patient) && x.what === entry.what).sort((a, b) => b.at - a.at)[0];
       if (prev) { pt.lastDispensedAt = prev.at; pt.lastDispensedGrams = prev.grams; pt.lastDispenseLogId = prev.id; }
@@ -86008,7 +86035,12 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         presRenderPanelSmooth();
         return;
       }
-      if (e.target.closest("[data-pres-pick-add]")) { presPickAdd(); return; }
+      if (e.target.closest("[data-pres-pick-add]")) { presPickAddOn = false; presPickAdd(); return; }
+      // "+ Add-on" (her 2026-11-30 "sometimes i am giving patients an add on to add to
+      // their current formula"): the exact same resolution chain as "+ Add" (single herb,
+      // ambiguous match, or a recipe pour-in) -- only the trailing flag differs, read and
+      // reset at each of its push sites (presPickAdd/AddRecipe/AddSingle/AddRefillById)
+      if (e.target.closest("[data-pres-pick-add-on]")) { presPickAddOn = true; presPickAdd(); return; }
       // STEP 8b: a suggestion row IS the pick — no re-parsing typed text, so
       // the ready-made jar and the from-herbs recipe can never be confused
       const pickView = e.target.closest("[data-pick-view]");
@@ -92890,6 +92922,8 @@ or changing anything in Cliniko.
   // correctly.
   const presIngIsFormula = item => item.h ? phIsFormula(item.h) : phAutoFormulaName(item.name || item.herb || "");
   const presIngSort = (a, b) => {
+    const aa = !!a.addOn, ab = !!b.addOn;
+    if (aa !== ab) return aa ? 1 : -1;   // add-on herbs trail as their own block (her 2026-11-30 "b", its own band)
     const fa = presIngIsFormula(a), fb = presIngIsFormula(b);
     if (fa !== fb) return fa ? -1 : 1;   // formulas first as a block
     return (a.name || a.herb || "").localeCompare(b.name || b.herb || "", undefined, { sensitivity: "base", numeric: true });
@@ -182306,11 +182340,12 @@ Please let me know if you have any questions.`;
         <input type="text" id="presPickHerb" placeholder="Herb or formula" autocomplete="off" aria-label="Find herb or recipe" title="A herb, or a formula's abbreviation: its herbs pour in">
         <input type="number" id="presPickGrams" min="0" step="any" placeholder="g" aria-label="Grams">
         <button type="button" class="btn-save" data-pres-pick-add="1">+ Add</button>
+        <button type="button" class="ph-addon-chip" data-pres-pick-add-on="1" title="Added to this dispense only -- drops off the formula again once it's logged">+ Add-on</button>
         <div id="presPickSugg" class="ph-pick-sugg" hidden></div>
       </div>
       <div id="presIngTable"></div>
       <button type="button" class="tab-link" data-pres-raw-toggle="1" aria-expanded="false">✎ Edit as a plain list ▾</button>
-      <textarea id="presEditIngs" rows="8" hidden>${esc(ings.map(i => `${i.herb} — ${i.grams}`).join("\n"))}</textarea>
+      <textarea id="presEditIngs" rows="8" hidden>${esc(ings.map(i => `${i.herb} — ${i.grams}${i.addOn ? " · add-on" : ""}`).join("\n"))}</textarea>
       <div id="presEditMatch" class="ph-formula-meta">${presEditMatchStatic(t)}</div>${phPillRxRowHtml(t)}`;
   }
   // --- the Follow-up block, shown with the dosage fields (her §2) --------
@@ -182861,7 +182896,8 @@ Please let me know if you have any questions.`;
     // it here too so a single-herb add and a recipe-expand add both leave
     // the template in the same, immediately-consistent state.
     const list = presIngParsed();
-    list.push({ name: h.name, grams });
+    list.push(presPickAddOn ? { name: h.name, grams, addOn: true } : { name: h.name, grams });
+    presPickAddOn = false;
     presWriteIngs(list);
     // only a FORMULA jar names the script. A plain herb must never do it: 8 of
     // her 15 unnamed scripts are hand-built mixes whose first line is a single
@@ -182954,8 +182990,9 @@ Please let me know if you have any questions.`;
     const want = Math.max(0, parseFloat(gEl.value) || 0);
     const total = r.ingredients.reduce((a, i) => a + (i.grams || 0), 0);
     const ratio = want && total ? want / total : 1;
-    const list = presIngParsed();
-    r.ingredients.forEach(i => list.push({ name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio) }));
+    const list = presIngParsed(), addOn = presPickAddOn;
+    r.ingredients.forEach(i => list.push(addOn ? { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio), addOn: true } : { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio) }));
+    presPickAddOn = false;
     presWriteIngs(list);
     presNameFromPour(phDispName(r.name, true));
     if (m) m.insertAdjacentHTML("afterbegin",
@@ -182974,7 +183011,7 @@ Please let me know if you have any questions.`;
   function presWriteIngs(list) {
     const ta = document.getElementById("presEditIngs");
     if (!ta) return;
-    ta.value = list.map(i => `${i.name} — ${i.grams || 0}`).join("\n");
+    ta.value = list.map(presIngLineOf).join("\n");
     presRefreshIngTable();
     const m = document.getElementById("presEditMatch");
     if (m) m.innerHTML = presEditMatchHtml();
@@ -183028,7 +183065,7 @@ Please let me know if you have any questions.`;
     if (_ingTa && document.activeElement !== _ingTa) {
       const sorted = list.slice().sort(presIngSort);
       if (sorted.some((i, k) => i !== list[k])) {
-        _ingTa.value = sorted.map(i => `${i.name} — ${i.grams || 0}`).join("\n");
+        _ingTa.value = sorted.map(presIngLineOf).join("\n");
       }
       list = sorted;
     }
@@ -183083,7 +183120,10 @@ Please let me know if you have any questions.`;
         const q = h ? (phShelfQty(h) || 0) : 0;
         const short = !presIngBagOut() && !!h && (q <= 0 || q - need < 0);
         if (short) negNow.add(i.name);
-        const cls = [first ? "rise" : "", prevNames && !prevNames.has(i.name) ? "new" : "", short && !first && !prevNeg.has(i.name) ? "shake" : ""].filter(Boolean).join(" ");
+        const cls = [first ? "rise" : "", prevNames && !prevNames.has(i.name) ? "new" : "", short && !first && !prevNeg.has(i.name) ? "shake" : "", i.addOn ? "addon" : ""].filter(Boolean).join(" ");
+        // the add-on band (her 2026-11-30 "b", its own band under the formula's own rows):
+        // one heading row right before the first add-on herb, same table, one combined total
+        const band = i.addOn && (ix === 0 || !list[ix - 1].addOn) ? `<tr class="ing-band"><td colspan="5">Add-on · this dispense only</td></tr>` : "";
         const qtyCell = cockpit
           ? `<span class="ph-qty-step"><button type="button" class="st" data-pres-ing-step="${ix}:-1" aria-label="1 g less ${esc(i.name)}">−</button><span class="ph-qty-box"><input type="number" class="ph-qty-input" data-pres-ing-g="${ix}" value="${g}" min="0" step="any" aria-label="Grams of ${esc(i.name)}"><span class="u">g</span></span><button type="button" class="st" data-pres-ing-step="${ix}:1" aria-label="1 g more ${esc(i.name)}">+</button></span>`
           : `<span class="ph-qty-box"><input type="number" class="ph-qty-input" data-pres-ing-g="${ix}" value="${g}" min="0" step="any" aria-label="Grams of ${esc(i.name)}"><span class="u">g</span></span>`;
@@ -183115,7 +183155,7 @@ Please let me know if you have any questions.`;
             ${useG > 0 && useG < g ? `<button type="button" class="fx" data-pres-ing-useleft="${ix}:${useG}">Use the ${phFmtG(q)} g left</button>` : ""}
             ${orderBtn}${subHtml}</span></td></tr>`;
         }
-        return `<tr${cls ? ` class="${cls}"` : ""}${first ? ` style="--i:${ix}"` : ""}>
+        return `${band}<tr${cls ? ` class="${cls}"` : ""}${first ? ` style="--i:${ix}"` : ""}>
           <td class="ph-code"${h && phHerbCode(h) ? ` title="${esc(phHerbCode(h))}"` : ""}>${h && phHerbCode(h) ? esc(phHerbCode(h)) : "—"}</td>
           <td class="ph-name">${phNameHtml(i.name, h ? phIsFormula(h) : null)}${h ? presStockFlagHtml(h) + presClinicalFlagHtml(h, _clinName) : ` <span class="ph-sub">not in inventory</span>`}</td>
           <td class="ph-num qty">${qtyCell}</td>
@@ -183130,7 +183170,10 @@ Please let me know if you have any questions.`;
       </tr></tfoot></table></div>`;
     if (two) {   // the second half of the rows moves to a second table beside the first; the plan row above both, the total under both
       const t1 = host.querySelector("table.ph-ing-two"), b1 = t1 && t1.tBodies[0], cols = t1 && t1.querySelector("thead tr.cols");
-      const herbRows = b1 ? [...b1.rows].filter(r => !r.classList.contains("fix")) : [], cut = herbRows[Math.ceil(herbRows.length / 2)];
+      const herbRows = b1 ? [...b1.rows].filter(r => !r.classList.contains("fix") && !r.classList.contains("ing-band")) : [];
+      let cut = herbRows[Math.ceil(herbRows.length / 2)];
+      // never leave the "Add-on" band as the last row of column 1, orphaned from the rows it heads
+      if (cut && cut.previousElementSibling && cut.previousElementSibling.classList.contains("ing-band")) cut = cut.previousElementSibling;
       if (cut && cols) {
         const shell = () => { const x = t1.cloneNode(false), cg = t1.querySelector("colgroup"); if (cg) x.appendChild(cg.cloneNode(true)); return x; };
         const t2 = shell(), h2 = document.createElement("thead"), b2 = document.createElement("tbody");
@@ -183325,6 +183368,7 @@ Please let me know if you have any questions.`;
   // the moment she edits the box herself, on every successful add, and
   // whenever a different script opens.
   let presPickLocked = null;   // { id, text }
+  let presPickAddOn = false;   // "+ Add-on" was tapped instead of "+ Add" -- the next herb(s) pushed by presPickAdd/AddRecipe/AddSingle/AddRefillById carry addOn: true, then this resets
   function presPickMatches(q) {
     const s = String(q || "").trim().toLowerCase();
     if (!s) return { jars: [], refills: [], herbs: [] };
@@ -183428,7 +183472,8 @@ Please let me know if you have any questions.`;
     // renderPresCalc() in one place, so this stops being a one-off that has to
     // remember to do all four itself
     const list = presIngParsed();
-    list.push({ name: h.name, grams });
+    list.push(presPickAddOn ? { name: h.name, grams, addOn: true } : { name: h.name, grams });
+    presPickAddOn = false;
     presWriteIngs(list);
     if (phIsFormula(h)) presNameFromPour(phDispName(h.name, true));   // see presPickAdd — formula jars only
     document.getElementById("presPickHerb").value = ""; gEl.value = "";
@@ -183443,8 +183488,9 @@ Please let me know if you have any questions.`;
     const want = Math.max(0, parseFloat((gEl || {}).value) || 0);
     const total = r.ingredients.reduce((a, i) => a + (i.grams || 0), 0);
     const ratio = want && total ? want / total : 1;
-    const list = presIngParsed();
-    r.ingredients.forEach(i => list.push({ name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio) }));
+    const list = presIngParsed(), addOn = presPickAddOn;
+    r.ingredients.forEach(i => list.push(addOn ? { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio), addOn: true } : { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio) }));
+    presPickAddOn = false;
     presWriteIngs(list);
     presNameFromPour(phDispName(r.name, true));
     const m = document.getElementById("presEditMatch");
@@ -185854,7 +185900,7 @@ Dosage: {dosage}
     const ingsEl = document.getElementById("presEditIngs");
     const ings = ingsEl ? ingsEl.value.split("\n")
       .map(parseIngredientLine).filter(Boolean)
-      .map(i => { const h = presResolveLineName(i.name); return { code: h ? phHerbCode(h) : "", herb: h ? h.name : i.name, grams: i.grams || 0 }; }) : null;
+      .map(i => { const h = presResolveLineName(i.name); const o = { code: h ? phHerbCode(h) : "", herb: h ? h.name : i.name, grams: i.grams || 0 }; if (i.addOn) o.addOn = true; return o; }) : null;
     if (name) t.name = name;
     const typeEl = document.getElementById("presEditType");
     if (typeEl) {
@@ -185894,7 +185940,7 @@ Dosage: {dosage}
       // parsed list genuinely differs from what is already stored.
       const ingsChanged = ings.length !== t.ingredients.length || ings.some((x, i) => {
         const o = t.ingredients[i];
-        return !o || (o.herb || "") !== (x.herb || "") || phRound2(o.grams || 0) !== phRound2(x.grams || 0);
+        return !o || (o.herb || "") !== (x.herb || "") || phRound2(o.grams || 0) !== phRound2(x.grams || 0) || !!o.addOn !== !!x.addOn;
       });
       t.ingredients = ings;
       // Grams prescribed (#presGrams below) is her deliberately-typed dispense
@@ -186138,6 +186184,16 @@ Dosage: {dosage}
     delete t.pendingDispensedItems;
     delete t.pendingDispensedNotes;
     delete t.pendingSubbed;
+    // an add-on herb (her 2026-11-30 "b") only ever rides in THIS dispense: once it's
+    // logged it drops off the formula by itself, so the next refill is back to exactly
+    // what it was before today -- nothing to remember to undo. Kept on the entry so
+    // phReverseEntry can put it straight back if this dispense is undone.
+    const prevIngredients = t.ingredients;
+    const addOnDropped = t.ingredients.filter(i => i.addOn);
+    if (addOnDropped.length) {
+      entry.addOnDropped = addOnDropped.map(i => ({ code: i.code, herb: i.herb, grams: i.grams }));
+      t.ingredients = t.ingredients.filter(i => !i.addOn);
+    }
     PHARMACY.log.unshift(entry);
     // her ask (2026-08-04): a toast that fades is no proof anything happened --
     // these three fields ARE the permanent record, shown as a settled "✓
@@ -186151,6 +186207,7 @@ Dosage: {dosage}
     const okPr = okPh ? savePresc() : false;
     if (!okPh || !okPr) {
       PHARMACY.log = PHARMACY.log.filter(x => x.id !== entry.id);
+      t.ingredients = prevIngredients;
       t.lastDispensedAt = prevStamp.at; t.lastDispensedGrams = prevStamp.g; t.lastDispenseLogId = prevStamp.id;
       presPending[t.id] = pendingWas;
       presPendingNotes[t.id] = pendingNotesWas;

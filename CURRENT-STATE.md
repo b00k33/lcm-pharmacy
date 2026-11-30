@@ -923,6 +923,14 @@ carry sprite icons; a row says each fact once ("never" / the amber date carry no
 hover), short condition names (2 then +N), one 18px pill look, 44px rows. Her 9/4 bones stay: fold bands, timeline rows, the two
 round buttons. The phone keeps its chips and Scheduled line.
 
+- **An "+ Add-on" herb (2026-11-30, BUILD-NOTES "Dispense: an '+ Add-on' herb, riding in this bag only"):** beside "+ Add"
+  in the Ingredients editor, **"+ Add-on"** adds a herb (single, ambiguous-match or a recipe pour-in, the same resolution
+  chain as "+ Add") that rides in THIS dispense only, under a quiet **"ADD-ON · THIS DISPENSE ONLY"** band in the same herb
+  table (teal tint, one combined total, her pick "b" over an inline tag); no second Supply/duration control (it shares the
+  formula's own). Counts in grams, price, stock and the label like any other herb; once Save & log commits, it drops off
+  `t.ingredients` by itself (kept on the log entry, `entry.addOnDropped`) so the next refill is back to the base formula, and
+  `phReverseEntry` restores it on any undo (toast, History, Log delete).
+
 ## Stock per clinic: CBD · Acupreg · Lotus (never mixed)
 - **Shelves:** `h.qty` = CBD, `h.qtyAC` = Acupreg, `h.qtyPP` = Lotus (`PH_SHELVES`; undefined = not kept there; `qtyACUnw` /
   `qtyPPUnw` = kept, not weighed yet). The clinic switch on every Herbs & stock page (`phClinicRowHtml`, `phClinicNow`) picks the shelf
