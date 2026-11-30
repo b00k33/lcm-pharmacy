@@ -20171,3 +20171,29 @@ old guard returned before ever reaching it. Not run against the live UI (needs h
 verified by direct code tracing instead.
 
 Commit only; live on her word.
+
+## Formula Refill: the weigh card's name, fixed from letter-wrapping (2026-12-01)
+
+Her screenshot of a real "Wen Dan Tang" weigh card: its name ran down the left edge one letter a line ("W / E / N /
+D / A / N / ..."), beside the jar/scale bench.
+
+**Root cause:** the "⤢ Expand" button added 2026-11-30 (BUILD-NOTES "Formula Refill: the dispensing shelf, expanded
+to a popup window") left too little room beside "Not now" for the name on a narrow window. `.wh .t`'s base rule
+(`flex: 1; min-width: 0`, shared by every other `.wh` use) let the name's own flex item shrink past its words'
+width once two buttons sat beside it instead of one; `overflow-wrap: anywhere` on the name then broke it anywhere a
+character landed, not only at a word's edge.
+
+**Fixed:** the name keeps a real floor (`.ph-rfc-wg.b2 .wh .t { flex: 1 1 180px; min-width: 180px }`) and the two
+buttons, now one `.acts` group so they move together, drop to their own row under it when the card is too narrow for
+both — the same way a long name already wrapped onto a second line, never a third and fourth broken mid-word.
+`overflow-wrap: break-word` on the name replaces `anywhere`, so even a squeezed name breaks only between words.
+Scoped to this card's own `.b2` class; no other `.wh` use is touched.
+
+**Verified** (a made-up test jar + recipe, removed after, no real login, nothing saved): forced the card down to
+260px — a width well below the real failure — and confirmed the name reads as whole words, wrapping onto its own
+line with both buttons below it, never one character a line. Checked the real app at 320px, 360px and 1220px: at
+1220px nothing changed (plenty of room, same single row as before); at 320-360px the name and both buttons wrap
+cleanly. tap-audit.js and style-audit.js: the few lines either left (sidebar brand text, the "Find a page" field, the
+nav's own weight) are pre-existing and unrelated to this build.
+
+Commit only; live on her word.
