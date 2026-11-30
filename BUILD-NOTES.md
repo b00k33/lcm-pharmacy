@@ -19711,3 +19711,23 @@ untouched, left at its own 20px, not mine to change without her word.
 - **Not tested:** a real device's Comic Sans MS fallback (Windows ships it; no fallback font was checked), Week's open-day row through
   the real UI click path (the test profile's navigation to "My day" kept landing back on Patient profile; verified instead by
   injecting `phHubWeekHtml()`'s own markup into the page and reading/auditing it directly, same CSS, same functions).
+
+## Ingredients first on a phone (2026-11-30, her "trouble adding herbs in and removing"; commit only, NOT live)
+She reported trouble adding and removing herbs on the Dispense/Treat "Fill and dispense" bench, with a screenshot from a real
+patient's visit. Desktop testing (1220px) found the add, remove, duplicate-add and ambiguous-match flows all working as built.
+At phone width (375px, the stacked single-column layout under 901px) the real fault showed: the two side-by-side columns keep
+their own order when they stack, so the page ran Dosage & price -> the printed label preview -> the Today/Dispensing-for card
+-> only THEN Ingredients (the herb search box, +Add and the rows with their x). Measured: the Ingredients editor started at
+about 1260px down the page -- over a screen and a half of scrolling past three unrelated cards before she could search for a
+herb or take one off.
+
+**The fix:** under 901px, on the plain (non-tiled) Dispense bench only (`.ph-pres-body.ph-cockpit:not(.ph-bench3)`), the two
+stacked columns collapse (`display: contents`) so their cards share one flow, and the Ingredients card (`.ph-sheet-herbs`) is
+given `order: -1` so it draws first, right under the chart head; Dosage & price, the label and Today follow exactly as before,
+just lower down. The 14px gap the columns used to keep between their own cards is put back on the collapsed flow so nothing
+touches. Desktop (901px+, the tiled bench, `.ph-bench3`) is untouched -- it already shows Ingredients beside Dosage & price.
+
+**Checks** (test copy, "Zz Chart Test"): added a herb (Wen Dan Tang, 20g) and removed it by x, at both 1220px and 360px --
+both still work exactly as before; a second herb typed ambiguously (Bai Shao) still opened the by-design picker rather than
+guessing. Tap, style, voice and title-bar audits empty at 1220 and 360. No console errors.
+**Not tested:** her own phone, a real finger, the tiled bench past 901px with more than six herbs (the two-table split).

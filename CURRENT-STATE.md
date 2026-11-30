@@ -733,6 +733,10 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   Dispense · Log · ⋯ · Copy for Cliniko on one row; the clinic bar in the head; Calculate and Visit history in ⋯; Today's title, the
   stock bar, the To make tag and the matched line are not shown). Under 900px of room 2 and 3 stack; under 720px dosage and herbs stack.
   The page scrolls as one (no fixed bench height). Phone and 641-900px unchanged.
+- **Ingredients first on a phone, under 901px (2026-11-30, her "trouble adding herbs in and removing"; BUILD-NOTES "Ingredients first on
+  a phone"):** the two stacked columns used to keep their own order -- Dosage & price, the printed label and the Today card (col 1), THEN
+  Ingredients (col 2) -- over 1200px of scroll before the herb search box or a row's ✕. Ingredients now draws first, right under the chart
+  head; Dosage & price, the label and Today follow it, same as before. Desktop (901px+, the tiled bench) is unchanged.
 - **The visit chart heading is one line on a computer (2026-11-29, her "i like b but can you make it more terse and in one line
   instead?", "Yes, all steps"; BUILD-NOTES "One-line visit heading"; LIVE 20261129-154700):** from 901px `.ph-chd.ph-vhd`
   (`presChartHeadHtml`) = step number · step name · on Treat › Herbs the prescriptions (`presHeadRxHtml`: Older ▾, one joined bar
