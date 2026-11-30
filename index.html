@@ -40108,6 +40108,11 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage .ph-bk-day .hd { position: relative; display: flex; align-items: baseline; gap: 10px; padding: 0 22px 8px 0; border-bottom: 2px solid var(--ph-ink, #141F23); }
   #pharmacyPage .ph-bk-day .hd b { font: 700 var(--fs-20, 20px)/1.1 var(--font-body); color: var(--ph-ink, #141F23); }
   #pharmacyPage .ph-bk-day .hd span { margin-left: auto; color: var(--ph-soft, #4A585D); font: 400 var(--fs-13)/1.2 var(--font-body); }
+  /* her 2026-11-30 pick A: the day page moves on its own (‹ › beside its name, Today once off today); the week marks that day gold */
+  #pharmacyPage .ph-bk-day .hd .ph-bk-dn { flex: none; align-self: center; height: 32px; min-width: 32px; margin: -6px 0; padding: 0 9px; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white, #FFFFFF); color: var(--ph-ink, #141F23); font: 600 var(--fs-13)/1 var(--font-body); cursor: pointer; }
+  #pharmacyPage .ph-bk-day .hd .ph-bk-dn[aria-label] { width: 32px; padding: 0; border-radius: 50%; }
+  #pharmacyPage .ph-bk-day .hd.off::after { display: none; }
+  #pharmacyPage .ph-bk-spread .ph-apptcal-daylabel.bk-on { border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ph-gold-bright, #C9A04E); }
   #pharmacyPage .ph-bk-day .hd::after, #pharmacyPage .ph-bk-spread .ph-apptcal-daylabel.today::after { content: ""; position: absolute; top: -14px; right: 0; width: 12px; height: 30px; background: linear-gradient(90deg, #B78C3A, #D9B464, #B78C3A); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
   #pharmacyPage .ph-bk-spread .ph-apptcal-daylabel.today { position: relative; }
   #pharmacyPage .ph-bk-spread .ph-apptcal-daylabel.today::after { top: 0; right: 4px; }
@@ -73973,10 +73978,25 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     }
     if (same && was !== want) { e.stopPropagation(); document.querySelectorAll("#pharmacyPage .ph-atb-dd[open]").forEach(d => { d.open = false; }); renderPharmacy(); }
   }, true);
+  // her 2026-11-30 ("i want the left side of day view to be set, and i will move forwards and backwards sometimes. its the right side week view
+  // that i will filter by week"; pick A): the day page keeps its own day (null = today; opens on today each visit), moved only by its ‹ › and Today;
+  // the toolbar's ‹ › move the week alone. Updated in place, the week's gold mark with it
+  var phBkDayKey = null;
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#pharmacyPage .ph-bk-day [data-bk-day]");
+    if (!b) return;
+    e.stopPropagation();
+    const st = Number(b.dataset.bkDay), D = parseKey(phBkDayKey || keyOf(TODAY));
+    if (st) D.setDate(D.getDate() + st);
+    phBkDayKey = st && keyOf(D) !== keyOf(TODAY) ? keyOf(D) : null;
+    const host = b.closest(".ph-bk-day");
+    if (host) { host.innerHTML = phBkDayHtml([]); host.scrollTop = 0; }
+    document.querySelectorAll("#pharmacyPage .ph-bk-spread .ph-apptcal-daylabel").forEach(l => l.classList.toggle("bk-on", !!phBkDayKey && l.dataset.phApptcalDay === phBkDayKey));
+  }, true);
   // today's page: a row a thing from her first to her last, start over end in the time column; a patient a card (tap = the booking's card,
   // Binder = the patient), her Lunch / Travel a pale row, empty hours one Free row; then the next day with patients
   function phBkDayHtml(days) {
-    const tk = keyOf(TODAY), d0 = days.find(d => d.key === tk) || days[0], k = d0.key, D = parseKey(k);
+    const tk = keyOf(TODAY), k = phBkDayKey || tk, D = parseKey(k);   // her own day, never the week's (pick A, 2026-11-30)
     const toMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
     const isVis = a => a.patient && a.service !== "Break";
     const vis = phApptFor(k).filter(isVis).map(a => { const s = toMin(a.time); return { a, s, e: s + phApptMins(a) }; }).filter(o => o.s != null);
@@ -74008,7 +74028,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       nx = `${d.toLocaleDateString("en-AU", { weekday: "short" })} ${d.getDate()} · ${v.length} patient${v.length === 1 ? "" : "s"}${f != null ? ` from ${phApptCalClock(f)}` : ""}`;
     }
     const n = vis.length;
-    return `<div class="hd"><b>${esc(D.toLocaleDateString("en-AU", { weekday: "long" }))} ${D.getDate()}</b>${phC22On() ? phC22CdHtml(k) : ""}<span>${n} patient${n === 1 ? "" : "s"}</span></div>
+    return `<div class="hd${k !== tk ? " off" : ""}"><button type="button" class="ph-bk-dn" data-bk-day="-1" aria-label="Previous day">‹</button><b>${esc(D.toLocaleDateString("en-AU", { weekday: "long" }))} ${D.getDate()}</b><button type="button" class="ph-bk-dn" data-bk-day="1" aria-label="Next day">›</button>${k !== tk ? `<button type="button" class="ph-bk-dn" data-bk-day="0">Today</button>` : ""}${phC22On() ? phC22CdHtml(k) : ""}<span>${n} patient${n === 1 ? "" : "s"}</span></div>
       ${rows}${nx ? `<div class="ph-bk-row nx"><span class="t">Next</span><div class="c"><div class="ph-bk-next">${esc(nx)}</div></div></div>` : ""}`;
   }
   // the Work book's chapters on the page's right edge (from 901px, on the Work pages; a patient's binder has its own tabs)
@@ -74181,7 +74201,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const gridHtml = `<div class="ph-apptcal-wrap${slide < 0 ? " slide-l" : slide > 0 ? " slide-r" : enter ? " rise" : ""}${lensAnim ? " lens-pop" : ""}${phApptCalMap ? " cmp" : ""}${c22In ? " c22-in" : ""}">
         <div class="ph-apptcal-head${one ? " one" : ""}" style="grid-template-columns:${colsTemplate}">
           ${one ? "" : `<div class="ph-apptcal-gutter"></div>`}
-          ${days.map(d => `<div class="ph-apptcal-daylabel${d.today ? " today" : ""}${d.key === selKey ? " sel" : ""}${d.c22 ? " c22day" : ""}"${c22 ? phTripDayAttr(d.key) : ""} role="button" tabindex="0" data-ph-apptcal-day="${d.key}" aria-label="Day summary · ${esc(phApptDayLabel(d.key))}"${phHubDayTitle(d.key)}><span>${esc(d.dow)}</span><b>${d.dnum}</b>${one || !c22 ? "" : phC22CdHtml(d.key)}${(n => n ? `<i class="ph-apptcal-pk" title="${n} pickup${n === 1 ? "" : "s"} to hand over"><svg class="icn" aria-hidden="true"><use href="#i-car"/></svg>${n}</i>` : "")(phSchedPickupsOn(d.key).length)}</div>`).join("")}
+          ${days.map(d => `<div class="ph-apptcal-daylabel${d.today ? " today" : ""}${d.key === selKey ? " sel" : ""}${phBkDayKey && d.key === phBkDayKey ? " bk-on" : ""}${d.c22 ? " c22day" : ""}"${c22 ? phTripDayAttr(d.key) : ""} role="button" tabindex="0" data-ph-apptcal-day="${d.key}" aria-label="Day summary · ${esc(phApptDayLabel(d.key))}"${phHubDayTitle(d.key)}><span>${esc(d.dow)}</span><b>${d.dnum}</b>${one || !c22 ? "" : phC22CdHtml(d.key)}${(n => n ? `<i class="ph-apptcal-pk" title="${n} pickup${n === 1 ? "" : "s"} to hand over"><svg class="icn" aria-hidden="true"><use href="#i-car"/></svg>${n}</i>` : "")(phSchedPickupsOn(d.key).length)}</div>`).join("")}
           ${one ? `<div class="ph-apptcal-hd1">${c22 ? phC22FoldRowHtml("before", c22Fold.before, colsTemplate, c22Dim, true) : ""}${phFastHeadHtml(days[0].key)}${c22 ? phC22CdHtml(days[0].key) : ""}</div>` : ""}
         </div>
         ${c22 ? phTripRowHtml(days, colsTemplate, c22Dim) : ""}
