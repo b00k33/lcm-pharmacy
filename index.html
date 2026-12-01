@@ -35292,6 +35292,20 @@ svg.icn { width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.15em; disp
   #pharmacyPage #presFlowRail.mini .ph-flow-sub.g-vk > button.vk :is(.l, .cv) { display: none; }
   #pharmacyPage #presFlowRail .ph-flow-sub button.quiet:not(.on) { color: var(--ph-band-faint); font-weight: 400; }
   #pharmacyPage #presFlowRail .ph-flow-sub.g-hb + .g-cp { margin-top: 2px; }
+  /* Came in for's own light glance at results (her 2026-12-01 ask): the same band label as Scans & reports, a few
+     rows, then the same attach/paste/scan doors -- never the full Tests & scans grid, that stays one page */
+  #pharmacyPage .ph-ci-band { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--ph-line); }
+  #pharmacyPage .ph-ci-band-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+  #pharmacyPage .ph-ci-band-hd .h { font-size: var(--fs-10-5); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ph-herb); }
+  #pharmacyPage .ph-ci-res-list { display: grid; gap: 2px; margin-bottom: 10px; padding: 4px; border-radius: 6px; background: var(--ph-herb-tint); }
+  #pharmacyPage .ph-ci-res-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 4px; background: none; font: inherit; font-size: var(--fs-13); color: var(--ph-ink); text-align: left; cursor: pointer; }
+  #pharmacyPage .ph-ci-res-row:hover { background: #fff; }
+  #pharmacyPage .ph-ci-res-row .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pharmacyPage .ph-ci-res-row .v { color: var(--ph-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pharmacyPage .ph-ci-res-row .v.low, #pharmacyPage .ph-ci-res-row .v.high { color: var(--ph-ink); font-weight: 700; }
+  #pharmacyPage .ph-ci-res-row .v i { font-style: normal; margin-right: 2px; }
+  #pharmacyPage .ph-ci-res-row .d { color: var(--ph-faint); font-size: var(--fs-11-5); text-align: right; }
+  #pharmacyPage .ph-ci-res-more { padding: 4px 8px; color: var(--ph-faint); font-size: var(--fs-11-5); }
   /* Tests & scans: Scans & reports under the blood results, one pale block of rows; the Summary for the patient */
   #pharmacyPage .ph-scn { margin: 20px 0 0; }
   #pharmacyPage .ph-scn-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
@@ -122202,6 +122216,31 @@ Difficult to sweat|no_sweat_tend:r`;
       : `<div class="ph-scn-row"><span class="d">${day(s.date)}</span><span class="k">${esc(s.kind || "Scan")}</span><span class="r">${esc(s.res || "")}</span><span class="tl">${phScnTilesHtml(s, pk)}</span><button type="button" class="ph-bld-btn" data-scn-edit="${esc(s.id)}">Open</button></div>`;
     return `<div class="ph-scn" data-scn-host="${esc(pk)}"><div class="ph-scn-hd"><span class="h">Scans &amp; reports</span><button type="button" class="ph-bld-btn" data-scn-add="1"><svg class="icn" aria-hidden="true"><use href="#i-plus"></use></svg>Scan or report</button></div>${list.length ? `<div class="ph-scn-list">${list.map(row).join("")}</div>` : `<div class="ph-bld-empty">No scans yet</div>`}</div>`;
   }
+  // Came in for, first visit, nothing tracked yet (her 2026-12-01 ask: "record signs and symptoms, subjective, or medical
+  // results... this is the page where I record all the things patient says"). A light glance at the same results Tests &
+  // scans holds (phBldList / phScnList), and the same attach/paste/scan doors -- no second place these facts live. Once a
+  // complaint is tracked, the Compass card's own Tests and scans / Medical history bands take over (phCxTestsListHtml /
+  // phSlHxListHtml), so this band only shows here, never alongside them.
+  function phCiResultsHtml(name) {
+    const rec = phPatientPeek(name) || {}, pk = phPatientKey(name);
+    const blds = phBldList(rec), scns = phScnList(rec);
+    const dayLbl = k => { const d = parseKey(k); return `${d.getDate()} ${MON_SHORT[d.getMonth()]}`; };
+    const bldRow = b => {
+      const keys = Object.keys(b.vals || {}).filter(k => b.vals[k] && b.vals[k].v != null), vk = keys[0], e = vk ? b.vals[vk] : null;
+      const m = vk ? phBldMeta(vk, e, rec.sex) : null, f = m && e ? phBldFlag(m, e.v) : "";
+      const val = m ? `${f ? `<i>${f === "low" ? "↓" : "↑"}</i>` : ""}${esc(String(e.v))} ${esc(m.u)}${keys.length > 1 ? ` +${keys.length - 1} more` : ""}` : esc((b.lab || b.note || "Attached").slice(0, 40));
+      return `<button type="button" class="ph-ci-res-row" data-flow-go="bloods"><span class="nm">${m ? esc(m.n) : "Blood result"}</span><span class="v ${f}">${val}</span><span class="d">${dayLbl(b.date)}</span></button>`;
+    };
+    // blood results get a quick glance here (Tests & scans has no lighter view of them); scans already have their own
+    // short list right below (phScnHtml), so they are not shown twice
+    const rows = blds.slice(0, 4).map(bldRow);
+    return `<div class="ph-ci-band" data-ci-results="1">
+      <div class="ph-ci-band-hd"><span class="h">Medical results</span>${blds.length || scns.length ? `<button type="button" class="tab-link" data-flow-go="bloods">Open Tests &amp; scans ›</button>` : ""}</div>
+      ${rows.length ? `<div class="ph-ci-res-list">${rows.join("")}${blds.length > rows.length ? `<div class="ph-ci-res-more">+${blds.length - rows.length} more on Tests &amp; scans</div>` : ""}</div>` : ""}
+      <div class="ph-bld-top" data-bld-host="1"><button type="button" class="ph-bld-drop" data-bld-attach="1" data-bld-drop="${esc(pk)}" title="A photo or a PDF of the report; drop it here or tap"><span class="ic" aria-hidden="true">+</span><span><b>Attach a result</b><span class="sub">photo or PDF</span></span></button>${phBldPasteBoxHtml()}</div>
+      ${phScnHtml(rec, name, pk)}
+    </div>`;
+  }
   // the open row's typing, written to the record (before Save, a photo or another row repaints the page)
   function phScnKeep() {
     const root = document.querySelector("#pharmacyPage [data-scn-form]"), n = phPfwName(); if (!root || !n) return null;
@@ -139667,7 +139706,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const M = phCxModel(name, plan);
     // no chief complaint yet: the Came in for card (with its "What brought her in?" box) stands in until she types one
     if (M.series.length && wide) { M.b = true; M.pnl = phCxPnlKey(M); return phCxCardBHtml(t, plan, name, M, w); }
-    if (!M.series.length) return `<div class="ph-cx empty" data-cx-host="1" data-cx-name="${esc(name)}" data-cx-plan="${esc(plan ? plan.id : "")}">${phCcCardHtml(t, true, { today: true })}${phTvStepsOn(name) ? "" : phEnergyLineHtml(name)}</div>`;
+    if (!M.series.length) return `<div class="ph-cx empty" data-cx-host="1" data-cx-name="${esc(name)}" data-cx-plan="${esc(plan ? plan.id : "")}">${phCcCardHtml(t, true, { today: true })}${phCiResultsHtml(name)}${phTvStepsOn(name) ? "" : phEnergyLineHtml(name)}</div>`;
     const sw = (on, attr, lab, dot) => `<button type="button" class="${on ? "on" : ""}" ${attr} aria-pressed="${on ? "true" : "false"}">${dot ? `<i style="background:${dot}"></i>` : ""}${lab}</button>`;
     const scaleSw = `<span class="ph-cx-sw" role="group" aria-label="Scale">${sw(M.scale === "ten", `data-cx-scale="ten"`, "0–10")}${sw(M.scale === "pct", `data-cx-scale="pct"`, "% better")}</span>`;
     const rangeSw = M.hasEarlier ? `<span class="ph-cx-sw" role="group" aria-label="Visits shown">${sw(M.range === "plan", `data-cx-range="plan"`, "This plan")}${sw(M.range === "all", `data-cx-range="all"`, "All")}</span>` : "";
