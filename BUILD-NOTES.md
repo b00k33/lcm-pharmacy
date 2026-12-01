@@ -20271,3 +20271,40 @@ cannot gain a new finding from this change by construction; not re-run live (the
 sign-in, and this sandbox has no Node/browser runtime to drive a headless check either).
 
 Commit only; live on her word.
+
+## Complaints: renamed from Better / worse; the Pain page reads it too (2026-12-01, PA Coder 3D seat)
+
+Her synth22 batch, phase 2: "Change Better/Worse title to Complaints" + "pain page collect info from better/worse -
+chief complaint page". Checked with the Lotus seat first (their round 1 touched this same page): settled, no overlap,
+clear to go ahead.
+
+**Renamed, display text only — no function, id, class or data-shape renamed** (lower risk, faster to verify than a
+renamed identifier, and nothing else reads this string as a value): the rail step label (`presFlowSteps`, `id:
+"today"`), the Up-next suggestion's own label for the `recheck` part (`presVisitNext`), and the exam-tabs array's
+"today" entry (the page that opens Today's visit). All three were literal `"Better / worse"` title strings, confirmed
+via grep as the only quoted occurrences (every other hit in the file is a code comment, a rating-option word
+("Gone · Better · Same · Worse"), or an unrelated helper name — none of those are the page's own title, left alone).
+CURRENT-STATE.md's four mentions of the page BY this title (the rail step list, the binder chart-sheet description,
+Medical history's chart-band precedent note, the visit-summary paragraph) updated to match; its other "Better /
+Worse" mentions (the rating scale, historical BUILD-NOTES quotes) are a different thing and untouched.
+
+**Pain page (the Musculoskeletal page, `PRES_NAV_LBL.msk === "Pain"`) now shows the chief complaint, read-only:** a
+small line in its head card (`phMskHeadHtml`) reads `phCcRibItems(name)` — the exact same function the Came-in-for
+pill and the Fang Bing Ren "For" filter already read from — and shows the main complaint's text and how long (via
+`phCcRel`), never written from here. This mirrors the app's own existing precedent the other way: `phCcAuto`
+(2026-10-12/15, "integrate what she came in for... she already has a pain chart") already derives Complaints' own
+text FROM the pain map when nothing is typed there; this adds the missing direction so the Pain page can show
+Complaints' own words too, without asking her to type them twice. Scope call, disclosed: this reads the main
+complaint only (not the secondary list, not the Gone/Better/Same/Worse rating per complaint — that rating's own
+storage wasn't traced in this pass, to avoid guessing at a second, separate build); if she wants more than the main
+complaint's text + since surfaced here, that's a further ask, not assumed.
+
+**Checked:** diffed the edited file against the tree's own tip (`f3e6b22d`) to confirm exactly the three rename
+spots, one new CSS rule block (`.mk2-cc`, same tokens `.mk2-screen` already uses, `--fs-13`/`--ph-soft`/`--ph-ink`/
+`--ph-faint` — no hardcoded colour, so style-audit has nothing new to flag by the same reasoning `.mk2-screen` itself
+needs no DATA_MARK entry), and the one new line in `phMskHeadHtml` landed, nothing else moved. Re-read the edited
+function by eye for balanced backticks/braces (mirrors the existing `screen` variable's own nested-ternary-template
+shape two lines above it) — no JS runtime available in this sandbox to run a parser or headless check, same
+limitation as the Appointments fix earlier today. Not run against the live UI (needs her Supabase sign-in).
+
+Commit only; live on her word.
