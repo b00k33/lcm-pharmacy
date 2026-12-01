@@ -20692,3 +20692,28 @@ touched selector's other call sites before editing (so the trip-day and phone-ed
 against the main one) and a clean console on a fresh sandboxed load.
 
 Commit only; live on her word.
+
+## Complaints: Gone/Better/Same/Worse lines up under Today, not Complaint (2026-12-01)
+
+Her screenshot: the rate bar under a tracked complaint (the "rt" row `ccRow` draws under the main row) started
+flush left, under Complaint/How long, out of line with the "+ Rate /10" chip sitting in the Today column right
+above it. It already existed only to carry that bar -- it just spanned every column from the priority cell
+onward with no offset (`<td class="pr"></td><td colspan="${nC - 1}">${rateBar}</td>`).
+
+The Sx/Signs-to-check rows already draw the same Gone/Better/Same/Worse bar correctly aligned -- in their own
+single row, directly in `td.td` (the Today column's own cell). Rebuilt `rateTr` the same way: empty cells up to
+Today (colspan 5 with First/Last columns, 3 without), the bar in its own `td.td`, empty cells after (2 or 1).
+The shared "`.ph-tng2-seg` fills the Today column" CSS (full width, the 203px clamp at the table's own narrower
+container width, the per-button flex that lets the four words fit) now covers `tr.rt` the same selectors already
+covered `tr.sx` with, rather than duplicating it. The old left-padding indent on `tr.rt > td` (26px, 40px for a
+symptom's own rt row, 22px in the narrower-container override) is gone -- the bar's position now comes from the
+column it sits in, not from padding.
+
+Verified in the sandbox (a made-up patient, a main + a secondary complaint, a session a week back so the table
+is in its tracked "back" mode) at both the table's own wide and narrow container widths (@container phcxt,
+999px) -- the bar sits under Today in both. tap-audit + style-audit clean at each. The narrow CARD layout
+(`phCxRowHtml`, under 641px) draws its own inline pills for this, not a table, and was never misaligned.
+
+Not run against the live UI (needs her Supabase sign-in); checked with a clean console on a fresh sandboxed load.
+
+Commit only; live on her word.

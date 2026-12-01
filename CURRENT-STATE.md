@@ -1208,6 +1208,9 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
 - The secondary-complaint "+Add" box (`phCcCardHtml`) stays open after a pick, like the sibling "+Sx" search under
   a tracked complaint: it clears and refocuses instead of closing, and closes only on its own "Done" chip
   (`data-cc-add-done`) or Escape -- so several complaints can be added in one sitting.
+- A tracked complaint's Gone/Better/Same/Worse bar (`ccRow`'s `rateTr`, the wide table only) sits directly under
+  the Today column, the same column as the "+ Rate /10" chip above it -- built the same way the Sx/Signs-to-check
+  rows already draw their own bar, in the row's own `td.td`, never free-flowing from the priority cell onward.
 
 ## The search line (2026-11-30, BUILD-NOTES "The search line")
 - Words: `PH_DX_HX` (history rows with their list keys), `PH_DX_COND`, `PH_DX_ALLERGY`, `PH_DX_SURG`, `PH_DX_BLOOD` (+
