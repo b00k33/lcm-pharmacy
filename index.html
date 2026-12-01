@@ -35127,6 +35127,7 @@ svg.icn { width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.15em; disp
 #pharmacyPage .ph-ost-hb .ph-os-jar { width: 30px; height: 30px; flex: none; }
 #pharmacyPage#pharmacyPage .ph-ost-hb .ph-osb-nm { display: block; min-width: 0; overflow: visible; white-space: normal; color: var(--ph-ink); font: 600 var(--fs-13-5, 13.5px)/1.3 var(--font-body); cursor: pointer; }
 #pharmacyPage .ph-ost-hb .ph-osb-nm b { margin-right: 6px; color: var(--ph-ink); font-size: var(--fs-12); font-weight: 700; }
+#pharmacyPage .ph-ost-hb .ph-osb-nm .ph-pill { margin-left: 6px; vertical-align: 1px; }
 /* stock: the bar, then the grams */
 #pharmacyPage .ph-ost-stk { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
 #pharmacyPage .ph-ost-stk .ph-stockbar { width: 36px; height: 6px; margin: 0; flex: none; }
@@ -48529,10 +48530,17 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   const phIsSnoozed = h => !!(h.snoozedUntil && h.snoozedUntil > keyOf(TODAY));
   const phNotSnoozed = h => !phIsSnoozed(h);
   const phSnoozedHerbs = () => PHARMACY.herbs.filter(phIsSnoozed);
+  // her ask 2026-12-01 ("show herbs added to order regardless if it is stopped or phasing out, just a mark"): she can
+  // flag a jar to order right up until it empties and auto-stops (herbNeedsOrder, the DELIBERATE 2026-09-09 rule, drops
+  // it there on purpose so Refill/the Zero board are done with it) -- but the order flag itself is a live thing she is
+  // chasing, so the order LIST keeps showing it, stopped or phasing out, same as before it emptied; the row carries its
+  // own Stopped/Phase out pill (osNm) so it never reads as a plain active herb. In house stays excluded -- that half of
+  // herbNeedsOrder is a different rule (never ordered from outside at all) and nothing she said here touches it.
+  const phHerbOnOrderBase = h => !!h.order && !phIsInHouseSup((phActiveSupplier(h) || {}).name);
   // what is ON the order list: flagged, and ordered or not snoozed (her 2026-09-02: a snoozed item leaves the To order count).
   // Every count of the list reads this one, so the top bar, the side badge, the Dashboard and Stock statistics agree with the
   // To order page (they counted a snoozed item: 6 against the page's 5; To order audit 2026-11-01)
-  const phOnOrderList = h => herbNeedsOrder(h) && (!!h.ordered || phNotSnoozed(h));
+  const phOnOrderList = h => phHerbOnOrderBase(h) && (!!h.ordered || phNotSnoozed(h));
   let phListingOpen = null;   // null | "zero" | "low" | "stopped" | "phaseout" | "snoozed" | "overstock"
 
   // her rule: the Formula Refill list IS the made-in-house register — a
@@ -86935,7 +86943,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       const arrivedSup = e.target.closest("[data-ph-arrived-sup]");
       if (arrivedSup) {
         const sup = arrivedSup.dataset.phArrivedSup;
-        const list = PHARMACY.herbs.filter(h => herbNeedsOrder(h) && (h.supplier || "") === sup);
+        const list = PHARMACY.herbs.filter(h => phHerbOnOrderBase(h) && (h.supplier || "") === sup);
         // the To Order board (desktop, 2026-10-20): same write, but each row
         // flies to Arrived 140 ms after the one before, then one toast + Undo
         if (arrivedSup.closest(".ph-ost")) {
@@ -86957,7 +86965,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       const orderedSup = e.target.closest("[data-ph-ordered-sup]");
       if (orderedSup) {
         const sup = orderedSup.dataset.phOrderedSup;
-        const list = PHARMACY.herbs.filter(h => herbNeedsOrder(h) && !h.ordered && (h.supplier || "") === sup);
+        const list = PHARMACY.herbs.filter(h => phHerbOnOrderBase(h) && !h.ordered && (h.supplier || "") === sup);
         // the To Order board (desktop, 2026-10-20): the rows fly to On the way
         if (orderedSup.closest(".ph-osb-board")) {
           const board = orderedSup.closest(".ph-osb-board");
@@ -86976,7 +86984,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         // two steps since 2026-10-29 (her audit pick): the copy IS the order, so what was still to order is marked
         // ordered (one toast, Undo); a list already all ordered copies again as it is
         const sup = copySup.dataset.phCopySup;
-        const all = PHARMACY.herbs.filter(h => herbNeedsOrder(h) && (h.supplier || "") === sup && (h.ordered || phNotSnoozed(h))).sort(phByName);
+        const all = PHARMACY.herbs.filter(h => phHerbOnOrderBase(h) && (h.supplier || "") === sup && (h.ordered || phNotSnoozed(h))).sort(phByName);
         const fresh = all.filter(h => !h.ordered);
         phRestockCopySupplier(copySup, sup, fresh.length ? fresh : all, ok => {
           if (!ok || !fresh.length) return;
@@ -90839,7 +90847,10 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     // the supplier in words (Koda and GMP wear their own chips)
     const osSupTxt = h => h.supplier ? (osBrand(h.supplier) ? osSupName(h.supplier) : phSupDisplayName(h.supplier)) : "no supplier";   // phSupDisplayName escapes the name itself: an esc() here printed the In house markup as text
     // plain text since 2026-10-29: the row opens its details, the ⋮ opens the edit form
-    const osNm = h => { const code = phHerbCode(h); return `<span class="ph-osb-nm" title="${esc(phPinyinFullLabel(h))}">${code ? `<b>${esc(code)}</b>` : ""}${esc(phPinyinName(h))}</span>`; };
+    // her ask 2026-12-01: a jar she's chasing stays on the list even once it's stopped or phasing out -- this is the
+    // one mark that says so, the same Stopped/Phase out pill the Inventory page already wears (phStatusPillsBase)
+    const osStopMark = h => h.phaseOut ? `<span class="ph-pill phaseout">Phase out</span>` : h.stopped ? `<span class="ph-pill stopped">Stopped</span>` : "";
+    const osNm = h => { const code = phHerbCode(h); return `<span class="ph-osb-nm" title="${esc(phPinyinFullLabel(h))}">${code ? `<b>${esc(code)}</b>` : ""}${esc(phPinyinName(h))}${osStopMark(h)}</span>`; };
     // ---- her Cliniko "Products" picks (2026-11-02, mocks/to-order-cliniko-mock-2026-11-02.html; all 8 = the
     // recommended option) SUPERSEDE the 2026-10-15 / 10-20 board and the phone's stage bands. A full-width filter, then
     // ONE table at a time under four tabs (To order · Running low · Arrived · Snoozed; the same phOsbSide). To order is

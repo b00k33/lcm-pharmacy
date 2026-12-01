@@ -20758,3 +20758,29 @@ code directly rather than trusting this note. Fixed the same way as `phC22LifeHt
 own real start/end time. Verified in a sandbox (console calls against the real `phApptCalBlockStyle`, no sign-in):
 two back-to-back bookings now meet at 0px; a real 15-minute gap between two bookings still renders as 15 minutes,
 unaffected.
+
+## To order: a stopped or phasing-out herb stays on the list, marked (2026-12-01)
+
+Her report: she flagged Xing Ren to order; it never showed. Read her real record (Chrome, read-only): `order: true`,
+`stopped: true`, supplier Koda, qty 0. The flag had taken -- `herbNeedsOrder` (the 2026-09-09 rule: a stopped jar is
+done with, Refill and the Zero board drop it on purpose) was also the gate the To order page itself used, so a jar
+she is actively chasing an order for went invisible the moment it ran out and auto-stopped, with no error anywhere
+to say why. Her word: "give option to show herbs added to order regardless if it is stopped or phasing out. just a
+mark."
+
+`phOnOrderList` (drives the page itself, the nav badge, the Dashboard tile, Stock statistics -- every count in the
+app) no longer calls `herbNeedsOrder`; a new `phHerbOnOrderBase` (order flag + not In house -- that exclusion is a
+separate rule and untouched) replaces it there and in the three supplier bulk actions (Copy for email, All arrived,
+Mark ordered) so a visible stopped/phasing-out row copies and bulk-moves exactly like any other row, never silently
+dropped from one surface while showing on another. `herbNeedsOrder` itself is UNCHANGED -- Refill candidates, the
+Zero/Low board and the Inventory cart icon still treat a stopped jar as done with, her 2026-09-09 rule stands there.
+The row's own mark: `osNm` now appends the Inventory page's own Stopped/Phase out pill (`phStatusPillsBase`'s class
+names, `.ph-pill.stopped` / `.ph-pill.phaseout`) next to the herb's name, so a jar on the list this way never reads
+as a plain active one.
+
+Verified in a sandbox: a herb forced to `order:true, stopped:true` renders in its supplier's group with the Stopped
+pill beside its name, full Arrived/Ordered/⋮ actions intact, and the nav badge counts it. Not run against her real
+Supabase data (a second origin has no session) -- the logic was traced against her actual Xing Ren record's exact
+field values first, then proven in the sandbox.
+
+Commit; her word covers the build, not yet "push" for this one -- ask before it goes live.
