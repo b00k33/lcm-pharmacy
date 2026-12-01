@@ -20576,3 +20576,35 @@ something this build touched; flagged to her rather than changed).
 Committed `fe006248` (parent `9c630ac7`), shared-tree protocol (the working copy had drifted from tip in many
 unrelated files from other sessions' concurrent work; only these index.html hunks went in). Rode live as a rider
 on another session's publish (build `20261201-183700`) before she said "push" to me for it -- noted to her.
+
+## Acupuncture types: drop the leading numbers, Cliniko and LCM both (2026-12-01)
+
+Her question on the renamed Acupuncture list ("is the numbering necessary? i just want patients to see the
+chronology of appointments") → mocked the rename (`https://claude.ai/artifact/PwzBKxgixAa3W9hQkbq1ne`, "Acupuncture
+Visit Order"): Cliniko has no drag-to-reorder, it sorts A-Z, and the leading "1./2./3." was only there to force that
+order; dropping it bare would let "Acupuncture + Herbal Medicine" jump to the top on its "+". "First Visit" and
+"Follow-up" sort themselves into the right order with no numbers. Her "yes" to seeing the mock, then "looks good,
+proceed" once it was built.
+
+**Renamed, in Cliniko (Settings → Appointment types), colours untouched:**
+- "1. Acupuncture — Initial (60 min)" → "Acupuncture — First Visit (60 min)"
+- "2. Acupuncture — Initial, Fertility/Gynaecology (60 min)" → "Acupuncture — First Visit, Fertility/Gynaecology (60 min)"
+- "3. Acupuncture — Subsequent, Musculoskeletal (40 min)" → "Acupuncture — Follow-up, Musculoskeletal (40 min)"
+- "4. Acupuncture + Herbal Medicine — Subsequent (60 min)" → "Acupuncture — Follow-up, with Herbal Medicine (60 min)"
+- "5. Acupuncture — Subsequent (60 min)" → "Acupuncture — Follow-up (60 min)"
+
+Confirmed in the live Settings list afterwards: the five now read, A-Z, exactly the mock's predicted order (First
+Visit, First Visit Fertility/Gynaecology, Follow-up, Follow-up Musculoskeletal, Follow-up with Herbal Medicine).
+
+**LCM synced the same turn** (`PH_CLINIKO_TYPE_COLOURS`, the `pick(...)` targets inside `phCkTypeColour`,
+`PH_CK_KIND_TYPE`) so every lookup keys on the new names -- same three places the 2026-11-02-ish colour-family rename
+touched, grepped afterwards for every old numbered string (`1. Acupuncture — Initial|2. Acupuncture — Initial|3.
+Acupuncture — Subsequent|4. Acupuncture \+ Herbal|5. Acupuncture — Subsequent`): none left. The keyword fallback
+regexes inside `phCkTypeColour` (`/with\s+herbs/`, `/musculo/`, `/initial/` + `/fertil|gyn/`, etc.) key on the raw
+booking text, not the table's names, so a historical booking saved under an old name still resolves -- only the
+`pick(...)` TARGET strings needed updating to find a row in the renamed table.
+
+Not run against the live UI for the same reason as the builds above (needs her Supabase sign-in) -- checked by a
+clean console on a fresh sandboxed load and the grep for leftover old names.
+
+Commit only; live on her word.
