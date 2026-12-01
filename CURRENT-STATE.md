@@ -112,7 +112,7 @@ toolbar row (`phApptCalPhoneBarHtml`): ‹ [Tue 27 Oct ▾] › · today's date 
 | List and Both clinics; 🔍 swaps the row for the search box, its ✕ closes it and clears the search (`phApptCalSrch`). The Day view
 has ONE date row (`.ph-apptcal-head.one`): MON over the date in the time column, the day's chips beside it (birthdays, ⟳,
 before-hours items: `phC22FoldRowHtml(…, bare)`), the cycle day at the right; 3+ days keep two rows. Time column 64px, hours 11px;
-3px between blocks (a clear 1px top and right edge); the name first (14px), then "10:00 · focus" (12px); her events' names 14px,
+blocks touch at 0px (her 2026-12-02 word; a 1px right edge only, for the 16px-short-of-the-edge inset); the name first (14px), then "10:00 · focus" (12px); her events' names 14px,
 two lines when tall; no card (edge to edge, blocks stop 16px short of the right edge); text inset 7px, 66px an hour. The Saved
 pill stays as it is (it fades after 2 s). **The page ends with the calendar (her Cliniko phone screenshot, 2026-11-01):** the grid
 runs on past the last booking, whole hours, to the bottom of the screen; nothing sits under it. The Day summary + Quick actions open

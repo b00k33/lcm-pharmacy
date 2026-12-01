@@ -20759,6 +20759,15 @@ own real start/end time. Verified in a sandbox (console calls against the real `
 two back-to-back bookings now meet at 0px; a real 15-minute gap between two bookings still renders as 15 minutes,
 unaffected.
 
+**Second addendum, 2026-12-02:** she updated and still saw a gap, on the phone-width Day view specifically (her
+screenshot: a narrow single-day agenda she keeps open beside the wider Grid). Cause was a second, separate inset --
+the phone-only CSS rule documented as "3px between blocks" (`.ph-appt-block`/`.ph-c22-life`, a 1px `border-top:
+solid transparent` meant to sit on top of the JS inset above for 3px total). With that JS inset now gone this rule
+alone still drew a 1px seam. Removed the top border (kept the right-edge one -- that's the unrelated 16px-short-
+of-the-edge inset, not a stacking gap) and updated the phone paragraph in CURRENT-STATE.md to match. Verified by
+injecting two real `.ph-appt-block` elements into the real selector path at a 375px viewport and measuring
+`getBoundingClientRect()`: 0px gap.
+
 ## To order: a stopped or phasing-out herb stays on the list, marked (2026-12-01)
 
 Her report: she flagged Xing Ren to order; it never showed. Read her real record (Chrome, read-only): `order: true`,
