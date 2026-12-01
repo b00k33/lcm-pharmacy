@@ -20658,3 +20658,37 @@ hash-object + write-tree, re-check tip, commit-tree, re-check tip, update-ref co
 Not run against the live UI (needs her Supabase sign-in); checked with a clean console on a fresh sandboxed load.
 
 Commit only; live on her word.
+
+## Dainty lines, subtle scroll, no new colour (2026-12-01)
+
+Her screenshot of the live book: "the book border is too thick and loud" (already thinned once this session) then
+"make the line border dainty and scrolling more subtle. all lines and borders absent or subtle. make mock" →
+mocked (`https://claude.ai/artifact/FDG8diquuXpwZtMuFvqHwX`, "Appointments, Dainty Lines"): a hairline frame instead
+of a solid border, barely-there hour gridlines, no column dividers between days, and a scrollbar that's invisible
+until her hand is actually over the grid. Her follow-up on colour -- "keep essential colours and make consistent
+1-2 more additional colours" then "keep colours to white, teal red and cliniko" -- settled it: no new hue anywhere
+in this pass, only white / teal / red / each block's own Cliniko colour. Approved: "build and push."
+
+**Built, real app (not just the mock):**
+- `.ph-apptpage.ph-bk-spread` (the book's outer frame): the solid teal gradient border is now a 1px hairline,
+  `color-mix(in srgb, var(--ph-herb) 18%, transparent)`; padding 4px/3px → 1px everywhere; the shadow dropped from
+  a heavy 3D `0 10px 22px` (already eased once today to `0 4px 10px`) to the app's plain soft-card weight,
+  `0 2px 6px rgba(0,0,0,.08)`.
+- `.ph-apptcal-daycol` (every day column, week and single-day alike, including the trip-day and narrow-phone-edge
+  variants -- four call sites, all updated together so none goes stale against the others): the hour hairline was a
+  solid `#E6EDF0` every hour; now `color-mix(in srgb, var(--ph-herb) 7%, white)`, a tint not a line. The column's own
+  `border-left` divider is gone -- the gap between columns separates them now, same as "no side lines" everywhere
+  else in the app.
+- Scrollbar, the week/day grid (`.ph-apptcal-body`) and the day list (`.ph-bk-day`): reused the sidebar's own
+  recipe (`.ph-sb-nav`) rather than inventing a second one -- transparent at rest, a faint teal thread only on
+  `:hover` (`scrollbar-color` for Firefox, the four `::-webkit-scrollbar-*` pseudo-elements for Chrome/Edge).
+- **Dropped the cream this session's earlier "Appointments, Quieter" build introduced** for personal/routine blocks
+  (`.ph-c22-life.bk-band`, `.ph-bk-rest`, `.ph-bk-away`) -- her colour word came after that build shipped. All three
+  now read `var(--ph-herb-tint, #EDF5F8)` (teal family, not a new hue); `bk-band`'s own text colour (`#8C7B57`, a
+  brownish gold chosen to sit on the old cream) is now `var(--ph-faint)`, matching `bk-rest`/`bk-away`'s existing ink.
+
+Not run against the live UI (needs her Supabase sign-in, same limit as every build today); checked by reading every
+touched selector's other call sites before editing (so the trip-day and phone-edge hour lines didn't go stale
+against the main one) and a clean console on a fresh sandboxed load.
+
+Commit only; live on her word.
