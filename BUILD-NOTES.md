@@ -20539,3 +20539,40 @@ copy (sign-in screen only, no JS errors), and the isolated patch applying clean.
 could not run for the same reason -- worth a quick look in the live app before/after her next open.
 
 Commit only; live on her word ("push").
+
+## Complaints: the chief complaint and the rate box (2026-12-01)
+
+Her 7-item message (screenshots of the Complaints table + the empty-complaint card): items 3 and 4 answered and
+fixed here; items 1/2/5/6/7 answered in chat, not this build note.
+
+**Item 3, "why cant i edit the ivf protocol in complaint table?"** Traced the whole chain: with no chief complaint
+typed yet, `phCcAuto` → `phCcFromPlan` reads the active Care Plan's own template name ("IVF Protocol") as a
+placeholder (`src: "the ${fp.plan} plan"`); `phCxItems`'s `out[0]` (key `"main"`) carries that text; `ccRow`'s
+`edOk` (`S.track !== "bar" && /^(main$|s:|p:)/.test(key)`) is true for it, so the Details chevron and a tap on the
+row's own name (`data-cx-rn`, `ccRow` and `phCxCardHtml`'s click handler) both already opened `phCxEdRowHtml` /
+the drawer's `phCxCcFormHtml`, pre-filled and editable (`linked` only hides the Name box when a Fang Bing Ren sign
+match exists, which an auto-derived plan name never is). Verified in the sandbox (seeded patient, IVF Protocol
+plan, no typed complaint): the tap already worked, in both the wide table and the narrow card. The real gap: the
+row showed as bare text with no cue it was a field, and TAPPABLE THINGS bans a plain-text tap. Fix: `.nm.auto .t`
+(set when `key === "main"` and `rec.complaint.mainText` is still empty) takes THE LOOK's Field tint
+(`--ph-herb-tint`, `--field-radius-sm`); no caption added (Terse). Same class added to `phCxRowHtml`'s dead `M.b`
+branch for consistency, though that branch is currently unreachable (`phCxCardHtml` only calls `phCxRowHtml` via
+`phCxPartsHtml` when NOT wide, and never sets `M.b` on that path).
+
+**Item 4, her correction to this morning's rate-box work:** she had asked for Gone/Better/Same/Worse instead of the
+/10 box, then this message restated it with a nuance -- an option to still pick rate/10. `phCxRateOpen` (a view-state
+`Set` of `"${M.key}|${key}"`) now gates `ccRow`'s `tbox`: the GBSW bar (`rateBar`, already built) is the one
+default; the box only draws once a score already exists (`tv != null`) or she opens it herself via a new "+ Rate"
+chip (`data-cx-rate-tog`, `.ph-cx-chip.ph-cx-ratetog`). Click handler added beside `data-cx-rate`'s.
+
+**Verified** in the sandbox (seeded patient, IVF Protocol plan, no typed complaint, no earlier visit so GBSW itself
+sits out per the existing "a sign needs a visit to compare with" rule -- item 4's chip still showed and opened the
+box correctly): the auto row tinted and opened on tap in both wide (1220px) and narrow (360px) card forms; the
+"+ Rate /10" chip opened the box pre-filled empty; tap-audit and style-audit clean at both widths, scoped to the
+Complaints card, except one PRE-EXISTING, unrelated finding carried into item 6's audit (the Goal chip `.ph-cx-gl`
+grows past 32px at 360px on a long goal sentence -- deliberate `white-space: normal`/`min-height: 32px` wrap, not
+something this build touched; flagged to her rather than changed).
+
+Committed `fe006248` (parent `9c630ac7`), shared-tree protocol (the working copy had drifted from tip in many
+unrelated files from other sessions' concurrent work; only these index.html hunks went in). Rode live as a rider
+on another session's publish (build `20261201-183700`) before she said "push" to me for it -- noted to her.

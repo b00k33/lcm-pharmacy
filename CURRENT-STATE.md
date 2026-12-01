@@ -1193,6 +1193,14 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   (`presTpMainSections`).
 - The search list keeps its scroll (`phCxsTop`) and a mouse press on it does not blur the box.
 
+## Came in for: the chief complaint as a field, Gone/Better/Same/Worse by default (2026-12-01, BUILD-NOTES "Complaints: the chief complaint and the rate box")
+- A chief complaint derived on read (`phCcAuto`, no `rec.complaint.mainText` typed yet) reads with the Field tint (THE
+  LOOK) in both `ccRow`'s name cell and `phCxRowHtml`'s narrow card (`.nm.auto .t`); tapping it already opened its
+  editable Name field (the row's own tap, or Details) -- the gap was only that it read as plain text with no cue.
+- Every complaint row defaults to the Gone/Better/Same/Worse bar (`rateBar`, already built); the numeric /10 (or %)
+  box only draws once it already has a score or she opens it with the row's own "+ Rate" chip (`phCxRateOpen`, a
+  `"${M.key}|${key}"` Set, view state, `data-cx-rate-tog`).
+
 ## The search line (2026-11-30, BUILD-NOTES "The search line")
 - Words: `PH_DX_HX` (history rows with their list keys), `PH_DX_COND`, `PH_DX_ALLERGY`, `PH_DX_SURG`, `PH_DX_BLOOD` (+
   `PH_BLD_MARKERS`), `PH_DX_SCAN`; disease names `dx-names.json` (`PH_DX_URL`, `phDxLoad`). `phDxNorm` reads both spellings
