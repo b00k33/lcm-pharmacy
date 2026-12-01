@@ -20197,3 +20197,35 @@ cleanly. tap-audit.js and style-audit.js: the few lines either left (sidebar bra
 nav's own weight) are pre-existing and unrelated to this build.
 
 Commit only; live on her word.
+
+## Today's visit: every complaint gets Gone/Better/Same/Worse too, starting on Same (2026-12-01)
+
+Her ask, Today's visit's table (`ph-cxt`): "i want all symptoms to start with same better or worse. with a selection
+to add a rating /10." Two parts.
+
+**All symptoms start on Same:** a sign's Gone/Better/Same/Worse bar (`PH_CX_SX`) showed nothing picked until she
+tapped one; it now shows Same picked from the first look, in every place it draws (the table's `sxRow`, the narrow
+card's `phCxSignRowHtml`, the wide card's side panel) — a visual default only (`v || "s"`), nothing written until she
+taps a different one, so an untouched row still reads as empty data underneath.
+
+**A complaint rates too, the /10 box stays:** a main or also-came-in-for row only had the free `/10` (or `%`) box.
+It now ALSO gets the same Gone/Better/Same/Worse bar, in its own thin band under the row (`tr.rt`, same shape as the
+goal-to line, `tr.gl`) — only once there is an earlier visit to compare with, same as a sign. The bar writes a
+letter into the day's existing score entry (`en.r`, new, beside `en.v`); the /10 box is untouched, its own door
+(`phCxScoreWrite`), so a precise number stays exactly where and how it always was, now simply beside the quick pick
+rather than the only way to mark the visit. New door `phCxRateWrite` (same shape as `phCxSxWrite`), click handler
+`data-cx-rate`.
+
+**Fixed along the way:** `phCxWriteRun`'s day-entry cleanup (`live(e)`) only knew `.v`/`.n`/`.vd` as "something is
+here" — an entry holding only the new `.r` was deleted the instant it was written, in the same write. Added `|| e.r`.
+
+**Verified** (a made-up patient, two complaints, one visit back-dated so Today's visit has history to compare
+with; removed after, nothing of it left in storage): seeded straight into `PHARMACY`/`PRESC` in the sandbox (never
+through a real sign-in), called `phCxTblHtml` directly, confirmed both complaint rows render on Same, a tap writes
+and survives a repaint (`main` → Better, a fake sign row → Worse), the /10 box is unchanged beside it, and the Change
+column stays blank when only the letter is used (the number keeps driving it, as before). tap-audit.js and
+style-audit.js: `off`/`offSizes`/`offWeights`/`chipLooks`/`sideLines`/`rowAlign` all empty at 1220 and 360 (the one
+style-audit line left, `i.d`'s area-colour dot, is pre-existing and unrelated). CURRENT-STATE.md "Visit logging &
+findings charts" updated with the new paragraph.
+
+Commit only; live on her word.

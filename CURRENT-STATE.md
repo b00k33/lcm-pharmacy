@@ -2519,6 +2519,10 @@ area's colour; one added while a complaint was tapped (`sxPin[key].cc`) sits RIG
 (`r.host` in `phCxModel`), others after their area's complaints. Rated Gone · Better · Same · Worse from the next visit on
 (`rec.ccTrack.days[day].sx`; a first visit leaves the cell empty, no "rated from next visit"); a Gone after her last Yes tap turns
 today's Bing tick off (`phCxGoneToday`); Ren is never touched.
+**Complaints rate too (2026-12-01, her ask):** a main or also-came-in-for row ALSO carries a Gone · Better · Same · Worse pick, the
+same bar as a sign's, in its own band under the row on a return visit (`tr.rt`, `phCxTblHtml`); it reads "Same" until she taps a
+different one (visual default, nothing written for it) and writes into the same day entry as the /10 or % score (`en.r`, beside
+`en.v`), so the slider/box stays exactly as it was — one more, optional way to mark the visit, never instead of the number.
 **Pain rows = the pain map's rows** (group "Pain, muscles & joints"): the score is the pain store's own
 (`rec.msk.visits[day].pains["region|side"].now`, written via `phPmScoreSet(..., force)`), the Goal is `painMap[i].goal`, the
 starred pain stands in for a typed pain complaint; no separate Pain card on Today's visit while the Compass holds them.
