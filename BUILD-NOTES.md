@@ -20348,3 +20348,47 @@ both clean). tap-audit.js / style-audit.js, scoped to `#presPanel`: `off`/`offSi
 `sideLines`/`rowAlign` all empty at 1220+ and 360.
 
 Commit only; live on her word.
+
+## Cycle page: Between periods and PMS & mood fold too (2026-12-01, PA Coder 3D seat)
+
+Her synth22 batch, phase 3: "redesign cycle page to make it clinical and everything fit onto screen without
+scrolling" (screenshot, the Exam step's Calendar tab). Traced the real cause first: the page's own "two halves"
+layout (her 2026-11-21 pick) keeps each half a deliberate 400-480px wide. Inside that width, Period, Between
+periods and PMS & mood were ALL open and stacked at once -- on a bleeding day (Period can't fold itself, same as
+today) that's three full groups, every row, with no give. Mocked the fix (Artifact
+https://claude.ai/artifact/TSeB2UuEHn6CwMjyKQUeFN) before building: extend the fold Period already has (her
+2026-11-21 pick) to Between periods and PMS & mood too. She said "build and push."
+
+**Built (`index.html`, `phCycleSignPopHtml`):** Between periods and PMS & mood now use the exact same fold
+mechanic Period already has -- same `phCycPerOpen` Set, same `phCycPerJust` "just opened" flag, same `grp(title,
+head, body, fold)` renderer, each group its own key (`perKey + ":btw"`, `perKey + ":pms"`) so the three groups'
+open/closed state never collide. A group folds to its title alone, on the Cycle page only (`cpPage`, matching
+Period's own scope -- the day-sign popover used elsewhere never folds any of the three, unchanged), the moment it
+has nothing logged today: Between periods checks a BBT reading (`phBbtTempFor`), LH, Other (sex/ov) or Discharge;
+PMS & mood checks `pmsOn.length` (the same array the PMS chips already read). The instant one of those is logged,
+the fold disappears for that group and it stays open -- exactly Period's own behaviour, now on all three.
+
+**No new CSS.** `.ph-cs-gfold`/`.ph-cs-qt`/`.ph-cs-g` already carry the capitalised, faint, small-caps "clinical
+flowsheet" look (her 2026-11-21 pick) and are already in tap-audit's KEEP list, named for Period's fold
+specifically -- reusing them for the other two groups needed no new rule and no new audit entry. Disclosed judgment
+call: the mock's own notes proposed also moving these heads onto the File panel's filled chart-band look
+(`var(--ph-paper)` tint, ruled line, from 802a2238/891d4443) to match today's other pages -- not done. Doing that to
+only two of the Cycle page's three sibling groups would make Period's own (unstyled) head look inconsistent with
+its two neighbours on the very same card; the Cycle page already has its own established, consistent flowsheet
+convention from her 2026-11-21 pick, and this build keeps all three groups visually identical by extending THAT
+look rather than importing a second, different one. Her word first if she wants the File panel's look brought to
+this page too -- that would mean restyling Period's own head as well, not just the two new folds.
+
+**Honest limit, disclosed in the mock, unchanged by the build:** on a day where she's logged real data in all
+three groups at once (rare -- a period day with a BBT reading, an LH test and a PMS symptom together), all three
+stay open and the card is as tall as it is today. This fixes the ordinary day's scrolling, not the busiest
+possible one; cutting a field to guarantee zero scrolling even then would need her word first, not assumed here.
+
+**Tested:** by eye against the file's own, unchanged ternary shape for `perFold` (copied exactly, only the key and
+logged-check swapped) -- no JS runtime available in this sandbox (same limit as every other build today) to run a
+parser or headless check. Manually balance-checked every added paren/brace against the pattern it mirrors. Not run
+against the live UI (needs her Supabase sign-in). No new CSS selector, so no new tap/style/titlebar/voice audit
+entry is needed -- confirmed `.ph-cs-gfold` already covers the pattern via `.github/scripts/tap-audit.js`'s
+existing KEEP line for Period's own fold.
+
+Commit only; live on her word.

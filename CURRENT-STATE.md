@@ -597,9 +597,13 @@ ask for the IVF answer and sends no `ivfCycles`). Nothing saved is touched.
 `{ flat, noD1, cpPage: true, head: phCpHeadHtml(rec, name, true) }` to `phCycleSignPopHtml`: `head` (the dates as `.cp-hdb`, no big
 CD) rides on the card's head line (`phCycDayHeadHtml`'s 6th argument); `cpPage` folds Period (`perFold`: phase not Period and nothing
 of the group logged; `phCycPerOpen` = the "name|day"s she opened, `phCycPerJust` = the one just opened, rows rise once; the title is
-`button.ph-cs-gfold[data-cyc-perfold]`), draws PMS & mood as ONE `.ph-ck-chips.seg.ph-cs-pmsf` (phCsFit folds it into even rows and
+`button.ph-cs-gfold[data-cyc-perfold]`); her 2026-12-01 pick ("feels slow ... fits without scrolling") extends this same fold to
+**Between periods** and **PMS & mood** too, own keys in the same Set (`perKey+":btw"` / `+":pms"`), each gated to `cpPage` the same
+way Period is -- Between periods clears on a BBT reading, LH, Other or Discharge; PMS & mood clears on any pick (`pmsOn.length`) --
+so a bleeding day (Period open, un-foldable) no longer also forces the other two groups open full height. Draws PMS & mood as ONE
+`.ph-ck-chips.seg.ph-cs-pmsf` (phCsFit folds it into even rows and
 keeps its pictures: steps [2,3,4,6] rows, never bare) and hands back the Note + Fang Bing Ren strip as `opts.foot` (`.cp-dayft`, drawn
-under the month). Days 44px. Other callers (Today's visit) pass no `cpPage` and keep the old card.
+under the month). Days 44px. Other callers (Today's visit) pass no `cpPage` and keep the old card (no fold on any of the three).
 
 **The Cycle page** = three tabs, a "Today is day [ ]" finder, a Day 1 chip, PMS on every day, a **Menopause**
 chip (sets `rec.cycleOn = false`; the Change of life card has "Tracking a cycle again?") [Cycle PAGE redesign]. Its calendar is
