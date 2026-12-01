@@ -20749,3 +20749,12 @@ Not run against the live UI (needs her Supabase sign-in, same limit as every bui
 console and a normal page render on a fresh sandboxed load (0 patients, as expected with no Supabase sign-in).
 
 Commit and push; her word ("ok build and push").
+
+**Addendum, same day:** one hunk of this build never landed -- `phApptCalBlockStyle`/`phApptCalBlockH`'s own +1/-2
+cosmetic inset (the patient-block twin of the `phC22LifeHtml` fix above) was still live, so a patient block kept
+drawing a 2px gap against its now-0px-expecting CSS (3px radius, border-top seam) ever since this build shipped.
+Found while mocking a second, separate "reduce the gap" ask on the Day view, and confirmed by reading the committed
+code directly rather than trusting this note. Fixed the same way as `phC22LifeHtml`: no inset, a block draws at its
+own real start/end time. Verified in a sandbox (console calls against the real `phApptCalBlockStyle`, no sign-in):
+two back-to-back bookings now meet at 0px; a real 15-minute gap between two bookings still renders as 15 minutes,
+unaffected.
