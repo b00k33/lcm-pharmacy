@@ -1201,6 +1201,14 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   box only draws once it already has a score or she opens it with the row's own "+ Rate" chip (`phCxRateOpen`, a
   `"${M.key}|${key}"` Set, view state, `data-cx-rate-tog`).
 
+## Came in for: no duplicate Done button, "+Add" stays open for several (2026-12-01, BUILD-NOTES "Complaints: Today's visit's duplicate Done button gone, '+Add' stays open")
+- Today's visit's Treat section no longer carries its own Note + Done/Copy-for-Cliniko row: that was a duplicate of
+  the Acupuncture page's own completion control (`.ph-acu-logbtn`, `phVisitDone`), which also covers herbs-only
+  visits. The Acupuncture page's instance and the locked Session grid's own per-session row are untouched.
+- The secondary-complaint "+Add" box (`phCcCardHtml`) stays open after a pick, like the sibling "+Sx" search under
+  a tracked complaint: it clears and refocuses instead of closing, and closes only on its own "Done" chip
+  (`data-cc-add-done`) or Escape -- so several complaints can be added in one sitting.
+
 ## The search line (2026-11-30, BUILD-NOTES "The search line")
 - Words: `PH_DX_HX` (history rows with their list keys), `PH_DX_COND`, `PH_DX_ALLERGY`, `PH_DX_SURG`, `PH_DX_BLOOD` (+
   `PH_BLD_MARKERS`), `PH_DX_SCAN`; disease names `dx-names.json` (`PH_DX_URL`, `phDxLoad`). `phDxNorm` reads both spellings

@@ -20620,3 +20620,41 @@ and the book-cover idea itself untouched -- only the frame's thickness and the s
 Not run against the live UI (needs her Supabase sign-in); checked with a clean console on a fresh sandboxed load.
 
 Commit only; live on her word.
+
+## Complaints: Today's visit's duplicate Done button gone, "+Add" stays open (2026-12-01)
+
+Her 2026-12-01 Complaints message, items 2 and 5, both genuine taste calls -- asked her rather than guessed
+(see `project_lcm_complaints_audit_2026_12_01` memory for the audit that surfaced them).
+
+**Item 2, "remove redundant/stagnant feature e.g. cliniko button":** traced every mount point of
+`phVisitDoneBtnHtml`/`phVisitDone` -- Today's visit's own Note + Done row (`phTodayDoneRowHtml`, foot of the
+Treat section), the Acupuncture page's own `.ph-acu-logbtn` (which also handles herbs-only visits via its own
+"No acupuncture today?" toggle), and the locked Session grid's own per-session row (`phTpBandHtml`, intentionally
+per-session). Asked which one she meant; she confirmed Today's visit's one. Removed: the `phTodayDoneRowHtml`
+function, its call site in `phTodayCarePlanEssentialsHtml`'s return, the dead `mark()`-closure line that queried
+its now-gone `[data-visit-done]` button, and its CSS block (`.ph-tv-done`, `.ph-tv-note` + `:focus`,
+`.ph-today-btn`/`.ok` inside it). `phVisitDoneBtnHtml`/`phVisitDone` themselves untouched -- still needed by the
+other two mount points.
+
+**Item 5, "i want to be able to multi select symptoms/complaints":** the "+Sx" search under a tracked complaint
+(`phCxGaddHtml`) already stays open after a pick (clears its query, refocuses, closes only on Done or Escape).
+The actual gap was the separate secondary-complaint "+Add" box in `phCcCardHtml` (`phCcSecAddPick`), which closed
+after every pick. Mocked two options rather than guessed: (A) search stays open for more picks, closing on a
+Done chip or Escape; (B) tick several then one "Add n" button. She picked (A). Built by mirroring "+Sx" exactly:
+`phCcSecAddPick` no longer sets `phCcAddOpen = false` or auto-focuses a note box -- it refocuses `[data-cc-sec-in]`
+instead; the add box's input row grew a "Done" chip (`data-cc-add-done`) beside the input, which is the only thing
+that now closes it. The input's own height/font (28px, `--fs-12-5`) were off THE LOOK's 32px/13px chip-box
+standard -- fixed to match while in there (tap-audit caught it on the first pass).
+
+Verified in the sandbox (seeded patient, Today's visit > Complaints step) at 1220px and 360px: the Done row is
+gone from Today's visit and the Acupuncture page's own completion control is unaffected; several complaints
+added to the secondary-complaint box in one sitting without it closing, Done closes it, both added complaints
+persisted. tap-audit + style-audit clean on both states after the fix.
+
+Committed (`ee9289bd`) by the shared-tree protocol (fetch, export fresh, edit the export, diff against a
+freshly re-exported copy with the tip re-checked stable before trusting the diff, build via read-tree +
+hash-object + write-tree, re-check tip, commit-tree, re-check tip, update-ref compare-and-swap, `git reset`).
+
+Not run against the live UI (needs her Supabase sign-in); checked with a clean console on a fresh sandboxed load.
+
+Commit only; live on her word.
