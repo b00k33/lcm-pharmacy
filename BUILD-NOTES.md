@@ -20441,3 +20441,27 @@ introduced -- only HTML removals and a function-call-target swap -- so no new ta
 KEEP/DATA_MARK entry is needed; not separately re-run against the scripts themselves in this pass.
 
 Commit only (`49fde2ad`); live on her word.
+
+## Dispense bench: a dead bottle-tip CSS rule removed (2026-12-01, PA Coder 3D seat)
+
+Her synth22 batch: "improve the visual consistency, of the animation too" on the Dispense page. Audited the bench's
+own animation against the app's established motion language (Artifact `https://claude.ai/artifact/LseE8gviNi6cRtAq8kFbsb`):
+Dispense and Formula Refill already share the exact same pour animation (`.ph-rfc-wg.b2 .tip`/`.tip .btb`/`.tip .btc`),
+so there was no cross-page inconsistency to fix. The one real finding was ~13 lines flagged as dead CSS from an
+earlier bench version; she said "yes, remove it."
+
+**Re-verified rather than trusted:** of the four groups named, only the `.btl` family was actually dead — no element
+anywhere emits a literal `btl` class (confirmed by grep across the whole file; `entry.btl` elsewhere is an unrelated
+JS data property, not a CSS class). `.lay.pour`, `.ph-bench.dip`, and `.pile` ARE real and fire today (confirmed in
+`phRfcBenchHtml`'s own markup at the lines that build the shelf/pour/pile visuals) — removing them would have broken
+a working animation. Only the `.btl` rules and their reduced-motion mention are removed; everything else stays.
+
+**Removed, index.html:** the base `.ph-rfc-wg .ph-bench-shelf .btl` rule, its `.bt.done .btl` rotate rule, its
+`.bt.done .btl.tip` animation rule, the now-orphaned `@keyframes phBenchTip`, and `.btl.tip`'s own mention inside the
+`prefers-reduced-motion` media query (the query's other two selectors, `.lay.pour` and `.dip .top`, are real and kept).
+
+Verified by direct grep/diff review — no JS runtime in this sandbox to render the page (same limit as every other
+build today; the real UI needs her Supabase sign-in). No audit-script entry needed: nothing sized/coloured/weighted
+changed, only unreachable rules were deleted.
+
+Commit only; live on her word.
