@@ -20465,3 +20465,43 @@ build today; the real UI needs her Supabase sign-in). No audit-script entry need
 changed, only unreachable rules were deleted.
 
 Commit only; live on her word.
+
+## File rail: opacity-only fade on the panel swap (2026-12-01, PA Coder 3D seat)
+
+Her direct screenshot (a patient's File view): "when i click on differnt pages, teh screen lags,
+glitches. make the cycling smoother so it feels like i am going through different pages in the same app." Traced
+the swap (`presAssessTabRefresh()` replacing `#presAssessHost`'s outerHTML) and found the scoped repaint already
+exists and is cheap -- the real cause is the complete absence of any CSS transition on the panel change, combined
+with real height differences between panels (Diet's short table vs a taller page like Details), which reads as an
+abrupt jump rather than a performance problem.
+
+**Mocked first, not built straight away**, because of history: a slide-in transition for this exact swap
+(`phFlowSlide`, `opacity` + `translateX(24px)`, toggled via a `.ph-flow-body.in` class remove/reflow/add) was
+REMOVED 2026-10-10 specifically for causing "screen jumps or flickers" (her words then, code comment + commit
+4b6d316f). Published a standalone fade-only mock (opacity only, no transform), then two correction rounds on her
+word: restyled the mock's rail buttons as real file tabs (reusing the existing `#presPartBar .ph-ltr-qual` CSS,
+not inventing a look), then fixed the mock's layout to match the real app (rail on the right, content on the
+left). Approved: "ok build and push."
+
+**Built:** `#pharmacyPage .ph-assess-panel { animation: phTlFadeIn .18s ease both; }` plus
+`@media (prefers-reduced-motion: reduce) { #pharmacyPage .ph-assess-panel { animation: none; } }`. Opacity only, no
+transform -- stays clear of what the 2026-10-10 removal actually blamed. Reuses the existing `phTlFadeIn` keyframe
+(a pure opacity curve, already live for an unrelated timeline reveal) rather than adding a duplicate; grepped first
+to confirm no other `fade`/`opac`-named keyframe already existed for this. `#presAssessHost` is replaced whole on
+every tab switch, so a plain `animation` on its child plays itself in on insertion -- no class-toggle/reflow trick
+needed, unlike the removed version.
+
+**The rail buttons' tab styling needed no new CSS.** Checked cascade order and specificity across every
+`.ph-ltr-qual` rule in the file: `#presPartBar:has(> .ph-stps) .ph-tng2-seg.wrap .ph-ltr-qual` (inside
+`@media (min-width: 1180px)`, from the 2026-11-27 binder build) already carries the asymmetric file-tab shape
+(128/138px wide, 32/36px tall, `border-radius: 0 8px 8px 0`, the two-step shadow) and wins at her screen width by
+specificity over every earlier `.ph-ltr-qual` rule in the file. Her screenshot is at that width, so what she saw
+was already this shape -- the gap was the fade alone. Adding a second rule for the same look would have been a
+duplicate the next person would have to untangle.
+
+Verified by direct grep/diff review and cascade-by-hand tracing of every `.ph-ltr-qual` selector in the file (listed
+and ordered by line, specificity compared); not run against the live UI (needs her Supabase sign-in, same limit as
+every other build today). No audit-script entry needed: no new tappable control, no new text, no size/colour/weight
+changed -- only an existing element's own repaint gained a fade.
+
+Commit only (`8b8e87b0`); live on her word.
