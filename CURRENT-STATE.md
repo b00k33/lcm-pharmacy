@@ -739,8 +739,16 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   the rows, each herb with its fix row; the plan row above both, the total under both; the − + steps rest there). Under it, the same height,
   **2 Confirm and print** (one picker Label printer · Poooli · Text, `presBnPickHtml`, in place of the two joined bars; Copy label, Print label;
   the label drawn at its real 100 x 62 mm, 4px a mm, 3.4px in under 1060px of room: the label picture scaled to the strip, `presBnFitLabel`) and **3 Fill and dispense** (the cabinet, her bottle, then
-  Dispense · Log · ⋯ · Copy for Cliniko on one row; the clinic bar in the head; Calculate and Visit history in ⋯; Today's title, the
-  stock bar, the To make tag and the matched line are not shown). Under 900px of room 2 and 3 stack; under 720px dosage and herbs stack.
+  Dispense · Log · ⋯ on one row (2026-12-01: the outer Copy for Cliniko button removed, duplicated the
+  Treat-step action; Calculate shows here only while not yet logged); the clinic bar in the head; Calculate
+  and Visit history in ⋯ (2026-12-01: Patient letter · Copy label · Merge into another patient removed from
+  this menu, her "copy label is redundant... i dont need to send patient letter or merge" -- Calculate /
+  Visit history / Schedule / Delete keep their own conditions, menu stays a dropdown); Today's title, the
+  stock bar, the To make tag and the matched line are not shown). The "Last dispensed ..." quiet line + its
+  View detail, that used to sit above this block, is gone the same day (her "i dont need to see what was
+  last dispensed... i will look at dispense history"). A weigh tap (Weighed / Tick all) now repaints only
+  this bench (`presBnWeighRepaint`), not the whole Confirm-and-print block, so the page no longer jumps on
+  every tap. Under 900px of room 2 and 3 stack; under 720px dosage and herbs stack.
   The page scrolls as one (no fixed bench height). Phone and 641-900px unchanged.
 - **3 Fill and dispense's weighing bench says where she is (2026-12-01, her "i can't see the consistency of the workflow, or go back";
   BUILD-NOTES "Dispense bench: where am I, and can I go back"):** the bench itself is the Formula Refill weighing widget, unchanged

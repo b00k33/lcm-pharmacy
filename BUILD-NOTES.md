@@ -20392,3 +20392,52 @@ entry is needed -- confirmed `.ph-cs-gfold` already covers the pattern via `.git
 existing KEEP line for Period's own fold.
 
 Commit only; live on her word.
+
+
+## Dispense page pass: weigh-tap jump, Last dispensed, more-menu, Copy for Cliniko (2026-12-01, PA Coder 3D seat)
+
+Her synth22 batch, Dispense page (2 screenshots, patient Giselle Bechara, Wen Dan Tang): "the screen keeps jumping
+up... why is the dispense animation not taking up space when theres empty space", "the merge with another patient
+is awkward", "i dont use view button", "i dont need copy for cliniko", "audit the page to make it seamless
+consistent and easy to use". "im done." Mocked first on her word ("mock first"), two correction rounds ("use less
+words i dont need to see what was last dispensed... i will look at dispense history"; a screenshot of the ⋯ More
+menu, "copy label is redundant, it already exist on page, i dont need to send patient letter or merge with another
+patient"), then "show mock", then "yes build".
+
+**The jump, found by tracing the real code:** weighing an herb (Weighed / Tick all / each tap) called the heavy
+`renderPresCalc()`, which rebuilds the whole Confirm-and-print block (label head, printer picker, Copy/Print
+buttons, the printer graphic) through `innerHTML` on every single tap, regardless of whether any of that changed.
+New `presBnWeighRepaint()` calls the already-correct, already-existing `presBnFillPaint` instead, repainting only
+the bench. Same inputs, same numbers; nothing else on the page is touched by a weigh tap any more.
+
+**Removed in full, not just trimmed:** the whole "Last dispensed · date · time · grams · price" line (not only its
+View button, which an earlier pass had already dropped) -- her correction was explicit that she never wants to see
+it here at all, Dispense history is where she'd look if she wanted it.
+
+**The ⋯ More menu:** removed Patient letter, ⧉ Copy label and ⇄ Merge into another patient -- exactly the three
+she named. Deviated from my own first plan to collapse "⋯ More" to a single "Visit history" button: reading the
+real conditionals showed Calculate (`presBnNow && !logged`), Schedule (`!logged && !dispensed`) and Delete
+(`!pending && !t.lastDispensedAt`) can also appear in this same menu in states her screenshot didn't show (not yet
+dispensed). Collapsing to one button would have silently deleted those for other prescriptions. Kept the dropdown,
+removed only the three named items; Calculate/Visit history/Schedule/Delete keep their existing conditions
+untouched.
+
+**Removed the outer "Copy for Cliniko" button** next to the dropdown (duplicated the Treat step's own Copy for
+Cliniko, `data-flow-go="cliniko"`).
+
+**Dead code left in place, disclosed, swept separately** (the project's usual convention): `presLastDispRecord`,
+`presLastDispViewId` and the `data-pres-lastdisp-view` click handler (no other render site calls them); the
+Letter-first modal / `phLtrOpen` (its one button on this page is gone; nothing else in the app opens it); the
+`data-merge-open` branch specifically in the click-delegation handler (this was its only caller here -- `phMergeOpen`
+itself stays alive via the separate rename-collision call path elsewhere).
+
+**Not touched:** the `.ph-pres-more-menu` anchor-clipping bug found in an earlier audit -- the menu structure
+stayed a dropdown rather than collapsing away, so that bug is still live here, just with fewer items in the list.
+
+**Tested:** no JS runtime in this sandbox (same limit as every other build today); verified by direct trace and a
+line-by-line diff review of all four edited regions, confirmed template-literal/brace balance by inspection at each
+edit site. Not run against the live UI (needs her Supabase sign-in). No new CSS class or size/weight was
+introduced -- only HTML removals and a function-call-target swap -- so no new tap-audit/style-audit/titlebar-audit
+KEEP/DATA_MARK entry is needed; not separately re-run against the scripts themselves in this pass.
+
+Commit only (`49fde2ad`); live on her word.
