@@ -738,6 +738,12 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   Dispense · Log · ⋯ · Copy for Cliniko on one row; the clinic bar in the head; Calculate and Visit history in ⋯; Today's title, the
   stock bar, the To make tag and the matched line are not shown). Under 900px of room 2 and 3 stack; under 720px dosage and herbs stack.
   The page scrolls as one (no fixed bench height). Phone and 641-900px unchanged.
+- **3 Fill and dispense's weighing bench says where she is (2026-12-01, her "i can't see the consistency of the workflow, or go back";
+  BUILD-NOTES "Dispense bench: where am I, and can I go back"):** the bench itself is the Formula Refill weighing widget, unchanged
+  (`phRfcBenchHtml`, her "I want it exactly like in the refill page"). Its Dispense-only footer (`presBnFillPaint`, the `.b2` wrapper)
+  now opens with a quiet "n of m weighed" count before Weighed/Tick all; a done bottle on the shelf was always tappable again (undo),
+  just invisibly so — its hover title and aria-label now say "tap to undo". Nothing about the shelf's SVG, colours, pour animation or
+  the Refill page itself changed.
 - **Ingredients first on a phone, under 901px (2026-11-30, her "trouble adding herbs in and removing"; BUILD-NOTES "Ingredients first on
   a phone"):** the two stacked columns used to keep their own order -- Dosage & price, the printed label and the Today card (col 1), THEN
   Ingredients (col 2) -- over 1200px of scroll before the herb search box or a row's ✕. Ingredients now draws first, right under the chart

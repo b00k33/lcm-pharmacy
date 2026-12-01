@@ -20308,3 +20308,43 @@ shape two lines above it) — no JS runtime available in this sandbox to run a p
 limitation as the Appointments fix earlier today. Not run against the live UI (needs her Supabase sign-in).
 
 Commit only; live on her word.
+
+## Dispense bench: where am I, and can I go back (2026-12-01)
+
+Her screenshot of the Dispense step's "Fill and dispense" bench + her words: "this section is very confusing. i
+usually select calculate dispense, log workflow and when i do it now, the animations change the chips, i can't see
+the consistency of the workflow, or go back, too much text, too many visual confusion, what does the view button do".
+
+**What View does (answered, no code involved):** the "Last dispensed... View" line toggles a read-only panel showing
+the PAST dispense record (its formula and herb/gram breakdown) — never the one in progress. Not a bug, just unlabelled
+as read-only beyond its own caption.
+
+**Diagnosed, not assumed — read `presBnFillPaint`/`phRfcBenchHtml` in full, then watched it live in the sandbox:**
+the bench is her own approved Formula Refill weighing widget (2026-11-25 picks, 2026-11-30 "I want it exactly like in
+the refill page"), reused as-is. Tapping Weighed on a herb correctly completes it AND swaps the whole scale card over
+to the next herb in one animated beat — working as designed. Two real gaps, confirmed by weighing a two-herb test
+script end to end: (1) nothing on screen says how many herbs are done — no "n of m", nothing carried over from the
+herb just finished — so each swap reads as a fresh scene, not a step forward; (2) a completed herb's bottle on the
+shelf IS still tappable (`data-rfc-weigh` stays on every bottle; tapping a done one undoes it, `presBnWeighTap`) but
+nothing tells her so — it just lies down and fades. The capability to go back already existed; it was invisible.
+
+**Fixed, Dispense-only, the shared Refill widget (`phRfcBenchHtml`, `phRfcMkHtml`) untouched:** `presBnFillPaint`'s
+own footer (`.ft`, the `.b2` class scopes it to Dispense) now opens with a quiet "n of m weighed" count, ink-soft,
+before the Weighed/Tick all chips. A done bottle's `title` and `aria-label` (in the shared shelf markup, additive
+only — the SVG, colours and animation are untouched, and this reads the same on Refill, where it's equally true and
+harmless) now end "· tap to undo" / "added — tap to undo".
+
+**Left for her, not built blind:** the page itself stacks four dense blocks for the Dispense step (Prescription table,
+the full printed-label preview, this bench, the Last-dispensed/action row) with no collapsing — likely the real
+source of "too much text, too many visual confusion" here specifically (Refill carries none of that around its own
+copy of the same bench). Collapsing or hiding the label preview while she's mid-weigh would be a real visual change
+and needs a mock and her word first, not a guess.
+
+**Verified:** a made-up two-herb test script (Huang Bai, Huang Lian), seeded straight into `PRESC`/`PHARMACY` in the
+sandbox, never through a real sign-in; weighed both herbs via real `.click()` dispatch, confirmed the count advances
+0 → 1 → 2 and the done bottle's tooltip changes; all test data removed and nothing of it ever reached real storage
+(no `savePharmacy`/`savePresc` call was made — checked `daybook-pharmacy`/`daybook-prescriptions` after a reload,
+both clean). tap-audit.js / style-audit.js, scoped to `#presPanel`: `off`/`offSizes`/`offWeights`/`chipLooks`/
+`sideLines`/`rowAlign` all empty at 1220+ and 360.
+
+Commit only; live on her word.
