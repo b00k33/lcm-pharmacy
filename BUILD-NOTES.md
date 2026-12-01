@@ -20505,3 +20505,37 @@ every other build today). No audit-script entry needed: no new tappable control,
 changed -- only an existing element's own repaint gained a fade.
 
 Commit only (`8b8e87b0`); live on her word.
+
+## Appointments, Quieter: texture off, three flags into one dot (2026-12-01)
+
+Her screenshot of the real Appointments page (Day view + 3-day week grid, several real patients on screen): "mock
+this in a quieter version. too many features shapes textures etc. make it cleaner and more refined." Mocked the
+calendar alone first; her "what about the side tabs?" was answered (left out on purpose, the sidebar wasn't part
+of her screenshot) and the sidebar stayed untouched. Approved: "ok im happy. build and push."
+
+**Built, both from one function (`phApptCalBlockHtml`, the Day view row and the week-grid block share it):**
+- **Texture off.** The diagonal hatch on her own calendar blocks (`.ph-c22-life.bk-band`, `.ph-bk-rest`,
+  `.ph-bk-away` -- Travel/Gym/routine blocks, Sunday Rest, the Book's own Away line) is now a flat tint, the same
+  cream it already hatched with (`#F2EEE3` / `#F7F4EC`), nothing else about them changed.
+- **Three flags, one dot.** The pregnancy tag ("🌸 11w6d"), the IVF day count ("ET+3"/"OPU+2") and the Care Plan
+  Review pill used to stack as up to three separate white pills on one block. They're now one small quiet dot
+  (`.flagdot`, 7px, picked by priority pregnancy > IVF > Review since real overlap is rare): its colour says which
+  (rose for pregnancy, purple for IVF, teal for Review), the word itself sits in its `title` (hover) and in the
+  popup one tap away -- same place every other detail already lives. Nothing about the data changed, only how many
+  shapes print on the block's face at once.
+
+**Kept on purpose, not folded into the dot:** the herb-short "!" (`.hb.short`). It looks like the same kind of
+flag but isn't one -- her 2026-09-07 ask made it a second, separate tap target (`data-ph-apptcal-order-dot`, add
+to order) in the roomier 1/3-day views, on top of the block's own tap-opens-popup. Collapsing it into an
+anonymous dot would have quietly removed that second action; it keeps its own icon so the tap target stays.
+Also left as they are: the meta line (`phApptBlockMetaHtml` -- cycle day/phase, already one compact icon + a few
+words, not a stacked badge) and the practitioner tag -- neither was named in the mock's own markup as something
+removed, and cycle-day-at-a-glance is working clinical information, not visual noise, so it stayed rather than
+being cut on a guess. Flag if either should be quieted too.
+
+**Not run against the live UI** (needs her Supabase sign-in, same limit as the File rail fade build above): checked
+by reading every call site of the touched variables end to end, a clean console on a fresh load of the sandboxed
+copy (sign-in screen only, no JS errors), and the isolated patch applying clean. The tap/style/titlebar audits
+could not run for the same reason -- worth a quick look in the live app before/after her next open.
+
+Commit only; live on her word ("push").
