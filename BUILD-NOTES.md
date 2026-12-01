@@ -20608,3 +20608,15 @@ Not run against the live UI for the same reason as the builds above (needs her S
 clean console on a fresh sandboxed load and the grep for leftover old names.
 
 Commit only; live on her word.
+
+## Book border, thinner and quieter (2026-12-01)
+
+Her screenshot of the live Appointments book: "the book border is too thick and loud." `.ph-apptpage.ph-bk-spread`
+(the teal gradient frame wrapping the whole Day + Week spread) halved its padding -- 8px to 4px at the base rule,
+6px to 3px in the ≥901px rule that was overriding it on her screen -- and its drop shadow went from a heavy
+`0 10px 22px rgba(0,0,0,.22)` to the app's ordinary soft-card weight, `0 4px 10px rgba(0,0,0,.14)`. Gradient colours
+and the book-cover idea itself untouched -- only the frame's thickness and the shadow that made it look chunky.
+
+Not run against the live UI (needs her Supabase sign-in); checked with a clean console on a fresh sandboxed load.
+
+Commit only; live on her word.
