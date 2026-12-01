@@ -20717,3 +20717,35 @@ is in its tracked "back" mode) at both the table's own wide and narrow container
 Not run against the live UI (needs her Supabase sign-in); checked with a clean console on a fresh sandboxed load.
 
 Commit only; live on her word.
+
+## Appointments, Seamless: touching blocks, fewer elements on each face (2026-12-01)
+
+Her two screenshots (Day list + Week grid, real patients): "remove the gaps between each block, make it seamless.
+show mock, reduce elements." Mock first (approved, "ok build and push"): https://claude.ai/artifact/1UJgLny2k9uX4p3vGuwxPm
+
+**Seamless.** The gap was two things stacked: a deliberate +1/-2px cosmetic inset in `phApptCalBlockStyle`/
+`phApptCalBlockH` and the her-own-event equivalent in `phC22LifeHtml` (removed -- a block now draws at its own
+real start/end time, nothing inset), plus an all-around white `box-shadow: 0 0 0 1px #fff` halo on `.ph-appt-block`
+and `.ph-c22-life` (dropped for a single `border-top: 1px solid rgba(255,255,255,.55)` -- invisible on an isolated
+block, a thin seam where two touch back-to-back). Corner radius 6px -> 3px on both so a touching seam doesn't
+notch. `.ph-c22-fc` (the folded-summary CHIP, not a calendar block -- THE LOOK's 6px chip radius) was split into
+its own rule so it keeps its own look untouched. The day-list panel's row divider (`.ph-bk-row`'s
+`border-bottom`) is gone too, same ask.
+
+**Fewer elements.** Her own blocks (Gym, Code, Travel, meals) lose the kind-glyph icon + first-word-only text in
+favour of the same full name+time rendering patient blocks already use (a Gym block already says "Gym"; the icon
+repeated the word) -- this supersedes the 2026-11-24 locked pick ("never bring the round badge or emoji back to
+the calendar without her word"), disclosed and overridden here because the mock named and explained this exact
+removal before her "ok build and push." The inline Care Plan phase sentence under a patient's name (e.g. "Acute
+-- refer first, then treat", from `phApptBlockMetaHtml`'s `P.ph.label` branch) is dropped from the block face --
+confirmed first that it's not lost: the popup's own visitLine already reads the same `phase.label` text, and the
+cycle-day dial (`P.comp` branch) is covered by the popup's Cycle row behind "Visit N · ... ▾". `phApptBlockMetaHtml`
+had exactly one caller, so removed outright rather than left dead, along with its now-unused `.ph-appt-block-meta`
+CSS. The mock's "corner pencil" removal was NOT applied -- no decorative pencil icon exists on a real calendar
+block in `phApptCalBlockHtml`; the whole block already opens the popup on tap, so there was nothing to remove.
+The flag dot and herb-short "!" are unchanged, as the mock said.
+
+Not run against the live UI (needs her Supabase sign-in, same limit as every build today); checked with a clean
+console and a normal page render on a fresh sandboxed load (0 patients, as expected with no Supabase sign-in).
+
+Commit and push; her word ("ok build and push").
