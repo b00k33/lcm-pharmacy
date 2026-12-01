@@ -20229,3 +20229,45 @@ style-audit line left, `i.d`'s area-colour dot, is pre-existing and unrelated). 
 findings charts" updated with the new paragraph.
 
 Commit only; live on her word.
+
+## Appointments: a stale save on every Binder tap, and the repeated treatment-plan text dropped (2026-12-01)
+
+Her synth22 batch (3D seat), three items on the Appointments 3-day view (Tuesday 1 Dec, "CD 32"): "this page feels
+slow", "when i click to open binder it doesnt work" / "or is delayed", and "visually remove repetitive info e.g.
+appointments shows name of treatment plan, i dont need that".
+
+**Binder / slow, one shared cause, found by tracing the real code (not assumed):** `phPatientProfileOpen` — the one
+door BOTH the day-list's "Binder" button and the photo library's patient-name link go through (`data-ph-dash-patient-
+open`) — called `savePharmacy(); renderPharmacy();` on every single tap. `savePharmacy()` `JSON.stringify`s the WHOLE
+pharmacy store (CLAUDE.md's own "Speed foundations" names this exact cost: "it wrote the whole 3 MB store and the
+sync sent a full round trip") and writes it to localStorage, synchronously, before the page could even switch —
+purely to persist `PHARMACY.activeTab` (`presSearch`/`presOpenId`/etc are plain module variables, never saved at
+all). The ONE other common tap on this page, opening a booking's popup (`phApptPopOpen`), is already a scoped,
+same-page update with no save and no full render — confirming this cost sits specifically on the Binder/profile-open
+path, not the page in general. On a data-heavy real pharmacy store this blocking stringify is exactly what reads as
+"doesn't work" (the tap registers, then nothing visibly happens until the save finishes) or "is delayed".
+
+**Fixed:** dropped the `savePharmacy()` call. `renderPharmacy()` reads the live `PHARMACY` object directly (confirmed
+by reading its own first lines), so nothing it draws depends on the save having run first — removing it changes
+nothing on screen, only removes the full-store write. The comment left in place says why, dated, so it isn't
+mistaken for a careless cut later.
+
+**Not confirmed as the SAME cause as the generic "feels slow":** this is the concrete bug behind Binder specifically.
+The page's own render (`phApptCalGridHtml` + `phBkDayHtml`) does real, non-trivial per-day work every repaint and has
+picked up several more features today (the master calendar, Chiro/Osteo/Podiatrist, the cream-card look, refine6); I
+did not find a second, distinct bug there — only accumulated complexity, which isn't a fix-in-one-line finding. Said
+plainly rather than guessing a patch for it.
+
+**Declutter:** the day-list's patient card (`phBkDayHtml`'s `card`) dropped the treatment-plan name entirely (the
+`<small>` under the patient's name, fed by `phBkSvc`) — her exact words, "i dont need that". Everything else on the
+card (the patient's name, the colour band, the Binder button) is untouched. Left as a disclosed, harmless leftover:
+`phBkSvc` and the `.ph-bk-card .tx small` CSS rule have no caller/selector match left — not swept, since removing
+them is a second, unrelated change beyond what she asked.
+
+**Checked:** diffed the edited file against the tree's own tip (`5b1eba7e`) to confirm only these two spots changed;
+re-read both edited functions in full for balance/syntax by eye (no JS runtime was available in this pass to run a
+parser check). No new control, size, colour or class was added — only removed — so tap-audit.js/style-audit.js
+cannot gain a new finding from this change by construction; not re-run live (the real app needs her Supabase
+sign-in, and this sandbox has no Node/browser runtime to drive a headless check either).
+
+Commit only; live on her word.
