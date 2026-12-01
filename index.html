@@ -79024,6 +79024,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         if (e.target.closest("[data-rfc-mk-order]")) { const M0 = phRfcMk, h1 = M0 && PHARMACY.herbs.find(x => x.id === M0.id), r1 = h1 && phRefillCanMake(h1, M0.grams); if (r1 && r1.shorts && r1.shorts.length) phRfcOrder(r1.shorts); return; }
         if (e.target.closest("[data-rfc-mk-close]")) { phRfcMkClose(); return; }
         if (e.target.closest("[data-rfc-mk-finish]")) { phRfcMkFinish(); return; }
+        if (e.target.closest("[data-rfc-mk-print]")) { phRfcMkPrintLabel(); return; }
         if (e.target.closest("[data-rfc-mk-popout]")) { phRfcPopOpen(); return; }
         const rfcUn = e.target.closest("[data-rfc-unsnooze]");
         if (rfcUn) {
@@ -184915,8 +184916,31 @@ Dosage: {dosage}
     renderPresCalc();
   }
   function presLabelBoxes(text) {
-    const s = String(text || ""), m = /\|?(?=Patient:)/.exec(s);
-    return { b1: (m ? s.slice(0, m.index) : "").replace(/\s+$/, ""), b2: (m ? s.slice(m.index + m[0].length) : s).replace(/^\s+/, "") };
+    const s = String(text || "");
+    // a bare "|" anywhere splits the two boxes directly (her refill jar label, 2026-12-01: no "Patient:" line to
+    // anchor on); a patient label never contains one, so this never changes the Patient: lookahead below
+    const bar = s.indexOf("|");
+    if (bar >= 0) return { b1: s.slice(0, bar).replace(/\s+$/, ""), b2: s.slice(bar + 1).replace(/^\s+/, "") };
+    const m = /(?=Patient:)/.exec(s);
+    return { b1: (m ? s.slice(0, m.index) : "").replace(/\s+$/, ""), b2: (m ? s.slice(m.index) : s).replace(/^\s+/, "") };
+  }
+  // a jar label for a Formula Refill batch (her "give option to print herbal refill labels", 2026-12-01): no
+  // patient, no dosage -- just what the jar needs. Reuses the same two-box Brother/Poooli print door as a
+  // patient's label (presLabelPrint, presLabelSheetHtml), so one herb+grams line draws the same bold highlighted
+  // pair a patient label already gives a herb row.
+  function phRfcJarLabelText(h, grams, shelfKey) {
+    const now = new Date(), dateStr = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`;
+    const nm = phRfcTitle(h.name), g = phFmtG(grams), shelf = shelfKey && PH_SHELVES[shelfKey] ? PH_SHELVES[shelfKey].name : "";
+    return `Date: ${dateStr}
+|
+${nm} ${g}g
+Total: ${g}g
+Made in house${shelf ? ` · ${shelf}` : ""}`;
+  }
+  function phRfcMkPrintLabel() {
+    const M = phRfcMk; if (!M) return;
+    const h = PHARMACY.herbs.find(x => x.id === M.id); if (!h) return;
+    presLabelPrint(phRfcJarLabelText(h, M.grams, phMkShelf()));
   }
   // THE LABEL (her 2026-11-29 Brother layout, mocks/mock-label-price-2026-11-29.html, pick C): one picture for the screen and the paper, drawn at
   // 400 x 248 px (4 px a mm) and scaled. Box 2 (left): Patient and Dosage red bold and larger, Formula Objective and Total larger, each herb on
@@ -188957,7 +188981,7 @@ Dosage: {dosage}
       ${phMkShelf() ? "" : `<div class="mkto"><b class="ph-clin-tag" style="--cl:var(--ph-ink)">Choose a clinic</b><span>Finish asks which shelf this is for</span></div>`}
       ${phRfcBenchHtml(M, items, w, total, h, jar0)}
       ${missing ? `<div class="ph-ing-warn"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${missing} single herb${missing === 1 ? " isn't" : "s aren't"} in the inventory — weighed, but won't deduct stock.</div>` : ""}
-      <div class="ft">${allDone ? `<button type="button" class="ph-rfc-btn go" data-rfc-mk-finish="1">Finish · add ${phFmtG(M.grams)} g${phMkShelf() ? ` to ${PH_SHELVES[phMkShelf()].name}` : ""}</button>` : `<button type="button" class="ph-rfc-btn go" data-rfc-weigh-next="1" title="The next herb is in (Enter)">Weighed</button>`}<span class="sp"></span>${mkShort}<button type="button" class="ph-rfc-btn ghost" data-rfc-weigh-all="1">${allDone ? "Untick all" : "Tick all"}</button></div></div>`;
+      <div class="ft">${allDone ? `<button type="button" class="ph-rfc-btn go" data-rfc-mk-finish="1">Finish · add ${phFmtG(M.grams)} g${phMkShelf() ? ` to ${PH_SHELVES[phMkShelf()].name}` : ""}</button>` : `<button type="button" class="ph-rfc-btn go" data-rfc-weigh-next="1" title="The next herb is in (Enter)">Weighed</button>`}<button type="button" class="ph-rfc-btn ghost" data-rfc-mk-print="1" title="Print a label for this jar"><svg class=icn aria-hidden=true><use href=#i-print></use></svg> Print label</button><span class="sp"></span>${mkShort}<button type="button" class="ph-rfc-btn ghost" data-rfc-weigh-all="1">${allDone ? "Untick all" : "Tick all"}</button></div></div>`;
   }
   // ---- the supplier's real bottle (PA TCM's batch from her photos, 2026-11-25): one drawing per supplier, standing with the name on its label
   // and the granules to the level. Koda's green is the photo's (#2E8452). A supplier with no photo yet keeps its lid colour on a plain bottle.
@@ -189089,6 +189113,7 @@ Dosage: {dosage}
       if (t.closest("[data-rfc-weigh-next]")) { act(phRfcWeighNext); return; }
       const wgh = t.closest("[data-rfc-weigh]"); if (wgh) { act(() => phRfcWeighTap(wgh.dataset.rfcWeigh)); return; }
       if (t.closest("[data-rfc-mk-finish]")) { phRfcMkFinish(); setTimeout(phRfcPopRefresh, 700); return; }   // the 650ms glow on the main row; phRfcMkFinish's own `go` also calls phRfcPopRefresh once it lands
+      if (t.closest("[data-rfc-mk-print]")) { phRfcMkPrintLabel(); return; }
       if (t.closest("[data-rfc-mk-close]")) { act(phRfcMkClose); return; }
     });
     ["input", "change"].forEach(ev => w.document.addEventListener(ev, e => {
