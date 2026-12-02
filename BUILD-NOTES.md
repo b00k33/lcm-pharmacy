@@ -20981,3 +20981,37 @@ expected effect (row count, table `fit` class, BEFORE/AFTER heads); screenshotte
 pixel-identical to before; tap-audit and style-audit clean at desktop 1024 and phone 360.
 
 Committed `eb4ab06d` on `session-a`.
+
+## Dispense: Calculate now carries its own time stamp, like Dispense already does (2026-12-02)
+
+Picked back up the deferred "stamped timeline" piece from the Dispense Clinical Chart mock (her "pick it up").
+Mocked it first (Artifact "Dispense, Stamped Timeline"), disclosing two calls: Calculate's date would be new
+and session-only, and Log stays its own standing tap (it already is -- the existing markup never gated it).
+Her "build and push" approved the mock; reading the real code before building surfaced a reason to scope
+down the header redesign itself.
+
+`presDoseTimelineHtml` and its three real layouts: the base rail, `.ph-dsp-fit` (desktop >900px on the
+Dispense stage -- her everyday view, not a corner case) and `.ph-bench3` (layered on top of `.ph-dsp-fit`
+while she's actively weighing), each with its own heavily-tuned CSS keyed to `.ph-dose-step`/
+`.ph-dose-step-main`/`.ph-dose-step-tag`/etc. CLAUDE.md names this rail a fixed point ("Dispense keeps
+exactly 3 steps... Log its own separate tap... survive every redesign"). Replacing the markup with the
+mock's own stamp/actrow classes would have orphaned both desktop variants' existing CSS -- a real regression
+on her most common Dispense view -- with no way to verify the result without her live, signed-in screen.
+
+Built the one safe, honest piece instead: Calculate had no persisted timestamp at all (`presCalcSessionDone`
+is a plain session-only yes/no flag, reset every time the script re-opens) -- only the Dispense step showed
+a date. Added `presCalcSessionDoneAt` right beside it (set at both places the flag flips true, reset
+alongside it, same session-only lifetime -- her 2026-08-22 "fresh on open" spec, never a permanent chart
+line). Calculate's step now shows a `.ph-dose-step-tag` once done, the exact class and `presDispDateTimeStr()`
+call Dispense's own tag already uses -- no new CSS anywhere, since all three layouts already have rules for
+that class (`.ph-bench3` hides it by design, same as it already hides Dispense's tag there).
+
+Held back, flagged rather than built quietly: the mock's full stamped lab-slip header, replacing the step
+rail's look. Still needs its own mock pass and sign-off against the real `.ph-dsp-fit` and `.ph-bench3`
+screens -- told her so plainly, since it is a second scope-down on the same deferred piece.
+
+Verified with a direct call to the function (dependencies stubbed, real conditional logic): the tag is
+absent while Calculate is undone, and reads a real formatted date/time the moment it's done, with the
+not-done path byte-for-byte unchanged.
+
+`4a35e39a`.
