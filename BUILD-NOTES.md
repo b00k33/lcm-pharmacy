@@ -20911,5 +20911,4 @@ two `.ph-bk-away` rows and a `.ph-bk-card` row now measure chipBottom === the ne
 Same classes, same colours, same "no side line" look her word asked for -- the chips simply now reach their
 own edge the way the grid's blocks already do.
 
-`36c3a05d`. Commit; her word covered the Cycle calendar build/push above but not this one -- asked before
-pushing.
+`36c3a05d`. LIVE 20261202-131400.
