@@ -20885,4 +20885,5 @@ note calls for, not tap-audit/style-audit against the live page): a synthetic ce
 every state except p1/he (white, unchanged), `.n` 10.5px/600 faint on all. Sizes and weights are the existing
 `--fs-13`/`--fs-9-5` tokens and THE LOOK's 600/700 -- no new size, no new weight.
 
-`90084e05`. Her word covers push for this change ("build and push"); publishing now.
+`90084e05`. LIVE 20261202-120000 (rides out with the already-live To order stopped/phase-out fix, `8cbdaecd`,
+build 20261202-115000, pushed by another session before this one).
