@@ -21015,3 +21015,68 @@ absent while Calculate is undone, and reads a real formatted date/time the momen
 not-done path byte-for-byte unchanged.
 
 `4a35e39a`.
+
+## Habits & routines: Week becomes a true calendar, her appointments overlaid, read-only (2026-12-02)
+
+Her escalating ask, over several rounds: "mock a version of this where it is an identical view of my
+calendar but in a form that i can edit like a draft version... in this version i can record completion" →
+"no, i want the visual of the calendar and the routines as blocks" → "make the calendar true to the day.
+show the appointments of patients. every week i want to view this habits and routines and see how i need
+to adjust the routines around my work" → "much better. build and push." Her scope answer: this replaces
+the Week table inside the Habits & routines page only -- not the real Appointments calendar, not a new
+page ("this is connected to the calendar but exists as habits routines view so i can organise my upcoming
+week") -- and Arrange stays untouched, a separate tool.
+
+Investigated before building (her word, "re-verify, don't assume your mock's names are the real ones"):
+the mock had assumed `.ph-bk-spread`/`.ph-bk-day`/`.ph-bk-card` were the real multi-day Appointments grid.
+They are not -- `phBkDayHtml` is a simpler single-day "day card" embedded as a SIDE PANEL next to the real
+grid (`<div class="ph-apptpage ph-bk-spread"><div class="ph-bk-day">${phBkDayHtml(days)}</div><div
+class="ph-apptpage-cal">${gridHtml}</div></div>`); the real grid is the far more complex pixel-per-minute
+`phApptCalGridHtml` system, tightly wired to that page's own popup/drag/now-line/click handlers. Reusing
+it whole inside a different page would have pulled in interactive wiring this calendar must NOT have
+(read-only). Judgment call, disclosed rather than silently made: built a new, simpler grid for Habits &
+routines reusing the real CSS classes and colours (`.ph-appt-block`, chm/acu/both) and the real data door
+(`phApptFor`, `phApptMins`, `phApptKind`, `phApptShortTime`), but wrote new, small absolute-positioning
+math scoped to this page, rather than invoking `phApptCalGridHtml` itself.
+
+`phHrWeekHtml` now renders a calendar, not a table: day columns over a time axis, an **Anytime** strip
+above it for habits/routines with no fixed time, a **Record | Draft** switch (`phHrCalModeNow`/
+`phHrCalModeSet`, kept in `lcm-hr-cal-mode`). Record draws the exact same real tick as before (`phHrC` via
+`phHrHabDay`/`phHrRtDay`, byte-for-byte unchanged) just floated at its time instead of sitting in a table
+cell -- no regression to today's tick/undo/goal-vote behaviour, confirmed by a real click through the
+block: `items[id].dn[day]` set exactly as it always was. Draft swaps the tick for a small name + time chip
+carrying `data-hr-open="<id>"` -- the SAME attribute Arrange's rows and the old Week's name button already
+used, opening the SAME `#phHrSheet`/`phHrSt` editor (confirmed: tapping a Draft block opens Arrange's real
+sheet pre-filled with that item's real fields, for both a habit and a routine). Draft is a second DOOR into
+Arrange's editor, never a second editor. A routine's own end time (`.e`) draws a real span; with none, a
+habit or routine is a 45-minute block (`PH_HR_CAL_DEF_DUR`); overlapping blocks on one day share side-by-
+side lanes (`phHrCalLanes`, greedy). Her real patient appointments (`phApptFor(k)`) sit on the same grid,
+read-only by construction: a plain `<div>`, no `data-ph-appt-pop`, no `tabindex`, no `role` -- confirmed
+clicking one does nothing (the page's own `#phApptPop` stayed the same empty, hidden, zero-child shell
+before and after the click). The old table's per-habit Goal bar is dropped from Week (no natural home in a
+time-positioned block); Goal still lives in the edit sheet and on Arrange, untouched. Head, +Add, the week
+nav and the Foot (votes/streak/%) are untouched -- only `phHrWeekHtml`'s own render changed.
+
+Three real findings, fixed in the same build: (1) the day header's "today" mark was gold TEXT on the date
+number -- the colour law bans a word colour outside ink/white/teal/red; swapped for a quiet 6px gold dot,
+same family as every other state dot in the app. (2) the head row, the Anytime row and the hour grid were
+three separate scroll containers; once the hour grid's own scrollbar actually drew, its 1fr day columns
+shrank by a different amount than the head/Anytime rows above (style-audit's rowAlign "off head", up to
+13px drift by the last day) -- made them one scroll container (`.scroller`, the head sticky inside it) so
+all three compute the same column widths. (3) Record's tick button was centred as part of a flex stack with
+its optional "done at HH:MM" under-text, so a done day's button sat a few px higher than a cell with no
+under-text in the same time row (titlebar-audit, row 7, 2.2-4.4px off); the button now centres on the block
+itself via absolute positioning, independent of whether the under-text is present.
+
+Audited at 1220 and 360, Record and Draft both: tap-audit, style-audit, titlebar-audit and voice-audit all
+`off: []` on all four. One KEEP entry added, flagged for her word rather than assumed: `.ph-hr-blk` in
+tap-audit.js, same family as the already-kept `.ph-appt-block` (a calendar block, its height its time, not
+a chip) -- not yet her explicit word, unlike that entry's precedent.
+
+Verified in the sandbox (`lcm-bench-9f2e`, a seeded habit/routine/appointment set, no signed-in account):
+real `phHabList()`/`phHrRoutines()` data through real `phMeSave`/`phHubOn()`/`phMeProfile()` gates (not a
+stub); a real tick click updated `phMeD().items` exactly as Record's contract promises; a real Draft tap
+opened `#phHrSheet` with `phHrSt.id` matching the tapped item for both a habit and a routine; an
+appointment click left `#phApptPop` exactly as it was. Not independently re-verified against her own real
+records (no signed-in session in the sandbox) -- the audits and the function-level proof above are what the
+traps note calls for without one.
