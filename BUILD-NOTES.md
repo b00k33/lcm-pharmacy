@@ -20793,3 +20793,37 @@ Supabase data (a second origin has no session) -- the logic was traced against h
 field values first, then proven in the sandbox.
 
 Commit; her word covers the build, not yet "push" for this one -- ask before it goes live.
+
+## Formula refill: the bench reaches its own 1400px ceiling, dynamically (2026-12-01)
+
+Her screenshot of the bench ("Xiao Chai Hu Tang", 7 herb jars): "improve the ui display. why is the width narrow
+when there is empty gaps and space ... i need an option to add herbs to order e.g. da zao seems not enough for
+the refill ... show mock". Mocked true-to-build before asking; she then caught my first fix: "will the width
+widen when necessary? the width needs to be at max."
+
+**Width.** Root cause: the bench is two panes side by side, not the one reading column the page's generic
+1072px `--ph-sheet-w` rule was built for (her 2026-11-23 "one page width"). `#phRefillWrap .ph-widget` already
+carries her own 1400px "this wide, no wider" cap (her 2026-08-26 "expand ... to the maximum width ... for the
+whole page"), but the outer wrapper's 1072px squeezed everything before that inner cap ever got a chance to
+bind. My first mock just swapped one fixed number for another (1072 -> 1220) -- not what she asked for. Fixed by
+lifting the outer clip entirely, only while the bench is open (`#phRefillWrap:has(#phRfcSide:not([hidden]))`),
+so the page reaches its own pre-existing 1400px ceiling and genuinely widens with the window up to it; every
+other Herbs & stock page, and Refill's own plain list, keep 1072px. Verified at 1280px (978px wide, smaller --
+proving it tracks the window) and 1800px (exactly 1400px, correctly capped). Widened the bench's own two-column
+grid split to use the extra room: `min(540px, 58%)` -> `min(620px, 56%)`.
+
+**Short herbs.** "Order short" already existed and already worked (`phRefillCanMake`'s `.shorts` + the existing
+bulk-order button, `data-rfc-mk-order` / `phRfcOrder`) -- the actual gap was pure discoverability: the head only
+said "N herbs short", never which ones. Named each short herb as its own chip beside the button (name + grams
+short, e.g. "Da Zao · 40 g short"), reusing the app's existing `.chip.red` rather than a new component. Caught a
+self-introduced 12.5px chip size against THE LOOK's 13px scale via tap-audit; fixed with an explicit
+`.ph-rfc-wg .ft .mks .chip { font-size: var(--fs-13) }` override.
+
+Code: `phRfcMkHtml`'s `mkShort` (the chip markup); the width rule and the grid-column rule sit beside the
+existing `--ph-sheet-w: 1072px` / `@container rfc` rules.
+
+Verified in a sandboxed `index.html` (no Supabase sign-in): seeded a synthetic `PRESC.items` recipe, opened the
+bench via `data-rfc-makenow`, confirmed the short-herb chips render and the width behaves as above at 1280px and
+1800px; tap-audit + style-audit clean on `.ph-rfc`.
+
+Commit; her word covers the build, not yet "push" for this one -- ask before it goes live.

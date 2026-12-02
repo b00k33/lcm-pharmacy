@@ -822,9 +822,13 @@ red line under the herb's low line; Koda's green is the photo's #2E8452); the ne
 with the next herb's name and grams beside it and "Jar a → b g" once; Weighed (or Enter, `phRfcWeighNext`) = the lid lifts, the bottle
 tips and pours (0.9 s, once), then lies down with its lid facing her (`phBtLieSvg`, her pick); the level is the open bottle (grams − 100 × (N − 1))
 with ×N from 2 bottles; red only at or under the shelf's low line, never while phasing out; the Shelf view's Koda lid is the same #2E8452; Buttons carry her real things (Gmail, her Messages bubble, Cliniko, her Koda dispense bottle, the label, the lab sheet, the supplier carton, the intake clipboard; BUILD-NOTES "Her real things on the buttons"); the CBD and Lotus Shelf views end with a Pills row (Black Pearl pills, `PHARMACY.pills`, counted in pills, sold by the box of 200, red under one box; each shelf its own count, never mixed (her 2026-11-28 "there is a pill drawer for lotus", "lotus and cbd stock are separate"): CBD's on the product, Lotus's in `p.at.pp`, the name, colours, supplier and box price shared; Acupreg keeps no pills; a box opens its prescription sheet, which names the shelf; from a patient's prescription the boxes counted on the shelf it is dispensed from (`presDispShelf`) sit under the herbs and a Dispense is one entry on that patient's record, `products` on the log entry); Finish, Order short and Tick all at the foot.
-The ring, the counts line, the jar/bowl strip, the Weigh next box and the herb table are gone (the shelf is the list). While weighing the
-panel takes the wider share (`min(540px, 58%)`) and the list's rows stay one line; the short-herbs note is one chip in the head
-("Zhi Shi · Order"); the week tiles are gone (the week groups say it).
+The ring, the counts line, the jar/bowl strip, the Weigh next box and the herb table are gone (the shelf is the list). While weighing, the
+page drops its generic 1072px one-column cap and widens with the window up to the refill page's own older 1400px ceiling
+(`#phRefillWrap .ph-widget`, her 2026-08-26 "this wide, no wider"; her 2026-12-01 "the width needs to be at max" — the bench is
+two panes, not one reading column) [Formula refill page audit]; inside that the panel takes the wider share (`min(620px, 56%)`)
+and the list's rows stay one line. Each short herb is its own chip in the head, name + grams short (`Da Zao · 40 g short`), beside
+one Order short button (her 2026-12-01 "i need an option to add herbs to order e.g. da zao seems not enough"); the week tiles
+are gone (the week groups say it).
 **Recipes:** New formula recipe sits in ⋯ and opens as a side sheet (#refPresPanel), never inside the card; there the editor
 always stacks (Make refill, then the ingredients at full width; her "i cant edit the formula at all": two columns split inside the
 640px sheet). Every row with a recipe ends in a "Recipe" button (pencil icon, `phRfcRecipeBtn`, `data-pres-open`) opening that
