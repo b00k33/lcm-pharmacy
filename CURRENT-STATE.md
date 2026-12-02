@@ -1747,10 +1747,18 @@ each finding on its own pale-teal band, "Reads as" ruled off the paper rather th
 **every date column the same width and every photo the same 3:4 frame**, a photo of another shape whole inside it (her 2026-11-18
 "make the photo size equal"); the Tongue page's **Photo table** button, beside Findings trend, opens it there, narrowed to Tongue;
 **the Comparison table is always open (her 2026-11-30 "always show table all the time"): the old collapsed strip and its Show all /
-Hide toggle are gone, By visit / By type stay a tap away on the same bar, `presPhotosOpen` is always true.** Its Select, Add and
-Select mode's Relabel, Change date, Delete, Cancel are the standard chip (32px, a phone's 30px; one
-open is teal), the band's thumbnails 32px, and on a phone every `.ph-recphotos-seg` bar is one joined 30px bar that scrolls sideways when
-wider than the screen (her 2026-11-18 tap audit of the Photos page); **All dates | Pair** above it once there are two dates: the Pair's two heads are the pickers, BEFORE ▾ ⇄ AFTER ▾, opening on first ↔ latest, ⇄ swaps, remembered for the session only, `phRenGalPairOf`; a phone opens on the Pair, two columns fitting the screen; her 2026-11-02 picks, BUILD-NOTES "Photos increment 2"); By visit / By type a tap away; the page's chips are the standard 32px chips, the shot row one joined bar; **with no photo on file it opens on its first action** (her 2026-10-31 pick, idea 4 of the 29 Oct audit): the camera tile (the phone’s own sheet, the computer’s chooser; then a kind per photo, the drop flow) beside the drop zone, the kinds under them, no Add tap and no "Or pick the type first" line; with photos the same block sits behind + Add (`presPhotosSectionInnerHtml`, `.ph-photos-first`, `.ph-photos-cam`); a phone shows the tile alone;
+Hide toggle are gone, By visit / By type stay a tap away on the same bar, `presPhotosOpen` is always true.** Its Select and Add sit under a visible **Photos N** label (`.ph-tmpl-sec.ph-sec-line`, the "label + count, actions after"
+shape Visit history already uses; her 2026-12-02 "redesign it in context of clinical medical charting"); Select mode's Relabel,
+Change date, Delete, Cancel are the standard chip (32px, a phone's 30px; one open is teal), the band's thumbnails 32px.
+**In the Comparison table** (her 2026-12-02 "that area to tessellate well and take up 1-2 lines instead of 3 -- find a
+way to organise the chips"): By visit / By type, the All / Unsorted / type filter chips, **All dates | Pair** and the
+Small / Medium / Large / Fit the page size chips are all the one `.ph-gal-chip`, in a single wrapping row (`.ph-gal-chips
+flow`, a thin rule between groups) that packs onto as few lines as the width allows; the Pair's two heads are still the
+pickers, BEFORE ▾ ⇄ AFTER ▾, opening on first ↔ latest, ⇄ swaps, remembered for the session only, `phRenGalPairOf`; a
+phone opens on the Pair, two columns fitting the screen (her 2026-11-02 picks, BUILD-NOTES "Photos increment 2"). **By
+visit / By type** keep their own `.ph-recphotos-seg` pill bar and the continuous Size slider, untouched -- on a phone
+it is one joined 30px bar that scrolls sideways when wider than the screen (her 2026-11-18 tap audit of the Photos
+page); their filter chips are the standard 32px chips, the shot row one joined bar; **with no photo on file it opens on its first action** (her 2026-10-31 pick, idea 4 of the 29 Oct audit): the camera tile (the phone’s own sheet, the computer’s chooser; then a kind per photo, the drop flow) beside the drop zone, the kinds under them, no Add tap and no "Or pick the type first" line; with photos the same block sits behind + Add (`presPhotosSectionInnerHtml`, `.ph-photos-first`, `.ph-photos-cam`); a phone shows the tile alone;
 each tile has one-tap type / shot chips and a date button. **A type can split into a second-level list the same way Tongue
 does (`PH_REN_SHOTS_BY_TYPE`, her 2026-11-30 ask):** Tongue's four shots (natural / flash / sublingual / side) share one
 compare pool (one organ, several techniques); **Skin's five facial areas** (Forehead · Right cheek · Left cheek · Nose ·

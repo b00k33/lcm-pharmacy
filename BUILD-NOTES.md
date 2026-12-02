@@ -20945,3 +20945,39 @@ bottle left-edges 84px apart (76 + 8, confirmed real visible gap); table header 
 new colour or size.
 
 `fdd6ed71`.
+
+## Exam photos: the toolbar reads as one chart band, chips tessellate (2026-12-02)
+
+Her screenshot of the Exam > Photos page: mode tabs, filter chips, the date toggle and a size slider in four
+separate full-width bars above the Comparison table. "mock better organisation of this page", then "redesign
+it in context of clinical medical charting", then, on the approved mock, "that area to tessellate well and
+take up 1-2 lines instead of 3 -- find a way to organise the chips." Two mock directions shown first (a chart-
+band header alone, then the same header with the chips flattened into one flow); she picked the second, then
+asked for the chip packing specifically -- built true to that approved mock.
+
+**The label.** Select/Add now sit under a visible "Photos N" band (`.ph-tmpl-sec.ph-sec-line`), reusing the
+exact shape Visit history already uses (`<span>Label</span><span class="ph-hist-count">N ...</span>`) rather
+than a bare row of buttons.
+
+**The tessellating row, Comparison table only.** The mode tabs, the All/Unsorted/type filter chips, the All
+dates/Pair toggle and the size control are all the one `.ph-gal-chip`, in a single `flex-wrap` row
+(`.ph-gal-chips.flow`) with a 1px rule between groups -- they pack onto as few lines as the width allows (one
+line from roughly 1000px wide, two below it) instead of four stacked full-width bars. The size control was a
+continuous drag slider (an `input` event, moved `--cw` live with no repaint); a tap has no drag to keep smooth,
+so it is now four chips (Small/Medium/Large/Fit the page, reading `PH_GAL_TSIZE`) behind a new click handler,
+`[data-gal-tsize-chip]`, that sets `phRenGalTblSize` and does a full `phRenPhotosSecRefresh()`.
+`phRenGalTableHtml` now returns `{ chips, html }` instead of one string, so its date-toggle chips (flattened
+to plain `.ph-gal-chip`s, no longer their own pill bar) can join the row the caller is building rather than
+sitting above the table on their own.
+
+**By visit / By type are untouched** -- their own `.ph-recphotos-seg` pill bar and the continuous Size slider
+keep their exact previous markup; neither mode was part of what was mocked or shown, so neither changed.
+Removed as dead code once the slider went: the `[data-gal-tsize]` `input` handler, and the `.ph-gal-tsl` /
+`.ph-gal-chips.dates` CSS rules nothing renders any more.
+
+Verified in a sandbox (17 fictional photos across tongue/face/body, no sign-in): tapped every control (mode,
+filter, date Pair + swap, a size chip) through the real delegated handlers and confirmed each one's own
+expected effect (row count, table `fit` class, BEFORE/AFTER heads); screenshotted By type to confirm it is
+pixel-identical to before; tap-audit and style-audit clean at desktop 1024 and phone 360.
+
+Committed `eb4ab06d` on `session-a`.
