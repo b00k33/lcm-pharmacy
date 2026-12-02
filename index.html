@@ -25128,6 +25128,13 @@
   #pharmacyPage .ph-gal-size { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-12); color: var(--ph-soft); }
   #pharmacyPage .ph-gal-size input[type=range] { width: 120px; accent-color: var(--ph-green-deep); }
   #pharmacyPage .ph-gal-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  /* her 2026-12-02 ("that area to tessellate well and take up 1-2 lines instead of 3 - find a way to organise the chips"): the
+     Comparison table's mode tabs, filter chips, date toggle and size control are all the one chip, in one wrapping row, so
+     they pack themselves onto as few lines as the width allows instead of four separate full-width bars; a thin rule marks
+     where one group ends and the next begins. Approved mock, her "Build it". By visit / By type keep their own pill bar --
+     unreviewed, untouched. */
+  #pharmacyPage .ph-gal-chips.flow { align-items: center; }
+  #pharmacyPage .ph-gal-sep { width: 1px; align-self: stretch; min-height: 20px; background: var(--ph-line); margin: 0 2px; }
   /* the standard chip (her 2026-11-02 pick, Photos increment 2): 32px, 6px corners, 13px, picked = solid teal; the page's own
      pills had escaped the 2026-10-23 chip audit */
   #pharmacyPage .ph-gal-chip { font: inherit; font-size: var(--fs-13); font-weight: 600; color: var(--ph-soft); background: var(--ph-white); border: 1px solid var(--ph-line); border-radius: 6px; height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box; cursor: pointer; min-height: 0; }
@@ -25190,7 +25197,6 @@
   #pharmacyPage .ph-gal-table.fit { table-layout: fixed; width: max(100%, calc(156px + var(--n, 1) * 236px)); }
   #pharmacyPage .ph-gal-table.fit.pair { width: max(100%, calc(200px + var(--n, 1) * 236px)); }
   #pharmacyPage .ph-gal-table.fit th.rh { width: 140px; white-space: normal; }
-  #pharmacyPage .ph-gal-chips.dates { align-items: center; }
   #pharmacyPage .ph-gal-chips .lab { font-size: var(--fs-12); font-weight: 600; color: var(--ph-soft); margin-right: 2px; }
   /* the Pair's two heads are the pickers (her 2026-11-02 pick): Before ▾ ⇄ After ▾, a dropdown chip each, the swap between them */
   #pharmacyPage .ph-gal-table th.ch { padding: 6px 8px 8px; }
@@ -25200,7 +25206,6 @@
   #pharmacyPage .ph-gal-table th.sw, #pharmacyPage .ph-gal-table td.sw { width: 44px; padding: 6px 4px; }
   #pharmacyPage .ph-gal-swap { width: 32px; height: 32px; min-height: 0; padding: 0; border: 1px solid var(--ph-line); border-radius: 50%; background: var(--ph-white); color: var(--ph-ink); font: 600 var(--fs-14) var(--font-body); display: inline-grid; place-items: center; cursor: pointer; }
   #pharmacyPage .ph-gal-swap:hover { border-color: var(--ph-herb); }
-  #pharmacyPage .ph-gal-tsl { min-width: 74px; font-size: var(--fs-12); font-weight: 600; color: var(--ph-ink); }
   #pharmacyPage .ph-gal-table th, #pharmacyPage .ph-gal-table td { padding: 6px 8px; text-align: center; vertical-align: middle; border-bottom: 1px solid var(--ph-line); }
   #pharmacyPage .ph-gal-table thead th { font-size: var(--fs-11-5); color: var(--ph-ink); font-weight: 700; }
   #pharmacyPage .ph-gal-table thead th span { display: block; font-weight: 400; color: var(--ph-faint); font-size: var(--fs-10-5); max-width: 130px; margin: 0 auto; }
@@ -84453,6 +84458,10 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         phRenGalCmp.set(pk0, { ...(phRenGalCmp.get(pk0) || {}), mode: galPair.dataset.galPair === "pair" ? "pair" : "all" });
         phRenPhotosSecRefresh(pk0); return;
       }
+      // the Comparison table's Size chips (her 2026-12-02 tessellating-row rebuild): a tap sets the step directly, same
+      // store as the old slider (phRenGalTblSize), a full repaint since a click has no drag to keep smooth
+      const galTsizeChip = e.target.closest("[data-gal-tsize-chip]");
+      if (galTsizeChip) { phRenGalTblSize = Math.max(0, Math.min(3, parseInt(galTsizeChip.dataset.galTsizeChip, 10) || 0)); phRenPhotosSecRefresh(); return; }
       const galSwap = e.target.closest("[data-gal-swap]");
       if (galSwap) {
         const sec0 = galSwap.closest("[data-ren-photos]"), pk0 = sec0 ? sec0.dataset.renPhotos : "";
@@ -124484,7 +124493,7 @@ Difficult to sweat|no_sweat_tend:r`;
   const PH_GAL_TSIZE = [["Small", 96], ["Medium", 160], ["Large", 260], ["Fit the page", 0]];
   function phRenGalTableHtml(key, name, sorted) {
     const list = sorted.filter(r => phRenGalFilter === "all" || (phRenGalFilter === "unsorted" ? phRenNeedsSort(phRenRowKeyOf(r)) : phRenTypeOf(r) === phRenGalFilter));
-    if (!list.length) return `<div class="ph-photos-empty">No photos here yet.</div>`;
+    if (!list.length) return { chips: "", html: `<div class="ph-photos-empty">No photos here yet.</div>` };
     const allDates = [...new Set(list.map(r => phRenDateKeyOf(r)))].sort();   // time runs left → right (her 2026-11-02 pick)
     const pair = phRenGalPairOf(key, allDates);
     const dates = pair ? [pair.a, pair.b] : allDates;
@@ -124499,8 +124508,9 @@ Difficult to sweat|no_sweat_tend:r`;
     const heads = new Set(rows.map(r => grpOf(r.k))).size > 1;
     if (rows.some(r => r.k !== "face" && phRenIsFaceView(r.k))) rows.forEach(r => { if (r.k === "face") r.l = "Rest"; });
     let lastG = null;
-    // All dates | Pair, one joined bar (two or more dates); in the Pair the heads are the pickers, ⇄ between them swaps
-    const chips = allDates.length > 1 ? `<div class="ph-gal-chips dates"><div class="ph-recphotos-seg" role="group" aria-label="Dates"><button type="button" class="ph-recphotos-segbtn${pair ? "" : " on"}" data-gal-pair="all">All dates</button><button type="button" class="ph-recphotos-segbtn${pair ? " on" : ""}" data-gal-pair="pair">Pair</button></div></div>` : "";
+    // All dates | Pair, two plain chips (two or more dates); in the Pair the heads are the pickers, ⇄ between them swaps.
+    // Flat chips, not their own pill bar, so the caller can fold them into the one tessellating row (her 2026-12-02 ask)
+    const chips = allDates.length > 1 ? `<button type="button" class="ph-gal-chip${pair ? "" : " on"}" data-gal-pair="all">All dates</button><button type="button" class="ph-gal-chip${pair ? " on" : ""}" data-gal-pair="pair">Pair</button>` : "";
     const sel = (which, cur, label) => `<span class="lab">${label}</span><select class="ph-gal-datesel field-bare" data-gal-pairsel="${which}" aria-label="${label}">${allDates.map(dk => `<option value="${dk}"${dk === cur ? " selected" : ""}>${esc(phRenPhotoDateLabel(dk))}</option>`).join("")}</select>`;
     const swapTh = `<th class="sw"><button type="button" class="ph-gal-swap" data-gal-swap="1" title="Swap before and after" aria-label="Swap before and after">⇄</button></th>`;
     const head = dates.map((dk, i) => {
@@ -124524,7 +124534,7 @@ Difficult to sweat|no_sweat_tend:r`;
       return `${gh}<tr><th class="rh${PH_REN_SHOTS_BY_TYPE[row.k] || row.k === "unsorted" ? " needs" : ""}">${esc(row.l)}</th>${cells}</tr>`;
     }).join("");
     const sz = Math.max(0, Math.min(3, phRenGalTblSize)), w = PH_GAL_TSIZE[sz][1];
-    return `${chips}<div class="ph-gal-tablewrap"><table class="ph-gal-table${w ? "" : " fit"}${pair ? " pair" : ""}" data-gal-ttbl="1" style="--cw:${w}px;--n:${dates.length}"><thead><tr><th class="rh"></th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    return { chips, html: `<div class="ph-gal-tablewrap"><table class="ph-gal-table${w ? "" : " fit"}${pair ? " pair" : ""}" data-gal-ttbl="1" style="--cw:${w}px;--n:${dates.length}"><thead><tr><th class="rh"></th>${head}</tr></thead><tbody>${body}</tbody></table></div>` };
   }
   function phRenGalleryHtml(key, name, sorted, selecting) {
     const mode = phRenGalMode;
@@ -124534,14 +124544,11 @@ Difficult to sweat|no_sweat_tend:r`;
     const unsortedN = phRenSortFlowAllNeeds(key).length;
     const typeChips = phRenTypesFor(key, k => !!counts[k]).filter(t => t.key !== "unsorted" && counts[t.key])
       .map(t => `<button type="button" class="ph-gal-chip${phRenGalFilter === t.key ? " on" : ""}" data-gal-filter="${t.key}">${esc(t.label)} <i>${counts[t.key]}</i></button>`).join("");
-    const chips = `<div class="ph-gal-chips"><button type="button" class="ph-gal-chip${phRenGalFilter === "all" ? " on" : ""}" data-gal-filter="all">All <i>${sorted.length}</i></button><button type="button" class="ph-gal-chip warn${phRenGalFilter === "unsorted" ? " on" : ""}" data-gal-filter="unsorted"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> Unsorted <i>${unsortedN}</i></button>${typeChips}</div>`;
+    const filterChips = `<button type="button" class="ph-gal-chip${phRenGalFilter === "all" ? " on" : ""}" data-gal-filter="all">All <i>${sorted.length}</i></button><button type="button" class="ph-gal-chip warn${phRenGalFilter === "unsorted" ? " on" : ""}" data-gal-filter="unsorted"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> Unsorted <i>${unsortedN}</i></button>${typeChips}`;
     const galShotsDef = PH_REN_SHOTS_BY_TYPE[phRenGalFilter];
     const shotRow = galShotsDef && mode !== "table"
       ? `<div class="ph-gal-chips shots"><div class="ph-recphotos-seg" role="group" aria-label="Shot"><button type="button" class="ph-recphotos-segbtn${!phRenGalShot ? " on" : ""}" data-gal-shot="">Any shot</button>${galShotsDef.list.map(s => `<button type="button" class="ph-recphotos-segbtn${phRenGalShot === s.key ? " on" : ""}" data-gal-shot="${s.key}" title="${esc(s.label)}">${esc(s.short)}</button>`).join("")}</div></div>` : "";
-    const seg = `<div class="ph-recphotos-seg" role="tablist">${[["visit", "By visit"], ["type", "By type"], ["table", "Comparison table"]].map(([m, l]) => `<button type="button" class="ph-recphotos-segbtn${mode === m ? " on" : ""}" data-gal-mode="${m}">${l}</button>`).join("")}</div>`;
-    const slider = mode === "table"
-      ? `<label class="ph-gal-size"><span>Size</span><input type="range" min="0" max="3" step="1" value="${Math.max(0, Math.min(3, phRenGalTblSize))}" data-gal-tsize="1" aria-label="Photo size"><b class="ph-gal-tsl">${PH_GAL_TSIZE[Math.max(0, Math.min(3, phRenGalTblSize))][0]}</b></label>`
-      : `<label class="ph-gal-size"><span>Size</span><input type="range" min="90" max="420" step="10" value="${phRenGalSize}" data-gal-size="1" aria-label="Photo size"></label>`;
+    const modeBtns = [["visit", "By visit"], ["type", "By type"], ["table", "Comparison table"]].map(([m, l]) => ({ m, l, on: mode === m }));
     const cmpBar = phRenCompare.length === 2
       ? `<div class="ph-ren-tl-cmpbar"><button type="button" class="ph-load-btn on" data-ren-cmp-open="1">Compare these 2</button><button type="button" class="ph-load-btn" data-ren-cmp-clear="1">Clear</button></div>`
       : phRenCompare.length === 1
@@ -124561,9 +124568,21 @@ Difficult to sweat|no_sweat_tend:r`;
       panel = `<div class="ph-photos-addhint">${picked ? `${picked} picked` : ""}</div>`;
     }
     // the body
-    let body;
-    if (mode === "table") body = phRenGalTableHtml(key, name, sorted);
-    else {
+    let body, top;
+    const sep = `<i class="ph-gal-sep" aria-hidden="true"></i>`;
+    if (mode === "table") {
+      // her 2026-12-02 ask: the mode tabs, the filter chips, the date toggle and the size control all read as one row of
+      // the same chip, wrapping onto as few lines as the width allows -- approved mock, her "Build it"
+      const r = phRenGalTableHtml(key, name, sorted);
+      body = r.html;
+      const tsz = Math.max(0, Math.min(3, phRenGalTblSize));
+      const sizeChips = PH_GAL_TSIZE.map((t, i) => `<button type="button" class="ph-gal-chip${i === tsz ? " on" : ""}" data-gal-tsize-chip="${i}">${t[0]}</button>`).join("");
+      const modeChips = modeBtns.map(b => `<button type="button" class="ph-gal-chip${b.on ? " on" : ""}" data-gal-mode="${b.m}" role="tab" aria-selected="${b.on}">${b.l}</button>`).join("");
+      top = `<div class="ph-gal-chips flow" role="tablist">${modeChips}${sep}${filterChips}${r.chips ? sep + r.chips : ""}${sep}${sizeChips}</div>`;
+    } else {
+      const seg = `<div class="ph-recphotos-seg" role="tablist">${modeBtns.map(b => `<button type="button" class="ph-recphotos-segbtn${b.on ? " on" : ""}" data-gal-mode="${b.m}">${b.l}</button>`).join("")}</div>`;
+      const slider = `<label class="ph-gal-size"><span>Size</span><input type="range" min="90" max="420" step="10" value="${phRenGalSize}" data-gal-size="1" aria-label="Photo size"></label>`;
+      top = `<div class="ph-gal-top">${seg}${slider}</div><div class="ph-gal-chips">${filterChips}</div>`;
       const list = phRenGalleryFiltered(sorted);
       const needFirst = (a, b) => phRenNeedsSort(phRenRowKeyOf(b)) - phRenNeedsSort(phRenRowKeyOf(a));
       if (!list.length) body = `<div class="ph-photos-empty">No photos here yet.</div>`;
@@ -124582,7 +124601,7 @@ Difficult to sweat|no_sweat_tend:r`;
         }).join("");
       }
     }
-    return `<div class="ph-gal" style="--ph-gal-th:${phRenGalSize}px">${panel}<div class="ph-gal-top">${seg}${slider}</div>${chips}${shotRow}${cmpBar}${body}</div>`;
+    return `<div class="ph-gal" style="--ph-gal-th:${phRenGalSize}px">${panel}${top}${shotRow}${cmpBar}${body}</div>`;
   }
   // bulk write for Relabel / Change date: same put the viewer uses, one cache reload
   async function phRenBulkPatch(ids, key, fn) {
@@ -124622,7 +124641,9 @@ Difficult to sweat|no_sweat_tend:r`;
     // her 2026-11-30 "always show table all the time": no Show all / Hide toggle any more -- the Comparison table is the page
     const firstOpen = !!list && !n;
     const addBtn = presPhotosSelect || firstOpen ? "" : `<button type="button" class="ph-tmpl-sec-act ph-photos-add" data-pres-photos-add="1" aria-expanded="${presPhotosAddOpen ? "true" : "false"}">${presPhotosAddOpen ? "Close" : "Add"}</button>`;
-    const head = band + (selectBtns || addBtn ? `<div class="ph-tmpl-sec ph-sec-line">${selectBtns}${addBtn}</div>` : "");
+    // her 2026-12-02 "redesign it in context of clinical medical charting": a visible label on the action row, the same
+    // "Label + count, actions after" shape Visit history already uses, instead of a bare row of buttons with no heading
+    const head = band + (selectBtns || addBtn ? `<div class="ph-tmpl-sec ph-sec-line"><span>Photos</span><span class="ph-hist-count">${n} photo${n === 1 ? "" : "s"}</span>${selectBtns}${addBtn}</div>` : "");
     // the Progress letter shows in the gallery's place while it is open (Back returns to the photos)
     if (list && phPrgOpenPk === key) return band + phPrgViewHtml(key, name);
     // select mode is the gallery with tick tiles (the gallery draws its own
@@ -124654,17 +124675,9 @@ Difficult to sweat|no_sweat_tend:r`;
     else body = phRenGalleryHtml(key, name, sorted, false);
     return head + addRow + body;
   }
-  // the gallery's size slider: moves the --ph-gal-th variable in place (no repaint)
+  // the gallery's size slider (By visit/By type only now -- the Comparison table's own size is chips, [data-gal-tsize-chip]
+  // above): moves the --ph-gal-th variable in place (no repaint)
   document.addEventListener("input", e => {
-    // Comparison table size: moves the cell width in place (no repaint, so the scroll stays)
-    const ts = e.target.closest ? e.target.closest("[data-gal-tsize]") : null;
-    if (ts) {
-      const z = Math.max(0, Math.min(3, parseInt(ts.value, 10) || 0)), g0 = ts.closest(".ph-gal"), t0 = g0 && g0.querySelector("[data-gal-ttbl]");
-      phRenGalTblSize = z;
-      const lab = g0 && g0.querySelector(".ph-gal-tsl"); if (lab) lab.textContent = PH_GAL_TSIZE[z][0];
-      if (t0) { const w = PH_GAL_TSIZE[z][1]; t0.classList.toggle("fit", !w); t0.style.setProperty("--cw", w + "px"); }
-      return;
-    }
     const sl = e.target.closest ? e.target.closest("[data-gal-size]") : null;
     if (!sl) return;
     const v = Math.max(90, Math.min(420, parseInt(sl.value, 10) || 104));
