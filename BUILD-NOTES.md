@@ -20912,3 +20912,36 @@ Same classes, same colours, same "no side line" look her word asked for -- the c
 own edge the way the grid's blocks already do.
 
 `36c3a05d`. LIVE 20261202-131400.
+
+## Dispense bench: real gap between short shelves, a words flowsheet beside the bottles (2026-12-02)
+
+Her synth22 on the "Fill and dispense" card: (1) general visual problems, (2) the shelf and button widths
+too cramped, (3) wants to see the workflow -- the buttons change after she presses Dispense, (4) mock a more
+organised workflow design with the animation and interaction. Mocked two directions (Artifacts): "Dispense,
+Organised" first (a wider shelf, a persistent Calculate/Dispense/Log rail); her mid-turn word ("redesign it
+in context of clinical medical charting", the same phrase as the Cycle page build) picked the second,
+"Dispense, Clinical Chart" -- a stamped lab-slip Calculate/Dispense/Log timeline plus a new code/target/
+weighed flowsheet table, beside the KEPT bottle-shelf and scale illustration (her yes, when asked directly:
+keeping the jar shelf and scale).
+
+Built now, both safe and additive, neither touching `.ph-dose-timeline`/`.ph-dose-step`:
+- **Shelf gap:** a zero gap read fine on Refill's long shelves but left a short Dispense shelf (as few as
+  1-3 jars) with its bottles touching edge to edge. A real 8px now sits between them, added on top of each
+  jar's own 76px rather than eaten out of it (`.ph-bench-shelf`'s `gap`/`max-width`).
+- **`presBnFlowHtml`:** a new table under the bench, reading the same `on`/`w`/`M.done` `presBnFillPaint`
+  already computes -- the same code/target/weighed facts the bottles show in picture, now also in words.
+  Refill's own "Make" bench (`phRfcMkHtml`) never calls it; Dispense only.
+
+**Deferred, not built, and flagged rather than built quietly:** the mock's "stamped timeline" replacing the
+existing Calculate/Dispense/Log rows (`.ph-dose-timeline`/`.ph-dose-step`). That component carries real
+history -- her 2026-09-22 "one spine, always" fix for a near-identical complaint, undo/menu/shelfBar/
+settled-state logic -- and two untested responsive variants (`.ph-bench3`, `.ph-dsp-fit`). A full rewrite of
+it needs its own mock pass and her sign-off against the real page, not a blind swap alongside this build.
+
+Verified in the sandbox (no sign-in available; synthetic DOM nested under `#pharmacyPage` so the scoped CSS
+vars resolve, `presBnFlowHtml` called directly): shelf `maxWidth` 244px (3 x 76 + 2 x 8), `columnGap` 8px,
+bottle left-edges 84px apart (76 + 8, confirmed real visible gap); table header teal `#165C74` on tint
+`#EDF5F8`, weight 700; done-tick teal fill, not-done-tick transparent -- all THE LOOK's existing tokens, no
+new colour or size.
+
+`fdd6ed71`.
