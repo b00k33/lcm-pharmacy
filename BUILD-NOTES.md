@@ -21080,3 +21080,5 @@ opened `#phHrSheet` with `phHrSt.id` matching the tapped item for both a habit a
 appointment click left `#phApptPop` exactly as it was. Not independently re-verified against her own real
 records (no signed-in session in the sandbox) -- the audits and the function-level proof above are what the
 traps note calls for without one.
+
+`f09acda6`. Commit only; live on her word.
