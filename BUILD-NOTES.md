@@ -20853,3 +20853,36 @@ Verified in a sandbox (fictional patient, no sign-in): opened the empty Complain
 reports still renders and no `[data-en-host]` element is present; tap-audit clean on the card.
 
 Commit; her word covers the build, not yet "push" for this one -- ask before it goes live.
+
+## Cycle calendar: the cycle day carries the cell (2026-12-02)
+
+Her ask: "redesign this page [Exam > Cycle] in context of clinical medical charting. show mock" -- she picked
+up the published mock (Cycle, Clinical Chart) and said "build and push".
+
+What the mock showed and what's actually new: the one head line (`phCpHeadHtml`) and the phase-bar/hormone
+chart over a logged cycle (`phCycDgHtml`) were already live -- her screenshot's blank patient simply had no
+cycle data logged yet, so neither showed. The one real difference the mock argued for -- the cycle day as the
+dominant figure in a month cell, the date-of-month a small note -- was not built, and is what this build adds.
+
+`#pharmacyPage .ph-cp .ff .ffgrid .c .n` / `.c .cd` (Cycle page's own calendar, Calendar tab only): swapped which
+number carries the cell -- `.cd` ("CD n") now `--fs-13`/700, `.n` (the date) now `--fs-9-5`/600 at .65 opacity.
+One contrast fix alongside it: the generic `.ff .ffgrid .c .cd` rule paints `.cd` `--ph-faint` by default, which
+would have made the now-bigger figure read as muted rather than the page's confident headline number; added
+`.c:not(.p1):not(.he):not(.me) .cd { color: var(--ph-ink) }`, scoped to miss the filled bleed days (p1/he/me),
+whose own white-text rule (`rgba(255,255,255,.88/.9)`) still wins there, checked unchanged. Nothing else moved:
+same classes, same bleed/fertile/ovulation/next-cycle (`nx-*`) shading, same dot marks, same day tap.
+
+Left out of the real build, on purpose: the mock's chart-strip empty-state line ("No cycle logged -- tap a day
+to start"). It breaks the Terse patient-pages rule (no explanatory sentence on an empty section); the section
+keeps doing what it already did -- showing nothing until a cycle is logged -- rather than gaining a new caption.
+Also left for a later pass, flagged rather than built quietly: the mock's "squarer gridlined flowsheet" cell
+look and the always-visible phase-bar card shell are a bigger rewrite of a locked, heavily-audited page; this
+build is the one change that is both genuinely new and safe to ship without a fuller sandbox + audit pass.
+
+Verified in the sandbox (no signed-in account to draw the real page, so this is the DOM/CSS proof the traps
+note calls for, not tap-audit/style-audit against the live page): a synthetic cell nested under `#pharmacyPage
+.ph-cp .ff .ffgrid .c`, computed styles checked on plain, p1, he, li and ov states -- `.cd` 13px/700 ink on
+every state except p1/he (white, unchanged), `.n` 10.5px/600 faint on all. Sizes and weights are the existing
+`--fs-13`/`--fs-9-5` tokens and THE LOOK's 600/700 -- no new size, no new weight.
+
+`90084e05`. Her word covers push for this change ("build and push"); publishing now.
