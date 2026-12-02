@@ -20887,3 +20887,29 @@ every state except p1/he (white, unchanged), `.n` 10.5px/600 faint on all. Sizes
 
 `90084e05`. LIVE 20261202-120000 (rides out with the already-live To order stopped/phase-out fix, `8cbdaecd`,
 build 20261202-115000, pushed by another session before this one).
+
+## Appointments Day book: closing the row-fill gap her 2026-12-01 word missed (2026-12-02)
+
+She sent a screenshot of the 3-day Appointments grid and said "the day view blocks still have gaps". Checked
+the grid itself first, read-only against her real live data (Claude in Chrome): Manon Gerardin -> Val Norris
+on Thu is a genuine free half-hour (Manon's a 30-min Telehealth booking, 10:00-10:30; Val starts 11:00, nothing
+between), and every truly back-to-back pair I could find (Lauren Kelleher -> Maree Magafas/Julie Hokin, her own
+Haircare + skincare event -> Joanne Abdo) measured touching at 0px -- the grid's own seamless fix (see the
+earlier "Appointments gap fix 12/1-12/2" section) is holding.
+
+She then pointed at the LEFT single-day "Day book" panel instead (`phBkDayHtml`, `.ph-bk-row`/`.ph-bk-day`) --
+a plain stacked list of fixed 52px rows (Shoulder Rehab, Gym, Haircare + skincare, Joanne Abdo, ...), not the
+time-proportional grid. Her 2026-12-01 word ("remove the gaps between each block, make it seamless") removed
+the border-line between these rows, but `.ph-bk-row .c`'s own `padding: 6px 0` was left standing -- so each
+row's fill (a routine's tint `.ph-bk-away`, a patient's `.ph-bk-card`, `.ph-bk-free`'s dashed box) still
+stopped 6px short of its row's top and bottom, a real ~12px blank between two stacked rows. That's what she
+was looking at.
+
+Fixed: `.c`'s padding removed, its one chip child given `flex: 1 1 auto` so it stretches to the row's own
+52px instead of sitting centred inside it. Verified in the sandbox (synthetic `.ph-bk-day` rows, no sign-in):
+two `.ph-bk-away` rows and a `.ph-bk-card` row now measure chipBottom === the next row's chipTop, exactly.
+Same classes, same colours, same "no side line" look her word asked for -- the chips simply now reach their
+own edge the way the grid's blocks already do.
+
+`36c3a05d`. Commit; her word covered the Cycle calendar build/push above but not this one -- asked before
+pushing.
