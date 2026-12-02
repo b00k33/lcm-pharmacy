@@ -20827,3 +20827,29 @@ bench via `data-rfc-makenow`, confirmed the short-herb chips render and the widt
 1800px; tap-audit + style-audit clean on `.ph-rfc`.
 
 Commit; her word covers the build, not yet "push" for this one -- ask before it goes live.
+
+## Complaints: Energy box off the blank first-visit page (2026-12-01)
+
+Her screenshot of a first-visit Complaints page (nothing tracked yet, "Scans & reports" + the am/pm/ev Energy
+row right under it): "this energy box is awkward. i dont need it viewed here, only when i search for energy
+related symptoms."
+
+The empty-complaint fallback (`phCxCardHtml`, `M.series.length === 0`) drew the Came in for card, the Medical
+results band (`phCiResultsHtml`, blood glance + Attach doors + Scans & reports, her 2026-12-01 build), then an
+unconditional Energy am/pm/ev rating row below it -- before she had typed or searched anything. Dropped that
+line entirely.
+
+Nothing new to wire: the moment a tracked row actually is an energy one (`s.energy`, set once her typed main
+complaint matches an energy family, or she adds an energy sign) the existing per-row Energy chips already show
+inline under that row (`phCxRowHtml`'s `s.energy ? ...ensub... : ...`, pre-existing, untouched). That is "when I
+search for energy related symptoms" -- it was already built, just shadowed by this standing fallback copy.
+
+Not touched: the Compass table's own standing Energy row for a patient WITH complaints tracked but none of them
+energy (the `M.hasEnergyRow` gate, her separate, already-locked 2026-10-23 pick) -- unrelated to today's blank-
+page screenshot. Also not touched: the Today's visit Ren-steps rail's own Energy step, which was already
+excluded from this same fallback while those steps show (`phTvStepsOn`, documented in CURRENT-STATE.md).
+
+Verified in a sandbox (fictional patient, no sign-in): opened the empty Complaints card, confirmed Scans &
+reports still renders and no `[data-en-host]` element is present; tap-audit clean on the card.
+
+Commit; her word covers the build, not yet "push" for this one -- ask before it goes live.

@@ -1216,6 +1216,14 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   the Today column, the same column as the "+ Rate /10" chip above it -- built the same way the Sx/Signs-to-check
   rows already draw their own bar, in the row's own `td.td`, never free-flowing from the priority cell onward.
 
+## Came in for: no Energy box on the blank page (2026-12-01, BUILD-NOTES "Complaints: Energy box off the blank first-visit page")
+- The empty-complaint fallback (`phCxCardHtml`, `M.series.length === 0`) draws the Came in for card and the
+  Medical results band (blood glance, Attach doors, Scans & reports -- `phCiResultsHtml`) and nothing else; the
+  am/pm/ev Energy rating row no longer shows there unconditionally. It still appears the moment a tracked row is
+  an energy one (`s.energy`, `phCxRowHtml`'s inline chips) -- typing an energy-family main complaint, or adding an
+  energy sign, is what surfaces it. (The Today's visit Ren-steps rail's own, separate Energy step is unchanged --
+  it was already excluded from this fallback while those steps show, see "Today's visit steps table" below.)
+
 ## The search line (2026-11-30, BUILD-NOTES "The search line")
 - Words: `PH_DX_HX` (history rows with their list keys), `PH_DX_COND`, `PH_DX_ALLERGY`, `PH_DX_SURG`, `PH_DX_BLOOD` (+
   `PH_BLD_MARKERS`), `PH_DX_SCAN`; disease names `dx-names.json` (`PH_DX_URL`, `phDxLoad`). `phDxNorm` reads both spellings
