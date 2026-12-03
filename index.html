@@ -41451,6 +41451,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage .ph-cx-prm .seg { display: flex; box-sizing: border-box; height: 32px; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-line); gap: 1px; overflow: hidden; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cx-prm .seg button { flex: 1 1 0; width: auto; min-width: 0; height: 30px; min-height: 30px; padding: 0; border: 0; border-radius: 0; text-align: center; text-overflow: clip; }
 #pharmacyPage#pharmacyPage .ph-cx-prm .seg.many button { font-size: var(--fs-11-5); }
+/* "Sx of": a Watching complaint's place before its name (her 2026-12-04, ★ / 2nd / 3rd) */
+#pharmacyPage#pharmacyPage .ph-cx-prm button .tg { display: inline-block; min-width: 30px; font-weight: 700; color: var(--ph-herb); }
 #pharmacyPage#pharmacyPage .ph-cxt tr.kid > td.td { text-align: center; white-space: nowrap; }
 #pharmacyPage#pharmacyPage .ph-cxt tr.tst, #pharmacyPage#pharmacyPage .ph-cxt tr.tst td.nm .nm { cursor: pointer; }
 #pharmacyPage#pharmacyPage .ph-cxt tr.tst > td.td { text-align: center; overflow: hidden; }
@@ -139824,7 +139826,7 @@ Difficult to sweat|no_sweat_tend:r`;
         : phCxGid(phCxAreaOfCc(it, ccl.find(c => c.id === (it.main ? "main" : String(it.id)))));
       const todayE = hist.find(h => h.day === today) || noteOnly;
       const rated = energy ? enR.todayAvg != null : !!(todayE && todayE.v != null);
-      return Object.assign({}, it, { i, hist, pts, chg, today: todayE, goal: it.pain ? phCxPainGoal(name, it, mainItem) : phCxGoal(name, it), energy, enAvg: energy ? enR.todayAvg : null, enRated: energy ? enR.todayAvg != null : false,
+      return Object.assign({}, it, { i, dx: phCxIsDx(it), hist, pts, chg, today: todayE, goal: it.pain ? phCxPainGoal(name, it, mainItem) : phCxGoal(name, it), energy, enAvg: energy ? enR.todayAvg : null, enRated: energy ? enR.todayAvg != null : false,
         trk, cb, cl, gid, over: o, rated, pctOk: !!pb, isNew: !o && (at || trk.pts.length === 1) && !!trk.base && trk.base.day === today });
     };
     const series = order.map((a, i) => mk(a.it, i));
@@ -139875,10 +139877,18 @@ Difficult to sweat|no_sweat_tend:r`;
     // with none waits under its subject's heading in Situational
     const gmap = phCxSxGrpMap(rec), barK = new Set(series.filter(s => s.track === "bar").map(s => s.key)), subj1 = {};
     series.forEach(s => { if (barK.has(s.key)) return; const sj = phCxSubjOf(rec, { kind: "cc", key: s.key, s }); if (sj !== "Other" && !(sj in subj1)) subj1[sj] = s.key; });
+    // her 2026-12-04 "always group fertility complaints and symptoms together": the fertility complaint the others go under (fHost) is
+    // the first one she put under nothing: a Main, then her 2nd, her 3rd, then the first as they came. The Fertility signs (Periods, Sex
+    // & fertility, Pregnancy, Breasts, Vaginal discharge ...) start under it, and so does every fertility complaint she has not ranked or
+    // put under another (r.up below)
+    const U0 = phCxUnderMap(rec, rowKeyOf), star0 = new Set(series.filter(s => s.star).map(s => s.key));
+    const fert = series.filter(s => !barK.has(s.key) && phCxSubjOf(rec, { kind: "cc", key: s.key, s }) === "Fertility" && (s.star || !phCxUnderTop(U0, s.key, ccKeys, star0)));
+    const fHost = (fert.find(s => s.star) || fert.find(s => phCxRank(rec, s.key) === 2) || fert.find(s => phCxRank(rec, s.key) === 3) || fert[0] || {}).key || "";
+    if (fHost) subj1.Fertility = fHost;
     const okCc = k => k && ccKeys.has(k) && !barK.has(k) ? k : "";
     groups.forEach(g => g.sxAll.forEach(r => {
       const set = r.x.keys.map(k => gmap[k]).find(Boolean) || "";
-      r.grp = set === "-" ? "" : okCc(set && ccKey(set)) || okCc(r.under && ccKey(r.under)) || okCc(subj1[r.x.subj || ""]) || "";
+      r.grp = set === "-" ? "" : okCc(set && ccKey(set)) || okCc(r.under && ccKey(r.under)) || okCc(subj1[phCxSubjOf(rec, r)]) || "";
     }));
     groups.forEach(g => {
       const owned = [];
@@ -139905,6 +139915,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // a complaint she made a symptom of another (Priority, 2026-11-30) sits under it with its own scores; a Main is never under one
     const ccSet = new Set(ccRows.map(r => r.key)), starred = new Set(ccRows.filter(r => r.s.star).map(r => r.key)), under = phCxUnderMap(rec, rowKeyOf);
     ccRows.forEach(r => { r.up = r.s.star ? "" : phCxUnderTop(under, r.key, ccSet, starred); });
+    if (fHost && ccSet.has(fHost)) ccRows.forEach(r => { if (!r.up && !r.s.star && r.key !== fHost && !phCxRank(rec, r.key) && phCxSubjOf(rec, r) === "Fertility") r.up = fHost; });
     const parts = { main: ccRows.filter(r => r.s.star), also: ccRows.filter(r => !r.s.star && !r.up), sx: [], kids: {} };
     ccRows.forEach(r => { if (r.up) (parts.kids[r.up] = parts.kids[r.up] || []).push(r); });
     groups.forEach(g => {
@@ -139920,7 +139931,7 @@ Difficult to sweat|no_sweat_tend:r`;
     parts.main.concat(parts.also).forEach(pushCc); parts.sx.forEach(a => a.rows.forEach(r => rows.push(r)));
     // the gold "now asking" row: the first row not rated today that she has not skipped with ↓ (her pick Q16)
     const sk = phCxAskSkip[key] && phCxAskSkip[key].day === today ? phCxAskSkip[key].keys : [];
-    const askable = r => r.kind === "cc" || back;
+    const askable = r => r.kind === "cc" ? !r.s.dx : back;
     // a wide card (her 2026-10-26 pick B): the row she tapped is the asked row; after a score, the next unscored row after it
     const foc = phCxFoc[key] && phCxFoc[key].day === today ? phCxFoc[key] : null, fi = foc ? rows.findIndex(r => r.key === foc.key) : -1;
     const open1 = r => askable(r) && !r.rated && sk.indexOf(r.key) < 0;
@@ -140219,7 +140230,7 @@ Difficult to sweat|no_sweat_tend:r`;
     let score;
     const fx = phCxFx && phCxFx.key === key;
     if (s.energy) score = `<span class="pillcell"><b class="ph-cx-slv${s.enRated ? "" : " na"}" title="Today's energy, 10 = best">${s.enRated ? `Energy ${s.enAvg}` : "Energy –"}</b>${s.enRated ? PH_CX_TICK(fx) : ""}</span>`;
-    else score = phCxSlHtml(s, M, false);
+    else score = s.dx ? "" : phCxSlHtml(s, M, false);
     // a wide card (her 2026-10-26 pick B): Complaint | Today | Change; the Goal, the note and the history live in the panel beside the table
     if (M.b) {
       if (s.energy) score = `<span class="pillcell">${phCxEnNumsHtml(M.rec)}${s.enRated ? PH_CX_TICK(fx) : ""}</span>`;
@@ -140237,10 +140248,10 @@ Difficult to sweat|no_sweat_tend:r`;
     const ask = M.ask === key;
     return `<div class="ph-cx-row cc${phCxAreaCls(ar, first)}${ptc}${s.star ? " main" : ""}${s.energy ? " en" : ""}${pain ? " pn" : ""}${ask ? " ask" + (phCxLastAsk !== key ? " askin" : "") : ""}${phCxOpen === key ? " open" : ""}${open ? " dro" : ""}" data-cx-row="${esc(key)}"${phCxAreaSty(ar)}>
       ${first ? phCxAreaLabHtml(ar, M) : ""}${nm}
-      ${phCxBsHtml(r, M)}
-      ${phCxSpkHtml(r, M)}
+      ${s.dx ? "" : phCxBsHtml(r, M)}
+      ${s.dx ? "" : phCxSpkHtml(r, M)}
       ${score}
-      <span class="dvcell">${phCxDvHtml(r, M, phCxFx && phCxFx.key)}</span>
+      <span class="dvcell">${s.dx ? "" : phCxDvHtml(r, M, phCxFx && phCxFx.key)}</span>
       ${phCxNoteCellHtml(M, name, key, s.text)}${s.energy ? `<div class="ensub">${phEnergyLineHtml(name, { inRow: true })}</div>` : ""}
     </div>`;
   }
@@ -140624,7 +140635,12 @@ Difficult to sweat|no_sweat_tend:r`;
       if (row) { row.scrollIntoView({ block: "center" }); row.classList.add("ph-cx-fbhit"); setTimeout(() => row.classList.remove("ph-cx-fbhit"), 1800); }
     }, 350);
   }
-  function phCxGrpTargets(M) { return M && M.parts ? M.parts.main.concat(M.parts.also, ...Object.values(M.parts.kids || {})).filter(r => !r.bar).map(r => ({ key: r.key, text: r.s.energy && M.b ? "Energy" : phSymCase(r.s.text || "") })) : []; }
+  // the complaints a sign can go with: the Watching ones first (★ Main, 2nd, 3rd), as on the Priority menu's "Sx of" (her 2026-12-04)
+  function phCxGrpTargets(M) {
+    if (!M || !M.parts) return [];
+    const P = M.parts, wk = phCxSitOf(M).watch.map(w => w.r);
+    return wk.concat(P.main, P.also, ...Object.values(P.kids || {})).filter((r, i, a) => a.indexOf(r) === i && !r.bar).map(r => ({ key: r.key, text: r.s.energy && M.b ? "Energy" : phSymCase(r.s.text || "") }));
+  }
   /* PRIORITY (round 1 of her 2026-11-29 batch, mock-chart-plan "how to do it today is not obvious"; her "go"): one button on each row
      says where it sits (★ Main · 2nd · 3rd · Symptom); its menu sets it: Complaint (★ Main, the places) and Symptom of (another
      complaint). rec.ccTrack.order = the complaint row keys in her order; rec.ccTrack.under[childKey] = the complaint it is a symptom of.
@@ -140643,17 +140659,27 @@ Difficult to sweat|no_sweat_tend:r`;
      5th …, every ticked sign Sx). Now it is only what she picked: ★ Main (the star), 2nd or 3rd (rec.ccTrack.rank[rowKey], one row
      each), else Sx. Main, 2nd and 3rd are the Watching band; the rest is Situational, by subject (phCxSitHtml). */
   function phCxRank(rec, key) { const m = rec && rec.ccTrack && rec.ccTrack.rank, n = m ? +m[key] : 0; return n === 2 || n === 3 ? n : 0; }
+  // her 2026-12-04 ("some things cant be rated e.g. endometriosis - its an incurable diagnosis and can only be shown to be improved
+  // from symptoms and scans"): a diagnosis takes no Gone · Better · Same · Worse and no /10; the symptoms under it and its scans (Tests
+  // and scans) show the change. Never the gold "now asking" row, never in "Same as last time"
+  const PH_CX_DX = /\b(endometrio|adenomyo|pcos\b|polycystic ovar|fibroids?\b|(uterine|endometrial) polyps?|low amh|diminished ovarian|ovarian reserve|premature ovarian|poi\b|hydrosalpin|blocked tubes?|tubal (block|occlu)|hashimoto|thrombophilia|mthfr|antiphospholipid|uterine septum|septate uterus|bicornuate)/i;
+  function phCxIsDx(S) { return !!S && !S.pain && !phCxIsEnergy(S) && S.track !== "bar" && PH_CX_DX.test(String(S.text || "")); }
   // a row's subject (the words before ": " on a Fang Bing Ren sign): a sign's own; a complaint's = her "Group with" pick
   // (rec.ccTrack.subj), else its sign's, else read off its words; a pain is Pain; anything else Other
   const PH_CX_SUBJ_GUESS = [
+    ["Fertility", /\b(ivf|iui|icsi|fet\b|fertil|infertil|conceiv|ttc\b|pregnan|embryo|ovulat|ovar|pcos\b|endometrio|adenomyo|amh\b|miscarr|implantat|luteal|follic(le|ular)|uter(us|ine)|fibroid|sperm|semen|periods?\b|menstru|dysmen|pms\b|pmt\b|menorrh|amenorr|spotting|libido)/i],
     ["Sleep", /\b(sleep|insomnia|waking|wakes?\b|dream|nightmare)/i], ["Mind & mood", /\b(anxi|stress|mood|irritab|rumina|depress|panic|worr|overthink|anger|angry|emotion|tearful|agitat|nervous)/i],
     ["Mouth & throat", /\b(mouth|throat|tongue|taste|ulcer|gums?\b|lips?\b)/i], ["Head", /\b(headache|migraine|dizz|vertigo)/i],
     ["Bowels", /\b(constipat|diarrh|stools?\b|bowel|ibs\b)/i], ["Digestion", /\b(bloat|reflux|nausea|indigest|stomach|digest|heartburn)/i],
-    ["Periods", /\b(period|menstru|dysmen|pms\b|pmt\b)/i], ["Cold & heat", /\b(hot flush|flush|cold hands|cold feet|feels? (hot|cold))/i],
+    ["Cold & heat", /\b(hot flush|flush|cold hands|cold feet|feels? (hot|cold))/i],
     ["Sweat", /\bsweat/i], ["Skin", /\b(skin|acne|eczema|psoria|rash|itch|hives)/i], ["Energy", /\b(fatigue|tired|energy|exhaust|lethargy)/i],
     ["Urine", /\b(urin|bladder|incontin)/i], ["Eyes", /\b(eyes?\b|vision)/i], ["Ears", /\b(ears?\b|tinnitus|hearing)/i]
   ];
-  function phCxSubjOf(rec, r) {
+  // her 2026-12-04 "always group fertility complaints and symptoms together": the cycle, sex & fertility, pregnancy, breast and
+  // discharge subjects read as one, Fertility (one heading in Situational; a sign's own "Periods: " stays before its words)
+  const PH_CX_FERT_SUBJ = /^(periods?|period irregular|cycle|cycle length|luteal length|ovulation|sex|sex & fertility|sex timing|fertility|pregnancy|breasts?|vaginal discharge|uterus\b.*)$/i;
+  function phCxSubjOf(rec, r) { const sj = phCxSubjOwn(rec, r); return PH_CX_FERT_SUBJ.test(sj) ? "Fertility" : sj; }
+  function phCxSubjOwn(rec, r) {
     if (!r) return "Other";
     if (r.kind === "sx") return (r.x && r.x.subj) || "Other";
     const S = r.s || {}, pick = rec && rec.ccTrack && rec.ccTrack.subj && rec.ccTrack.subj[r.key];
@@ -140674,11 +140700,15 @@ Difficult to sweat|no_sweat_tend:r`;
     const M = phCxPrModel(name), r = M.rows.find(x => x.key === key); if (!r) return "";
     const tops = M.parts.main.concat(M.parts.also), at = tops.indexOf(r), sx = r.kind === "sx", main = at >= 0 && !!r.s.star;
     const parent = sx ? r.grp : r.up || "", rk = !sx && !main ? phCxRank(M.rec, key) : 0;
-    const btn = (what, lab, on, cls) => `<button type="button" role="menuitem" class="${on ? "on" : ""}${cls || ""}" data-cxp="${esc(what)}"${on ? ` aria-current="true"` : ""}>${esc(lab)}</button>`;
+    const btn = (what, lab, on, cls, tg) => `<button type="button" role="menuitem" class="${on ? "on" : ""}${cls || ""}" data-cxp="${esc(what)}"${on ? ` aria-current="true"` : ""}>${tg ? `<span class="tg">${esc(tg)}</span>` : ""}${esc(lab)}</button>`;
     let h = "";
     if (!(sx && r.x.told)) h += `<span class="k">Priority</span>${btn("main", "★ Main", main)}<span class="seg" role="group" aria-label="Place">${[2, 3].map(n => btn("place:" + n, PH_ORD(n), rk === n)).join("")}${btn("sx", "Sx", !main && !rk)}</span>`;
-    const ups = tops.filter(x => x !== r && x.key !== parent);
-    if (ups.length) h += `<span class="k">Sx of</span>${ups.map(x => btn("under:" + x.key, x.s.energy ? "Energy" : phSymCase(x.s.text || ""), false, " up")).join("")}`;
+    // her 2026-12-04 ("make this dropdown reflect the 1 2 3 watching symptoms organised first"): Watching first in its order (★ Main,
+    // 2nd, 3rd), each with its place, then the rest as the table has them
+    const W = phCxSitOf(M), wk = W.watch.map(w => w.r), sit = W.subs.reduce((a, s) => a.concat(s.cc), []);
+    const ups = wk.concat(sit, tops.filter(x => !wk.includes(x) && !sit.includes(x))).filter(x => x !== r && x.key !== parent);
+    const place = x => x.s.star ? "★" : phCxRank(M.rec, x.key) ? PH_ORD(phCxRank(M.rec, x.key)) : "";
+    if (ups.length) h += `<span class="k">Sx of</span>${ups.map(x => btn("under:" + x.key, x.s.energy ? "Energy" : phSymCase(x.s.text || ""), false, " up", place(x))).join("")}`;
     // a complaint's heading among the Situational subjects (her pick "Group with"): the subjects on her card, A to Z
     if (!sx && !(r.s && (r.s.pain || r.s.energy))) {
       const cur = phCxSubjOf(M.rec, r), subs = [...new Set(M.rows.map(x => phCxSubjOf(M.rec, x)))].filter(s => s !== cur && s !== "Other" && s !== "Pain" && s !== "Notes").sort(phAz);
@@ -141112,27 +141142,21 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // ---- her synth22 2026-12-03: Watching and Situational (mock "Complaints page plan"). Watching = every Main, then her 2nd and 3rd
   // (phCxRank), each with its symptoms. Situational = every other complaint (with its symptoms) and every sign to check, under one
-  // heading a subject (phCxSubjOf), subjects A to Z (Other last), the signs A to Z. On a return visit the Situational rows she has not
-  // scored or written about today fold into "+ N more" (phCxSitOpen opens them for this patient, this session) ----
-  const phCxSitOpen = new Set();
-  function phCxSitOf(M, name) {
-    const P = M.parts, rec = M.rec, rk = r => phCxRank(rec, r.key), grp = P.grp || {}, kids = P.kids || {};
+  // heading a subject (phCxSubjOf), subjects A to Z (Other last), the signs A to Z. Always open (her 2026-12-04 "have the situational
+  // always expanded": the "+ N more" fold of a return visit is gone) ----
+  function phCxSitOf(M) {
+    const P = M.parts, rec = M.rec, rk = r => phCxRank(rec, r.key);
     // her 2026-12-03 Pain split ("watching row but i can set it as a main complaint if patient wants to prioritise"): a pain the patient
     // told her is Watching from the start, after the 2nd and 3rd; ★ Main / 2nd / 3rd move it like any complaint. Never in Situational
     const isPain = r => !!(r.s && r.s.pain);
     const watch = P.main.map(r => ({ r, pt: "main" })).concat(P.also.filter(r => rk(r)).sort((a, b) => rk(a) - rk(b)).map(r => ({ r, pt: "also" })), P.also.filter(r => !rk(r) && isPain(r)).map(r => ({ r, pt: "also" })));
-    const canFold = !!M.back && !M.at, fold = canFold && !phCxSitOpen.has(M.key), dayE = phCxDays(rec)[M.today];
-    const live = r => !!r.rated || !!(r.kind === "cc" && (phCxEntry(dayE, r.key) || {}).r) || !!phCxNoteToday(M, name, r.key);
-    const blockLive = r => live(r) || (grp[r.key] || []).some(live) || (kids[r.key] || []).some(blockLive);
-    const count = r => 1 + (grp[r.key] || []).length + (kids[r.key] || []).reduce((n, k) => n + count(k), 0);
     const by = {}, at = s => by[s] || (by[s] = { subj: s, cc: [], sx: [] });
-    let folded = 0, total = 0;
-    P.also.filter(r => !rk(r) && !isPain(r)).forEach(r => { const n = count(r); total += n; if (fold && !blockLive(r)) folded += n; else at(phCxSubjOf(rec, r)).cc.push(r); });
-    P.sx.forEach(a => a.rows.forEach(r => { total++; if (fold && !live(r)) folded++; else at(phCxSubjOf(rec, r)).sx.push(r); }));
+    P.also.filter(r => !rk(r) && !isPain(r)).forEach(r => at(phCxSubjOf(rec, r)).cc.push(r));
+    P.sx.forEach(a => a.rows.forEach(r => at(phCxSubjOf(rec, r)).sx.push(r)));
     const words = r => r.kind === "sx" ? r.x.desc || r.x.label || "" : r.s.text || "";
     const subs = Object.values(by).sort((a, b) => (a.subj === "Other") - (b.subj === "Other") || phAz(a.subj, b.subj));
     subs.forEach(a => a.sx.sort((x, y) => (x.bar ? 0 : 1) - (y.bar ? 0 : 1) || phAz(words(x), words(y))));
-    return { watch, subs, folded, canFold: canFold && !fold && total > 0 };
+    return { watch, subs };
   }
   // her synth22 2026-12-03 ("more info is not always shown, and there needs to be a fresh new more info section with each session ... I
   // want to see the previous comment ... If they mention something new this time, I want to input that new information"): every row's
@@ -141177,10 +141201,11 @@ Difficult to sweat|no_sweat_tend:r`;
       // reads as something to tap, same as "edit where you read" on Diagnosis / Goal; no caption added (Terse).
       const ccAuto = key === "main" && !String((rec.complaint || {}).mainText || "").trim();
       if (S.energy) return enRow(r, pt);
+      const dx = !!S.dx;   // a diagnosis: no rating, no figures (phCxIsDx)
       const sc = S.pain && !S.pctOk ? "ten" : M.scale, inSc = h => sc === "pct" && h.pct != null ? h.pct : phCxVal(h, S.hist, sc);
       const scored = S.hist.filter(h => h.v != null), before = scored.filter(h => h.day < M.today), prev = before[before.length - 1], cur = scored.find(h => h.day === M.today);
       const rgTx = x => x && x.rg && x.sc === sc && !(sc === "pct" && x.pct != null) ? phCxR1(x.rg[0]) + "–" + phCxR1(x.rg[1]) : null;   // the range as she typed it
-      const v = x => { if (!x) return ""; const n = inSc(x); return n == null ? "" : (rgTx(x) || phCxR1(n)) + (sc === "ten" ? "" : "%"); };
+      const v = x => { if (!x || dx) return ""; const n = inSc(x); return n == null ? "" : (rgTx(x) || phCxR1(n)) + (sc === "ten" ? "" : "%"); };
       const tv = cur ? inSc(cur) : null, pv = prev ? inSc(prev) : null;
       const d = tv != null && pv != null ? (sc === "ten" ? Math.round((pv - tv) * 10) / 10 : Math.round(tv - pv)) : null;
       const num = !d ? "" : sc === "ten" ? String(phCxR1(Math.abs(d))) : Math.abs(d) + "%";   // "Better 2": the word says which way
@@ -141196,7 +141221,7 @@ Difficult to sweat|no_sweat_tend:r`;
       // rate/10 before"): Gone/Better/Same/Worse is the one default; the /10 (or %) box only shows once she already
       // has a number on it, or she opens it herself through the quiet "+ Rate" chip (view state, phCxRateOpen).
       const rk = M.key + "|" + key, rateOn = tv != null || phCxRateOpen.has(rk);
-      const tbox = rateOn
+      const tbox = dx ? "" : rateOn
         ? `${box(`data-cx-n="${esc(key)}"`, tv == null ? null : (rgTx(cur) || phCxR1(tv)), sc === "ten" ? 10 : 100, S.text + ", today")}<span class="of">${sc === "ten" ? "/ 10" : "%"}</span>`
         : `<button type="button" class="ph-cx-chip ph-cx-ratetog" data-cx-rate-tog="${esc(rk)}">+ Rate${sc === "ten" ? " /10" : ""}</button>`;
       const fbk = key === "main" ? (rec.complaint || {}).mainFbrKey : S.fbrKey, fbm = fbk ? phCxFbmHtml(rec, [fbk], key) : "";
@@ -141205,10 +141230,10 @@ Difficult to sweat|no_sweat_tend:r`;
       // her ask 2026-12-01: every complaint starts on Gone/Better/Same/Worse too, Same until she taps a different one -- the /10 box
       // above stays exactly as it was, an optional precise number beside the quick pick, from the visit she has something to compare to
       const rv = (phCxEntry(phCxDays(rec)[M.today], key) || {}).r || "s";
-      const rateBar = back ? `<span class="ph-tng2-seg" role="group" aria-label="${esc(S.text)}, today">${PH_CX_SX.map(([k, lab]) => `<button type="button" class="ph-ltr-qual${rv === k ? " on" : ""}" data-cx-rate="${esc(key)}:${k}" aria-pressed="${rv === k}">${lab}</button>`).join("")}</span>` : "";
+      const rateBar = back && !dx ? `<span class="ph-tng2-seg" role="group" aria-label="${esc(S.text)}, today">${PH_CX_SX.map(([k, lab]) => `<button type="button" class="ph-ltr-qual${rv === k ? " on" : ""}" data-cx-rate="${esc(key)}:${k}" aria-pressed="${rv === k}">${lab}</button>`).join("")}</span>` : "";
       // her synth22 2026-12-03 round 3 (item 15, "Yes, one line"): Gone · Better · Same · Worse is the Change column; Today holds + Rate
       // (or its /10 box) with the score's difference beside it, so every row is one line at every width
-      const dif = tv != null && pv != null && tv !== pv ? `<span class="cg dif ${d > 0 ? "better" : d < 0 ? "worse" : "same"}"><i class="ph-cx-dot" aria-hidden="true"></i>${tv > pv ? "+" : "−"}${sc === "ten" ? phCxR1(Math.abs(tv - pv)) : Math.round(Math.abs(tv - pv)) + "%"}</span>` : "";
+      const dif = !dx && tv != null && pv != null && tv !== pv ? `<span class="cg dif ${d > 0 ? "better" : d < 0 ? "worse" : "same"}"><i class="ph-cx-dot" aria-hidden="true"></i>${tv > pv ? "+" : "−"}${sc === "ten" ? phCxR1(Math.abs(tv - pv)) : Math.round(Math.abs(tv - pv)) + "%"}</span>` : "";
       const today = `<span class="ph-cxt-today">${tbox}${dif}</span>`;
       const rateTr = "";
       const gto = phCxGoalToLineHtml(phCxGoalToGet(rec, key, S), S), gtr = gto ? `<tr class="gl${pt === "main" ? " main" : ""}${kid ? " sx" : ""}"><td class="pr"></td><td colspan="${nC - 1}">${gto}</td></tr>` : "";
@@ -141240,11 +141265,11 @@ Difficult to sweat|no_sweat_tend:r`;
     const block = (r, pt) => ccRow(r, pt) + gRows(r) + fpR(r) + ((P.kids || {})[r.key] || []).map(k => block(k, "kid")).join("");
     // her synth22 2026-12-03 ("tag the symptoms that I'm watching ... the main complaint, usually the second and the third. The rest are
     // situational"): Watching = the Mains, the 2nd, the 3rd, each with its symptoms; Situational = everything else under one heading a
-    // subject (phCxSitOf), the rest folded on a return visit until she scores one or opens them
-    const W = phCxSitOf(M, name);
+    // subject (phCxSitOf), always open (her 2026-12-04)
+    const W = phCxSitOf(M);
     if (W.watch.length) body += band("Watching", 0) + W.watch.map(w => block(w.r, w.pt)).join("");
     if (!M.hasEnergyRow && !M.at && !phTvStepsOn(name)) body += enRow();
-    if (W.subs.length || W.folded) body += band("Situational", 0);
+    if (W.subs.length) body += band("Situational", 0);
     if (W.subs.length) {
       W.subs.forEach(a => {
         const rest = back && !M.at && a.sx.some(r => !r.rated && r.kind === "sx") ? `<button type="button" class="ph-cx-chip" data-cx-rest="subj:${esc(a.subj)}">Same as last time</button>` : "";
@@ -141253,8 +141278,6 @@ Difficult to sweat|no_sweat_tend:r`;
         a.sx.forEach(r => { body += r.kind === "cc" ? ccRow(r, "sx") : sxRow(r, false, a.subj); });
       });
     }
-    if (W.folded) body += `<tr class="sub sit"><td colspan="${nC}"><button type="button" class="ph-cx-chip" data-cx-sit="1">+ ${W.folded} more</button></td></tr>`;
-    else if (W.canFold) body += `<tr class="sub sit"><td colspan="${nC}"><button type="button" class="ph-cx-chip" data-cx-sit="0">Fold</button></td></tr>`;
     if (!fpDone) body += phFpCxRowsHtml(M, nC);
     if (M.hidden && !M.more) body += `<tr class="sub"><td colspan="${nC}"><button type="button" class="ph-cx-chip" data-cx-more="1">+ ${M.hidden} more sign${M.hidden === 1 ? "" : "s"}</button></td></tr>`;
     // history, allergies and surgery added from the search line today (her 2026-11-29 ask), each with its ×; the row opens Medical history
@@ -142583,7 +142606,6 @@ Difficult to sweat|no_sweat_tend:r`;
     if ((el = T.closest("[data-cx-nw]"))) { const name = phCxNameOf(el), k = el.dataset.cxNw, lab = /^pc:/.test(k) ? ((((phCxCache || {}).told || []).find(x => x.key === k) || {}).label || "Sign") : phSignLabel(k); phCxMenu = ""; if (phCxWrite(name, tr => { (tr.sxOff || (tr.sxOff = {}))[k] = keyOf(TODAY); })) { phCxRefresh(name); phCxTriSync(name); presSavedToast(`${lab} · not watching`); } return true; }
     if ((el = T.closest("[data-cx-unw]"))) { const name = phCxNameOf(el), k = el.dataset.cxUnw; if (phCxWrite(name, tr => { if (tr.sxOff) delete tr.sxOff[k]; })) { phCxFresh = k; phCxRefresh(name); phCxTriSync(name); } return true; }
     if ((el = T.closest("[data-cx-more]"))) { const name = phCxNameOf(el); phCxMore[phPatientKey(name)] = true; phCxRefresh(name); return true; }
-    if ((el = T.closest("[data-cx-sit]"))) { const name = phCxNameOf(el), pk = phPatientKey(name); if (el.dataset.cxSit === "1") phCxSitOpen.add(pk); else phCxSitOpen.delete(pk); phCxRefresh(name); return true; }
     if ((el = T.closest("[data-cx-notes]"))) { const name = phCxNameOf(el), k = el.dataset.cxNotes; phCxNotes = phCxNotes === k ? "" : k; phCxMenu = ""; phCxRefresh(name); return true; }
     // her synth22 picks: "+ how long" on a symptom opens its details at How long; the FBR / Ren mark goes to the sign
     if ((el = T.closest("[data-cx-hlb]"))) { const name = phCxNameOf(el), k = el.dataset.cxHlb, pk = phPatientKey(name); if (name) { phCxEd = { pk, key: k }; phCxRefresh(name, { focus: `[data-cx-sxsince="${CSS.escape(k.slice(2))}"]` }); } return true; }
@@ -142638,12 +142660,12 @@ Difficult to sweat|no_sweat_tend:r`;
     // "subj:<subject>": a Situational heading takes the signs shown under it (her synth22 2026-12-03)
     const sj = String(gid).indexOf("subj:") === 0 ? String(gid).slice(5) : null, g = sj ? null : M.groups.find(x => x.id === gid0); if (!sj && !g) return false;
     const sxA = only === "sx" ? M.parts.sx.find(a => a.g.id === gid0) : null;
-    const list = sj ? ((phCxSitOf(M, name).subs.find(a => a.subj === sj) || {}).sx || []) : only === "sx" ? (sxA ? sxA.rows : []) : g.rows;
+    const list = sj ? ((phCxSitOf(M).subs.find(a => a.subj === sj) || {}).sx || []) : only === "sx" ? (sxA ? sxA.rows : []) : g.rows;
     const today = keyOf(TODAY), cc = [], pn = [], sx = [];
     list.forEach(r => {
       if (r.rated) return;
       if (r.kind === "sx") { sx.push(r.x.key); return; }
-      if (r.s.energy) return;
+      if (r.s.energy || r.s.dx) return;
       const prev = r.s.hist.filter(h => h.day < today).pop(); if (!prev) return;
       if (r.s.pain) pn.push({ idx: r.s.pain.idx, v: prev.v }); else cc.push({ key: r.key, v: phCxVal(prev, r.s.hist, M.scale) });
     });

@@ -21133,7 +21133,7 @@ Her synth22 batch on the Complaints page (7 items, one plan + mock "Complaints p
 - **Watching / Situational (`phCxSitOf`, `phCxTblHtml`):** Watching = every Main, then the 2nd and 3rd, each with its
   symptoms. Situational = every other complaint and every sign to check, under one heading a subject (Sleep, Mind &
   mood, Mouth & throat ...), A to Z, Other last. On a return visit the Situational rows not scored or written about
-  today fold into "+ N more" (`phCxSitOpen`, this session); "Same as last time" works per subject (`subj:<subject>`).
+  today folded into "+ N more" (`phCxSitOpen`, this session; gone 2026-12-04: Situational is always open); "Same as last time" works per subject (`subj:<subject>`).
 - **Subjects (`phCxSubjOf`):** a sign's own subject; a complaint's = her Group with pick (`rec.ccTrack.subj`), else its
   sign's, else read off its words (`PH_CX_SUBJ_GUESS`), Pain for a pain. The "Sleep: " before a sign's words goes
   when its heading or its complaint already says it. A ticked sign's automatic home is now the first complaint of its
@@ -21728,3 +21728,35 @@ the Pulse chart: a tiny dot chart, then six word columns). She picked **A**: the
   chart and word columns line up to the pixel in every row; Same copies an earlier visit into today; Open big opens; Tongue and Abdomen
   tables render as before. Audits on the table (tap, style, space, twice): empty at both widths. Voice lists 6 "sentence" lines, the
   same 6 on the build before this one: her clinical pulse words and the Since line, not the app's wording. Not tested on her records.
+
+## Complaints: Situational always open, fertility together, a diagnosis is not rated, "Sx of" Watching first (her 2026-12-04, four asks)
+
+- **Her words (12/4, four messages on the Complaints table):** "have the situational always expanded and have the word situational
+  centred same with watching"; "always group fertility complaints and symptoms together"; "some things cant be rated e.g.
+  endometriosis - its an incurable diagnosis and can only be shown to be improved from symptoms and scans"; "when i try to group
+  symptoms together, make this dropdown reflect the 1 2 3 watching symptoms organised first".
+- **Situational always open** (`phCxSitOf`, `phCxTblHtml`): the return-visit fold ("+ N more" / Fold, `phCxSitOpen`, `[data-cx-sit]`)
+  is gone; every Situational subject and row shows. Watching and Situational were already centred by e3f0d2a6 (its item 3).
+- **Fertility together** (`PH_CX_FERT_SUBJ`, `phCxSubjOf` over `phCxSubjOwn`, `PH_CX_SUBJ_GUESS`, `phCxModel`): the sign subjects
+  Periods, Period irregular, Cycle, Cycle length, Luteal length, Ovulation, Sex, Sex & fertility, Sex timing, Pregnancy, Breasts,
+  Vaginal discharge and Uterus read as one subject, Fertility; a complaint's own words count too (IVF, IUI, ICSI, FET, fertility,
+  conceive, TTC, pregnant, embryo, ovulation, ovarian, PCOS, endometriosis, adenomyosis, AMH, miscarriage, implantation, luteal,
+  follicle, uterus, fibroids, sperm, semen, period(s), menstrual, dysmenorrhoea, PMS, -menorrhoea, spotting, libido; the old Periods
+  guess is folded in). The fertility host (`fHost`) is the first fertility complaint she put under nothing: a Main, then her 2nd, her
+  3rd, then the first as they came. A Fertility sign with no pick of hers starts under it (after the complaint she added it to, or whose
+  words it shares), and a fertility complaint she has not ranked or put under another sits under it (`r.up`), with its own symptoms.
+  No fertility complaint: the signs share one Fertility heading in Situational; each keeps its own "Periods: " before its words.
+- **A diagnosis is not rated** (`PH_CX_DX`, `phCxIsDx`, the series' `dx`): endometriosis, adenomyosis, PCOS / polycystic ovaries,
+  fibroids, uterine or endometrial polyps, low AMH / diminished ovarian reserve / premature ovarian insufficiency, hydrosalpinx /
+  blocked tubes, Hashimoto's, thrombophilia / MTHFR / antiphospholipid, uterine septum / septate / bicornuate uterus. Its row has no
+  + Rate, no /10, no Gone · Better · Same · Worse and no score difference; on the phone no slider, baseline, trend or change. Its
+  symptoms (+ Sx) and More info stay. Never the gold "now asking" row (`askable`), never in "Same as last time" (`phCxRestSame`). Old
+  scores stay in the record, unshown.
+- **"Sx of" Watching first** (`phCxPrMenuHtml`, `.ph-cx-prm .tg`): ★ Main, 2nd, 3rd, each with its place before the name, then the
+  rest as the table has them (Situational subjects A to Z); a sign's Goes with (`phCxGrpTargets`) lists them in the same order.
+- **My calls (named to her):** the diagnosis list above; a fertility complaint she ranks 2nd or 3rd stays its own Watching row; her own
+  Sx of / Goes with / Group with picks win over the automatic grouping.
+- **Tested:** sandbox copy merged onto session-a's tip (af2c353a), made-up fertility patient (IVF Main, endometriosis, irregular
+  periods, a 2nd, a 3rd; period, breast, libido, head and sleep signs): return visit, first visit, no fertility complaint, Same as last
+  time on the Fertility heading, the Priority menu. Tap, style, voice, space, title bar, sheet and twice audits at 1280 and 360: every
+  line the same as the tip's with its fold open, or fewer; no console errors. NOT tested on her real records.
