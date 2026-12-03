@@ -21344,3 +21344,37 @@ words became the button's hover `title`. Menu rows (⋯ menus, `role=menuitem`) 
   button). What the sweep still lists (headings, sentences, Messages, + Schedule a dispense) is the 3D seat's next pass. Each
   changed script checked by a tap: Stats' Full list / Hide list, the Photos duplicates chip (Duplicates · 2, its title), Edit as a
   plain list open and shut; the pages boot with no new console error. **Not tested:** her real records (no sign-in), a real finger.
+
+## HARD RULES fix pass, part 2: the rest of the app, words + space (2026-12-03, NOT live)
+Her 2026-12-03 ask: "Audit the terse language ... After you've added these rules, do an audit of the whole app." Part 1 (688a1d98) did
+the 3D seat's pages, the Lotus seat's "Chips: short labels, app-wide" did chip labels; this pass is everything else the whole-app sweep
+(`app-sweep.js`, all five audits, three visit kinds, 1220 and 360) still listed: headings, sentences, counts, space. No data, handler
+or key changed.
+- **Headings (1–3 words):** Price review "Whose prices am I checking?" → "Supplier". Stats: "Value on the shelf" → "Shelf value",
+  "The last six months" → "Last 6 months" (its long title kept), the phone's "Profit report — last 6 months" → "Profit report" with the
+  range in its quiet count, "Herb usage — last 3 months" → "Herb usage" + "last 3 months", "Most dispensed — Q3 / in 2026" → "Most
+  dispensed" + the window in its count (the old hints "what left the shelf", "dispensed or used in a batch" moved to the head's hover).
+  All templates + its Settings card: "Treatment Care Plan templates" → "Care Plan templates". End of day: "Prompt it will copy" →
+  "Prompt". Today's visit, Energy: "Ren · 1 low, 10 high" → "Ren · 1–10".
+- **Sentences:** "No photos yet." / "No photos match this filter." → "No photos" / "No matches" (Photos page); the photo picker's "No
+  photos on file yet." → "No photos"; "No sales in this window." → "No sales" (both Profit tables); "Nothing dispensed today." → "Nothing
+  dispensed"; the backup nudge "It's been a while since your last backup file — hit Back up when you get a chance." → "Backup file due ·
+  7+ days". Relocation's task lists: the description line under each list's name (a hint, or "n of m", which the bar beside it already
+  says) is gone from the row; the description is the name's hover.
+- **`data-voice-skip`:** the End of day prompt (`.ph-eod-prompt`, the text she pastes into Claude, not the app's words) and Settings'
+  Mondo credit (`.ph-set-credit`, the CC BY 4.0 attribution the licence requires).
+- **Space:** Relocation's head is one row on a computer: MOVING DAY · the date · days to go · the Jobs and Patients told bars (each
+  "Jobs ▬▬ 3 of 40" on one line) · ✎ Edit move; a phone keeps date + Edit on row 1, the bars under. IVF history's New round: "Egg
+  collection" shares its Date row, "Transfer" shares the Fresh | Frozen row. Ren (Find the Ren): a group's name (Level, Colour ...)
+  stays beside its bar down to a 460px card (was: over it below 780px, which is every computer window). All templates: the category
+  groups pack down CSS columns instead of a grid row, so no column stands half empty. Formula refill on a phone: the card is capped at
+  the screen height instead of drawn to it, so an empty or short list no longer leaves ~400px of white (a long list still scrolls inside).
+- **tap-audit.js KEEP** gains `#phMessages > .ph-comm-secrow > .ph-comm-more > summary`: Communications' More ▾ is the end piece of the
+  [Due | More ▾] joined bar, its left corners square on purpose.
+- **Left, named (not this seat's, or her word needed):** Dashboard's "End of day" chip and Treatment's "Copy for Cliniko" / "Copy for
+  Cliniko →" (page names, kept for her word by the Lotus seat); Complaints' Red flags rows on Today's visit (warnings that stop a
+  mistake, inside the Complaints table the CBD seat is redesigning today: `data-voice-skip` belongs in their build) and, at 360, the
+  same table's Goal button (46px); the Treatment session grid's wrapping cell `td.blk` at 360 (Session grid LOCKED).
+- **Counts (sandbox, made-up patient, all five audits, every page):** 1220 35 → 16, 360 34 → 21; every
+  line left is in the list above. Tested by sight at 1220 and 360: Relocation, IVF history, Ren, All templates. **Not tested:** her real
+  records (no sign-in), a real phone.

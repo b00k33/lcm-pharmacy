@@ -42,6 +42,7 @@
     ".ph-tb-i",                                     // the Appointments toolbar's tiles: an icon over its word (her 2026-11-05 toolbar)
     "td", ".ph-cmp-ovl .bar button",                // a table cell that taps (its row is the target); Compare's overlap bar (a chart)
     ".ph-tl-row", "tr", ".ph-th-sort", ".ph-ost-hb", ".ph-inv-compact-tap",   // list and table rows, a column's sort head, a herb block's head row (rows, not chips; 2026-11-18)
+    "#phMessages > .ph-comm-secrow > .ph-comm-more > summary",   // Communications: More ▾ is the end piece of the [Due | More ▾] joined bar, its left corners square on purpose (2026-12-03 hard-rules pass 2)
     ".ph-log-row",                                  // File > Log: an entry's row that opens its page; with one entry the list's white card read as a 1-button joined bar (2026-12-03 hard-rules pass)
     ".ph-shell-strip", ".ph-shell-cell",            // the head's stat tiles (number over its word)
     ".ph-settings-card", ".ph-settings-cardhead", ".ph-reloc-list-head", "summary.ph-hf-label", ".ph-ivf-foldhd",   // fold rows: a section's name that opens it
