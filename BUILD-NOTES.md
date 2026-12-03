@@ -21823,3 +21823,37 @@ Her 2026-12-04 "redesign this page in context of clinical medical charting" (the
 - **Tested:** a test copy of the tip with the change: each ←, Use all, Undo, Today | None, ticking therapies with the list open, typing
   points then Done (the session saved the typed points and the therapies), a first visit (no Last column), 1220 and a true 360 frame.
   NOT tested on her real records; a patient with a plan was not drawn (its code path is unchanged apart from the two `plan ?` guards).
+
+## Complaints: Cycle · IVF · History rows; IVF under Exam; a Beta date (2026-12-04)
+
+**Her words:** "when i am helping patient with ivf i need to know where they are in their menstrual cycle and ivf cycle and their
+history. i prefer to have all this info at the complaints table. i also prefer ivf in the exam dropdown". Three ways were mocked on
+the real Complaints page (A one line, B a picture strip, C rows in the table); **her pick: C, rows**.
+
+- **Three rows in the Complaints table** (`phCxIvfRowsHtml`, `phCxIvfNow`, `phCxIvfShows`, `phCxIsFert`; CSS `tr.ivf`), under her first
+  Watching fertility complaint (its symptoms stay with it), else at the top. An IVF patient only: `phIvfOn` and a round on file or
+  an IVF Protocol plan. Not drawn while an earlier visit is picked (`M.at`). Read on draw, nothing stored:
+  - **Cycle**: CD n (`phCycleComp`), LMP, the usual length, regular / irregular; the phase only when no round is on (a medicated or
+    transfer cycle does not follow the natural one); "Pregnant · n wk" when pregnant (`phPregAnchor`). Opens the Cycle page.
+  - **IVF**: where she is in the round (`phIvfCurrentRound`): "Transfer +6" (or "Transfer 9 Dec", "Transfer today"), the embryo day
+    and fresh / frozen, then **Beta**: her date, else the estimate "~7–9 Dec" from `phIvfHcgDays`; a result (Negative, Chemical,
+    Pregnant ...) for 60 days after; with no transfer, the collection ("Collection +4", eggs, frozen). The round's steps drawn small
+    from `phIvfRailSteps` (the IVF page's own pictures: done in the IVF colour, the next in gold, no motion). Hidden once the round is
+    60 days behind her. Opens IVF.
+  - **History**: collections, every transfer's outcome in a word, embryos still frozen (`phIvfFrozenTotal`), PGT normal (eggs stay on
+    the IVF page: the row must fit one line at 1220). Each bit its own span, so it reads as data, not a sentence. Opens IVF.
+  - Rounds copied from Zanda (confirmed: false) show as they are.
+- **The visit summary leaves her cycle day to the rows** (`phVsumHtml`): for an IVF patient its CD / Pregnant chip is not drawn, so
+  the title bar's line no longer says "CD 19" a second time (twice-audit).
+- **IVF is an Exam page under Cycle** (`PH_VK_ORDER` for all three kinds, `PH_VK_PROF`, `presAssessSections` grp "exam"; label "IVF",
+  "Semen analysis" for a man as before), a sometimes page (`phVkQuiet`): lighter, never counted, never what Exam opens on. It left
+  File. `patient-sweep.js` lists it under Exam.
+- **Beta date on the Transfer box** (`phIvfNowHtml`): the transfer's `pregTestDate` through the existing `data-ivf-tfield` door. Set
+  while the outcome is Awaiting it makes the result call due on that day (`phIvfQuickDue`, unchanged).
+- **Phone (360):** the phone draws Complaints as a list (`phCxPartsHtml`), so the same three rows sit there too
+  (`.ph-cx-row.ivf`): label, the main words, then the strip and the rest on a full-width line below.
+- **Tested** on a sandbox patient (two rounds, a frozen day-5 transfer awaiting, LMP set, consent on): rows under the fertility
+  complaint at 1220 and 360; Cycle opens Cycle, IVF and History open IVF; Exam menu lists IVF after Cycle, File no longer does;
+  the Beta box sets the date and the IVF row shows it. `patient-sweep.js` against the session-a copy: 1220 94 vs 95, 360 83 vs 85,
+  nothing new; gone: twice "CD 19" (both) and twice "IVF HISTORY" (360).
+- **Not done (named in my advice, left for her word):** the Cycle page still estimates ovulation during a round.

@@ -105,11 +105,11 @@ Standing rules, same rank as the ★ rules in `CLAUDE.md`. "This file" and "furt
   (at the TOP on a first visit and while sex or consent is missing, with the Start-here lock as today). **A step is ONE page.** Steps 2-4 and File
   carry a **joined bar of their parts** at the top of the page (`#presPartBar`, the app's wrapping joined bar `.ph-tng2-seg.wrap`, 32px chips,
   THE LOOK) and show the picked part's own page below it (every page body is unchanged). The parts: **Exam** = the kind's Exam order
-  (`PH_VK_ORDER`: Tongue · Pulse · Abdomen · Cycle if tracked · Pain (Musculoskeletal) · Tests (Tests & scans) · History (Medical history) · Photos
+  (`PH_VK_ORDER`: Tongue · Pulse · Abdomen · Cycle if tracked · IVF (IVF history, under Cycle, a sometimes page; her 2026-12-04 "i also prefer ivf in the exam dropdown") · Pain (Musculoskeletal) · Tests (Tests & scans) · History (Medical history) · Photos
   for internal disease), a sometimes page lighter (`.quiet`, `phVkQuiet`) and never counted, a ✓ on a part done; **Diagnosis** = Fang Bing Ren ·
   Similar cases · Diagnosis · Summary for her; **Treat** = Acupuncture · Herbs · Care Plan · Timeline (a fertility / pregnancy plan only) · Copy for
   Cliniko; **File** = two joined bars on one row, her file (Details · Medical history only when the kind's Exam does not list it · Ren · Usual ·
-  Medicines · Checklist · IVF history) and the records (Log · Diet · Photos · Appointments · Cliniko visits · Messages · Notes · Visits). **A step
+  Medicines · Checklist; IVF history left for Exam 2026-12-04) and the records (Log · Diet · Photos · Appointments · Cliniko visits · Messages · Notes · Visits). **A step
   opens on its first part not done** (never a quiet part, never the Care Plan or Timeline); **a part she picks stays picked for the open visit**
   (`presNavPick`, cleared by `presOpenScript`). The gold "next up" dot sits on the part's chip while its step is open, on the step's row while not.
   **Every id and old link keeps working**: `data-flow-go="pulse"` / `data-flow-prof="bloods"` / `data-pres-stage="dispense"` open the host step with
