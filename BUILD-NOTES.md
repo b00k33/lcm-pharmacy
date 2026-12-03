@@ -21590,7 +21590,8 @@ captions ... terse ... a W tip, where there's a dimple in the middle of the tip 
 - **Tick box fix** (`phOrchSync`): closes `#phHrCell` only when neither `.ph-hr-g` nor `.ph-hr-cal` is on the page.
 - **Work calendar, her own items** (`.ph-c22-life.jnote`, every day count): pick B2, one centred line in Inter (`.jt` 600 12,
   `.tm.jn` 400 11 soft, hidden in a block under 34px: `.jnote.sh`), white, 1px line, 1px gap at the left; the tick's padding
-  kept. Week's open-day row (`.ph-hub-blk.jn`) keeps Comic Sans.
+  kept. Week's open-day row (`.ph-hub-blk.jn`): her "yes match them" (asked in the hand-over) took Comic Sans off it too; its rule
+  is gone and her items read Inter 600 like the other chips there. Comic Sans is used nowhere now.
 - **My calls, not asked (disclosed):** a habit with no Goal brings its thing at that thing's first step and never owns a part;
   a block moved to another DAY gets no Every button (a new weekday is a change of rule: Arrange's Days does that); a Work routine
   over a clinic band is the band; a short block hides its time; every day count of the Work calendar takes B2 (one class); on a
