@@ -21117,3 +21117,39 @@ At 1920: side by side, cabinet 819px, shelf 751px. A 5-herb, 1-bottle prescripti
 Phone: `.ph-bench3` is not used there; nothing changed. Audits at 1220, 1536, 1920 and 360: tap, title bar and voice
 empty; style flags only the patient bar's step dots (`.ph-pbar .ph-stps span.n`, the binder green), not this build.
 No console errors.
+
+## Complaints: Watching and Situational, priority she picks, More info every visit, teapot tin on top (2026-12-03)
+
+Her synth22 batch on the Complaints page (7 items, one plan + mock "Complaints page plan", her "go").
+
+- **Top box (`phVsumHtml`):** the cycle day (or pregnant weeks), Medicines, History, and Herb caution / Allergies when
+  there is one. Gone from here: the plan's phase, IVF dates, Next visit, Review due, Last scan, Partner SA, IUI, Care
+  team, Last visit (each still on its own page).
+- **Priority (`phCxRank`, `phCxPrBtnHtml`, `phCxPrMenuHtml`, `phCxPrSet`):** the label used to be the row's place in
+  her complaint list (2nd, 3rd, 4th, 5th ... for every typed complaint; Sx for every ticked sign). Now it is only her
+  pick: ★ Main (the star), 2nd or 3rd (`rec.ccTrack.rank[rowKey]`, one row each), else Sx. The menu is ★ Main · 2nd ·
+  3rd · Sx, Sx of, and Group with. Her order follows her picks (Mains, 2nd, 3rd, the rest as they were). Existing
+  patients start with no 2nd / 3rd (her "label them all as symptoms first").
+- **Watching / Situational (`phCxSitOf`, `phCxTblHtml`):** Watching = every Main, then the 2nd and 3rd, each with its
+  symptoms. Situational = every other complaint and every sign to check, under one heading a subject (Sleep, Mind &
+  mood, Mouth & throat ...), A to Z, Other last. On a return visit the Situational rows not scored or written about
+  today fold into "+ N more" (`phCxSitOpen`, this session); "Same as last time" works per subject (`subj:<subject>`).
+- **Subjects (`phCxSubjOf`):** a sign's own subject; a complaint's = her Group with pick (`rec.ccTrack.subj`), else its
+  sign's, else read off its words (`PH_CX_SUBJ_GUESS`), Pain for a pain. The "Sleep: " before a sign's words goes
+  when its heading or its complaint already says it. A ticked sign's automatic home is now the first complaint of its
+  own subject (was: of its body area, which put a dry mouth under Insomnia); her own picks (`sxGrp`) are untouched.
+- **More info on every row (`phCxtMiHtml`):** complaints, symptoms, signs and pains (not Energy). Each visit's words
+  are that day's entry `.n` (the store the side panel's note already used); the last visit's words show over the box,
+  small and grey with their date (every earlier one on hover). A complaint's older one-line More info or a pain's
+  description shows there until a visit has words of its own; both still edit in the row's details.
+- **The bottom "Watching" chips** (the Care Plan phase's Watch picks) left this page; they stay on the Care Plan.
+- **Teapot:** on a patient's page the teapot sits in the binder, but its tea tin lived inside the side bar, which is
+  under the patient's full-page layer, so a tap opened it out of sight. The tin now lives on the page (body) and drops
+  under the teapot there; in the side bar it rises from the pot as before.
+
+Sandbox (made-up patient, 4 complaints, 5 ticked signs, two earlier visits with notes) at 1280 / 1220: Watching shows
+Main + 2nd + 3rd; Situational folds to "+ 7 more" and opens to Mind & Mood / Mouth & Throat / Sleep; 2nd moves when
+another row takes it; Sx clears it; notes save per day and show dated next visit; the tea tin is the top element under
+the pot. Audits at 1220 and 360: tap, title bar and voice empty; style flags only `button.ph-stp.on`, `i.d` /
+`i.ph-cx-dot` and `span.n`, the same on HEAD before this build. The phone's Complaints list (`phCxPartsHtml`) keeps its
+Main / Also / Signs parts; only its labels and top box follow. No console errors.
