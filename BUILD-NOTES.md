@@ -21554,3 +21554,54 @@ captions ... terse ... a W tip, where there's a dimple in the middle of the tip 
 - Tested: sandbox, a made-up patient (Normal + Flat / Weak / Soft on both wrists, the real `phHxConstitPulseHtml` with ▶ Play), still
   and moving, at 1220 and 360; tap and style audits on the Pulse page empty at both. NOT tested: her real patients' charts; Thin /
   Wide / Feeble with a down strength on the same arch (their own width and opacity still win).
+
+## Habits Week: one calendar, drag to plan, a desert valley at night (her synth22 2026-12-03, ten picks, "One build, all six")
+
+- **Her asks (six):** Record and Draft looked very different, Draft closer to what she wants; "what these habits do in my valley,
+  that's not for me to determine. I want you to automatically organize that"; "Habits & routines" said at the top and again in a
+  row; "click and drag the routine... if I'm planning for the next week, I just want to be able to move"; "like a training routine
+  diary tracking. It needs to be clean"; the Work calendar's 3-day blocks not centred and not one look with the app; My valley
+  showed a sunset at 10 pm and stayed green, not desert.
+- **Her picks:** One calendar · This week, Every week button · One grey band a day · Small valley picture · B2 Centred line ·
+  Habits only · Dark, no stars · Nowhere, it just happens · ✓ tick · One build, all six.
+- **Why it looked that way:** Record and Draft were two drawings of one week. The valley floor's green read the share of
+  ROUTINES kept (`rg`), and her routines (clinic days, meals, bed) are nearly always kept, so it stayed green for good. The night
+  sky's town glow (`nightSky`'s murk, orange at the horizon) stayed all night and read as a sunset. And since 2026-12-02 the
+  tick's box (`#phHrCell`) shut as soon as it opened in the calendar: `phOrchSync` closed it whenever `.ph-hr-g` was missing.
+- **Week** (`phHrWeekHtml`, `phHrCalBlk`, `phHrMovedOff`; `phHrCalMode*` and the `data-hr-cal-mode` switch removed): one
+  calendar. A block is one diary line, `.ph-hr-blk`: the square ✓ tick, a name button (`.nm`, `data-hr-open`) with the time under
+  it (none under 40px tall: `.sh`); white with a fine inset line, a routine pale (`.rt`), over an hour top-aligned (`.tall`).
+  No end = 30 minutes (`PH_HR_CAL_DEF_DUR`, was 45), 1.2 px a minute (`PH_HR_PXM`). One Anytime row an untimed item
+  (`.any`, its name `.anm` in the time column; a row with nothing that week is not drawn). A habit's time per day reads the
+  day's own move (`ex[day]`).
+- **Drag** (`phHrDg`, `phHrDgLift`, `phHrDgEnd`; pointerdown on `[data-hr-mv]`, not on the tick): 6px to start (a finger: a
+  450 ms hold), 15-minute steps, the time over the block (`.ph-hr-snap`), Escape cancels; the drop calls the Appointments
+  calendar's own `phDgMeDrop({meId, day, nday, s, e, ns, ne})` and `phHubRepaint()`. Her pick's "Every week" is that
+  function's own note: "Every <weekday>" / "Every day" + Undo, when the block kept its day.
+- **Clinic band** (`.wkb`): first patient to last (`phApptFor`), a 2px line a patient, "n patients", the name of a Work
+  routine that overlaps it (that routine is not drawn again), else "Clinic"; read-only.
+- **Head** (`.ph-hr-hd`): views, `.fx`, ‹ week ›, `button.vwin` with `canvas#phHrVlyCan` (112x34, `data-hub-go="vly"`), + Add.
+  The banner (`phHrBanHtml`, `phHrKeyLines`), the h3, the phone's day bar and their CSS are gone. A phone: a grid, "views · week"
+  over "picture · + Add".
+- **What a habit grows** (`phHabGrow` by kind; `PH_HR_GROW_AT`; `phVlyDays` pushes a goal for a "dr" habit with no Goal too,
+  `own: false`): the sheet's Grows field and its `data-hr-grow` handler removed; `d.hab[id].grow` stays stored, unread.
+- **Valley** (the engine): `state()` returns `rg: 0`; the night murk is a grey haze (`rgba(10,12,20)` to `rgba(34,32,38)`,
+  its blobs grey at a third), the night land tint darker (`tintKeys` -90 / -12 / -6).
+- **Tick box fix** (`phOrchSync`): closes `#phHrCell` only when neither `.ph-hr-g` nor `.ph-hr-cal` is on the page.
+- **Work calendar, her own items** (`.ph-c22-life.jnote`, every day count): pick B2, one centred line in Inter (`.jt` 600 12,
+  `.tm.jn` 400 11 soft, hidden in a block under 34px: `.jnote.sh`), white, 1px line, 1px gap at the left; the tick's padding
+  kept. Week's open-day row (`.ph-hub-blk.jn`) keeps Comic Sans.
+- **My calls, not asked (disclosed):** a habit with no Goal brings its thing at that thing's first step and never owns a part;
+  a block moved to another DAY gets no Every button (a new weekday is a change of rule: Arrange's Days does that); a Work routine
+  over a clinic band is the band; a short block hides its time; every day count of the Work calendar takes B2 (one class); on a
+  phone the head is two rows (the views and the week alone fill 323 of 336px).
+- **Audits:** tap, style, voice, space, title bar and sheet empty on Habits & routines (Week, and with the tick's box open) at
+  1280 and 360. Appointments 3 and 7 days at 1280 and 360: only lines the live build 20261203-212300 has too, untouched: the
+  routine rings `.ph-c22-rt.ring` (26px, 11.5, 700: her 2026-10-25 "make the routine chips bigger too", sized with the chips
+  beside them), booking cards' service fills, and after a resize to 360 the Today side's tab (`.ph-aps-tab`). Audit scripts:
+  tap-audit KEEP `.ph-hr-cal .ph-hr-c` (her "✓ tick") and `.ph-hr-blk` confirmed ("One calendar"); style-audit's row check
+  no longer measures a calendar day column's blocks (children placed `position: absolute`), only the column against its head.
+- **Tested:** sandbox, a made-up "Sample Me" (6 habits, 7 routines, made-up patients on 4 days): a tick to done, its box opens
+  under it, 2 min; Gym dragged Wed 6:00 to 7:00 stores `ex` {s: "07:00", e: "08:00"} and the note "Moved · 7:00 · this day ·
+  Every Wednesday · Undo"; no Grows field; the valley dark at night, desert at noon; the 3-day blocks centred. NOT tested: her
+  own data; a finger's hold-and-drag on a real phone.

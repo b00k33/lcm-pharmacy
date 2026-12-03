@@ -38,7 +38,8 @@
     "img", "video", "canvas", "svg", "label",
     ".ph-cal-day", ".ph-cp-day", ".ph-pulse-cell", ".ph-tp-sq", ".ph-cp .ffgrid .c",   // calendar days, pulse chart cells, session grid squares (the Cycle page's month: 44px days, her 2026-11-21 pick)
     ".ph-appt-block", ".ph-apptcal-daylabel", ".ph-atb-today", ".ph-c22-life",     // Appointments' calendar: a booking's block (its height is its time), her own block (pictures only since her 2026-11-21 pick A), a day's head, Today's date in a circle (2026-11-17)
-    ".ph-hr-blk",                                   // Habits & routines' calendar (her 2026-12-02 ask): a habit/routine block, its height its time, same family as the Appointments block above (flagged for her word, not yet confirmed)
+    ".ph-hr-blk",                                   // Habits & routines' calendar (her 2026-12-02 ask, her 2026-12-03 pick "One calendar"): a habit/routine block, its height its time, same family as the Appointments block above
+    ".ph-hr-cal .ph-hr-c",                          // the calendar's tick: a square box with a ✓, 18px, inside its block's diary line (her 2026-12-03 pick "✓ tick" on the synth22 mock); the block is the row it sits on
     ".ph-tb-i",                                     // the Appointments toolbar's tiles: an icon over its word (her 2026-11-05 toolbar)
     "td", ".ph-cmp-ovl .bar button",                // a table cell that taps (its row is the target); Compare's overlap bar (a chart)
     ".ph-tl-row", "tr", ".ph-th-sort", ".ph-ost-hb", ".ph-inv-compact-tap",   // list and table rows, a column's sort head, a herb block's head row (rows, not chips; 2026-11-18)

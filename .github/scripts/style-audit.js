@@ -26,7 +26,8 @@
      grid of rows, every box sits under its column head and on the row's one line. rowAlign lists: "wraps" (a cell's boxes sit on two
      lines, e.g. a chip dropped under a name), "spills" (a box sticks out past its cell), "off head" (a grid row's cell starts more than
      4px from its head's cell) and "centre" (boxes in one row whose middles differ by more than 4px). A box that opens under its row on
-     purpose sits in its own row (a sub-row), never wrapped inside a cell.
+     purpose sits in its own row (a sub-row), never wrapped inside a cell. A calendar's day column (its blocks placed at their times,
+     position absolute) is checked against its head only: its blocks sit down a time axis, not on one line.
    A build is done when offSizes, offWeights, chipLooks, sideLines and rowAlign are empty (or each line left is on purpose, with her word). */
 (function (W) {
   const D = W.document;
@@ -130,7 +131,9 @@
         if (ns.display === "grid" && ns.gridTemplateColumns === tpl && shown(n)) {
           rows++;
           const hc = [...head.children].filter(shown), rc = [...n.children].filter(shown);
-          rc.slice(0, hc.length).forEach((c, i) => { if (Math.abs(c.getBoundingClientRect().left - hc[i].getBoundingClientRect().left) > 4) note(rowA, "off head", c, label(n)); cellCheck(c, n); });
+          // a calendar's day column (blocks placed at their times) is not a line of boxes: its head is checked, its blocks are not
+          const timed = c => [...c.children].some(k => cs(k).position === "absolute");
+          rc.slice(0, hc.length).forEach((c, i) => { if (Math.abs(c.getBoundingClientRect().left - hc[i].getBoundingClientRect().left) > 4) note(rowA, "off head", c, label(n)); if (!timed(c)) cellCheck(c, n); });
         }
         n = n.nextElementSibling;
       }

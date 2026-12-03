@@ -50,7 +50,7 @@ Her 2026-12-03: "I keep finding this pattern of there's a lot of space and empty
 
 | | The rule | Where |
 |---|---|---|
-| **Font** | Inter only, words and numbers (print, the bottle label and monospace tokens kept apart; her 2026-11-30 pick, Comic Sans MS, for her own calendar items only — `.jnote`/`.ph-hub-blk.jn`, every calendar view) | Theme › Type |
+| **Font** | Inter only, words and numbers (print, the bottle label and monospace tokens kept apart; her 2026-11-30 pick, Comic Sans MS, for her own items on My day's Week only, `.ph-hub-blk.jn`; the Appointments calendar's own items, `.jnote`, went back to Inter with her 2026-12-03 pick B2 "Centred line") | Theme › Type |
 | **Sizes** | Computer: **20** titles · **18** big numbers · **13** text, names, rows, chips, every box · **11.5** small notes · **10.5** capital labels. Phone: **16** · **13** · **11.5** · **11**. A glyph alone in a circle (‹ › ⋯ ⋮ ✎ ×) = the big-number size (18, 16 on a phone) | CSS "ONE TYPE SCALE"; STYLE-LCM |
 | **Weights** | **400** text and typed values · **600** names, chips, buttons · **700** titles, big numbers, capital labels. Never 500, 800 or 900 (her pick "Three", 2026-11-18) | CSS "ONE CHIP LOOK + THREE WEIGHTS" |
 | **Chip box** | ONE look for every chip, button, dropdown, box you type into and search box: **32px** tall (phone 28–32), **6px** corners, **white**, a **1px `--ph-line`**, **13px ink words at 600** (her pick "Semi-bold"; a typed value 400, 16px on a phone). Picked or the page's main action = **solid `--ph-herb`** (the Case colour on a Case page), white words, one main action a page. An icon alone = a 32px circle. One category = one joined bar (6px, segments edge to edge, a line between). | TAPPABLE THINGS; CSS "ONE CHIP LOOK" |
