@@ -263,6 +263,13 @@ time it is open anywhere. The device needs both logins saved. Code: "BOTH CLINIC
 is a slim stub, never a cutoff.
 
 ## Treatment Care Plan
+**One-month rhythm (2026-12-03, WORKFLOW-LAW "One-month rhythm", BUILD-NOTES "One-month rhythm"):** most patients have no plan now.
+Old non-fertility plans (made before 4 Dec 2026) are hidden from every reader (`phTpHiddenPlan` in `phTpPlans`) and listed on File ›
+Details as "Earlier plans" (a tap shows one again). The month (`phMonthState`: Month n, Wk 1-4, due from day 25) sits in every page
+head; when due, a gold ★ Review tab opens Treat with the month review on top (scores from Complaints, visits, formulas, tongue +
+pulse; Continue · New plan · Finish into `rec.monthReviews`). "+ Care Plan" only for a plan, a fertility patient or New plan at
+today's review (`phTpDoorOn`). Treat never asks Response (Complaints does). Fertility plans and Timeline unchanged. What follows
+describes a plan where one exists.
 **The plan is the spine**: patient → plan → prescriptions. Each phase carries Aim / Points / Formula / Watch / Cadence, dated
 automatically (`sinceKey`/`doneKey`).
 

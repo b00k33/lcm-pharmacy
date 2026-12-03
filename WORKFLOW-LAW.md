@@ -326,6 +326,26 @@ doors to start one: the + Care Plan chip (the builder at once, no "Fang Bing Ren
 headed "Treatment Care Plan", never "Next"). No "No plan yet" anywhere: Appointments' list shows her Came in for words, Patient details
 shows no plan line until one exists. Today's visit's "Care Plan ›" only with a plan. Never add a plan gate, nudge or numbered plan step.
 This overrides the lines below where they say Care Plan step / "Fang Bing Ren first ›" / Next → Care Plan.
+**One-month rhythm, not Care Plans (her 2026-12-03 "help me not have this care plan switched on and work with the pattern that I'm
+currently working at", "At the 1 month mark, I want a review to see what their progress has been like, and I will make a new plan
+then"; mock "One-month rhythm", her 14 picks, "Yes, build it"; memory project_lcm_month_rhythm_no_care_plan_2026_12_03):** she treats
+in one-month blocks. Month 1 starts at the first visit (a patient first seen before 4 Dec 2026: the first visit from then,
+`PH_MONTH_FROM`). Every page head carries the month beside Visit and Date (`phMonthMarkHtml`: "Month n", "Wk n of 4" and four dots;
+gold "Review" when due). The review is due at the 4-week visit (from day 25, `PH_MONTH_DUE`): a gold ★ Review tab above Complaints (no
+number; it opens Treat) and the month review on top of Treat (`phMonthSumHtml`, a ruled section under a pale gold band): each
+complaint's score at the month's start → today → change, READ from Complaints (her note: "complaints page is the first page i use ...
+thats where the response is recorded"; so Treat never asks Response again: the logged visit takes Complaints' answer,
+`phCxOutcomeToday`), the visits, the formulas dispensed, tongue + pulse first → latest; then Continue · New plan · Finish
+(`rec.monthReviews` { on, n, start, pick, at }, Undo). Continue or New plan: the next visit starts month n+1; Finish: the next visit
+starts month 1. New plan opens the builder; the plan shows and the months go on. Appointments: a gold Review tag on the booking from
+the 4-week visit on (`phTp4RvApptId`; a plan's own review stays the teal "Care Plan review"). Treat with no plan ends with a Next visit
+row a week on (copy for Cliniko, Other day; "✓ booked" when one is). **Old plans are hidden, never deleted:** a plan made before 4 Dec
+2026 that is not a fertility plan (`phTpHiddenPlan`; `plan.hidden` true / false is her word on one plan and wins) is read by nothing
+(`phTpPlans`, `phTpFindPlan`); File › Details lists them under "Earlier plans", a tap shows one again (Undo hides it). A letter's quiet
+"Treatment record" plan is made hidden. **The "+ Care Plan" door** (the Treat chip and the end of Diagnosis) shows only for a patient
+with a plan, a fertility patient (`phFertPt`: a fertility plan running, IVF on, or fertility the main complaint), or after New plan at
+today's review (`phTpDoorOn`). **Fertility patients keep their plan + Timeline as before, with no month rhythm.** Her own record has
+none. Never add a plan gate, nudge or numbered plan step; never bring an old plan back unasked.
 **The Treat step records the Diagnosis and the therapies, a Care Plan or not (her synth22 2026-11-24 "for acupuncture i look for diagnosis and a way to record my treatment therapies acu cupping etc" + "allow me to select the suggestions instead of prefil"; picks (a) and (c); BUILD-NOTES "Treat step"):** the Diagnosis box on the Treatment strip (and above the visit table when there is no plan) is EMPTY until she picks or types: it shows only her own words (`phVisitDxHers`, `rec.dxHers`; an open plan's field is kept in step by the one door `phVisitDxWrite`), never the patterns' words, and its list (`phDxmGroups`) leads with the signs ticked for him by body area ("Ticked · Chest & breathing", `phFbrTickRows`), then the body-area terms and TCM patterns; a pick adds to the words already there ("a; b"). Summary for her and Copy for Cliniko read the same words. Therapies are recorded every visit, a plan or not: A–Z chips Acupuncture · Cupping · Electro Stimulation · Gua Sha · Hua Tuo Jia Ji · Moxa · Press tags · Tui Na (`PH_TP_THERAPIES`), one note line under each ticked one (Left / Right only when text is already there), saved on the visit (`session.treatmentTherapies`). Never fill the Diagnosis box in for her again, and never gate the therapies on a plan, without her word.
 **Condition first, the plan after Fang Bing Ren (her 2026-11-17 word, 8 picks
 all A; it replaced the no-plan gate, decision 3 of 2026-09-11):** "i dont want
@@ -414,8 +434,9 @@ do not add one.
 - Fang Bing Ren → Treatment Care Plan: **fills the Diagnosis / Goal as editable text only**
   (never a proposal box). → Treatment: **no point-suggestion chips** (removed 2026-10-13, see "NO SUGGESTIONS"
   at the top). → Dispense: **never suggests a formula; the formula is always hers.**
-- The complaint compass (Today's visit) → the Log and the Treatment tab's
-  Response (pre-filled). **She declined a flag on the plan** (Phase 3): do
+- The complaint compass (Today's visit) → the Log and the visit's Response
+  (read when the visit is logged; Treat no longer asks it, her 2026-12-03 note,
+  "One-month rhythm" above). **She declined a flag on the plan** (Phase 3): do
   not add one.
 - Cycle → Fang Bing Ren, Treatment Care Plan (phase by cycle day, IVF), Treatment.
 - IVF history's 6–7 wk scan (one fact on the transfer: `t.hbDate` + `t.hbSeen`, written only there, 2026-11-02) → the Timeline's

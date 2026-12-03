@@ -21500,3 +21500,36 @@ captions ... terse ... a W tip, where there's a dimple in the middle of the tip 
 - Tested: sandbox, made-up patient, 1220, 1440 and 360, My view and Front, every sign tab: tap, style, titlebar, voice, space and
   sheet audits empty (the old `uneven` line is gone: at 1440 the halves end at 639 / 627px). Taps checked: a Temp brush onto a place,
   the °C stepper, a side-view band opening its popup, the tabs, the view switch. NOT tested: her real patients' marks and last visits.
+
+## One-month rhythm: no Care Plan takeover, a review at the 4-week visit (her 2026-12-03, mock "One-month rhythm", 14 picks, "Yes, build it")
+- Her words: "help me not have this care plan switched on and work with the pattern that I'm currently working at"; "At the 1 month
+  mark, I want a review to see what their progress has been like, and I will make a new plan then"; "Fertility patients definitely
+  still need their timeline"; on the mock: "complaints page is the first page i use when i see patients. thats where the response is
+  recorded treat should use the progress recorded there to make a review summary after 1 month."
+- Her picks: old plans Hide, keep on File · month 1 = first visit ever (existing patients: their next visit) · ★ Review tab above
+  Complaints · the review on top of Treat · "Wk n of 4" in every head · summary = complaint scores, visits, formula, tongue + pulse ·
+  Continue · New plan · Finish · weekly Next on Treat without a plan · gold Review tag on Appointments · fertility as now · New plan:
+  the plan shows, months go on · "+ Care Plan" only at the review's New plan + for fertility.
+- Code (index.html, by `phTpPlans`): `PH_MONTH_FROM` "2026-12-04", `PH_MONTH_DUE` 25, `phTpHiddenPlan`, `phTpPlansAll`, `phTpPlans` /
+  `phTpFindPlan` (visible only), `phFertPt`, `phMonthState` / `phMonthRead` (memo on `phDataRev` + day), `phTpDoorOn`, `phMonthMarkHtml`,
+  `phMonthSumHtml` + the `data-month-pick` handler (`rec.monthReviews`, Undo toast), `phMonthNextHtml`, `phPfHiddenHtml` + the
+  `data-pf-plan-show` handler. Wired: `presNavBuild` (★ Review step `rv`, before Complaints; `presNavSettle` numbers skip it, the head's
+  number too; the side bar's steps leave it out), `presNavTabHtml` / the rail rows (class `rv`), `presChartHeadHtml` (the month cell
+  first in `.idb`), the Treat section body (review on top), `phTpNoPlanTreatHtml` (Next visit row), `phTpFbrStartHtml` + the Treat
+  "+ Care Plan" chip (`phTpDoorOn`), `presTpMainTabsHtml` (a page left on the Care Plan with no door opens Complaints),
+  `phTp4RvApptId` (month review booking when no plan review), the Appointments flag / card / day card (gold only for a month review),
+  File › Details (Earlier plans), the letter's quiet plan (`hidden: true`), Treat's Response row removed (the logged visit takes
+  `phCxOutcomeToday`).
+- My calls, told to her: due from day 25 (a weekly visit a day or two early still counts), not strictly 28; Treat's Response row
+  removed (her note); the hidden plans sit at the foot of File › Details (the old plan tile is not drawn anywhere now); a tap shows a
+  hidden plan again, Undo hides it; gold only for the month review (a fertility plan's own review stays teal); the review is a ruled
+  section under a pale gold band (the One sheet rule, newer than the mock's gold box).
+- Gold (#C9A227 / #FBF4DD / #6B5410): her word = the gold ★ Review tab and Review tag of the mock. The style audit's gold lines on
+  `.ph-stp.rv`, the review band and the Appointments dot are that word.
+- Tested: sandbox, made-up patients (Sample Patient: old September plan hidden, weekly visits from 6 Nov, scores, dispenses, tongue +
+  pulse; Zz Mid Patient week 2; Zz Fertility Patient on Natural fertility), with a sandbox-only `PH_MONTH_FROM` of 1 Nov. Continue,
+  New plan (builder opens, plan starts, month carries on), Finish, each Undo; month counts after Continue (month 2) and Finish (month 1);
+  Earlier plans show + Undo; Appointments gold vs teal; fertility unchanged. Audits at 1240, 1436 and 360 on Complaints, Treat, Details,
+  File: tap, style, voice, space, titlebar and sheet show nothing of this build but the gold (left lines all predate it:
+  `.ph-acu-open.herbsonly` card, `.ph-vr-two` / `.ph-vr-r` loneRows, the green tab hue). NOT tested: her real patients; a month across
+  a long gap; the review on a day with no visit.
