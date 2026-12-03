@@ -21082,3 +21082,38 @@ records (no signed-in session in the sandbox) -- the audits and the function-lev
 traps note calls for without one.
 
 `f09acda6`. Commit only; live on her word.
+
+## Dispense: room for the shelf, the × whole, both labels whole (2026-12-03)
+
+Her screenshot of a 13-herb Dispense step + "reorganise the spacing and display here. the herbs x are cut off and
+the dispensing row/shelf doesnt need to be narrow when theres visual space". The third time on this card: 2026-12-01
+"why is the dispense animation not taking up space when theres empty space", 2026-12-02 synth22 "the shelf and button
+widths too cramped". Reproduced at 1536 x 864 (her laptop's likely size; `.ph-chart-sheet` 1042px), measured, then built:
+
+- **The × (herb table, two columns past six):** `col.c-act` was 24px less 8px of cell padding; the × is 32px, so it
+  stuck 12px past the table and `.ph-sheet-herbs > div { overflow: hidden }` clipped the second table's. Now 32px,
+  no padding: 0px overhang on both tables at 1220, 1536 and 1920.
+- **2 and 3 stack below 1400px of room (was 900):** side by side, 2 keeps the label's real 100 x 62 mm width (about
+  545px), so between 900 and 1399 the cabinet got what was left: 509px at 1042, 13 bottles as slivers, "30 g" and
+  "Bai Shao (Chao)" wrapping, the second label cropped sideways under a scroll bar, and 2's card stretched to 3's
+  height with nothing in it. Stacked, each has the whole width. Her pick D (side by side) is unchanged from 1400px,
+  where the cabinet still gets about 820px. `@container phbn (max-width: 1399px)`.
+- **The bench filled only one of the card's three columns:** `#presBnFill` is `display: contents`, so its
+  `grid-area: fill` never reached the bench; the bench sat in the first column (817px of a 992px card) beside the
+  two columns the Next / ⋯ buttons use. `.ph-bn-fill > * { grid-column: 1 / -1 }`. This was also narrowing it
+  side by side.
+- **The weighed list in two halves past six herbs** (`presBnFlowHtml`, Dispense-only): one 13-row list ran the full
+  width with an empty middle. Two tables side by side when the bench has 720px of room, one under the other below
+  that (the second head hidden, so it reads as one list). Weighing walks across the halves: 7 taps of Weighed
+  ticked the first half and moved the next-row tint to the second half's first row.
+- **Two labels that do not fit side by side:** `.ph-lbl-wrap` (a flex item) never shrank below its labels' width,
+  so the slot's "a row more" wrap never happened and the second label ran 71px off the card at 1220. `min-width: 0`
+  plus the printer band growing (`height: auto; min-height: var(--bn-h)`) only when it holds two labels.
+
+Measured at 1536 x 864, the same 13-herb sandbox prescription, before -> after: shelf 290 -> 924px, bench 334 ->
+968px, labels cropped sideways 173 -> 0px; the Fill and dispense card (shelf, scale, both halves of the list, the
+Dispense row) is 805px tall and fits one screen. At 1220: stacked, shelf 608px, list one column, both labels whole.
+At 1920: side by side, cabinet 819px, shelf 751px. A 5-herb, 1-bottle prescription: one list, one label, unchanged.
+Phone: `.ph-bench3` is not used there; nothing changed. Audits at 1220, 1536, 1920 and 360: tap, title bar and voice
+empty; style flags only the patient bar's step dots (`.ph-pbar .ph-stps span.n`, the binder green), not this build.
+No console errors.

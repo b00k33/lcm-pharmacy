@@ -748,7 +748,11 @@ symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
   View detail, that used to sit above this block, is gone the same day (her "i dont need to see what was
   last dispensed... i will look at dispense history"). A weigh tap (Weighed / Tick all) now repaints only
   this bench (`presBnWeighRepaint`), not the whole Confirm-and-print block, so the page no longer jumps on
-  every tap. Under 900px of room 2 and 3 stack; under 720px dosage and herbs stack.
+  every tap. Under 1400px of room 2 and 3 stack, each the full width (2026-12-03, her "the dispensing row/shelf doesnt need to be
+  narrow when theres visual space"; it was 900px, which left her laptop's cabinet about 470px beside the label); under 720px dosage
+  and herbs stack. The bench fills the whole card, under the Dispense row too; past six herbs the weighed list comes in two halves
+  side by side (one list under 720px of room); two labels that do not fit side by side take a row more and the printer band grows
+  to hold them; in the two-column herb table the × has its own 32px. BUILD-NOTES "Dispense: room for the shelf".
   The page scrolls as one (no fixed bench height). Phone and 641-900px unchanged.
 - **3 Fill and dispense's weighing bench says where she is (2026-12-01, her "i can't see the consistency of the workflow, or go back";
   BUILD-NOTES "Dispense bench: where am I, and can I go back"):** the bench itself is the Formula Refill weighing widget, unchanged
