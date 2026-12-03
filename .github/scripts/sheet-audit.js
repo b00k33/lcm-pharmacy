@@ -17,7 +17,7 @@
    Session grid (LOCKED). Her own Life binder is not a patient page. */
 (function (W) {
   const D = W.document;
-  const NOT_CARD = "img, svg, canvas, video, input, textarea, select, button, label, summary, .ph-ltr-qual, [class*='chip'], [class*='photo'], [class*='thumb'], [class*='pic'], [class*='fig'], .ph-pulse-halves, .ph-tng2-seg, .ph-hx-presets, .ph-mc-bubble, .ph-tc-dz, .ph-hx-group, .ph-cx-askbar, .ph-mc-grp .gc, .ph-fbr-switch .seg";
+  const NOT_CARD = "img, svg, canvas, video, input, textarea, select, button, label, summary, .ph-ltr-qual, [class*='chip'], [class*='photo'], [class*='thumb'], [class*='pic'], [class*='fig'], .ph-pulse-halves, .ph-tng2-seg, .ph-hx-presets, .ph-mc-bubble, .ph-tc-dz, .ph-hx-group, .ph-cx-askbar, .ph-mc-grp .gc, .ph-fbr-switch .seg, .gf-seg";   // .gf-seg: a joined bar that wraps (Similar's sign picker), not a card
   const NOT_CAPS = "tr.sub.cat, .ph-tx-tblwrap";
   const lab = el => el.tagName.toLowerCase() + (el.classList.length ? "." + [...el.classList].slice(0, 3).join(".") : "");
   W.lcmSheetAudit = function () {

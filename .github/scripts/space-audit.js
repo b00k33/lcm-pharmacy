@@ -2,10 +2,13 @@
    Sister of tap-audit.js (control sizes), style-audit.js (text sizes, colours, side lines), voice-audit.js (words) and titlebar-audit.js
    (the top bar). Not published (GitHub Pages lists its own files).
 
-   HOW: same as the others. In the sandbox, with the page drawn, evaluate this file's text inside the app's window, then call
-   lcmSpaceAudit() -> { mode, checked, off: [{ kind, what, eg, px, n }] }. Pass { root: "<selector>" } to audit one part (default
-   "#pharmacyPage"). Run at 1220-1280px AND at 360px. A build is done when `off` is empty, or every line left is on the KEEP list
-   below with her word.
+   HOW: same as the others. In the sandbox, with the page drawn, evaluate this file's text inside the app's window, then
+   `await lcmSpaceAudit()` -> { mode, checked, folds: [opened], off: [{ kind, what, eg, px, n }] }. It measures the page as drawn, then
+   opens every fold (lcmOpenFolds below), measures again and closes them: a line found only with the folds open ends its px "(folds open)".
+   It answers with a promise (the folds open between clicks); { folds: false } measures the page as drawn only and answers at once (the
+   old call). Pass { root: "<selector>" } to audit one part (default "#pharmacyPage"; on a patient page "#presPanel", the chart, which is a
+   sheet over the patient list). Run at 1220-1280px AND at 360px; patient-sweep.js runs it on every patient page. A build is done when
+   `off` is empty, or every line left is on the KEEP list below with her word.
 
    THE RULE this measures: every region holds content or collapses to one line.
    - hollow    a card (its own fill, line or shadow) at least 100px tall with an empty band of 60px+ that is over a third of its height
@@ -18,20 +21,31 @@
                they could share one line (a "Complaint ..." row over a "Screen ... Open" row).
    - labelAbove (computer width only) a short label (3 words or less) alone on a 300px+ wide row with its value or box straight under it:
                label and value share one row where they fit.
-   NOT audited: the side bar, the visit rail and the page's own tab column (#presPartBar), pictures that are the content (canvas, body maps, calendars and day grids, photo
-   grids, the dispense label), anything that scrolls inside itself, and anything marked data-space-keep. */
+   CALENDARS (her 2026-12-03 plan, "the space check also runs inside calendars"): a calendar's own day cells and blocks (and a 7-column
+   day grid as a whole, its weekday letters too) are content, never "empty", and nothing inside one is measured; the calendar's box, the
+   column it sits in and the rows round it are measured like any other part (a half-empty column beside a full one = uneven, an empty
+   band under a calendar = hollow). Its chips go through style-audit.js's chipShape.
+   FOLDS: every closed <details> and every aria-expanded="false" button that folds a section is opened in place first (see lcmOpenFolds:
+   never a menu, a pop-over, a ▾ dropdown, an Add / Send / Copy ... button, a player, a browse list of 100+ items; at most 3 folds of one
+   kind and 6 seconds of opening a page), then put back.
+   NOT audited: the side bar, the visit rail and the page's own tab column (#presPartBar), pictures that are the content (canvas, body
+   maps, photo grids, the dispense label), anything that scrolls inside itself, and anything marked data-space-keep. */
 (function (W) {
   const D = W.document;
   const SKIP = "script, style, noscript, template, #phSidebar, .ph-sb, .ph-flow-rail, #presPartBar, [hidden], [data-space-keep], .ph-lbl2";
-  // a picture or grid that is the content itself: its own space is the drawing, never "empty"
-  const KEEP_BOX = "canvas, svg, video, img, [class*='bdy'], [class*='bodymap'], [class*='body-map'], [class*='-cal'], [class*='cal-'], .ph-hr-cal, [class*='appt-grid'], [class*='apptcal'], [class*='photo'], [class*='ph-ph-'], [class*='ph-bk-'], .ph-room, [class*='valley'], .ph-vly, [class*='shelf'], [class*='apo-'], .ph-gd-room, [class*='tng'], [class*='pulse'], [class*='chart-area'], [class*='graph'], [class*='spark']";
+  // a picture that is the content itself: its own space is the drawing, never "empty". Calendars and day grids are NOT here since her
+  // 2026-12-03 plan ("the space check also runs inside calendars"): their day cells are content (DAY), their box and column are measured.
+  const KEEP_BOX = "canvas, svg, video, img, [class*='bdy'], [class*='bodymap'], [class*='body-map'], [class*='photo'], [class*='ph-ph-'], [class*='ph-bk-'], .ph-room, [class*='valley'], .ph-vly, [class*='shelf'], [class*='apo-'], .ph-gd-room, [class*='tng'], [class*='pulse'], [class*='chart-area'], [class*='graph'], [class*='spark']";
+  // a calendar's own day cells and blocks (and every cell of a 7-column day grid): content, whole, never "empty"; nothing inside one is measured
+  const DAY = "[data-cycle-day], [data-day], [data-date], [data-day-key], .ph-cal-day, .ph-cp-day, .ph-appt-block, .ph-apptcal-daylabel, .ph-hr-blk, .ph-tp-sq, [role=gridcell]";
   // her word on each line left in `off` (kind + a regex on the element label); empty = nothing excused
   const KEEP = [];
   const CONTROL = "input:not([type=hidden]), select, textarea, button, [role=button], summary, img, svg, canvas, video, progress, meter";
   const cs = el => W.getComputedStyle(el);
   const label = el => (el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "")).slice(0, 70);
   const clip = s => (s || "").replace(/\s+/g, " ").trim().slice(0, 40);
-  const shown = el => { const s = cs(el), r = el.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && parseFloat(s.opacity) > 0.05 && r.width > 0 && r.height > 0; };
+  // shown: drawn, and not inside a closed fold (Chrome lays out a closed <details>' content without painting it: checkVisibility says so)
+  const shown = el => { const s = cs(el), r = el.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && parseFloat(s.opacity) > 0.05 && r.width > 0 && r.height > 0 && (!el.checkVisibility || el.checkVisibility()); };
   const clear = c => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c);
   const boxed = (el, s) => {
     if (!clear(s.backgroundColor)) { const p = el.parentElement && effBg(el.parentElement); if (p !== s.backgroundColor) return true; }
@@ -40,7 +54,7 @@
   };
   const effBg = el => { for (let e = el; e; e = e.parentElement) { const b = cs(e).backgroundColor; if (!clear(b)) return b; } return "rgb(255, 255, 255)"; };
   const merge = iv => { iv.sort((a, b) => a[0] - b[0]); const out = []; for (const x of iv) { const l = out[out.length - 1]; if (l && x[0] <= l[1] + 1) l[1] = Math.max(l[1], x[1]); else out.push([x[0], x[1]]); } return out; };
-  W.lcmSpaceAudit = function (opts) {
+  function measure(opts) {
     opts = opts || {};
     const root = typeof opts.root === "string" ? D.querySelector(opts.root) : (opts.root || D.getElementById("pharmacyPage") || D.body);
     if (!root) return { error: "no root" };
@@ -49,7 +63,7 @@
     const C = new Map(), credit = (el, r) => { for (let e = el; e && e !== root.parentElement; e = e.parentElement) { let a = C.get(e); if (!a) C.set(e, a = []); a.push([r.top, r.bottom, r.left, r.right]); } };
     const tw = D.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => !n.textContent.trim() || n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
     const rg = D.createRange(); let n;
-    while ((n = tw.nextNode())) { const p = n.parentElement; if (cs(p).visibility === "hidden") continue; rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width > 0 && r.height > 0) credit(p, r); }
+    while ((n = tw.nextNode())) { const p = n.parentElement; if (cs(p).visibility === "hidden" || (p.checkVisibility && !p.checkVisibility())) continue; rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width > 0 && r.height > 0) credit(p, r); }
     root.querySelectorAll(CONTROL).forEach(el => { if (el.closest(SKIP) || el.parentElement.closest("svg")) return; if (!shown(el)) return; credit(el, el.getBoundingClientRect()); });
     root.querySelectorAll("*").forEach(el => {   // a small drawn mark (a dot, a bar of a chart, a swatch) is content too
       if (el.children.length || el.closest(SKIP) || el.closest("svg")) return; const s = cs(el); if (clear(s.backgroundColor) && !(parseFloat(s.borderTopWidth) > 0)) return;
@@ -57,10 +71,15 @@
     });
     const found = [], add = (kind, el, px) => { if (KEEP.some(k => k.kind === kind && k.re.test(label(el)))) return; found.push({ kind, el, px }); };
     let checked = 0;
-    const keepBox = el => el.matches(KEEP_BOX) || !!el.closest(KEEP_BOX);
     const inner = (el, s) => { const r = el.getBoundingClientRect(); return { top: r.top + parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop), bottom: r.bottom - parseFloat(s.borderBottomWidth) - parseFloat(s.paddingBottom), left: r.left + parseFloat(s.paddingLeft), right: r.right - parseFloat(s.paddingRight), h: r.height, w: r.width }; };
     const scrolls = (el, s) => /auto|scroll/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 2;
     const all = [...root.querySelectorAll("*")].filter(el => !el.closest(SKIP) && !el.closest("svg, details:not([open]) > :not(summary)"));
+    // a calendar's day cells: the DAY kinds, and a 7-column grid (a week, a month, the weekday letters over it) as a whole; each is content
+    const dayCells = new Set(all.filter(el => el.matches(DAY) && shown(el)));
+    all.forEach(el => { const s = cs(el); if (s.display.includes("grid") && s.gridTemplateColumns.trim().split(/\s+(?![^\[]*\])/).length === 7 && el.children.length >= 7 && shown(el)) dayCells.add(el); });
+    dayCells.forEach(el => credit(el, el.getBoundingClientRect()));
+    const inDay = el => { for (let e = el; e && e !== root; e = e.parentElement) if (dayCells.has(e)) return true; return false; };
+    const keepBox = el => el.matches(KEEP_BOX) || !!el.closest(KEEP_BOX) || inDay(el);
     const unevenKids = new Set();
     // 2. side by side: uneven columns
     all.forEach(par => {
@@ -127,5 +146,82 @@
     keep.forEach(f => { const key = f.kind + "|" + label(f.el), o = map.get(key); if (o) o.n++; else map.set(key, { kind: f.kind, what: label(f.el), eg: clip(f.el.innerText), px: f.px, n: 1 }); });
     const off = [...map.values()].sort((a, b) => a.kind.localeCompare(b.kind) || b.n - a.n);
     return { mode: (phone ? "phone " : "desktop ") + W.innerWidth, checked, off };
+  }
+  // EVERY FOLD OPEN (her 2026-12-03 plan: "the space check also runs inside calendars, and with every fold open"). lcmOpenFolds(root) opens,
+  // in place, every closed <details> that folds a part of the page and every button with aria-expanded="false" that folds a section open
+  // (the app's own toggle, clicked), and resolves to { n, opened: [names], restore }; `await restore()` closes them again. Never opened: a
+  // menu or pop-over (aria-haspopup, a ▾ dropdown, ⋯ / ⋮, a <details> whose content is laid over the page), a button that adds, sends or
+  // goes somewhere (+ Add, New, Send, Copy ..., ›, →), anything in the side bar, the rail or the page tabs. A click that changes the page or
+  // lays a sheet over it is put straight back. Async: the app repaints, and its toggle events land, between clicks.
+  const tick = ms => new Promise(r => setTimeout(r, ms || 40));
+  const NOT_FOLD_IN = "#phSidebar, .ph-sb, .ph-flow-rail, #presPartBar, [role=menu], [role=listbox], [role=dialog]";
+  const ACT = /^(?:add|new|send|book|edit|copy|print|save|delete|remove|rate|pick|choose|change|paste|upload|attach|take|record|log|undo|clear|erase|done|start|stop|play|replay|open|go|back|next)\b/i;
+  const SHEETS = "[role=dialog], dialog[open], .ph-lk-sheet, [class*='modal'], [class*='overlay'], [class*='popover'], [class*='drawer']";
+  const txtOf = el => (el.innerText || el.getAttribute("aria-label") || el.title || "").replace(/\s+/g, " ").trim();
+  const letters = s => s.replace(/[^A-Za-z ]/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 3).join(" ");
+  const sigOf = el => { const da = [...el.attributes].filter(a => /^data-/.test(a.name)).map(a => a.name + "=" + a.value).sort().join(","), al = el.getAttribute("aria-label") || ""; const sm = el.tagName === "DETAILS" ? el.querySelector(":scope > summary") : null; return el.tagName + "|" + da + "|" + al + ((da || al) && !sm ? "" : "|" + (typeof el.className === "string" ? el.className.split(/\s+/).filter(c => c && !/^(on|open|sel|active)$/.test(c)).sort().join(".") : "") + "|" + letters(sm ? txtOf(sm) : txtOf(el))); };
+  const navKey = () => ["presStage", "presTpMainTab", "presAssessTab", "presOpenId", "PHARMACY.activeTab"].map(n => { try { return String((0, eval)(n)); } catch (e) { return ""; } }).join("|");
+  const overlays = () => [...D.querySelectorAll(SHEETS)].filter(e => { const s = cs(e); return s.display !== "none" && s.visibility !== "hidden" && /fixed|absolute/.test(s.position) && e.getBoundingClientRect().width > 0; }).length;
+  const isFoldBtn = b => {
+    if (b.closest(NOT_FOLD_IN)) return false;
+    const hp = b.getAttribute("aria-haspopup"); if (hp && hp !== "false") return false;
+    const t = txtOf(b);
+    if (/^[⋯⋮…]+$/.test(t) || /[▾›→»]\s*$/.test(t)) return false;                       // a menu, a dropdown, a way to another page
+    if (ACT.test(t.replace(/^[+＋]\s*/, "")) || (/^[+＋]/.test(t) && !/^[+＋]\s*\d/.test(t))) return false;   // "+ Add ..." adds; "+ 2 hints" shows two more
+    if (/\b\d{3,}\b/.test(t)) return false;                                               // "All signs 870": a browse list of every item, opened by hand
+    if (/anim|film|play|video|demo|tour/i.test([...b.attributes].map(a => a.name + "=" + a.value).join(" "))) return false;   // a player ("How it works"), not a fold
+    const id = b.getAttribute("aria-controls"), tg = id && D.getElementById(id); if (tg && /absolute|fixed/.test(cs(tg).position)) return false;
+    return true;
+  };
+  const kindOf = el => el.tagName + "." + (typeof el.className === "string" ? el.className.split(/\s+/).filter(c => c && !/^(on|open|sel|active|lead)$/.test(c)).sort().join(".") : "") + "<" + (el.parentElement ? String(el.parentElement.className) : "");
+  const isMenuDetails = d => /\b(?:ddl|menu|pop|dropdown|picker)\b|-menu\b|-pop\b|-dd\b/i.test(String(d.className) + " " + String((d.querySelector(":scope > summary") || {}).className || "")) || [...d.children].some(c => c.tagName !== "SUMMARY" && /absolute|fixed/.test(cs(c).position));
+  // { budget: ms (default 6000) } stops opening buttons once that long has gone; at most 3 folds of one kind (rows that each open the same
+  // kind of part: three show the look); `left` = folds left closed for either reason
+  W.lcmOpenFolds = async function (root, opts) {
+    opts = opts || {};
+    const R = () => (typeof root === "string" ? D.querySelector(root) : root) || D.getElementById("pharmacyPage") || D.body;
+    const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (!el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true })); };
+    const findBtn = k => [...R().querySelectorAll("[aria-expanded]")].find(x => sigOf(x) === k);
+    const done = [], tried = new Set(), triedD = new Set(), kinds = new Map(), t0 = performance.now(), budget = opts.budget || 6000;
+    let left = 0;
+    for (let i = 0; i < 80; i++) {   // buttons first: one can open a <details> of its own (the visit summary's head button)
+      const b = [...R().querySelectorAll('[aria-expanded="false"]')].find(x => !tried.has(sigOf(x)) && vis(x) && isFoldBtn(x));
+      if (!b) break;
+      const k = sigOf(b), name = txtOf(b).slice(0, 30), st = navKey(), ov = overlays(), kd = kindOf(b); tried.add(k);
+      if ((kinds.get(kd) || 0) >= 3 || performance.now() - t0 > budget) { left++; continue; }
+      kinds.set(kd, (kinds.get(kd) || 0) + 1);
+      b.click(); await tick();
+      if (navKey() !== st || overlays() > ov) { const a = findBtn(k); if (a && a.getAttribute("aria-expanded") === "true") { a.click(); await tick(); } continue; }   // not a fold: put it back
+      done.push({ t: "b", k, name });
+    }
+    for (let i = 0; i < 80; i++) {
+      const d = [...R().querySelectorAll("details:not([open])")].find(x => { const s = x.querySelector(":scope > summary"); return !triedD.has(sigOf(x)) && s && vis(s) && !x.closest(NOT_FOLD_IN) && !isMenuDetails(x); });
+      if (!d) break;
+      const k = sigOf(d); triedD.add(k); d.open = true; done.push({ t: "d", k, name: txtOf(d.querySelector(":scope > summary")).slice(0, 30) || "details" });
+    }
+    await tick();
+    return { n: done.length, opened: done.map(o => o.name), left, restore: async () => {
+      for (const o of done.slice().reverse()) {
+        if (o.t === "d") { const d = [...R().querySelectorAll("details[open]")].find(x => sigOf(x) === o.k); if (d) d.open = false; await tick(10); }
+        else { await tick(); const b = findBtn(o.k); if (b && b.getAttribute("aria-expanded") === "true") { b.click(); await tick(); } }
+      }
+      await tick();
+    } };
+  };
+  // the audit: the page as drawn, then again with every fold open (a line found only then says "(folds open)"); { folds: false } = the page
+  // as drawn only, and the answer comes back at once instead of as a promise
+  W.lcmSpaceAudit = function (opts) {
+    opts = opts || {};
+    if (opts.folds === false) return measure(opts);
+    return (async () => {
+      const a = measure(opts); if (a.error) return a;
+      const f = await W.lcmOpenFolds(opts.root || "#pharmacyPage", opts);
+      a.folds = f.opened; if (f.left) a.foldsLeft = f.left; if (!f.n) return a;
+      let b; try { b = measure(opts); } finally { await f.restore(); }
+      const seen = new Set(a.off.map(x => x.kind + "|" + x.what));
+      (b.off || []).forEach(x => { if (!seen.has(x.kind + "|" + x.what)) a.off.push(Object.assign({}, x, { px: x.px + " (folds open)", folds: true })); });
+      a.checked += b.checked || 0;
+      return a;
+    })();
   };
 })(window);

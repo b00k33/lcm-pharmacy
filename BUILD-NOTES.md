@@ -21648,3 +21648,63 @@ https://claude.ai/artifact/KcmwwFDtU2KqjxAqCUHnP5. Built exactly the Fix:
   so no score passes 1 and every existing score is unchanged.
 - Tested: sandbox, made-up patient (Weak at R Bone, Flat at L Bone, others above), still and ▶ Play, at 1220 and 360; tap and style
   audits on the Pulse page empty at both. NOT tested: her real patients' charts.
+
+## synth22 of 2026-12-03: 22 items, Came for search B, spine tab A, Cycle E, one chip shape on every patient page (her picks; "Build all, show me")
+
+- **Her words:** 22 items in one synth22 (plan page "Plan: your 22 points"); picks: the Came for search **B "Three columns"**, the herbs
+  answer **A "On the spine"**, Cycle **E "Graph on top"** ("i like the current layout just want the hormone graph to be wider"), and
+  "Build all, show me". On 12/4, on the Abdomen page: "audit these chips and keep it medical chart themed", "keep torso design medical
+  chart themed and consistent", "keep animations and interactions consistent", then "audit the chips shape size to make it consistent
+  with app". Her answers on what was left: "Show me now, fix them next", clue chips keep "…", phone margins next pass.
+- **Came for (items 2-4, 9-17):** the search's Add to is three columns, Complaint · Patient · Family, one + a cell (`PH_SL_COL`,
+  `phSlAdds`); Family asks "Who?"; an Allergy Yes asks "To what?" with Drug · Food · Other and saves to Medical history › Allergies
+  (`phSlAlAskHtml`, the search's own Allergy door). "pms" and "premenstrual symptoms" find Diagnosis: premenstrual syndrome first
+  (`phCsScore` counts the typed words whole). Complaints keep one line: Gone/Better/Same/Worse in Change, the score difference beside
+  Today; the ⋯ is gone, its visit dates, scale, Baseline/Last and Chart sit on the table; How long is editable; Change stays blank until
+  today's score is in; Energy's am · pm · ev left How long; First/Last hide while the side bar is open (they stay in Chart). The Pain ▾
+  chip and its menu are gone (`phCxPtClose`, `[data-cx-pt]`); the Pain tools stay on Exam › Pain.
+- **Title bar (items 5-7, 18):** the visit summary's button says History (her word) and shares one line with the cycle day
+  (`phTvqWords`); the kind of visit and the herbs answer are one paper tab on the binder's spine under her name (`presBndTagHtml`,
+  pick A), so Herbs shows once; below 901px the rail keeps its two chips.
+- **History page (19-21):** Paste a note, "Groups for each complaint" and the Full history / Allergies only / Not needed switch are gone;
+  it is always the full history (cycle and bleeding groups still hide when the patient is not female).
+- **Profile (1):** the side bar's valley picture is out (it held the page ~15 s after every open, so the first Profile tap did nothing);
+  My valley stays its own page.
+- **Cycle (22, pick E):** the hormone graph runs full width on top; the signs left, the month right with Profile and the Fang Bing Ren
+  strip under it (`.cp-calwrap.cp-e`, stacks under 744px). Every section open (`phCycPerOpen`, `data-cyc-perfold` gone). One chip box
+  (Flow, Colour, Clots stay icons; the 0-10 pain score stays one bar of 11). The month is ruled: white days, the period a red bar (light
+  and spotting paler), the next period dashed, the fertile days tinted, ovulation a filled circle, today outlined; the cycle day shows on
+  Day 1 and today only.
+- **Item 8, the checks (her "The first pass fixes every page"):** `style-audit.js` has a `chipShape` gate (32px, 28-32 on a phone, 6px
+  corners, words on one line and whole, tables and calendars included; an icon alone is a 6px box, no circle); a joined bar is one box,
+  and one that wraps is still one box (her 2026-10-16 standard: one category never splits into loose chips). `space-audit.js` checks
+  inside calendars and with folds open (`lcmOpenFolds`). New `twice-audit.js` (one fact, one place) and `patient-sweep.js` (all six
+  checks on all 26 patient pages, side bar open and folded, folds open, at 1220 and 360). `sheet-audit.js` treats `.gf-seg` as a bar;
+  `tap-audit.js` keeps a visit table's photo (`.ph-tc-open`).
+- **What the first pass fixed:** every icon alone to a 6px box (`.ph-band-back`, `.ph-rail-step`, `.ph-cx-addb`, `.ph-tc-arr`,
+  `.ph-abd3-replay` and 14 more); MSK's joined bars drawn by their box, its pills 28px on a phone, its "Severity · Irritability ·
+  Nature" head now "SIN" (the rows name themselves); Patterns' legend tiles 32px; IVF's + Partner 32px; Ren's tick 10.5; Medical
+  history's quick picks and Similar cases' sign picker rows 31 + their line; Appointments history, Similar cases' sign box, the
+  Complaints block under an open summary and a row's details box are ruled, not loose cards; Messages' chips 28px on a phone; the
+  phone's Paste button on one line; wording: "+ Session", "→ <formula> · n", the photo box's how-to moved to its hover.
+- **Abdomen (her 12/4 words):** the right column's groups are the app's own joined bar (the place bars' way: word-sized chips, 12px
+  sides, 13px / 600, 30px on 1px lines = 32, 6px outer corners, a wrapped row filled): Feel · Seen · Sounds · Tension, the signs,
+  Temperature and Findings' Fang Bing Ren · Note · Summary ("Summary" was cut off at 1220). The °C readings are a two-row table with
+  the point under its place (Epi over CV12), so the stepper stays inside the column. Kept as they were: the torso, its motion and
+  taps (pick a sign, tap a place: checked), the Fang Bing Ren underline (her 2026-10-21 pick), Temperature's dots, the 1-5 Tension scale.
+- **My own change undone:** the first pass first split wrapping bars into loose chips; that broke her 2026-10-16 standard and was taken
+  out before she saw it.
+- **Left, with her word ("Show me now, fix them next"; named for the next pass):** one fact shown twice on Patterns (the pattern names in
+  the legend, the cards and the summary), Cycle (CD and the phase names on the graph, the band and the head), Similar cases (case data
+  per case), Ren ("Ren" on each question card), IVF (Partner), Tongue ("yesterday"), Visit record (Diagnosis) and Abdomen ("Findings":
+  the band and the visits table's column); 17 space lines (two short rows that could share one line: Ren, MSK, Visits, Similar cases,
+  Cycle's Profile, Patterns' clues; Similar cases' and Patterns' tall column beside a short one); wording that is her data (case notes,
+  message names, a pattern's name, the Cliniko copy line) and the patient-facing "Your visit summary". Clue chips on Patterns keep "…"
+  with the full words on hover (her pick). The phone's nested page margins (a complaint card 261px wide at 360, the Goal line on 3-4
+  lines) are the next pass (her pick).
+- **Also left as they were:** the Who list is the app's six; Watch stays in the Complaint cell for typed words; Family gold / Patient teal
+  are pick B's data colours; More info notes still make some rows two lines; the first-visit / phone complaint card keeps its pain foot
+  (Add pain and its tools); the Fang Bing Ren strip sits under the month.
+- **Tested:** sandbox copy with a made-up patient, merged onto session-a's tip (no conflicts in index.html). `patient-sweep.js` at 1220
+  and 360: tap, style (`chipShape`), sheet and size lines empty but for the items named above; Abdomen's own checks empty at 1220; its
+  taps checked (pick, place, Reads as, clear, Esc). NOT tested on her real records.

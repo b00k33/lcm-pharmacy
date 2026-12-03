@@ -2862,3 +2862,20 @@ its note tagged Form; a later link brings back the patient's own conditions (her
 - **Meals, one frame** (BUILD-NOTES "Meals, one frame"; `phMplTitleHtml`, `phMplBandHtml`, `phMplMoreMenuHtml`, `phMplGoalsHtml`; saved on session-a, NOT live): the title row (Meals · n of m today · Table / Numbers / Body · More ▾ · Shop · the next meal), a Today card with the fast and four goal bars (the micros behind `Micros ▾`), the Menu strip, a week card whose band carries Plan, Today and ‹ ›; Grid, Photos, Try, Day / 3 days / Week, Copy, Recipes, Targets and Check are in More ▾. Same data and keys. Audits empty at 1240 and 360.
 
 **An Acupreg booking makes the file; Scheduled dispenses shows one clinic** (her 2026-11-27 "i never had to make profil before, its made when added to calendar", "those are elotus patients, not acupreg"; BUILD-NOTES "Acupreg bookings make the file again"): a booking at Acupreg (`phApptPlaceOf` = "Acupreg") makes a draft prescription when the patient has none (`phApctDraft`, id `apd-<name>` so two devices make one, never one she deleted), as the old Acupreg login did; `phAcDraftsSync` makes the missing ones once the copy is fresh. The booking never sets sex or cycle tracking (2026-11-28, LIVE): the file asks sex and cycle follows it (`phCycleOn`). Patients > Scheduled dispenses lists only the clinic she is on (`phClinicNow`; the prescription's pick `t.shelf`, else its day); All clinics lists every one.
+
+## synth22 of 2026-12-03 (BUILD-NOTES "synth22 of 2026-12-03: 22 items ..."; saved on session-a, NOT live until her "push live")
+
+- **Came for search:** Add to is three columns, Complaint · Patient (teal) · Family (gold), one + a cell; Family asks "Who?"; an
+  Allergy Yes asks "To what?" (Drug · Food · Other) and saves to Medical history › Allergies.
+- **Complaints:** one line a complaint; no ⋯ (dates, scale, Baseline/Last and Chart sit on the table); no Pain ▾ chip (Pain tools on
+  Exam › Pain); Change blank until today's score is in.
+- **Title bar:** the visit summary's button says History, on one line with the cycle day. The kind of visit and the herbs answer are
+  one paper tab on the binder's spine under her name (below 901px the rail keeps its two chips).
+- **History page:** always the full history; no Paste a note, no "Groups for each complaint", no Full / Allergies only / Not needed.
+- **Side bar:** no valley picture (My valley is its own page).
+- **Cycle (pick E):** the hormone graph full width on top; signs left; the ruled month right with Profile and the Fang Bing Ren strip
+  under it; every section open; the cycle day on Day 1 and today only.
+- **Abdomen:** the right column's groups are the app's joined bar (word-sized chips, a wrapped row filled); the °C readings a two-row
+  table (Epi over CV12); the torso, its motion and taps as before.
+- **Checks:** `patient-sweep.js` runs tap, style (`chipShape`), voice, space, sheet and twice on all 26 patient pages at 1220 and 360
+  (side bar open and folded, folds open). An icon alone is a 32px box with 6px corners (no circles).

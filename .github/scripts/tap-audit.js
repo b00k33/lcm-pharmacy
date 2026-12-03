@@ -9,16 +9,19 @@
    or every line left in it is on the KEEP list below with her word. It measures sizes, not crowding: look at the page too
    (2026-11-08: every control was the right size while four table columns squeezed the words under them to 8px).
 
-   THE SIZE (desktop, wider than 640px): 32px tall, 6px corners, 13px text (a search box too, her 5-size type scale 2026-11-18), icon-only = a 32px circle,
-   one category's chips = one joined bar 32px tall (its segments sit inside it). THE PHONE (640px and under, STYLE-LCM.md):
-   28-32px tall, 6px corners, text 12.5px or more, a field you type into 16px (less makes the phone zoom), icon-only a
-   28-32px circle. Anything over 52px tall is a row or a tile, not a chip, and is not measured. */
+   THE SIZE (desktop, wider than 640px): 32px tall, 6px corners, 13px text (a search box too, her 5-size type scale 2026-11-18), icon-only = the same
+   32px box with 6px corners (her 2026-12-03 plan "same chip shape": style-audit.js's chipShape fails a circle or a pill; this script still passes an old
+   32px circle until each is moved), one category's chips = one joined bar 32px tall (its segments sit inside it). THE PHONE (640px and under, STYLE-LCM.md):
+   28-32px tall, 6px corners, text 12.5px or more, a field you type into 16px (less makes the phone zoom), icon-only the same box.
+   Anything over 52px tall is a row or a tile, not a chip, and is not measured. Its KEEP list is window.lcmTapKeep: style-audit.js's chipShape skips the
+   same kinds, so load this file first. */
 (function (W) {
   const D = W.document;
   // the agreed exceptions (CLAUDE.md TAPPABLE THINGS "Kept", BUILD-NOTES "Chip audit sweep"): data marks, pictures, rows, cells
   const KEEP = [
     ".ph-flow-body:has(> #presPartBar [data-flow-prof='patient']) > #presPartBar button", ".ph-bnd-name",   // the patient binder (her 2026-11-27 pick "B · Front sheet"): divider tabs on the sheet's top edge (32px, the open one 38px, 8px top corners; a phone keeps plain chips) and the name heading the sheet (a 20px title that taps to rename)
     ".ph-flow-body.ph-chart > #presPartBar button",   // the visit charts (her 2026-11-28 pick "A · Chart form"): steps 1-4 wear File's divider tabs (32px, the open one 38px, 8px top corners; a phone keeps plain chips)
+    ".ph-tc-open",   // a visit table's photo (the Tongue page's Photo column): a picture that opens, not a chip (One sheet: photos keep their shape)
     ".apo-d", ".apo-selw select",                  // the apothecary band's drawers (50px), specimen jars (58px), moss Add button and brass knob (38px): her 2026-11-26 "make it more realistic with animated interactive elements", Herbs & stock from 641px only
     ".ph-apo-vt",                                   // a stock filter tile on Inventory with its plant in a test tube (her 2026-11-26 apothecary): a stat tile, 76px, 10px corners
     "#phGuideWrap > .ph-shell-topblock .ph-place-bar button", ".ph-gd-room .gd-tabs button",   // the Guide's folder index tabs (her 2026-11-25 "library inspired" tabs, pick A of mock-guide-tabs.html): a tab keeps its top corners and its two heights, closed / open: 34 / 42 on the top bar, 30 / 34 on the sheet, 26 / 29 above a table
@@ -65,7 +68,8 @@
     ".vcard .ph-hab-tk.sm",                          // My valley's quest card (2026-11-30, her "directly update my habits"): the same small 20px tick already used in the Me drawer, now also inside the card
     "[data-keep-size]"                              // a control she agreed to keep at its own size: say which in the build note
   ].join(", ");
-  const TAP = "button, select, a[href], input:not([type=hidden]), textarea, [role=button], [role=tab], [role=option]";
+  W.lcmTapKeep = KEEP;   // style-audit.js's chipShape reuses this list (load this file first): one KEEP list for sizes and shapes
+  const TAP ="button, select, a[href], input:not([type=hidden]), textarea, [role=button], [role=tab], [role=option]";
   const r1 = n => Math.round(n * 10) / 10;
 
   W.lcmTapAudit = function (opts) {
@@ -117,7 +121,8 @@
         seen.add(unit);
         if (el.tagName !== "TEXTAREA") {
           if (h < H[0] || h > H[1]) why.push("h " + h + " (want " + (phone ? "28-32" : "32") + ")");
-          if (icon && !inBar) { if (Math.abs(w - h) > 1.5 || rad < h / 2 - 1) why.push("icon " + w + "x" + h + " r" + rad + " (want a circle)"); }
+          // an icon alone: the 6px box of every chip (her 2026-12-03 plan; style-audit.js's chipShape fails a circle) or, until each is moved, the old 32px circle
+          if (icon && !inBar) { if (!(rad >= R[0] && rad <= R[1]) && (Math.abs(w - h) > 1.5 || rad < h / 2 - 1)) why.push("icon " + w + "x" + h + " r" + rad + " (want 6px corners)"); }
           else if (rad < R[0] || (rad > R[1] && !inBar)) why.push("corners " + rad + " (want 6)");
           else if (inBar && (rad < R[0] || rad > R[1])) why.push("bar corners " + rad + " (want 6)");
         } else if (rad < R[0] || rad > R[1]) why.push("corners " + rad + " (want 6)");
