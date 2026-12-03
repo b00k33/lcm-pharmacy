@@ -21437,3 +21437,11 @@ captions ... terse ... a W tip, where there's a dimple in the middle of the tip 
   the Fang Bing Ren body figure column's gap beside Medical history at 1220 (smaller now: 413px, was 566), and at 360 the Complaints
   Goal chip (two lines) and Treat's visit row "Herbs none today" wrap. **Not tested:** her real data and devices; a long sub-pick list
   on a phone.
+
+## Fang Bing Ren panel off the Exam tabs (her 2026-12-03 "remove this on exam page")
+- Her screenshot: the Fang Bing Ren side panel (lead formula, % built, Open Fang Bing Ren, the body figure with her history chips)
+  beside Medical history. `phPfwSideWanted` now gives the side panel only to Ren, the usual-symptoms set and Medicines; Medical
+  history, Pain and Tests & scans run the full width. The inline Medical history card no longer draws the body figure either
+  (`phHxScreenInnerHtml`: `figureInSide || inline`); the history window (non-inline) keeps it.
+- Tested: sandbox, made-up patient, 1600 / 1220 / 360; tap, style, voice, space audits empty on Medical history (the old "uneven"
+  figure-column line is gone).
