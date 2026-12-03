@@ -21533,3 +21533,24 @@ captions ... terse ... a W tip, where there's a dimple in the middle of the tip 
   File: tap, style, voice, space, titlebar and sheet show nothing of this build but the gold (left lines all predate it:
   `.ph-acu-open.herbsonly` card, `.ph-vr-two` / `.ph-vr-r` loneRows, the green tab hue). NOT tested: her real patients; a month across
   a long gap; the review on a day with no visit.
+
+## Pulse: Soft / Weak / Flat sink and fade (her 2026-12-03, mocks "pulse amplitude", "weakest sinking", pick G for all three)
+
+- **Her asks:** "refine the pulse animation and drawing for the amplitude. especially for the soft weaker pulses. show me mock";
+  then "sometimes the weakest pulse feels like its sinking. like it disappears"; on the sinking mock, "use variations of this for all 3
+  especially weak and flat"; pick **G (sinks + fades)**, on every Soft / Weak / Flat (not a chip of its own).
+- **Before:** Soft peaked 17 against Normal's 20 and rested at the same height; Weak's rest halved at once; the chart arch under the
+  down arrows never changed height (only the arrows told them apart).
+- **Now** (`PH_PA_DN`, one set of numbers for the beat and the chart; her arch only, `o.kind === "arch"`): PH_PA_AMP dn1 .72 / dn2 .48 /
+  dn3 .25; rest and peak both scale (`8·min(1,a) + 12·a·kk`, only for the down strengths: the up side and every other quality keep
+  `(a < .6 ? 4 : 8) + 12·a·kk`); the beat rises slower and rounder (kernel ×1.25 / ×1.5 / ×1.8), the line thinner and lighter
+  (width 6 / 4.8 / 3.6 against 7, opacity 1 / .85 / .72), Weak a broad dome (cp .24), Flat a low plateau (cp .3). After each beat the line
+  sinks below the depth line (3 / 5.5 / 8, × the column's z), flattens (40 / 70 / 100 %) and fades (40 / 65 / 85 %), timed to the beat's
+  own period (24-62 % down, 84-100 % back up), so any rate works; Weak lets one beat in 6 and Flat one in 4 barely show (× .5 / × .25,
+  offset so Intermittent's dropped 4th beat is not the faint one). Last visit (pv) keeps the heights but never sinks or fades.
+- **Chart drawing** (`phPulseShapeSvg`, Normal's arch with down arrows): the arch lower in the same steps (control 4.1 / 3.4 / 2.6),
+  thinner (stroke × w/7), its far end sinking (tail 1.5 / 2.8 / 4, × box width/44) and fading through a gradient (to .5 / .22 / .08);
+  each gradient gets its own id (`phPulseShapeSvg.n`). The up arrows' side is unchanged in both.
+- Tested: sandbox, a made-up patient (Normal + Flat / Weak / Soft on both wrists, the real `phHxConstitPulseHtml` with ▶ Play), still
+  and moving, at 1220 and 360; tap and style audits on the Pulse page empty at both. NOT tested: her real patients' charts; Thin /
+  Wide / Feeble with a down strength on the same arch (their own width and opacity still win).
