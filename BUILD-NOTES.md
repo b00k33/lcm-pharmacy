@@ -21792,7 +21792,7 @@ the Pulse chart: a tiny dot chart, then six word columns). She picked **A**: the
 
 ## Treat as a chart (2026-12-04)
 Her 2026-12-04 "redesign this page in context of clinical medical charting" (the Treat step of a patient with no Care Plan); three mocks
-(`mocks/mock-treat-clinical-chart-2026-12-04.html`, local), her pick **"A · Chart form"**. SAVED on session-a, not live until her "push live".
+(`mocks/mock-treat-clinical-chart-2026-12-04.html`, local), her pick **"A · Chart form"**. **LIVE in build 20261204-102100** (her "Push live"; published with the IVF rows by another session).
 - **What:** with no Care Plan, Treat is ONE chart table (`phTxcHtml`): label · Today · last visit (its date in the head, "Use all"
   beside it). Numbered bands in the binder's colour: 1 Assessment · 2 Acupuncture (Today | None, one joined bar on the band) · 3 Herbs ·
   4 Plan · 5 Notes; hairline rows, no card (One sheet). Every control is the page's own (picked out of `presAcuOpenHtml`'s compact
