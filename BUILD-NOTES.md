@@ -21606,3 +21606,30 @@ captions ... terse ... a W tip, where there's a dimple in the middle of the tip 
   under it, 2 min; Gym dragged Wed 6:00 to 7:00 stores `ex` {s: "07:00", e: "08:00"} and the note "Moved · 7:00 · this day ·
   Every Wednesday · Undo"; no Grows field; the valley dark at night, desert at noon; the 3-day blocks centred. NOT tested: her
   own data; a finger's hold-and-drag on a real phone.
+
+## Prescription: each fact once (her 2026-12-03 "i dont want reptitive information")
+Her screenshot of Treat › Prescription (Dosage & price + the Herbs table), then "Build it" to the mock
+https://claude.ai/artifact/KcmwwFDtU2KqjxAqCUHnP5. Built exactly the Fix:
+- **190 g twice, not three times:** the Grams field (what she sets) and the herb table's Total (what the herbs add up to).
+  `presDoseStripHtml` drops its Bag cell, so the foot of Dosage & price is Lasts · Total incl. GST on one row.
+  `presDoseStripFill` already guards `#presStripBag` / `#presStripBagSub` (if-null), so nothing throws.
+- **Table head:** Qty → **g** (lower case: `th.qty` text-transform none), In stock → **Left**; full words in each head's title.
+  On a computer the two halves still each carry this head (as drawn in the mock); a phone has one.
+- **No per-row "g":** the qty box loses its `<span class="u">g</span>` (both the cockpit and plain variants); Left drops "g".
+  The hover title keeps the grams ("360 g on the shelf · this bag takes 30 g · 330 g left · refill line 100 g").
+- **Left = what stays on the shelf after this bag** (`presIngStockCellCore`): "330", not "360 → 330 g". The warnings keep their
+  words: "short 7", "out" ("-20 · out" when the shelf is already below zero), "Not weighed", "Not at …".
+- **One low mark:** the LOW / OUT OF STOCK / negative tag after the herb name is gone (`presStockFlagHtml` removed; this table
+  was its only caller). A herb at or under its refill line once this bag is made (`.ph-instock.short`) gets one red dot
+  (`var(--ph-low)`) before Left, in place of the bold coloured number; the text is wrapped in `.v` so the dot sits inline.
+  The colour-law dot on `.ph-instock.short.neg::before` is switched off (the `.v` dot replaces it).
+- **A short herb's fix row** loses its "Short 7 g" / "None on the shelf" label: Left already says it on the row above;
+  the row starts with its buttons (Use the 8 g left · To order · Substitute). (Same rule, one step past the mock.)
+- **Total row:** "Total · 13 herbs 190 g" → "Total 190 g" (the rows show the count).
+- **Not changed:** at ×2 / ×3 the table's Total still counts up to the herb sum (e.g. 225 g with Grams 450): the count-up
+  (`presStripCountTo` on `#presIngTotalG`) has always replaced the "→ bag" form; Grams shows the bag. The cap row's
+  "13 herbs · 190 g" meta is hidden on this page already (`tr.cap` display none).
+- **Tested** in a sandbox copy (made-up patient, 13 herbs: two at/under the refill line, one short, one out, one below zero):
+  1220 (two halves) and 360 (one table); a qty change repaints Left in place (`presIngStockRefresh`), ×2 recalculates
+  Left and short amounts; no console errors. tap / style / title-bar / voice / space audits empty at 1220; at 360 the
+  only finding is the Confirm and print label block `hollow`, which the base build shows too. Not tested on her records.
