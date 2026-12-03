@@ -21197,3 +21197,24 @@ Her 2026-12-03, on the Exam page's top rows: "I keep finding this pattern of the
 - **space-audit.js (new, `lcmSpaceAudit`):** `hollow` (a card with an empty band 60px+ and over a third of its height), `empty` (a card with nothing in it), `reserved` (a min-height 60px+ mostly empty), `uneven` (side-by-side columns, one under 60% of the other's height with 40,000px² empty under it), `loneRows` (short wide rows whose words would fit on one line together), `labelAbove` (computer width: a short label alone over its value). Skips the side bar, the visit rail, #presPartBar, and pictures that are the content (canvas, body maps, calendars, photo grids, the dispense label); `data-space-keep` marks another. Innermost box wins; one finding a box.
 - **app-sweep.js:** runs space-audit with the other three (`sp` in each page's result and in `left`).
 - **Tested:** a sandbox copy of session-a with a made-up patient (Zz Audit Patient), at 1220 and 360: 7 side-bar pages + every patient page reachable from the visit rail and the Exam tabs. Raw findings kept locally for the whole-app audit (not committed). **Not tested:** her real records (needs her sign-in); no page was changed by this build, so tap / style / title-bar audits have nothing new to check.
+
+## Copy for Cliniko: the copy chips, terse (2026-12-03)
+
+Her words: "make the copy chips more terse and space saving" (the page as built that day: Copy essentials + Copy all on the
+head, a 48px column of copy circles down the right).
+
+- The two copies are ONE joined bar, the app's own `.ph-tng2-seg` + `.ph-ltr-qual` (so THE LOOK's bar rules draw it):
+  **[⧉ Essentials | All]**, one word each, the copy mark once at the bar's start, Essentials the solid segment. The old
+  `.ph-cn-all` look (its own teal border and corners) is gone; `.ph-cn-all` now only resets what the capitals head band
+  would hand down. Hover titles say what each copies.
+- The copy circles' column is gone: each row's name IS its copy chip ([⧉ Tongue], `.ph-cn-one`, 32px, 6px, white, 13px / 600),
+  `data-tick="icon"` so the tick swaps the icon and the chip never changes width.
+- The name column is as wide as its widest chip (`table-layout: auto`, `th { width: 1%; white-space: nowrap }`, no colgroup);
+  the fixed 150px (96px on a phone) column and its 48px circle column went. A "Musculoskeletal" chip is 140px, so a fixed
+  column could not hold it on a phone.
+- The words cell is `data-voice-skip`: the note is her record (a complaint's words read as a "sentence" to the new voice check).
+
+Measured (made-up patient, 1280): the words column 641px (577 in the same card with the old 150 + 48px columns); 375: 193px (175 with the old 96 + 48).
+Audits on the page at 1280 and 375: tap `off`, style (sizes, weights, chip looks, colours, side lines, row align), voice and
+space `off` empty, except space-audit's `loneRows` at 1280 on the Pulse and Formula lines: kept, by her word ("R Cun: Normal ·
+R Guan: Normal ... do same for Left", one position a line), because each line is the exact line that pastes into Cliniko.

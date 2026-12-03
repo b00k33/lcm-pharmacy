@@ -2663,9 +2663,12 @@ L Guan · L Chi, each "Normal" or "<depth> depth, <amplitude> amplitude, <radius
 (`phPulsePosLines`; depth = normal / deep / floating by the Deep / Floating rule, `phPulsePosRead`; Left Guan's wiry is its normal);
 the Depth / Amplitude scores line stays on the Pulse page only. **Formula** = her prescription label (her template, the label's own
 values) without the price, date, time, use-before and patient lines (`phCnLabelTpl`), "Formula:" over it, one block at the whole
-grams. **The Copy for Cliniko page has two copies** (her 2026-12-03 "I want 2 copy options"): **Copy essentials** (solid; only the
-five parts, no date line; `phCnText(name, t, "ess")`) and **Copy all**; both save the visit as Done · Copy for Cliniko does
-(`data-visit-done`, `data-cn-set="ess"`). Done · Copy for Cliniko itself copies all. The clipboard gets the text and a formatted copy with every label (the word before the colon: Tongue, Pulse, …) in
+grams. **The Copy for Cliniko page has two copies** (her 2026-12-03 "I want 2 copy options", then "make the copy chips more terse
+and space saving"): ONE joined bar on the card's head, the app's `.ph-tng2-seg`, **[⧉ Essentials | All]** (Essentials the solid
+segment: only the five parts, no date line, `phCnText(name, t, "ess")`; All = everything); both save the visit as Done · Copy for
+Cliniko does (`data-visit-done`, `data-cn-set="ess"`). Each row's NAME is its own copy chip ([⧉ Tongue], `data-cn-one`, the tick
+swaps the icon only); no column of copy circles; the name column is as wide as its widest chip (`width: 1%`, nowrap), the words
+take the rest; the words cell is `data-voice-skip` (her record, not app wording). Done · Copy for Cliniko itself copies all. The clipboard gets the text and a formatted copy with every label (the word before the colon: Tongue, Pulse, …) in
 bold, so a paste into Cliniko's note keeps them readable (her 2026-10-29 ask; `phCnHtml`); the box shows them bold too. Every line
 is that fact's own read; a part with nothing today is left out; the formula = dispensed today, else the one
 Dispense opens. Doors: the Today's visit step bar, Done · Copy for Cliniko, the ⋯ menus (Care Plan / Treatment / Dispense), the
