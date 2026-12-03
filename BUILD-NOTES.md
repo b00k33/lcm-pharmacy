@@ -21187,3 +21187,13 @@ formula dispensed today): both buttons copy the right text (clipboard read in th
 Dx · Formula · Came in for, `phPulseWholeDepth` gives the same answers, the Pulse page's Note box shows the six lines. Audits on
 the page at 1280 and 375: tap `off`, style (sizes, weights, chip looks, colours, side lines, row align) and voice all empty. No
 console errors.
+
+## 2026-12-03 — HARD RULES: space, words, order (rules + checks; no page changed)
+
+Her 2026-12-03, on the Exam page's top rows: "I keep finding this pattern of there's a lot of space and empty areas that aren't utilized ... I want space saving designs and terse language. Audit the terse language and add these hard rules into the coding file." Then "go" on the plan (rules + checks first; the whole-app audit after her yes).
+
+- **CLAUDE.md:** a new top block, "★★★ HARD RULES — space, words, order (her 2026-12-03)", above THE LOOK: 1 No unused space, 2 Terse wording, 3 Organised, each with its check. THE LOOK's Terse row, Terse under TAPPABLE THINGS, the "Standing preference ... terse" line, Vertical space first and Dead space now point at it (they keep their detail). THE LOOK's Done line and the build checklist name voice-audit.js and the new space-audit.js; the checklist gains a **Space** step.
+- **voice-audit.js:** new kinds `chip` (a button / chip / tab label over 2 words; a name with every word a capital is data; whole rows and cards are not chips), `head` (a heading over 3 words), `sentence` (app words ending in a full stop, 3 words or more, or over 8 words; replaces `long`), `count` (a count in words), `filler`.
+- **space-audit.js (new, `lcmSpaceAudit`):** `hollow` (a card with an empty band 60px+ and over a third of its height), `empty` (a card with nothing in it), `reserved` (a min-height 60px+ mostly empty), `uneven` (side-by-side columns, one under 60% of the other's height with 40,000px² empty under it), `loneRows` (short wide rows whose words would fit on one line together), `labelAbove` (computer width: a short label alone over its value). Skips the side bar, the visit rail, #presPartBar, and pictures that are the content (canvas, body maps, calendars, photo grids, the dispense label); `data-space-keep` marks another. Innermost box wins; one finding a box.
+- **app-sweep.js:** runs space-audit with the other three (`sp` in each page's result and in `left`).
+- **Tested:** a sandbox copy of session-a with a made-up patient (Zz Audit Patient), at 1220 and 360: 7 side-bar pages + every patient page reachable from the visit rail and the Exam tabs. Raw findings kept locally for the whole-app audit (not committed). **Not tested:** her real records (needs her sign-in); no page was changed by this build, so tap / style / title-bar audits have nothing new to check.
