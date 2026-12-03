@@ -21474,3 +21474,15 @@ captions ... terse ... a W tip, where there's a dimple in the middle of the tip 
   audits left only lines that are the same on the live build (cycle's teal ovulation day, Diagnosis legend rows, Similar's photo box,
   the Zheng / Ti Zi rows, Summary's heading, Care Plan's cycle line, Copy notes' date line, Ren's 9px tick; at 360 the Goal chip,
   "Herbs none today" and the period log button). NOT tested: her real patients' data, other clinics' colours on her devices.
+
+## Abdomen: Temp and the other sign tabs back; opens in My view (her synth22 2026-12-03, "what happened to the temperature recording?", picks "Fix tabs now, then mock" + "My view, the couch")
+- Since the 11/21 navigation (693769d1) one rule hid every `.ph-fbr-switch` on a patient page; it was meant for the Fang Bing Ren
+  page's own view switch only. Abdomen's sign tabs (Feel · Seen · Sounds · Temp · Tension · Erase), its Fang Bing Ren · Note · Summary
+  tabs and Tongue's sign tabs share the class, so only Seen's list showed and Temp (cold / cool / warm, sweaty skin, °C at CV12 / CV4)
+  could not be reached. The rule now takes `.ph-fbr-switch[data-fbr-switch]` (the Fang Bing Ren view switch) only.
+- Abdomen always opens in My view (the couch); Front is for that visit only (`lcm-abd-turn` no longer read or written).
+- The °C stepper's corners 6px on the phone (it showed for the first time since 11/21). sheet-audit.js counts a tab bar
+  (`.ph-fbr-switch .seg`) as a bar, not a card.
+- Tested: sandbox, made-up patient, 1220 and 360, Tongue and Abdomen (Seen, Temp, Feel): tap, style, titlebar, voice and sheet audits
+  empty; space's Abdomen `uneven` line is the same on the live build (the redesign mock deals with it). The Fang Bing Ren view switch
+  stays hidden on Fang Bing Ren and Diagnosis.

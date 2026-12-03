@@ -12,12 +12,12 @@
    - card     nothing inside the frame is a loose card: a box 25%+ of the page wide and 48px+ tall with its own outline on 3+ sides and
               round corners, a drop shadow, or a tinted fill with round corners. Parts are ruled sections (a pale head band, hairline rows).
    - caps     a capital label is the 10.5 size (--fs-10-5; the phone's is 11px).
-   NOT a card: photos and pictures, charts (the pulse graph paper), fields and drop boxes, chips, buttons, joined bars, a message bubble,
+   NOT a card: photos and pictures, charts (the pulse graph paper), fields and drop boxes, chips, buttons, joined bars and tab bars, a message bubble,
    Medical history's groups (her kept ruled cards). NOT counted for caps: the Complaints category tab (her pick C, 11.5px) and the
    Session grid (LOCKED). Her own Life binder is not a patient page. */
 (function (W) {
   const D = W.document;
-  const NOT_CARD = "img, svg, canvas, video, input, textarea, select, button, label, summary, .ph-ltr-qual, [class*='chip'], [class*='photo'], [class*='thumb'], [class*='pic'], [class*='fig'], .ph-pulse-halves, .ph-tng2-seg, .ph-hx-presets, .ph-mc-bubble, .ph-tc-dz, .ph-hx-group, .ph-cx-askbar, .ph-mc-grp .gc";
+  const NOT_CARD = "img, svg, canvas, video, input, textarea, select, button, label, summary, .ph-ltr-qual, [class*='chip'], [class*='photo'], [class*='thumb'], [class*='pic'], [class*='fig'], .ph-pulse-halves, .ph-tng2-seg, .ph-hx-presets, .ph-mc-bubble, .ph-tc-dz, .ph-hx-group, .ph-cx-askbar, .ph-mc-grp .gc, .ph-fbr-switch .seg";
   const NOT_CAPS = "tr.sub.cat, .ph-tx-tblwrap";
   const lab = el => el.tagName.toLowerCase() + (el.classList.length ? "." + [...el.classList].slice(0, 3).join(".") : "");
   W.lcmSheetAudit = function () {
