@@ -21633,3 +21633,18 @@ https://claude.ai/artifact/KcmwwFDtU2KqjxAqCUHnP5. Built exactly the Fix:
   1220 (two halves) and 360 (one table); a qty change repaints Left in place (`presIngStockRefresh`), ×2 recalculates
   Left and short amounts; no console errors. tap / style / title-bar / voice / space audits empty at 1220; at 360 the
   only finding is the Confirm and print label block `hollow`, which the base build shows too. Not tested on her records.
+
+## Pulse: a Bone depth under Chi (her 2026-12-04, "chi can show at bone depth", mock "lcm_pulse_bone_depth_mock", pick B)
+
+- **Why:** her rule for copying note pulses into the chart ("deep: pulse 1 level below normal") had nowhere to go at Chi, whose
+  normal depth is already Organ, the deepest row. Mock A (a Bone row under every position) / B (Bone under Chi only); she picked B.
+- **Built:** `PH_PULSE_LEVELS` gains `{ id: "bone", label: "Bone", chi: true }`; `phPulseLvAt(side, col, level)` says a column holds
+  it only when `PH_PULSE_POS_COL` names it Chi (R Bladder, L Adrenals). The Pulse page chart has five 44px rows; the other columns'
+  Bone cells are empty `.ph-pulse-nocell` spans, and each Chi column gets `.ph-pulse-bx` (shaded, its own side lines, a base under it,
+  starting under the main base) plus its own grey line. Pulse in action spans the five rows, so a Bone pulse beats there.
+- **Elsewhere:** the read-only visit grid (`phVisitPulseMiniHtml`) shows the Bone row only when one is charted; the little prescription
+  drawing (`phPulseMiniHtml`) gives Chi a fifth square; "All depths" means the four rows. Depth words read "Bone 1 below normal".
+- **Scores:** her MPD protocol scores four depths (0.25 … 1). Bone counts as the deepest of the four (index capped at 4, divided by 4),
+  so no score passes 1 and every existing score is unchanged.
+- Tested: sandbox, made-up patient (Weak at R Bone, Flat at L Bone, others above), still and ▶ Play, at 1220 and 360; tap and style
+  audits on the Pulse page empty at both. NOT tested: her real patients' charts.
