@@ -21445,3 +21445,10 @@ captions ... terse ... a W tip, where there's a dimple in the middle of the tip 
   (`phHxScreenInnerHtml`: `figureInSide || inline`); the history window (non-inline) keeps it.
 - Tested: sandbox, made-up patient, 1600 / 1220 / 360; tap, style, voice, space audits empty on Medical history (the old "uneven"
   figure-column line is gone).
+
+## Complaints: category headings centred (her synth22 2026-12-03, "move category to centre position and make it more obvious")
+- Mock "Complaints category headings", her pick **C minus the line**: a Situational subject row (`tr.sub.cat` in `phCxTblHtml`) is a solid
+  page-colour tab (`--ph-herb`, 11.5px capitals) in the centre of the row; "Same as last time" keeps the row's right end. Watching /
+  Situational stay at the left. The phone's Complaints list is not this table and is unchanged.
+- Tested: sandbox, made-up patient, 1600 and 1220 (no overlap with "Same as last time"); tap, style, voice audits empty; the two
+  space/row lines left (Phone ask rows, "+ how long" spill) are the same on the live build.
