@@ -13,7 +13,8 @@
               round corners, a drop shadow, or a tinted fill with round corners. Parts are ruled sections (a pale head band, hairline rows).
    - caps     a capital label is the 10.5 size (--fs-10-5; the phone's is 11px).
    NOT a card: photos and pictures, charts (the pulse graph paper), fields and drop boxes, chips, buttons, joined bars and tab bars, a message bubble,
-   Medical history's groups (her kept ruled cards). NOT counted for caps: the Complaints category tab (her pick C, 11.5px) and the
+   Medical history's groups (her kept ruled cards), a list or menu that floats over the page only while she uses it (the search's list; what
+   it holds is still checked). NOT counted for caps: the Complaints category tab (her pick C, 11.5px) and the
    Session grid (LOCKED). Her own Life binder is not a patient page. */
 (function (W) {
   const D = W.document;
@@ -38,6 +39,7 @@
       const r = el.getBoundingClientRect();
       if (r.width < pr.width * 0.25 || r.height < 48) continue;
       const cs = W.getComputedStyle(el), rad = parseFloat(cs.borderTopLeftRadius) + parseFloat(cs.borderBottomRightRadius);
+      if (/^(absolute|fixed)$/.test(cs.position) && parseInt(cs.zIndex, 10) >= 10) continue;   // floats over the page while open: a layer, not a card
       const shadow = cs.boxShadow && cs.boxShadow !== "none" && !/inset/.test(cs.boxShadow);
       const fill = cs.backgroundColor !== "rgba(0, 0, 0, 0)" && !/^rgba?\(255, 255, 255/.test(cs.backgroundColor);
       if (lines(cs) >= 3 && rad > 0) add("card", lab(el) + " (outline + corners)");

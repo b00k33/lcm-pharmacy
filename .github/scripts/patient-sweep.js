@@ -32,6 +32,14 @@
   const STEPS = ["today", "exam", "dx", "treat", "file"];
   const AUDITS = ["tap", "style", "voice", "space", "sheet", "twice"];   // this order: style reuses tap's KEEP list, twice uses space's lcmOpenFolds
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  // every running motion ends before a measure, up to 2.5 s (2026-12-04: a fixed half second still caught Messages' chips mid-pop at
+  // 360 now and then, 27.6px for 28); a looping motion is not waited for
+  async function settle() {
+    const moving = () => (D.getAnimations ? D.getAnimations() : []).filter(a => a.playState === "running" && a.effect && a.effect.getComputedTiming().endTime !== Infinity);
+    const until = Date.now() + 2500;
+    await wait(60);
+    while (moving().length && Date.now() < until) await wait(80);
+  }
   const g = n => { try { return (0, eval)(n); } catch (e) { return undefined; } };   // the app's own state is let / const: read by its bare name
   const shownEl = b => !!b && (b.checkVisibility ? b.checkVisibility() : !!b.offsetParent) && b.getBoundingClientRect().width > 0;
   const first = sel => [...D.querySelectorAll(sel)].find(shownEl);
@@ -64,10 +72,11 @@
   // the same finding in both states: space by its kind and element, the rest by the line without its count and example
   const same = (k, x) => k === "sp" ? x.split(" ").slice(0, 2).join(" ") : x.replace(/ x\d+( eg:.*)?$/, "");
   async function auditPage(root) {
+    await settle();   // the page's own entrance motion ends first
     const o = runAll(root);
     const f = await W.lcmOpenFolds(root);
     try {
-      if (f.n) await wait(500);   // a fold's opening motion settles first (Messages' chips pop .36s: measured mid-pop they read 27.6px)
+      if (f.n) await settle();   // a fold's opening motion settles first (Messages' chips pop .36s: measured mid-pop they read 27.6px)
       if (f.n) { const b = runAll(root); Object.keys(b).forEach(k => { const had = new Set(o[k].map(x => same(k, x))); b[k].forEach(x => { if (!had.has(same(k, x))) o[k].push(x + " (folds open)"); }); }); }
       o.twice = lines.twice(W.lcmTwiceAudit({ root, folds: false }));
     } finally { await f.restore(); }

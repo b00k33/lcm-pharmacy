@@ -2866,15 +2866,17 @@ its note tagged Form; a later link brings back the patient's own conditions (her
 ## synth22 of 2026-12-03 (BUILD-NOTES "synth22 of 2026-12-03: 22 items ..."; saved on session-a, NOT live until her "push live")
 
 - **Came for search:** Add to is three columns, Complaint · Patient (teal) · Family (gold), one + a cell; Family asks "Who?"; an
-  Allergy Yes asks "To what?" (Drug · Food · Other) and saves to Medical history › Allergies.
+  Allergy Yes asks "To what?" (Drug · Food · Other) and saves to Medical history › Allergies. Above a phone the list stays on its
+  Complaints block (never onto the step rail).
 - **Complaints:** one line a complaint; no ⋯ (dates, scale, Baseline/Last and Chart sit on the table); no Pain ▾ chip (Pain tools on
-  Exam › Pain); Change blank until today's score is in.
+  Exam › Pain); Change blank until today's score is in. How long's box holds how long ("4 mo" or her words) with Acute / Chronic beside
+  it; a narrow table (the side bar open) shows Acute / Chronic on hover.
 - **Title bar:** the visit summary's button says History, on one line with the cycle day. The kind of visit and the herbs answer are
   one paper tab on the binder's spine under her name (below 901px the rail keeps its two chips).
 - **History page:** always the full history; no Paste a note, no "Groups for each complaint", no Full / Allergies only / Not needed.
 - **Side bar:** no valley picture (My valley is its own page).
 - **Cycle (pick E):** the hormone graph full width on top; signs left; the ruled month right with Profile and the Fang Bing Ren strip
-  under it; every section open; the cycle day on Day 1 and today only.
+  under it; every section open; the cycle day under the date on Day 1 and today only; the phase bar lies over the day line.
 - **Abdomen:** the right column's groups are the app's joined bar (word-sized chips, a wrapped row filled); the °C readings a two-row
   table (Epi over CV12); the torso, its motion and taps as before.
 - **Checks:** `patient-sweep.js` runs tap, style (`chipShape`), voice, space, sheet and twice on all 26 patient pages at 1220 and 360

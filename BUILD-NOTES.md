@@ -21694,20 +21694,44 @@ https://claude.ai/artifact/KcmwwFDtU2KqjxAqCUHnP5. Built exactly the Fix:
   taps (pick a sign, tap a place: checked), the Fang Bing Ren underline (her 2026-10-21 pick), Temperature's dots, the 1-5 Tension scale.
 - **My own change undone:** the first pass first split wrapping bars into loose chips; that broke her 2026-10-16 standard and was taken
   out before she saw it.
-- **Left, with her word ("Show me now, fix them next"; named for the next pass):** one fact shown twice on Patterns (the pattern names in
-  the legend, the cards and the summary), Cycle (CD and the phase names on the graph, the band and the head), Similar cases (case data
-  per case), Ren ("Ren" on each question card), IVF (Partner), Tongue ("yesterday"), Visit record (Diagnosis) and Abdomen ("Findings":
-  the band and the visits table's column); 17 space lines (two short rows that could share one line: Ren, MSK, Visits, Similar cases,
-  Cycle's Profile, Patterns' clues; Similar cases' and Patterns' tall column beside a short one); wording that is her data (case notes,
+- **Left, with her word ("Show me now, fix them next"; named for the next pass; recounted 12/4 from the sweeps at 1220 and 360):** one
+  fact shown twice (24 lines at 1220) on Patterns (the pattern names and clues in the legend, the cards and the summary), Cycle (CD and
+  the phase names on the graph, the band and the head), Similar cases (case data per case), Ren ("Ren" on each question card; a
+  formula's name on its bar and its card), IVF (Partner), Tongue ("yesterday"), Visit record (Diagnosis) and Abdomen ("Findings": the
+  band and the visits table's column); at 360 also a page's name in the title bar and in its own head (Abdomen, Cycle, IVF history,
+  Similar cases), Today's "Energy" and the patient's name (the band and the binder). 21 space lines at 1220: 16 runs of short rows that
+  could share one line (Ren 3, Similar cases 3, MSK 2, Cycle's Profile and Clots, Appointments, IVF's Partner, Today's Phone ask,
+  Patterns' clues, the Cliniko copy, the visit summary), 2 labels over their values with the side bar folded (File's "None booked",
+  Cycle's "Flow") and 3 short columns beside a tall one (Similar cases, Patterns, and Abdomen's right column with the side bar folded,
+  334px empty under it); wording that is her data (case notes,
   message names, a pattern's name, the Cliniko copy line) and the patient-facing "Your visit summary". Clue chips on Patterns keep "…"
   with the full words on hover (her pick). The phone's nested page margins (a complaint card 261px wide at 360, the Goal line on 3-4
   lines) are the next pass (her pick).
 - **Also left as they were:** the Who list is the app's six; Watch stays in the Complaint cell for typed words; Family gold / Patient teal
   are pick B's data colours; More info notes still make some rows two lines; the first-visit / phone complaint card keeps its pain foot
   (Add pain and its tools); the Fang Bing Ren strip sits under the month.
+- **Fix, 12/4, How long (seen in the build pictures before she looked):** it showed "Chroni…": the app's own words ("Chronic · 4 mo",
+  worked out from the start date) need about 95px and the box had 66px with the side bar open. The box now holds how long ("4 mo", or
+  her words) and Acute / Chronic (worked out, never typed: her 2026-11-19 pick) sits beside it in the cell's own small soft words; a
+  narrow table (the side bar open) keeps the box and gives the whole line on hover (`phCxHlBox`, `.hlb`, `.hlac`); How long is 120px
+  on a card from 861 to 999px (was 100). Checked: "3 wk" turns the word to Acute, her own words take its place, "08/2026" brings back
+  "4 mo" and Chronic; an earlier visit's column reads the same; a phone has no How long box (unchanged).
+- **Fix, 12/4, Cycle (seen in the same pictures):** in a 45px day "28" and "Day 1" overlapped and today read "4CD 7" (the cycle day sat
+  top right); it now sits under the date, centred when a day is under 40px wide (a phone today, until the phone margins pass). The
+  phase bar lies over the day line, so the line marks the curves and meets the bar at the day without striking through "Follicular".
+  The Cycle page's checks: the same named lines as before at 1220 (side bar open and folded) and 360.
+- **Fix, 12/4, the sweep:** `patient-sweep.js` waits for every running motion to end before it measures (up to 2.5 s; a looping one is
+  not waited for), as a page opens and after its folds open; a fixed half second still caught Messages' chips mid-pop at 360 now and
+  then (27.6px for 28). Three runs of Messages at 360: clean.
+- **Fix, 12/4, the search's list (seen in the same pictures):** at 1220 with the side bar open the search's list (820px, sized to the
+  screen) ran past the sheet, its Patient and Family columns on the step rail. Above a phone the list now stays on its Complaints block
+  (`phSlFit`: short of room on the right it moves left; wider than the block it takes the block's width, and a narrow list stacks each
+  row); a phone keeps the screen's width. Two checks learnt from it: a list that floats over the page only while open is not a loose card
+  (`sheet-audit.js`), and rows of one table never share a line (`space-audit.js`, the search's rows). The open list: inside its block at
+  1220 (side bar open and folded), 1440 and 768; its tap, style, voice, space and sheet lines empty at 1220 and 360.
 - **Tested:** sandbox copy with a made-up patient, merged onto session-a's tip (no conflicts in index.html). `patient-sweep.js` at 1220
-  and 360: tap, style (`chipShape`), sheet and size lines empty but for the items named above; Abdomen's own checks empty at 1220; its
-  taps checked (pick, place, Reads as, clear, Esc). NOT tested on her real records.
+  and 360: tap, style (`chipShape`), sheet and size lines empty but for the items named above; Abdomen's own checks empty at 1220 with
+  the side bar open; its taps checked (pick, place, Reads as, clear, Esc). NOT tested on her real records.
 
 ## Pulse visits: the chart first, then the words (her 2026-12-04, mock "Pulse visits, chart first", pick A)
 Her words: "in the pulse page, best to show the chart visually and then show text - show me mock" (screenshot of the visits table under
