@@ -21789,3 +21789,37 @@ the Pulse chart: a tiny dot chart, then six word columns). She picked **A**: the
   Situational fold used to hide: "Asthma" (the visit summary's history line and a complaint of that name in the table) and "Same"
   (the last visit's word in the First / Last column beside today's Gone · Better · Same · Worse). Each pair says two different things
   (history and complaint; last visit and today). Told her 2026-12-04; her word pending.
+
+## Treat as a chart (2026-12-04)
+Her 2026-12-04 "redesign this page in context of clinical medical charting" (the Treat step of a patient with no Care Plan); three mocks
+(`mocks/mock-treat-clinical-chart-2026-12-04.html`, local), her pick **"A · Chart form"**. SAVED on session-a, not live until her "push live".
+- **What:** with no Care Plan, Treat is ONE chart table (`phTxcHtml`): label · Today · last visit (its date in the head, "Use all"
+  beside it). Numbered bands in the binder's colour: 1 Assessment · 2 Acupuncture (Today | None, one joined bar on the band) · 3 Herbs ·
+  4 Plan · 5 Notes; hairline rows, no card (One sheet). Every control is the page's own (picked out of `presAcuOpenHtml`'s compact
+  output: same ids and `data-*` doors), so the draft, the autosave, Done and the visit record work as before.
+- **Last visit:** `phTxcLast` = the newest earlier day of `phVrDays`, read through `phVrCompose` (Cliniko visits, logged sessions and the
+  record boxes alike) plus that day's therapies, Subjective and Comments. A row whose last value differs from today's (`phLvNorm`) has a ←;
+  "Use all" copies into today's EMPTY rows only. `phTxcCopy` writes each row through its own door (`phCcSetWords`, `phVisitDxWrite`,
+  `presAcuPointsCustom`, `presAcuTherapiesDraft`, `phVrWrite`, `presAcuAskNote`, `presAcuComment`), saves once, repaints
+  (`phTxcAfter`) and shows one toast with Undo (a snapshot of what the tap changed).
+- **Therapies:** 8 options with several picks = a dropdown with ticks inside (TAPPABLE THINGS 3): `details.ph-txc-thdd`, the chip says what
+  is picked (None · a name · two names · "name +n"); while open it reads Done (an opened part never repeats its row) and stays open across
+  the repaint while she ticks (`phTxcThOpen`). The add box and each picked therapy's note are sub-rows (rows line up); a therapy with area
+  words (cupping, press tags) has them as one joined bar on the row under.
+- **Edits outside the chart:** `phTpNoPlanTreatHtml` draws the chart (its own Diagnosis box went into the chart); the Treatment tab draws
+  `phVrBoxesHtml` and From last visit (`phLvHtml`) only with a plan; `presAcuOpenRefresh` rebuilds the chart when `data-acu-chart`;
+  `phVrRepaintAll` repaints a chart host (`data-txc`) through one `presAcuOpenRefresh`. The refresh's carry-by-id is skipped for a copied
+  row's box (`phTxcAfter` drops that box's id first), so a ← lands in the box.
+- **Found and fixed on the way:** with no plan, From last visit's Points copy wrote `presAcuPointsCustom` but the free points box never
+  showed it; the chart's Points box shows it, and typing in it clears the copy (the box's words are what Done saves).
+- **Phone:** a row a fact (label over today's box, the last visit's words and ← under it, hidden when the same); the frames around the chart
+  give up their side padding (317 of 336px); the Prescription buttons share one line; the foot wraps.
+- **Audits** (`patient-sweep.js`, all 26 patient pages, made-up "Test Patient" with a visit yesterday, compared with session-a's tip):
+  1220: nothing new; 6 lines fewer on Treat (the old From last visit card, its circle ticks, the compact card, the therapy cards).
+  360: 7 lines fewer on Treat, two left, named: (1) `row wraps td.v in tr.sub`: a picked therapy's area words (cupping, press tags) wrap
+  inside their one joined bar on a phone (THE LOOK: a bar that runs out of room wraps inside its one box, her 2026-12-04 word on Abdomen);
+  (2) `twice "Acupuncture"`: the phone's visit head says "Treat · Acupuncture" and band 2 is her pick's name (the tip has the same line
+  with the old therapy chip).
+- **Tested:** a test copy of the tip with the change: each ←, Use all, Undo, Today | None, ticking therapies with the list open, typing
+  points then Done (the session saved the typed points and the therapies), a first visit (no Last column), 1220 and a true 360 frame.
+  NOT tested on her real records; a patient with a plan was not drawn (its code path is unchanged apart from the two `plan ?` guards).

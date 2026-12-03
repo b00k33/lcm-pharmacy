@@ -270,6 +270,16 @@ head; when due, a gold ★ Review tab opens Treat with the month review on top (
 pulse; Continue · New plan · Finish into `rec.monthReviews`). "+ Care Plan" only for a plan, a fertility patient or New plan at
 today's review (`phTpDoorOn`). Treat never asks Response (Complaints does). Fertility plans and Timeline unchanged. What follows
 describes a plan where one exists.
+**Treat with no plan is one chart (2026-12-04, her "redesign this page in context of clinical medical charting", pick "A · Chart form";
+BUILD-NOTES "Treat as a chart"):** with no Care Plan the Treatment tab is ONE table (`phTxcHtml`, drawn by `phTpNoPlanTreatHtml`; its root
+is `.ph-acu-open.ph-txc[data-acu-chart]`, so `presAcuOpenRefresh` rebuilds it in place): a label column, Today, and the last visit under
+its date (the newest earlier day: `phTxcLast` over `phVrDays` / `phVrCompose`). Numbered bands: 1 Assessment (Came for · Findings once
+examined · Diagnosis) · 2 Acupuncture (Today | None on the band; Points · Therapies ▾, ticks inside, the chip saying what is picked; the
+add box and each picked therapy's note on sub-rows) · 3 Herbs (Prescription) · 4 Plan (Advice · Adverse · Referral · Consent) · 5 Notes
+(Subjective · Comments), then Save draft and Done · Copy for Cliniko. A last value that differs from today's has a ← (`phTxcCopy`: each
+row through its own door, one toast with Undo); "Use all" fills today's empty rows only. A first visit has no Last column. The phone:
+a row a fact, the last visit's words under today's box (hidden when they are the same). For a no-plan patient the visit-record boxes
+and From last visit are rows of the chart, no longer over the tab; a patient with a plan keeps the tab as it was.
 **The plan is the spine**: patient → plan → prescriptions. Each phase carries Aim / Points / Formula / Watch / Cadence, dated
 automatically (`sinceKey`/`doneKey`).
 
