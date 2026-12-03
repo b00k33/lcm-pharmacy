@@ -21784,3 +21784,8 @@ the Pulse chart: a tiny dot chart, then six word columns). She picked **A**: the
   periods, a 2nd, a 3rd; period, breast, libido, head and sleep signs): return visit, first visit, no fertility complaint, Same as last
   time on the Fertility heading, the Priority menu. Tap, style, voice, space, title bar, sheet and twice audits at 1280 and 360: every
   line the same as the tip's with its fold open, or fewer; no console errors. NOT tested on her real records.
+- **Live:** build 20261204-093700 (her "Push all four", published by another session after it named each change).
+- **Named, not fixed (another session's patient sweep at 1220, side bar folded, on 93e21bc4 alone):** two twice-audit lines the
+  Situational fold used to hide: "Asthma" (the visit summary's history line and a complaint of that name in the table) and "Same"
+  (the last visit's word in the First / Last column beside today's Gone · Better · Same · Worse). Each pair says two different things
+  (history and complaint; last visit and today). Told her 2026-12-04; her word pending.
