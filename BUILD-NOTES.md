@@ -21708,3 +21708,23 @@ https://claude.ai/artifact/KcmwwFDtU2KqjxAqCUHnP5. Built exactly the Fix:
 - **Tested:** sandbox copy with a made-up patient, merged onto session-a's tip (no conflicts in index.html). `patient-sweep.js` at 1220
   and 360: tap, style (`chipShape`), sheet and size lines empty but for the items named above; Abdomen's own checks empty at 1220; its
   taps checked (pick, place, Reads as, clear, Esc). NOT tested on her real records.
+
+## Pulse visits: the chart first, then the words (her 2026-12-04, mock "Pulse visits, chart first", pick A)
+Her words: "in the pulse page, best to show the chart visually and then show text - show me mock" (screenshot of the visits table under
+the Pulse chart: a tiny dot chart, then six word columns). She picked **A**: the chart across the top, each position's words under it.
+- **Where:** `phFvTableHtml`, the `pls` mode only (Tongue and Abdomen visit tables unchanged). The tiny dot chart (`phVisitPulseDotsHtml`)
+  gives way, in this table only, to the visit record's read-only pulse chart (`phVisitPulseMiniHtml`, the app's own renderer, no second
+  drawing), drawn larger by CSS (24px cells). Its RIGHT / LEFT and organ-name rows are hidden in the table (the head row names the columns).
+- **Words under their own columns:** `plsWords` lays each wrist's words on the chart's own column template (30px + the organ columns,
+  1fr / 2fr), a position spanning its organ columns, so R cun ... L chi sit straight under their part of the chart. Same words as before
+  (`phPulsePosWords`; her own words win on Today).
+- **Labels once (beyond the mock, disclosed):** the mock drew "R CUN" ... over every visit's words; with several visits that repeats
+  (her same-day "i dont want reptitive information"). The labels sit ONCE, in the head row over the charts; the Chart head cell is gone.
+  A fixed 64px Same column keeps the head, the charts and the words lined up in every row.
+- **Phone (640px and under):** no sideways scroll (the old table scrolled at 720px). The head row hides; the two wrists stack, each with its
+  RIGHT / LEFT label; the words read one position a line ("R Cun · Qi normal depth ...").
+- Same and Open big keep their attributes and handlers; "+ n more" unchanged.
+- **Tested:** sandbox, made-up patient with 3 pulse visits (today + 2 earlier; deep, Bone, weak, wiry, soft marks), 1220 and 360: head,
+  chart and word columns line up to the pixel in every row; Same copies an earlier visit into today; Open big opens; Tongue and Abdomen
+  tables render as before. Audits on the table (tap, style, space, twice): empty at both widths. Voice lists 6 "sentence" lines, the
+  same 6 on the build before this one: her clinical pulse words and the Since line, not the app's wording. Not tested on her records.
