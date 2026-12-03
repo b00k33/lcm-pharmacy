@@ -21273,3 +21273,74 @@ Her 2026-12-03 ask: "Audit the terse language and add these hard rules into the 
 - **Audit fixes on the same pages:** File › Messages at 360: the open group's two-column chip grid drew its inner lines as chip borders, so the tap audit read a row-2 chip as a lone square chip; the lines are now inset shadows (same look). tap-audit.js KEEP gains `.ph-log-row` (File › Log's entry row: with one entry the white list card read as a one-button joined bar).
 - **Left, named:** (1) the binder sheet `.ph-pres-stage-body.ph-place` on short File pages (Log, Notes, Appointments history) stretches to the foot of its tab column on purpose (`grid-row: 1 / span 30`, "the binder reaches the foot of its tab column on a short page", her 2026-11-28 one-column rail): shortening it would leave the lower file tabs hanging below the sheet; it needs her call on a mock (a shorter tab column, or a sheet that ends with the tabs folding). (2) Abdomen's tool column beside the tall charts (`uneven`, 233 of 851px) is the approved three-area layout: a mock if it should change. (3) "Copy for Cliniko" as a tab, rail and next-button label (3 words) is the Copy for Cliniko page's own name, the Lotus seat's page. (4) Treatment's session table wraps a cell at 360 (`td.blk`): the session grid is LOCKED.
 - **Tested:** sandbox, made-up patient, all five audits at 1220 and 360 on every page above before and after; the pages listed are empty except the four named items. Not tested on her real records or a real phone.
+
+## Chips: short labels, app-wide (2026-12-03)
+Her words: "do an audit on all chips to try and keep chips short" (HARD RULES 2: chips 1–2 words). Measured with the whole-app sweep
+(`app-sweep.js`, every sidebar page and the patient pages of all three visit kinds) plus a read of every button label in the file
+(the states a sweep does not open: dialogs, confirm steps, sheets). Split with the 3D seat: it takes everything on MSK, Abdomen, Medical
+history, Treatment, Messages, Visit record, Notes, Log, Diet, Appointments history and "+ Schedule a dispense"; this build takes the chip
+labels everywhere else. 159 lines, labels only (no layout, no handler, no data key changed). Where the short word loses meaning, the old
+words became the button's hover `title`. Menu rows (⋯ menus, `role=menuitem`) are rows, not chips, and stay as they were.
+- **Inventory:** Made in house → In house · Used by HH → HH herbs · ✎ Add a supplier → ✎ Add supplier · Add from codes → From codes ·
+  Show every column again / Show everything again → Show all · ↺ Reset column order → ↺ Reset order.
+- **To order:** the head's Add to order → Add item · a herb's side panel Add to order → ＋ To order · a prescription's Add to To order →
+  ＋ To order.
+- **Formula refill:** + Plan a formula → + Plan formula · Order all short → Order all · ✓ On To order → ✓ To order · Show every week → All
+  weeks · Take off the list → Remove · See refill history → Refill history · + Add to inventory → + Inventory · Yes, make refill → Make
+  refill · ↩ Undo this refill → ↩ Undo · Done for now — back to the queue → Done.
+- **Stocktake:** Most grams used → Most grams · Most often used → Most used · Restart from the top → Restart · Save and next → Save & next
+  · Stop — write off to 0 → Write off.
+- **Price review:** Print check sheet → Print sheet · Start <supplier> price review (n) → Start review (n) · Or upload <supplier>'s price
+  list as a PDF instead → Upload PDF · Same as last time — confirm all remaining ⌄ → Confirm rest ⌄ · Not a herb — ignore → Ignore · Use
+  manual review instead → Manual review · Try a different file → Other file.
+- **Patients list:** Missing a prescription → No prescription. **Photos:** the duplicates chip "n possible duplicate groups — Review" →
+  Duplicates · n (`phRecPhotosDupRefresh`), Checking for duplicates… → Checking…. **Dashboard footer:** Back up now → Back up. **Stats:** see the n never counted → n uncounted · Full list — all grams counted
+  / Hide the full list ▴ → Full list / Hide list ▴.
+- **Relocation:** ＋ Add a list → ＋ Add list · ← Back to Relocation → ← Relocation · ✎ Edit the move → ✎ Edit move · ⭳ Export as a
+  spreadsheet → ⭳ Export · the head's ✎ Edit the move → ✎ Edit move · Open the full list → Full list.
+- **Appointments / calendar:** Yes, cancel it → Yes, cancel · Open in C22 → Open C22. **Check-in:** Paste contact card → Paste contact ·
+  Cancel this message → Cancel message · Add a concern ▾ → ＋ Concern ▾. **Intake:** Add to her record → Add · Not a period → Skip.
+  **Merge:** Not the same → Different.
+- **Settings:** ↺ Reset to default → ↺ Default · Send unsent photos now → Send unsent · Resend all photos → Resend all · Check for photos
+  → Check photos · ← Use the pickers → ← Pickers · Show all categories ▾ → All categories ▾ · ↺ Back to the original rule → ↺ Original.
+- **A patient:** the visit-kind chip Acu · internal disease → Acu · internal (`PH_VK_LBL`) · Send intake link → Intake link · Sign in
+  clinic → Sign here · the Diagnosis part Summary for her/him → Summary (both places) · Open full Fang Bing Ren → Fang Bing Ren › · Agree
+  with this pattern → Agree · Not this patient → Dismiss · Next: Today's visit › → Today's visit › · + Add a link → + Link · Change to No
+  → Change · Keep both and flag → Keep both · + Add as complaint → + Complaint · Copy last score → Last score · Pulse's All as normal →
+  All normal · Open Cycle page → Cycle › · Tracking a cycle again? → Track cycle · Remove this period → Remove · Back to the day-by-day
+  strip → ‹ Day strip · Complaints' Same as last time → Same again · Back to today → ‹ Today · Show more words → More words.
+- **Tongue photos:** ＋ Save & take another → ＋ Another · Side by side | Drag to compare → Beside | Slider · Save as a dated review →
+  Save review · + Save one for this date → + Save · Use this photo → Use photo · Save as a letter picture → To letter · + Save full photo
+  to Reference strip → + Reference · Send to desktop instead → To desktop. **Photos letter:** ← Back to photos → ← Photos · Copy for
+  email → Copy · Compare first ↔ latest → Compare. **Supplements:** Copy for vital.ly → Copy vital.ly.
+- **Tests & scans:** + Add a result → + Result · Scan or report → Add · Open Tests & scans › → Tests & scans › · No email on file → No
+  email.
+- **Care Plan:** Not on a plan → Unplanned · Set / adjust the start date → Start date · From a week | From due date → Week | Due date · →
+  Set start date → → Set date · New course instead → New course · Swap the phases → Swap phases · Close this, start new → Start new ·
+  Same for all phases → All phases · ↺ Unskip this phase → ↺ Unskip · ← Back to plan → ← Plan · Export as PDF → Export PDF · ↻ Re-run
+  the IVF questions → ↻ IVF questions · ⇄ Switch transfer track → ⇄ Switch track · Save as template → Save template · Delete this plan
+  → Delete plan · Pick a day → Other day · the IVF / pregnancy questions: Skip for now → Skip · Start the plan ✓ → Start ✓ · Go to her
+  plan → Open plan · Use the usual → Usual. **Timeline:** Back to standard → ↺ Standard · + Add an item → + Item · Back to the built-in
+  list → ↺ Built-in.
+- **Prescription:** ✎ Edit as a plain list ▾ / Hide the plain list ▴ → ✎ Plain list ▾ / Hide list ▴ (`rawTog`) · Use this substitute →
+  Use substitute · Paste something else → Paste again · + Use a different address for this delivery → + Other address · Confirm picked
+  up → Picked up · the leave guard: Log it now → Log now · Stay on this prescription → Stay · Leave without logging — mark it not logged
+  → Leave unlogged. **Consent:** Sign and save → Sign & save.
+- **Guide:** Back to the card → ‹ Card · Back to built-in → ↺ Built-in · Back to the first drawing → ↺ Original · the Tour grid: + Add a
+  day / case / place → + Day / Case / Place · Add to calendar → + Calendar · Not a sign → Skip · Find a sign → Find sign · Choose a file →
+  Choose file · Update from her record → Update · Open in Cases › → Cases › · Import cases from a file → Import cases. **Iron:** the steps
+  Fill up your iron / When it runs low → Fill up / Running low (and their › / ‹ buttons) · Vitamin C food · orange, kiwi, capsicum →
+  Vitamin C · Tea or coffee → Tea, coffee. **Eggs:** Eating eggs · Guide → Eggs · Guide.
+- **Me pages:** Meals: ↺ Same as usual → ↺ Usual · Build your own → Build Your Own (the shop's own dish name) · Save as dish → Save dish
+  · + Note a day → + Day note · + Log a fast → + Log fast. Fitness: + Add a walk / + Add stairs → + Walk / + Stairs · From my exercises ›
+  → My exercises › · Merge into another › → Choose › · More like this / More of these coming / ✕ Less like this → More / More soon / ✕
+  Less · No set time → Any time · Make it mine → Make mine · Delete for good → Delete · + Add a don't → + Don't · Prompts · n to look at
+  → Prompts · n. Habits: Colour, note, repeat → Edit. Journey: ＋ Add a package → ＋ Package · Start a new one → Start new.
+- **Kept long, by name (need her word to shorten):** End of day (the page's name, the Dashboard's one button), Copy for Cliniko (the
+  part's name, on Treatment), Came in for (her section name; "Came in for first ›", "＋ Came in for"). **Kept long on purpose:** the
+  data-safety screens (Restore, the update roll-back, Locations, sign in / sign out, Import), where the words are the guard.
+- **Tested** (sandbox copy, made-up patient "Zz Audit Patient"): the whole-app sweep at 1240 and at 360. Chip findings outside the
+  3D seat's pages: 17 at 1240 (+ 2 on Stats at 360) before, 3 after, all named above (End of day; Copy for Cliniko and its Next
+  button). What the sweep still lists (headings, sentences, Messages, + Schedule a dispense) is the 3D seat's next pass. Each
+  changed script checked by a tap: Stats' Full list / Hide list, the Photos duplicates chip (Duplicates · 2, its title), Edit as a
+  plain list open and shut; the pages boot with no new console error. **Not tested:** her real records (no sign-in), a real finger.
