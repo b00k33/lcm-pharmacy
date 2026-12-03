@@ -83,6 +83,12 @@ Standing rules, same rank as the ★ rules in `CLAUDE.md`. "This file" and "furt
   Tests); Diagnosis = one line a pain (`phMskDxTblHtml`) beside Diagnosis + Signs; Points = the picker over Plan; Re-test = the
   pains table. The view buttons are one row under the body. Every part stays on the page, hidden by step, so every tap keeps its
   handler. Never bring back the long page (every card open, both muscle rows) without her word.
+- **Pain split (her 2026-12-03 "move the pain page in the exam to merge with the complaints page ... the pain page in the exam will
+  collect that information from the complaints page, and it will be where I will assess them and record the outcomes"; 4 answers):**
+  Complaints = the patient's account (subjective): a pain is a Watching row from the start (★ Main / 2nd / 3rd by Priority), typed
+  there (area, side, how long, today 0–10, the body map; "+ Pain" on the empty first-visit card). Exam › Pain = her assessment
+  (objective): one read-only line of the account (small map, each pain, Complaints ›), then Palpate · Diagnosis · Points · Re-test.
+  The Pain step is gone from the bar; Re-test stays as it is until she revisits it. A pain's diagnosis is typed on Exam only.
 - **Ask her came first after Today's visit (her 2026-10-23 "i need this page to appear sooner. after todays visit"; retired 2026-11-18, line above):** the
   rail lists Ask her, Tongue, Pulse, Abdomen, Musculoskeletal; the Next chain is Today's visit → Ask her → Cycle → Tongue → ...
 - **Tongue, Pulse, Abdomen and Cycle are each their own page** (her pick,
@@ -213,7 +219,7 @@ never cut. Never bring the 44px rows back, cut a symptom's name to "…", or mak
 or any complaints? ... where you add the visual pain diagram" + "keep it simple and simplified"; her pick B of three mocks
 `shots/came-in-for-mock-*-2026-11-19.png`; memory project_lcm_came_in_for_details_body_2026_11_19; BUILD-NOTES "Came in for: details
 under the row"):** on a wide card every complaint (the Main, her typed ones, every pain; not Energy, not a sign on the bar) has a 32px
-round ▾ by its name; it (or the name) opens ONE line of details under the row, the label over each box: a pain = Side · Diagnosis · How
+round ▾ by its name; it (or the name) opens ONE line of details under the row, the label over each box: a pain = Side · How
 long · More info (the pain's own detail words) · ★ Main · Remove, with the Musculoskeletal page's front + back before it (this pain full
 colour, the others faint; a tap on the body adds a pain there); a typed complaint = Name (not when it is Fang Bing Ren's words) · More
 info · How long · ★ Main · Remove. Nothing open = just the list. The slider sits beside the name (the name column 320px at most) and

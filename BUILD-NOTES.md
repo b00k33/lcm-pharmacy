@@ -21218,3 +21218,49 @@ Measured (made-up patient, 1280): the words column 641px (577 in the same card w
 Audits on the page at 1280 and 375: tap `off`, style (sizes, weights, chip looks, colours, side lines, row align), voice and
 space `off` empty, except space-audit's `loneRows` at 1280 on the Pulse and Formula lines: kept, by her word ("R Cun: Normal ·
 R Guan: Normal ... do same for Left", one position a line), because each line is the exact line that pastes into Cliniko.
+
+## 2026-12-03 — Pain split: the patient's pain account on Complaints, Exam › Pain assesses (NOT live)
+
+Her words: "move the pain page in the exam to merge with the complaints page, because that's where the patient will describe
+their subjective experiences of pain. And then the pain page in the exam will collect that information from the complaints
+page, and it will be where I will assess them and record the outcomes of my assessment." Then, on the same page: "make the
+language more terse and succinct, and make it more space-saving in the top couple of rows of the page." Mock "Pain split" (two
+pages, before / after), her four answers: body map on Complaints + a read-only copy on Exam; the pain is its own Watching row
+"but i can set it as a main complaint if patient wants to prioritise"; "+ Pain" on the empty card for a first visit; Re-test:
+leave it alone for now (she does not use it yet; to revisit with her).
+
+- **One copy of the data.** The pains stay in the pain map (`painMap` / `rec.painSites`), their scores in the Musculoskeletal
+  visit store, as before. Only where they are typed moved.
+- **Complaints (the patient's account):** a pain is typed in the search ("Add pain", as before) or by a tap on the body in its
+  details; its row takes Side · How long · More info · Goal · ★ Main · Remove in its details and today's 0–10 in the table.
+  **Diagnosis left the pain's details** (`phCxPainLineHtml`): it is her assessment, typed on Exam › Pain only.
+- **A pain is Watching from the start** (`phCxSitOf`, her answer above): after the Mains, the 2nd and the 3rd; the Priority
+  button moves it to ★ Main / 2nd / 3rd like any complaint, Sx puts it back at the end of Watching. Pain rows are out of the
+  Situational loop, so "Same as last time" per subject and the "+ N more" count read only Situational rows (the CBD seat's
+  `phCxRestSame` and `W.folded`). Watch items keep `{ r, pt }` ("main" for a starred row, "also" else).
+- **The empty Came in for card** (a first visit, nothing tracked) gets one chip, **+ Pain** (`phCxPain0Html`, view state
+  `phCxPain0`): it opens the body (front + back, a tap adds that pain: `phMskBodyTap`) beside the Add pain box; the box is a pain
+  box (`data-pm-box` + `data-cx-pain`), so the pain map's own handlers add it and repaint this card. The first pain turns the
+  card into the table with the pain a Watching row. Works for a patient the Musculoskeletal gate did not cover yet.
+- **Exam › Pain (her assessment and outcomes):** the head is ONE row (the complaint and how long · Flags · Safety · Screen ·
+  Same; was four rows: Complaint, Same as last time, Screen, then the bar), the step bar, then ONE pale line, the patient's
+  account read off Complaints (`phMskAcctHtml`): the pain map small and read-only (`phMskAcctMapHtml` → `phPmStageHtml(..., ro)`:
+  no tap places, no Turn, no words), "Patient", each pain (dot · area and side · how long · today /10), and "Complaints ›" (or
+  "Came in for ›" on a first visit; `data-flow-go="today"`). Nothing on that line takes input. The **Pain step left the bar**:
+  Palpate · Diagnosis · Points · Re-test, numbered 1 to 4 (`phMskStep` 1–4; `phMskStepFirst` / `phMskStepGo` never land on 0;
+  no pain yet = the line says "No pain"). **Re-test is exactly as it was** (her word), its table included. The step-0 CSS and
+  the `st === 0` branch of `phMskCardsHtml` are now unreachable; left in place.
+- **Shared helper:** `phPmStageHtml(name, pid, pm, idx, ro)` draws the pain map's front + back (Complaints' pain details, the
+  "+ Pain" box, Exam's read-only copy). Found on the way: the details' body drawing had collapsed to 0px wide (the `.ph-pm`
+  size container gave it no width of its own); `.ph-cx-edbody .ph-pm { container-type: normal }` fixed it. Its "Tap the body to
+  add a pain" caption became the drawing's hover title (HARD RULES 2).
+- **Tested** (sandbox copy, made-up patients, 1220 and 360): a pain's today score typed on Complaints shows on Exam's line, read-
+  only (no input or tap place on it); ranking the pain 2nd, ★ Main, then Sx moves it within Watching; "+ Pain" then a body tap,
+  and "+ Pain" then typed "left knee" + Add, each turn a first-visit card into the table with the pain ★ Main in Watching; Re-test
+  shows the same table as before (Area · Side · How long · Base · Last · Today · After); a pain made before the build still shows
+  on both pages with its score; Exam with no pain says "No pain". **Audits** (tap, style, title bar, voice, space) on Exam steps
+  1–4, Screen open, Complaints, a pain's details, the empty card and "+ Pain" open, at 1220 and 360, against the same states on
+  the commit before: nothing new. What is left was there before and goes to the whole-app audit: Palpate's legend and Points'
+  "Plan" head (`loneRows`), Screen's `mk-pill` corners, the red-flag lines (`sentence`), Came in for's "Saved ✓" (`labelAbove`),
+  the visit-kind chip and "+ Schedule a dispense" (`chip`), a pain's Side buttons on a phone. The old head's `loneRows` (the
+  Complaint line) is gone. **Not tested:** her real records (no sign-in), a real finger.

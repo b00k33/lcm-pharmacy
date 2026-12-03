@@ -1318,6 +1318,7 @@ IVF history has a second table under the semen analysis (`rec.otherRounds`: date
 medication, result for an IUI, note). The fold's count and the visit summary's "IUI" line read it. BUILD-NOTES "IUI and cancelled rounds".
 
 ## Musculoskeletal page
+**Pain split (2026-12-03, her 4 answers; BUILD-NOTES "Pain split"):** the patient's pain account (area, side, how long, today 0–10, the body map) is typed on Complaints; this page assesses. The head is one row (complaint · Flags · Safety · Screen · Same), the bar is Palpate · Diagnosis · Points · Re-test (the Pain step left it; `phMskStep` 1–4; Re-test unchanged, her word), then one read-only line `phMskAcctHtml` (small map, each pain, Complaints ›). What follows about a 5-step bar and the Pain step is history.
 **One step at a time (2026-11-19, her 8 picks; BUILD-NOTES "Musculoskeletal one step at a time"):** the 5-step bar is the page's tabs
 (`phMskStep`, `data-mk-step` on the host; opens on the first step not done; Next at a step's foot). Pain = the body as tall as the
 screen allows beside the pains table (`phMskPainTblHtml`); Palpate = the muscle pictures (one row, Surface | Deep, `phMskDgLayer`)
