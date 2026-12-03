@@ -33,6 +33,7 @@ Her 2026-12-03: "I keep finding this pattern of there's a lot of space and empty
 2. **Terse wording.**
    - Buttons and chips 1–2 words. Headings 1–3 words. A name (herb, formula, patient, sign) is data, any length.
    - No sentences on screen: no hint, helper text or explanation. Kept: a warning that stops a mistake, a data fact, a legend that decodes a chart's own symbols, and patient-facing printouts and letters (`data-voice-skip`).
+   - **No captions** (her 2026-12-03, on the tongue photo viewer: "Reduce captions. There should be a hard rule in the app file indicating minimize or no captions"): no line that describes, sources or stands in for a part — not "Nothing circled yet", "Nothing marked yet", "Nothing yet", "same finding as the Tongue page", "Not typical for this case", "3 of 3 natural light shots" (→ "3 / 3"). A part with nothing in it shows its head (and its Add) or nothing; a quieter group is shown by its look (paler), not by words.
    - Numbers over words for counts ("2 bottles", never "two bottles"). No filler (please, currently, simply, successfully, just, you can, in order to).
    - Check: `.github/scripts/voice-audit.js` — `chip`, `head`, `sentence`, `count`, `filler` (with its older kinds).
 3. **Organised.** Each page reads in one order: status / summary row → work area → actions.

@@ -21404,3 +21404,36 @@ Her ask: "mock the sheet height and abdomen column" (the two layout items left b
 - **Abdomen (641px and up):** today's photo (`pn.photo`, `.ph-abd3-ph`) moved out of `.ph-abd3-left` to the end of the body, its own grid area under the marks: `"left tool" "left side" "left ph"`, rows `auto auto 1fr`. The chart, the marks, Whole abdomen, the ⅔ · ⅓ split and the visits table (`pn.past`, still on the left, now straight under Whole abdomen) stay. With a photo the right side ends about 330px above the left at 1220 (was about 700px). A phone keeps its order (tool, charts, Whole abdomen, photo, details, visits) and the same 24px above the photo. The photo's buttons repaint by `[data-abd-photo]` and `phAbdRepaint`, wherever it sits. The Guide's Abdomen copy (same `phVisitAbdHtml`) moves its photo the same way.
 - **Still left (the mock showed 5 tabs; the real column is 16):** at 1220 the sheet can't end at a 2-row page without the tabs hanging off it, so Log / Notes / Appointments history still show white down to the last tab (space-audit: Notes `hollow` 371 of 670px; Log, Diet and Appointments history no longer flagged). Abdomen's `uneven` (tool 233 of 783px) is still listed: the left charts are taller than tool + details + photo. Both need her call.
 - **Tested:** sandbox, made-up patient, 1220x900, 1024x800 and 360x780; sheet heights read from the DOM; all five audits on Log, Notes, Appointments history, Diet, Details, Treatment and Abdomen (photo injected into the box to measure); no new finding, no console error. **Not tested:** her real records, a real photo, a real finger.
+
+## Charting pass: Complaints one line, Prescription spacing, Medical history ruled, Cycle status row, tongue viewer (her synth22, 2026-12-03)
+**Her words:** Complaints "lay out the rows so that everything fits in one line as much as possible"; Prescription "organize the
+spacing and the text size and font a bit more consistently ... reduce any empty space"; Medical history and Cycle "consistent with
+the theme of medical charting, organized"; tongue viewer "reduce the black space ... reduce captions ... a hard rule ... minimize or no
+captions ... terse ... a W tip, where there's a dimple in the middle of the tip ... Fang Bing Ren ... succinct". Plan + mock: artifact
+"Charting pass plan" (her "Build plan, then push").
+- **Rule:** CLAUDE.md HARD RULES 2 gains **No captions** (a part with nothing in it shows its head and its Add, or nothing).
+- **Complaints** (`phCxTblHtml` ccRow): Gone · Better · Same · Worse sits in Today beside + Rate (`.ph-cxt-today`) when the table is
+  1000px+ (`@container phcxt`); narrower (her 1220 window with the side bar) it keeps its own line under the row (`tr.rt.nw`), the
+  style audit's "a box that opens under its row sits in its own row". Today column 310px when wide.
+- **Prescription** (Dispense bench, `.ph-bench3`): Bag · Lasts · Total is the foot of Dosage & price (areas `"dose herbs" "tot herbs"`,
+  the dose rows fill; the old `"dose tot"` stretch was the empty band). Plan is its own row with Use at its end
+  (`presDispenseFormulaHintHtml`, `.ph-dsp-inlinesugg` kept for its removers). "Not typical for this case" gone.
+- **Medical history** (`phHxBodyHtml`, `phHxOtherRowHtml`): each group a ruled card, rows edge to edge; a Yes row is filled and its note
+  sits on the same line at the right (`.ph-hx-rowwrap.y` grid; the textarea is the row's second cell); sub-picks one joined bar under it
+  (`.ph-hx-presets`). Feeds / FBR / patient-form sources moved into titles. Quiet group: paler, no words. Column weights count a sub-pick bar.
+- **Cycle** (`phCycPageHtml`): the day's head line (‹ Today › CD · phase, Fertile · Ovulation · Period) is the status row on the tab row
+  (`opts.headOut` from `phCycleSignPopHtml`); the footer's Cycle / Contraception controls and the day's Note are the left column's
+  **Profile** (`profHtml`, `.cp-foot.cp-prof`; other tabs keep the footer); the Fang Bing Ren strip shows only with a sign. Phase bar:
+  every block its full name and dates (ovulation closes Fertile, its date in the title; a month-crossing date breaks after its dash);
+  the day-number strip under it is gone (`cp-dgr`). Her 12/1 folds kept.
+- **Tongue viewer:** photo column = the photo's width; captions out ("Nothing marked yet", "same finding as the Tongue page", "Nothing
+  circled yet", "Nothing yet"; "3 of 3 …" -> "3 / 3"); Circled shows only with a circle; ‹ n / N › · Compare · Delete one line
+  (`.ph-ren-view-act`); no reserved height under a short tab. **W tip** in Tip (`PH_TNG_SHAPES`, `PH_TNG_TIP_SVG["w-tip"]`), a plain
+  mark (no Fang Bing Ren sign). `phTngFbrPanelHtml` (shared with the Tongue page): head "Fang Bing Ren n / N", Bing / Ren columns,
+  one line a sign (name + Yes / No; formulas in its title), empty = head only. Viewer sizes fixed to the audits (bars 32, ‹ › 32,
+  Drawing 13px chip, 1px lines).
+- **Tested:** sandbox, made-up patient (Zz Test Cx) + drawn stand-in tongue photos, 1220, 1600 and 360. Tap, style, title bar, voice
+  and space audits empty on all five pages except, all already in the live build: the calendar's teal ovulation day (her 11-19 colour),
+  the Fang Bing Ren body figure column's gap beside Medical history at 1220 (smaller now: 413px, was 566), and at 360 the Complaints
+  Goal chip (two lines) and Treat's visit row "Herbs none today" wrap. **Not tested:** her real data and devices; a long sub-pick list
+  on a phone.
