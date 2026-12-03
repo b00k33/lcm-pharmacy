@@ -21153,3 +21153,37 @@ another row takes it; Sx clears it; notes save per day and show dated next visit
 the pot. Audits at 1220 and 360: tap, title bar and voice empty; style flags only `button.ph-stp.on`, `i.d` /
 `i.ph-cx-dot` and `span.n`, the same on HEAD before this build. The phone's Complaints list (`phCxPartsHtml`) keeps its
 Main / Also / Signs parts; only its labels and top box follow. No console errors.
+
+## Copy for Cliniko: pulse by position, the label's formula, two copies (2026-12-03)
+
+Her words: "The copy for generally what I need to copy is pulse, tongue, formula", then for Pulse "R Cun: Normal · R Guan:
+Normal · R Chi: Normal · etc. do same for Left ... describe it as in the forms of depth, amplitude, radius, e.g. r cun normal
+depth, weak amplitude, normal radius", then "For the formula, I want it to be similar to the prescription label minus the
+price". Her popup picks: "I want 2 copy options. One is in the order of tongue, pulse, abdominal, and another button for copy
+all" · depth "Deep depth" · formula "Drop those three" (Date, Use Before, Patient) · order "Tongue Pulse Abdominal Diagnosis
+Formula".
+
+- **Pulse** (`phPulsePosLines`, read by `phVisitPulseNoteText`, so the Pulse page's Note tab and Copy for Cliniko say the same):
+  one line a position, R then L, Cun · Guan · Chi; a column reads its nearest position (`PH_PA_NEAR`); a position with nothing
+  charted is left out. Depth = her own Deep / Floating rule (`phPulseAutoDepth`: deep = below the position's normal depth,
+  floating = the Skin row or the word; both = normal), read through the new `phPulsePosRead`, which `phPulseWholeDepth` now
+  also reads (same answer as before). Amplitude = her arrow scale (robust pounding / pounding / slight pounding, soft / weak /
+  flat; one up and one down in one position read "pounding and weak"). Radius = Thin / Wide. Any other quality follows by name
+  (wiry, slippery, small compressed ×2 ...), but a position's own normal quality (Left Guan wiry) is normal. All normal = "R Cun:
+  Normal". The Depth / Amplitude scores line ("Depth R 1.00 · L 1.00 · Amplitude Weak ×3 — yang deficiency") left the note;
+  it stays on the Pulse page's Summary. In the copy "Pulse:" is its own line so every position's name is bold in Cliniko.
+- **Formula** (`phCnFormulaLines`): her label template (`PHARMACY.labelTemplate`, else the default) filled by the label's own
+  `presLabelValuesCore` from the stored prescription (as `schedPrepLabelValues` does), with `{price}`, `{date}`, `{time}`,
+  `{useBefore}` and `{patient}` taken out (`phCnLabelTpl`: a line that only carried them goes; on a mixed line the token and the
+  separator next to it go). One block at the whole grams (dispensed today = the grams that went out), never split into bottles;
+  "lasts N days" went with the old line (it is not on the label).
+- **Order and two copies** (`PH_CN_ESS`, `phCnLab`): `phCnParts` puts Tongue, Pulse, Abdomen, Dx, Formula first, the rest after
+  in their old order. The page's head carries **Copy essentials** (solid; those five only, no date line) and **Copy all**
+  (white chip box); both are `phVisitDoneBtnHtml` buttons, so both save the visit and mark it copied; `phVisitDone` reads
+  `data-cn-set="ess"`. Done · Copy for Cliniko elsewhere still copies all.
+
+Sandbox (a made-up patient: pulse at six positions incl. deep, weak, thin + wiry, slippery; tongue; abdomen normal; a Dx; a
+formula dispensed today): both buttons copy the right text (clipboard read in the test), the rows run Tongue · Pulse · Abdomen ·
+Dx · Formula · Came in for, `phPulseWholeDepth` gives the same answers, the Pulse page's Note box shows the six lines. Audits on
+the page at 1280 and 375: tap `off`, style (sizes, weights, chip looks, colours, side lines, row align) and voice all empty. No
+console errors.

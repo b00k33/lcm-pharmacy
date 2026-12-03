@@ -37488,6 +37488,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage .ph-cn-page { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(20, 31, 35, .08); overflow: hidden; }
 #pharmacyPage .ph-cn-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--ph-herb-tint); font: 700 var(--fs-10-5) var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ph-herb); }
 #pharmacyPage .ph-cn-hd .ph-cn-all { height: 32px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--ph-herb); background: var(--ph-herb); color: #fff; font: 600 var(--fs-13) var(--font-body); letter-spacing: 0; text-transform: none; cursor: pointer; }
+/* her 2026-12-03 two copies: Copy essentials (the solid main) and Copy all (the white chip box) */
+#pharmacyPage .ph-cn-hd .ph-cn-bts { display: inline-flex; gap: 8px; flex: none; }
+#pharmacyPage .ph-cn-hd .ph-cn-all.alt { background: #fff; color: var(--ph-ink); border-color: var(--ph-line); }
 #pharmacyPage .ph-cn-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
 #pharmacyPage .ph-cn-tbl col.k { width: 150px; }
 #pharmacyPage .ph-cn-tbl col.c { width: 48px; }
@@ -136589,15 +136592,42 @@ Difficult to sweat|no_sweat_tend:r`;
   // row, or the Floating word) or deep (below its normal depth, or the Deep word); a position that is both is neither. The whole pulse is
   // floating, or deep, only when 4 of the 6 are. q = the other qualities on the floating positions (Floating, large needs Wide there).
   // Fang Bing Ren (phFbrPulseWords) and the Patterns clues (phPatPulseKeys, her 2026-11-30 "Yes, same rule"); the Pulse page's chips still read each box (phPulseAutoDepth)
-  function phPulseWholeDepth(marks) {
+  // the six positions read once: "R:Cun" -> { f, d, q (the other qualities' words), qs (the same qualities whole, with their shape and n) }
+  function phPulsePosRead(marks) {
     const pos = {}, ad = phPulseAutoDepth(marks);
     const at = k => { const [s, c] = k.split(":"), col = (PH_PULSE_CHART[s] || []).find(x => x.id === c), g = col && PH_PA_NEAR[col.pos]; return g ? s + ":" + g : null; };
-    const P = id => pos[id] = pos[id] || { f: false, d: false, q: [] };
+    const P = id => pos[id] = pos[id] || { f: false, d: false, q: [], qs: [] };
     ad.floating.forEach(k => { const id = at(k); if (id) P(id).f = true; });
     ad.deep.forEach(k => { const id = at(k); if (id) P(id).d = true; });
-    Object.keys(marks || {}).forEach(k => { const id = at(k); if (id) phPulseQuals(marks[k]).forEach(q => { const w = String(q.quality).toLowerCase(), p = P(id); if (w === "floating") p.f = true; else if (w === "deep" || w === "sunken") p.d = true; else p.q.push(w); }); });
-    const all = Object.values(pos), fl = all.filter(p => p.f && !p.d), dp = all.filter(p => p.d && !p.f);
+    Object.keys(marks || {}).forEach(k => { const id = at(k); if (id) phPulseQuals(marks[k]).forEach(q => { const w = String(q.quality).toLowerCase(), p = P(id); if (w === "floating") p.f = true; else if (w === "deep" || w === "sunken") p.d = true; else { p.q.push(w); p.qs.push(q); } }); });
+    return pos;
+  }
+  function phPulseWholeDepth(marks) {
+    const all = Object.values(phPulsePosRead(marks)), fl = all.filter(p => p.f && !p.d), dp = all.filter(p => p.d && !p.f);
     return { floating: fl.length >= 4, deep: dp.length >= 4, q: fl.length >= 4 ? [...new Set(fl.flatMap(p => p.q))] : [] };
+  }
+  // her 2026-12-03 ("R Cun: Normal · R Guan: Normal · R Chi: Normal ... do same for Left", then "describe it as in the forms of depth,
+  // amplitude, radius, e.g. r cun normal depth, weak amplitude, normal radius"): the pulse for her notes, one line a position, R then L, Cun ·
+  // Guan · Chi, a position with nothing charted left out. Depth = the Deep / Floating read above (her own rule, so the notes, the Pulse page's
+  // chips and Fang Bing Ren agree); amplitude = her arrow scale; radius = Thin / Wide; any other quality follows by name (a position's own
+  // normal quality, Left Guan's wiry, is normal). A position normal in all three, with nothing else, reads "Normal".
+  const PH_PULSE_AMP_W = [["robust", "robust pounding"], ["pounding", "pounding"], ["slightpound", "slight pounding"], ["flatamp", "flat"], ["weak", "weak"], ["soft", "soft"]];
+  function phPulsePosLines(marks) {
+    const P = phPulsePosRead(marks), out = [];
+    ["R", "L"].forEach(side => PH_PA_POS.forEach(g => {
+      const p = P[side + ":" + g]; if (!p) return;
+      const tpl = PH_PULSE_TPL[side + ":" + g], sh = new Set(p.qs.map(q => q.shape).filter(Boolean));
+      const depth = p.f && !p.d ? "floating" : p.d && !p.f ? "deep" : "normal";
+      const up = PH_PULSE_AMP_W.slice(0, 3).find(([s]) => sh.has(s)), dn = PH_PULSE_AMP_W.slice(3).find(([s]) => sh.has(s));
+      const amp = [up, dn].filter(Boolean).map(x => x[1]).join(" and ") || "normal";
+      const rad = [sh.has("thin") ? "thin" : "", sh.has("wide") ? "wide" : ""].filter(Boolean).join(" and ") || "normal";
+      const own = new Set(["normal", "thin", "wide"].concat(PH_PULSE_AMP_W.map(x => x[0])));
+      const more = [...new Set(p.qs.filter(q => !own.has(q.shape) && String(q.quality).toLowerCase() !== (tpl && tpl.quality)).map(q => String(q.quality).toLowerCase() + (q.n > 1 ? " ×" + q.n : "")))];
+      const words = depth === "normal" && amp === "normal" && rad === "normal" && !more.length ? "Normal"
+        : `${depth.charAt(0).toUpperCase()}${depth.slice(1)} depth, ${amp} amplitude, ${rad} radius${more.length ? ", " + more.join(", ") : ""}`;
+      out.push(`${side} ${g}: ${words}`);
+    }));
+    return out;
   }
   // her arrow scales (2026-10-22): ↑ Slight pounding / ↑↑ Pounding / ↑↑↑ Robust pounding stand taller, ↓ Soft / ↓↓ Weak / ↓↓↓ Flat lower;
   // the arch height follows the count
@@ -142766,20 +142796,30 @@ Difficult to sweat|no_sweat_tend:r`;
     const open = t && presPatientFor(t) === name && hasIngs(t) ? t : all.find(hasIngs);
     return open ? [open] : [];
   }
-  // one formula as the label writes it (herb lines, "Total: 45.00g"), then the dose, its days and how long it lasts
+  // her 2026-12-03 ("for the formula, I want it to be similar to the prescription label minus the price"; then her pick "Drop those three",
+  // Date, Use Before and Patient): one formula as her label prints it, her own label template and the label's own values
+  // (presLabelValuesCore, the data-sourced read schedPrepLabelValues uses), with the price, date, time, use-before and patient taken out of
+  // the template (phCnLabelTpl); one block at the whole grams, never split into bottles; dispensed today = the grams that went out.
+  // "Formula:" heads it so the note's parts keep their names.
+  const PH_CN_LABEL_OFF = ["price", "date", "time", "useBefore", "patient"];
+  function phCnLabelTpl(tpl) {
+    const off = new RegExp(`\\{(?:${PH_CN_LABEL_OFF.join("|")})\\}`, "g");
+    return String(tpl || "").replace(/\r\n/g, "\n").split("\n").map(l => {
+      const tk = l.match(/\{\w+\}/g) || [];
+      if (!tk.length || !tk.some(x => PH_CN_LABEL_OFF.includes(x.slice(1, -1)))) return l;
+      if (tk.every(x => PH_CN_LABEL_OFF.includes(x.slice(1, -1)))) return null;   // a line that only carried those goes
+      const o = off.source;
+      return l.replace(new RegExp(`\\s*[-–·|,]\\s*${o}`, "g"), "").replace(new RegExp(`${o}\\s*[-–·|,]\\s*`, "g"), "").replace(off, "").replace(/\s+$/, "");
+    }).filter(l => l !== null).join("\n");
+  }
   function phCnFormulaLines(s) {
-    const today = keyOf(TODAY), out = !!s.lastDispensedAt && keyOf(new Date(s.lastDispensedAt)) === today;
+    const out = !!s.lastDispensedAt && keyOf(new Date(s.lastDispensedAt)) === keyOf(TODAY);
     const gp = (out && +s.lastDispensedGrams) || +s.totalGrams || presEffectiveIngs(s).reduce((a, i) => a + (+(i && i.grams) || 0), 0);
-    const L = [`Formula: ${presActualFormula(s) || "Formula"}`];
-    const cnR = presCalcNumbers(s, gp);
-    cnR.items.forEach(x => L.push(`${phDispName(x.name, x.h ? phIsFormula(x.h) : null)} ${(x.grams || 0).toFixed(2)}g`));
-    L.push(`Total: ${(cnR.gp || 0).toFixed(2)}g`);
-    const take = s.takeOn === false ? "" : String(s.takeDays || "").trim(), skip = String(s.skipDays || "").trim();
-    let fu = null;
-    try { fu = gp ? phFollowupCalc(s, out ? keyOf(new Date(s.lastDispensedAt)) : today, gp) : null; } catch (e) { fu = null; }
-    const bits = [schedPrepDosageText(s), take ? `Take ${take}${skip ? `, except ${skip}` : ""}` : "", fu && fu.ok ? `lasts ${phFmtG(phRound2(fu.lastsDays))} days` : ""].filter(Boolean);
-    if (bits.length) L.push(`Dosage: ${bits.join(" · ")}`);
-    return L;
+    const { items, gp: gpR } = presCalcNumbers(s, gp), formulaLine = presActualFormula(s);
+    const v = presLabelValuesCore({ name: phDispName(s.name, false), formulaLine, objective: (s.formula || "").trim() || formulaLine, items, gp: gpR, price: 0,
+      dosage: schedPrepDosageText(s), instr: schedPrepInstructionText(s), now: new Date() });
+    const txt = presLabelRenderTemplate(phCnLabelTpl(PHARMACY.labelTemplate || PH_LABEL_DEFAULT_TEMPLATE), v).text;
+    return ["Formula:"].concat(txt.replace(/^\s*\n+/, "").replace(/\n+\s*$/, "").split("\n"));
   }
   // Care Plan part 2, step 7 (her pick "Copy notes carries the plan", mock section 8): the plan under the visit, each line the Care
   // Plan's own read: Treat (each concern with its target), Dx (her words, else the patterns, main first), Watch (first → latest and its
@@ -142845,7 +142885,16 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // her 2026-11-19 synth22 ask 4 ("i need a copy for cliniko page so i can copy all notes e.g. tongue pulse abdomen musculoskeletal"):
   // the copy is a list of parts (each a labelled block); the Copy for Cliniko page draws them one a row, phCnText joins them
-  function phCnText(name, t) { const L = phCnParts(name, t); return L.length > 1 ? L.join("\n") : ""; }
+  // set "ess" (her 2026-12-03 "I want 2 copy options. One is in the order of tongue, pulse, abdominal, and another button for copy all"):
+  // only the essentials, PH_CN_ESS, in her order, no date line; else everything
+  function phCnText(name, t, set) {
+    const L = phCnParts(name, t);
+    if (set === "ess") { const E = L.slice(1).filter(b => PH_CN_ESS.includes(phCnLab(b))); return E.join("\n"); }
+    return L.length > 1 ? L.join("\n") : "";
+  }
+  // her 2026-12-03 order ("Tongue Pulse Abdominal Diagnosis Formula"): these lead the page and Copy all, and are all Copy essentials copies
+  const PH_CN_ESS = ["Tongue", "Pulse", "Abdomen", "Dx", "Formula"];
+  const phCnLab = b => { const m = PH_CN_LABEL.exec(String(b).split("\n")[0]); return m ? m[1] : ""; };
   // Came in for: each complaint, its diagnosis and how long (the Came in for rows' own words)
   function phCnCameIn(name, rec, plan) {
     let it = []; try { it = phCxItems(name); } catch (e) { it = []; }
@@ -142868,7 +142917,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const sc = phCnScores(name, plan);
     if (sc) L.push(`Scores: ${sc}`);
     if (phTodayDonePart(rec, "tongue")) { const s = phTng2Summary(rec.tongueExam); if (s) L.push(`Tongue: ${s}`); }
-    if (!phHxConstitPulseStale(rec)) { const p = phHxConstitPulseRead(rec), m = (p && p.pulse) || {}; if (Object.keys(m).length) L.push(`Pulse: ${phVisitPulseNoteText(m, p.pulseRef || [])}`); }
+    if (!phHxConstitPulseStale(rec)) { const p = phHxConstitPulseRead(rec), m = (p && p.pulse) || {}, tx = Object.keys(m).length ? phVisitPulseNoteText(m, p.pulseRef || []) : ""; if (tx) L.push(`Pulse:\n${tx}`); }   // her 2026-12-03: a position a line, under its own "Pulse:"
     if (phTodayDonePart(rec, "abdomen")) { const s = rec.abdomen.normal ? "Normal" : phAbd2Summary(rec.abdomen.chart, rec.abdomen.zones); if (s) L.push(`Abdomen: ${s}`); }
     { const v = phMskToday(rec), s = v && phMskCount(v) ? phMskImpression(rec, v) : ""; if (s) L.push(`Musculoskeletal: ${s}`); }
     const acu = phCnAcuLines(rec, plan, name);
@@ -142877,7 +142926,9 @@ Difficult to sweat|no_sweat_tend:r`;
     { const nt = phCnNoteText(name, rec, plan); if (nt) L.push(`Note: ${nt}`); }   // her pick 5: the visit's one note rides in the copy
     phCnPlanLines(name, plan).forEach(x => L.push(x));
     if (!plan) { const dx0 = phVisitDxHers(rec); if (dx0) L.push(`Dx: ${dx0}`); }   // her 2026-11-24 synth22: the Diagnosis she picked or typed on the Treat step, a Care Plan or not
-    return L.length > 1 ? L : [];
+    if (L.length < 2) return [];
+    const P = L.slice(1), ess = PH_CN_ESS.flatMap(k => P.filter(b => phCnLab(b) === k));   // her 2026-12-03 order first, the rest after as they were
+    return [L[0]].concat(ess, P.filter(b => !ess.includes(b)));
   }
   // the Copy for Cliniko page: the visit's date line, Copy all (saves the visit as Done · Copy for Cliniko does), then each part
   // a row: its label, its words, its own copy
@@ -142888,7 +142939,7 @@ Difficult to sweat|no_sweat_tend:r`;
       const body = [first].concat(ls.slice(1)).filter(x => x !== "").map(x => `<div>${phCnLineHtml(x)}</div>`).join("");
       return `<tr><th scope="row">${esc(lab)}</th><td>${body}</td><td class="c"><button type="button" class="ph-cn-one" data-cn-one="${i + 1}" aria-label="Copy ${esc(lab || "this")}"><svg class="icn" aria-hidden="true"><use href="#i-copy"/></svg></button></td></tr>`;
     }).join("");
-    return `<div class="ph-cn-page" data-cn-page="${esc(name)}"><div class="ph-cn-hd"><span>${esc(L[0] || phCnDate(TODAY))}</span>${phVisitDoneBtnHtml("ph-cn-all", name).replace(/>Done · Copy for [\s\S]*<\/button>$/, ">Copy all</button>")}</div>${rows ? `<table class="ph-cn-tbl"><colgroup><col class="k"><col><col class="c"></colgroup><tbody>${rows}</tbody></table>` : ""}</div>`;
+    return `<div class="ph-cn-page" data-cn-page="${esc(name)}"><div class="ph-cn-hd"><span>${esc(L[0] || phCnDate(TODAY))}</span><span class="ph-cn-bts">${phVisitDoneBtnHtml("ph-cn-all", name).replace(/>Done · Copy for [\s\S]*<\/button>$/, ">Copy essentials</button>").replace(" data-visit-done=", ' data-cn-set="ess" data-visit-done=')}${phVisitDoneBtnHtml("ph-cn-all alt", name).replace(/>Done · Copy for [\s\S]*<\/button>$/, ">Copy all</button>")}</span></div>${rows ? `<table class="ph-cn-tbl"><colgroup><col class="k"><col><col class="c"></colgroup><tbody>${rows}</tbody></table>` : ""}</div>`;
   }
   document.addEventListener("click", e => {
     const b = e.target && e.target.closest ? e.target.closest("[data-cn-one]") : null; if (!b) return;
@@ -166443,7 +166494,7 @@ Difficult to sweat|no_sweat_tend:r`;
       if (!presAcuLogNow({ name, planId: plan && plan.id, after: () => {} })) return;
     }
     let text = "";
-    try { text = phCnText(name, t); } catch (e) { console.warn("[done · copy]", e); text = ""; }
+    try { text = phCnText(name, t, btn && btn.dataset ? btn.dataset.cnSet : ""); } catch (e) { console.warn("[done · copy]", e); text = ""; }   // Copy essentials: data-cn-set="ess"
     const s = ((phPatientPeek(name) || {}).acuSessions || []).filter(mine).pop();
     // the copied mark lands only once the copy really happened (a blocked copy leaves the visit unmarked)
     const mark = () => {
@@ -177230,11 +177281,10 @@ Difficult to sweat|no_sweat_tend:r`;
   // and paste"): everything the chart reads, as one block of plain text she
   // can paste into a visit note -- reuses the same text helpers the history
   // views already read (phVisitPulseSummaryText/phVisitPulseRefText), never a
-  // second, parallel description of the same marks.
+  // second, parallel description of the same marks. Since her 2026-12-03 ask the note is one line a position (phPulsePosLines: R Cun ...
+  // L Chi, depth · amplitude · radius); the Depth / Amplitude scores line stays on the Pulse page, not in the note.
   function phVisitPulseNoteText(marks, refs) {
-    const lines = [phVisitPulseScoresText(marks)];
-    const sum = phVisitPulseSummaryText(marks);
-    if (sum) lines.push(sum);
+    const lines = phPulsePosLines(marks);
     const ref = phVisitPulseRefText(refs);
     if (ref) lines.push(`Referred: ${ref}`);
     return lines.join("\n");

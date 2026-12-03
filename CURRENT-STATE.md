@@ -2655,9 +2655,17 @@ through `presAcuLogNow`, copies and marks the visit copied; "Ending a visit" bel
 `noTreatment:true`; every reader of `rec.acuSessions` (the printable record, Patient Journey, the Visits table, the quiet-patient
 detector, **session-package counting**) branches on it.
 **Copy notes** (her picks; code "COPY NOTES", `phCn*`): one tap copies today's visit as labelled lines for her Cliniko treatment
-note (date · visit · cycle day, Scores, Tongue, Pulse = the Note tab's text, Abdomen, Acupuncture = points + press + therapy
-lines (no Acupuncture therapy words beside points), each Formula with its herb lines + Total + Dosage · take-days · lasts N days) and shows what went in a box under the button
-(✕ closes). The clipboard gets the text and a formatted copy with every label (the word before the colon: Tongue, Pulse, …) in
+note and shows what went in a box under the button (✕ closes). **The parts lead in her order** (her 2026-12-03 "Tongue Pulse
+Abdominal Diagnosis Formula"; `PH_CN_ESS`): Tongue, Pulse, Abdomen, Dx, Formula, then the rest as before (Came in for, Goals,
+Scores, Musculoskeletal, Acupuncture = points + press + therapy lines, Note, the Care Plan's Treat / Watch / Phase); the date ·
+visit · cycle day line heads the whole copy. **Pulse** = the Note tab's text, one line a position, R Cun · R Guan · R Chi · L Cun ·
+L Guan · L Chi, each "Normal" or "<depth> depth, <amplitude> amplitude, <radius> radius" plus any other quality by name
+(`phPulsePosLines`; depth = normal / deep / floating by the Deep / Floating rule, `phPulsePosRead`; Left Guan's wiry is its normal);
+the Depth / Amplitude scores line stays on the Pulse page only. **Formula** = her prescription label (her template, the label's own
+values) without the price, date, time, use-before and patient lines (`phCnLabelTpl`), "Formula:" over it, one block at the whole
+grams. **The Copy for Cliniko page has two copies** (her 2026-12-03 "I want 2 copy options"): **Copy essentials** (solid; only the
+five parts, no date line; `phCnText(name, t, "ess")`) and **Copy all**; both save the visit as Done · Copy for Cliniko does
+(`data-visit-done`, `data-cn-set="ess"`). Done · Copy for Cliniko itself copies all. The clipboard gets the text and a formatted copy with every label (the word before the colon: Tongue, Pulse, …) in
 bold, so a paste into Cliniko's note keeps them readable (her 2026-10-29 ask; `phCnHtml`); the box shows them bold too. Every line
 is that fact's own read; a part with nothing today is left out; the formula = dispensed today, else the one
 Dispense opens. Doors: the Today's visit step bar, Done · Copy for Cliniko, the ⋯ menus (Care Plan / Treatment / Dispense), the
