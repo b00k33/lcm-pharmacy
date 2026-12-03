@@ -21486,3 +21486,17 @@ captions ... terse ... a W tip, where there's a dimple in the middle of the tip 
 - Tested: sandbox, made-up patient, 1220 and 360, Tongue and Abdomen (Seen, Temp, Feel): tap, style, titlebar, voice and sheet audits
   empty; space's Abdomen `uneven` line is the same on the live build (the redesign mock deals with it). The Fang Bing Ren view switch
   stays hidden on Fang Bing Ren and Diagnosis.
+
+## Abdomen chart: Signs · Temperature · Findings, side view ribs to pubis (her synth22 2026-12-03, mock "Abdomen chart redesign", pick B "Tabs kept")
+- Her words: "ive asked for a redesign of this page regarding medical charting design" and "the side torso is too long".
+- **Side view** (`phAbdSideSvg` opts `crop` / `turn`): on the exam page it runs ribs to pubis only (the chest above the epigastrium is
+  cut; the fixed 267 x 401px is gone). Under My view it lies under the couch (head right, belly up, seen from her side: "Side · from the
+  left"), lower · umb · epi under the chart on the couch; its words stay upright (each text turned back about its anchor). Front keeps it
+  upright beside the front chart, now shorter than it; on a phone the two sit side by side.
+- **The right half** (`phVisitAbdHtml`): three ruled sections under pale bands. Signs = the Feel · Seen · Sounds · Tension tabs and the open
+  group's marks, one Erase in the band; Temperature = cold · cool · warm · sweaty skin and the °C at CV12 / CV4, always open (Temp left
+  the tabs); Findings = Fang Bing Ren · Note · Summary. The view switch, last visit and Whole abdomen share one line under the charts.
+- Tension's key reads "1 soft → 5 hard". The Guide abstract's chips (+ Note, Guide) on THE LOOK (1px line, 600), its capital label 10.5.
+- Tested: sandbox, made-up patient, 1220, 1440 and 360, My view and Front, every sign tab: tap, style, titlebar, voice, space and
+  sheet audits empty (the old `uneven` line is gone: at 1440 the halves end at 639 / 627px). Taps checked: a Temp brush onto a place,
+  the °C stepper, a side-view band opening its popup, the tabs, the view switch. NOT tested: her real patients' marks and last visits.
