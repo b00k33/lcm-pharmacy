@@ -21824,7 +21824,7 @@ Her 2026-12-04 "redesign this page in context of clinical medical charting" (the
   points then Done (the session saved the typed points and the therapies), a first visit (no Last column), 1220 and a true 360 frame.
   NOT tested on her real records; a patient with a plan was not drawn (its code path is unchanged apart from the two `plan ?` guards).
 
-## Complaints: Cycle · IVF · History rows; IVF under Exam; a Beta date (2026-12-04)
+## Complaints: Cycle · IVF · History rows; IVF under Exam; a Beta date (2026-12-04) — LIVE 20261204-102100
 
 **Her words:** "when i am helping patient with ivf i need to know where they are in their menstrual cycle and ivf cycle and their
 history. i prefer to have all this info at the complaints table. i also prefer ivf in the exam dropdown". Three ways were mocked on
