@@ -44,6 +44,7 @@
     ".ph-tl-row", "tr", ".ph-th-sort", ".ph-ost-hb", ".ph-inv-compact-tap",   // list and table rows, a column's sort head, a herb block's head row (rows, not chips; 2026-11-18)
     "#phMessages > .ph-comm-secrow > .ph-comm-more > summary",   // Communications: More ▾ is the end piece of the [Due | More ▾] joined bar, its left corners square on purpose (2026-12-03 hard-rules pass 2)
     ".ph-log-row",                                  // File > Log: an entry's row that opens its page; with one entry the list's white card read as a 1-button joined bar (2026-12-03 hard-rules pass)
+    ".ph-ivfx-row", ".ph-pat-cl",                   // One sheet (her 2026-12-03 plan): IVF's fold rows and Diagnosis' clue lines are rows; the card round them became a ruled section of the page's frame
     ".ph-shell-strip", ".ph-shell-cell",            // the head's stat tiles (number over its word)
     ".ph-settings-card", ".ph-settings-cardhead", ".ph-reloc-list-head", "summary.ph-hf-label", ".ph-ivf-foldhd",   // fold rows: a section's name that opens it
     ".field-bare", ".ph-qty-lock",                  // a bare box inside its own bordered box (the box is the measured one); a value she taps to edit (empty shows "—")

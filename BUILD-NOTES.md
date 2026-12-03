@@ -21452,3 +21452,25 @@ captions ... terse ... a W tip, where there's a dimple in the middle of the tip 
   Situational stay at the left. The phone's Complaints list is not this table and is unchanged.
 - Tested: sandbox, made-up patient, 1600 and 1220 (no overlap with "Same as last time"); tap, style, voice audits empty; the two
   space/row lines left (Phone ask rows, "+ how long" spill) are the same on the live build.
+
+## One sheet: every patient page is one framed sheet (her synth22 2026-12-03, plan "One sheet", picks A + "Build plan, then push")
+- Her words: "the border connecting from title - do this for exam pages and other pages" and "do a medical charting ui visual audit for
+  all pages, i keep seeing pages that dont have it e.g. tongue". The audit found 24 of 26 pages without the frame and File's 10 pages
+  without a title bar.
+- File joins the chart: `presChartOn` takes "file", so File's pages sit on the sheet under the title bar ("File", the File icon in the
+  number cell, from `presRailIcn`).
+- The frame (CSS "ONE SHEET"): the title bar loses its bottom gap, the page under it (`.ph-chart-sheet > .ph-place`) draws the left,
+  right and bottom line in the title bar's colour (`--bnd-c`, the clinic's binder colour). Her own Life binder is not touched.
+- Inside the frame the page's own boxes lose outline, corners and shadow (Complaints' top box is the sheet's top band; Cycle halves,
+  Abdomen, Pain, Fang Bing Ren checks, Similar's compare rows, Diagnosis tiles and cards, Care Plan blocks, Copy notes, Ren, Medicines,
+  IVF, Log, Diet, Visit record); tinted blocks keep their tint, square-cornered; the pulse page's own backdrop goes (graph paper stays).
+- Capital labels at the one size (Photos, Similar, Diagnosis; on the phone also Complaints, Tongue, Abdomen, Care Plan, Copy notes,
+  Notes, Details, Diet). The Session grid (LOCKED) and the Complaints category tab (her pick C) are left as they are.
+- Complaints: Gone · Better · Same · Worse under a row now spans Today to More info (one Today cell squeezed the 4 words, live too).
+- Phone: Find the Ren's title keeps its computer chip (32px) now that the tinted box no longer frames it.
+- New check `.github/scripts/sheet-audit.js` (frame, loose card, caps); tap-audit's row list takes IVF's fold rows and Diagnosis' clue
+  lines (rows whose card became a ruled section). CLAUDE.md: HARD RULES 3 "One sheet" + the build checklist's "One sheet" step.
+- Tested: sandbox, made-up patient, all 26 pages at 1220 and 360: sheet-audit empty everywhere; tap, style, titlebar, voice and space
+  audits left only lines that are the same on the live build (cycle's teal ovulation day, Diagnosis legend rows, Similar's photo box,
+  the Zheng / Ti Zi rows, Summary's heading, Care Plan's cycle line, Copy notes' date line, Ren's 9px tick; at 360 the Goal chip,
+  "Herbs none today" and the period log button). NOT tested: her real patients' data, other clinics' colours on her devices.
