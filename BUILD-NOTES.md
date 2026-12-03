@@ -21378,3 +21378,21 @@ or key changed.
 - **Counts (sandbox, made-up patient, all five audits, every page):** 1220 35 → 16, 360 34 → 21; every
   line left is in the list above. Tested by sight at 1220 and 360: Relocation, IVF history, Ren, All templates. **Not tested:** her real
   records (no sign-in), a real phone.
+
+## Day end, Copy notes, Came for: her short names (2026-12-03)
+Her word "shorten" for the three names the chip pass kept long, then her popup picks: End of day → **Day end** · Copy for Cliniko →
+**Copy notes** · Came in for → **Came for**. Shown words only: page ids (`endofday`, `cliniko`, `today`), stored keys and the
+patient-facing summary ("What you came in for") are unchanged. 44 lines.
+- **Day end:** the page name (the page-name map, `endofday`), the Dashboard's one button, the page head, its row "Day end ·
+  Cliniko invoices". The text it copies ("End of day, <date>. Open my Cliniko …") is unchanged.
+- **Copy notes:** the Treat part's name in the side bar and the part chips (was "Copy for " + the notes system, so Zanda / Halaxy
+  read the same now) and the Next button "Copy notes →". Done · Copy for [Cliniko] (saves the visit, then copies) and the next-visit
+  date's "Copy for Cliniko" hover are other buttons and keep their words.
+- **Came for:** the first step in the side bar (first visit), Complaints' head and caption ("Compass · came for", "Also came for"),
+  the appointment pop-up's pill, h6, toast and box label, the profile search's group, the visit chart and summary rows, Care Plan's
+  "＋ Came for" and "Came for ›" (hover "Came for first"), Treatment's "Came for · Compass", Appointments history's column, the
+  hovers "From Came for". The copied notes' line reads "Came for: …". Three code tests that read generated text by its start
+  (`/^Came in for/`) now take either wording (`/^Came (?:in )?for/`), so older saved text still matches.
+- **Tested** (sandbox, made-up patient, 1240 and 360): the side bar step reads "Came for" on a first visit, the Treat part and its
+  chips "Copy notes", the Dashboard button and page head "Day end"; voice (chip, head) and tap audits on Dashboard, Day end, Came for,
+  Copy notes and Treatment: nothing left at either width; no new console error. **Not tested:** her real records, a real finger.

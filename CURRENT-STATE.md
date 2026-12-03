@@ -1246,7 +1246,7 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   hint · tell · long · link. Skips inputs, svg, the Guide's study sentences (its placeholders, links and buttons ARE audited) and anything
   `data-voice-skip`. A build is done when `off` is empty (her pick), beside the tap, style and title-bar audits.
 - Chip words (her 2026-12-03 "keep chips short", HARD RULES 2; BUILD-NOTES "Chips: short labels, app-wide"): a chip says 1–2 words and the
-  longer meaning sits in its hover `title`. Kept long by name: End of day, Copy for Cliniko, Came in for; kept long on purpose: the
+  longer meaning sits in its hover `title`. Her short names (2026-12-03 picks): Day end, Copy notes, Came for; kept long on purpose: the
   data-safety screens (Restore, roll-back, Locations, sign in / out, Import). Menu rows are rows, not chips.
 
 ## Came in for: the face exam (2026-11-21, her picks; BUILD-NOTES "Came in for, the face exam")
