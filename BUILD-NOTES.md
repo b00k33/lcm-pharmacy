@@ -22343,7 +22343,9 @@ History "Bands, 4 a row"; Tongue "A · Sublingual today"; Abdomen "Findings acro
 "Add both"; "Yes, build all, show me".
 - **The look:** one dated CSS block, "EXAM CHART LOOK", at the end of the main stylesheet (its phone half inside it). Every part is a
   numbered band `.ph-txc-bd.ph-xb` (the Treat chart's band) with its own buttons in it; rows ruled, the name beside; one category = one
-  joined bar, words only; records are tables; each fact once; columns end level; phone side margins 0 inside the Exam stage.
+  joined bar, words only; records are tables; each fact once; columns end level (Cycle's two halves no inset); phone side margins
+  0 inside the Exam stage (Cycle, Pulse and Abdomen's own boxes too); the next-page door 16px under the last part on all 7 pages
+  (the step's wrapper, panel and page boxes add no blank under it).
 - **Cycle:** bands 1 Period · 2 Between periods · 3 Blood test (left), 4 Profile under the month (Pattern · Length · Contraception ·
   Note), 5 PMS & mood across the page; Ovulated · Period and Pregnant? on the hormone drawing's head line (`phCpHeadHtml(rec, name,
   true)` into `phCycDgHtml`, `topIn`); Clots two joined bars (size, how many); a phone keeps the name beside each row; today's cell
