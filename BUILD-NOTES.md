@@ -22271,3 +22271,33 @@ chip, refuse a date within 14 days of another start, Period history kept as it i
 - **The chart look** is the next step, mock first.
 - **Tested** in the sandbox: no animation running after opening the page, nor after a pattern, a card, Labels, the Colour key and
   the hints; the count shows at once; a card opens at once. NOT tested: her records, her laptop's own speed.
+
+## Diagnosis as one clue grid (2026-12-04) — NOT LIVE
+
+**Her words:** "make this page less laggy improve visual MEDICAL CHARTING THEME" (Diagnosis › Diagnosis). Mocks 0 / A / B / C in
+`mocks/zz-dx-chart/`; her picks: **"B · Clue grid"** and the herb drawing **"Small, beside Zheng"**.
+- **Now:** the patterns page is ONE flowsheet, `phPatGridHtml(comp, ui, cols)`: the clues down the side, A–Z under their source's
+  head (`PH_PAT_SRC_ORDER`; one row per answer, the dots of both keys when one answer files two); the patterns across the top as
+  vertical names with their family swatch (a tap = focus: its column and its organs light, `[data-pat-leg]`); a dot where a clue
+  counts; then the foot rows **Clues** (the hover says "n of m clues") · **Level** (L / P / H) · **Agree** · **Hide** (the old
+  "Not this patient", kept as the hover). A clue's tap still goes to where it was entered (`data-pat-go`). The head band = Patterns ·
+  "n clues" · Draft rules · Settings · "+ n hints" / "Hide hints" · Labels; under it two ruled rows, **Diagnosis** (the names it
+  writes, with the worse-streak flag) and **Main** (★ and the Make-main chips); the body figure sits beside the grid (sticky).
+- **Gone** (her pick named them as left out): the clue ring, the legend, the clue list, the pattern cards and their concept
+  pictures, the figure's caption and the "where" words. Functions removed: `phPatRingHtml`, `phPatCardHtml`, `phPatCluesHtml`,
+  the `data-pat-tog` card tap.
+- **Clue words** drop what the source head already says ("Notes mention", "(medical history)", the quoted match:
+  `phPatClueWord`); the hover keeps the full words.
+- **Herb family → formula** drawing (her teaching picture) stays, small, in the Zheng / Ti Zi rows (`.ph-pfw-zt`): Zheng · name
+  (level · also) · the drawing · Ti Zi · name or "Not recorded" (the "changes visit to visit" / "stable over time" lines gone).
+- **Phone (360):** the grid scrolls inside its box, the clue column sticks, Last hidden, the figure above.
+- **Not in the mock, added:** the Hide row (the only way to dismiss a pattern now the cards are gone). The mock's "Rules" chip
+  had no action, so the existing "Draft rules · Settings" tag stays.
+- **Speed** (sandbox, same made-up patient as above): the page's nodes 1,161 → 643, height ~2,450 → ~1,166 px.
+- **Audits** (1240, 1320, 360): the grid's cells and the clue words are table cells (tap-audit `.ph-pdc-grid > .r > button`;
+  style-audit DATA_MARK `.ph-pdc .sw`, `.ph-pdc-grid .d`, `.ph-pdc-grid > .r > .c`; NOT_CHIP `.ph-pdc-grid > .r > .cl`);
+  `data-space-keep` on `.ph-pdc-top` (a table: rows never share a line; the body beside it is her picked layout). Left, all
+  there before: the patient list's two circles behind the page, the 140 badge, the Me drawer's hollow; twice-audit: a pattern's
+  name in the Diagnosis row and the grid head, "Diagnosis" as tab and row head, Main and Zheng (her picked mock).
+- **Tested** in the sandbox (made-up "Zz Dx Lag"): focus / unfocus a column, Agree, Hide and Show hidden, hints fold, Labels,
+  Make main, a clue's go, Colour key, 360 and 1240. NOT tested: her records, her laptop's own speed.

@@ -1456,8 +1456,8 @@ chips at the end of the tab row, never an empty tile. The found line carries "Ne
 
 **Patterns** (`phPatCompute(name)`) derives candidate TCM patterns live from the file, **never stored**; only her Agree / Not this
 patient writes `rec.patterns.agreed`/`.dismissed`. Strength is words (Likely / Possible / A hint) + a clue count, never a
-percentage. A card shows only its clues and Agree / Not this patient (no letters, food, points or supplement chips); an open card
-also shows the pattern's concept picture. One pattern can be ★ main. Formula ideas are OFF (she dislikes suggested herbs). A rule
+percentage. The page is ONE clue grid (her 2026-12-04 pick "B · Clue grid", `phPatGridHtml`): clues down, A–Z under their source;
+patterns across; a dot where a clue counts; foot rows Clues · Level · Agree · Hide. No cards, concept pictures, ring or legend. One pattern can be ★ main. Formula ideas are OFF (she dislikes suggested herbs). A rule
 she overrode in Settings never gains new clue keys later (deliberate). All pattern wording is Claude-drafted, hers to correct.
 Since 2026-10-29 (her audit pick: opened for 2 patients) Patterns · Diagnosis sits with Timeline under the rail's folded
 "⋯ More" row after Fang Bing Ren (`presFlowMoreOpen`; open on a tap or while one of them is the page, closed when she leaves).
