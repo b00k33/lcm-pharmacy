@@ -2757,6 +2757,15 @@ carries its Fang Bing Ren signs in its hover and the thin plum bar under it (`.t
 "Fang Bing Ren · N ticked" tab opens every linked chip in place (her "just open the chips", never the Fang Bing Ren page). The photo viewer's Tongue analysis (`phRenTngSecHtml`, her 2026-10-28 "similar to the tongue page") has the same
 tabs and lines, written to the photo's own day (today, a visit, or a dated review); no Fang Bing Ren tab there (its underline + panel
 show on today's finding); a sublingual shot opens on Sublingual; Drawing hides on Jiao.
+**Abdomen page since 2026-12-04** (her improved-mock picks A gown + towel · B Places grid · C A–Z · D still marks, her chip audit,
+her note "temperature above/below umbilicus"; BUILD-NOTES 2026-12-04; where the lines below differ, this wins): one head bar Nothing
+unusual · Photo · Trend (no trend row, the photo tile only with a photo); the page's chart lies under a gown and a towel
+(`phAbdChartSvg` `scene`), My view with the couch drawn in (cropped under a 560px column); the side is a strip at the same scale
+(`phAbdStripSvg`; `phAbdSideSvg` serves the trend sheet); Findings = Places (`phAbdNineHtml`, the 3 × 3 grid + Whole row with Clear;
+it replaced Summary / "Reads as" and the "→ feeds" line) · Fang Bing Ren · Guide (the formulas for today's signs, `phGdAbdPageInner`,
+page only) · Note; chips words only (no swatches, dots or `.tfp-lk`), counts plain; °C labelled Above umbilicus · CV12 / Below
+umbilicus · CV4, Δ plain; sign motion plays once (open, Replay, a mark going down), never loops.
+
 **Abdomen** (her redesign): `visitFnd[id].abd =
 {tension, tensionAt{} (read-only legacy: nothing new is written), tempC{epi, lower} (°C at CV12 / CV4, 28–40, no navel),
 marks{sign:[zones]} (Seen signs distended / bulging / sunken / vispulse / puffy sit by ROW: whole, epi, umb, lower), none: [mark], v2}`; tension is one

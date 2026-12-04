@@ -21942,3 +21942,53 @@ relevant". Two mocks each on the real page; **her pick: "IVF A + Rows A"**.
   At 360 two Messages chips read 27.6px: the hidden test pane froze the Messages pane mid-animation (scale .985); their CSS is 28px.
 - **Not done:** the real patient's clinic, doctor and partner are still only in her Zanda note; filled into the Care team only once
   this is live and she says yes.
+
+## Abdomen page: gown + towel on the couch, Places grid, words-only chips, still marks (2026-12-04) — NOT LIVE
+
+**Her words:** "mock improved version consistent with theme and context of clinical medical charting including animations chips
+everything" (on a picture of Exam › Abdomen); mid-round "audit these chips and make it more simple. too many colors and elements";
+then "Yes, build it". **Her picks:** A Scene "Gown + towel" · B Findings "Places grid" · C Tabs "A–Z, as now" · D Marks "Still, Replay
+once". Her chip audit made every chip words only. The second popup went unanswered (she sent the audit instead), so the mock's
+defaults were built: one head bar, the side as a strip under the couch, Guide as a tab. Then her note "temperature above/below
+umbilicus" (sent in another session the same day).
+- **One head bar** (`phAbdHtml`, `.ph-abd3-hb`): Nothing unusual · Photo · Trend, the app's joined bar. Photo is today's abdomen
+  photo door (`data-ren-cap-type="abdomen"`), Trend the Findings trend sheet (`data-ft-door="abd"`, the patient's page only; the
+  Guide's copy has no Trend). The Abdomen "Findings trend" row above the card is gone (`phExamPageHtml` keeps it for Tongue). The
+  photo tile shows only when a photo exists (`phAbdPhotoInner`; no Add button in it; only last visit's photo: it shows that one).
+  A phone under 420px: Photo and Trend are their icons (names in the hover and for screen readers), the bar one line.
+- **Gown + towel** (`phAbdChartSvg` `opts.scene`, the page's chart only; every `.ro` mini keeps the plain drawing): one body outline
+  chest to thighs (`phAbdHwFull`, `phAbdSceneGeo`), a gown folded to the lower chest and a towel over the hips (`phAbdCloth`,
+  `phAbdGownSvg`, `phAbdTowelSvg`), the ribs showing up to the gown, the inguinal V for the old cut edge. My view draws the couch
+  with the chart (`phAbdCouchSvg`, one SVG; the HTML `.ph-abd-couch` is no longer used here). A chart column under 560px (a laptop
+  with the side menu, a phone) crops the couch's two ends so the words stay readable (`phAbdCrop`, `phAbdCropFit` after each paint
+  and on resize). Front: viewBox 14 -14 92 178.
+- **The side as a strip** (`phAbdStripSvg`, the mock's profile; `phAbdSideSvg` stays for the trend sheet): My view lies along the
+  couch at the chart's own scale (same viewBox x), Front a narrow column beside the chart (440px tall; a phone shares the width 2 : 1).
+  Drawn from the marks: the belly line (`phAbdStripH`: full / distended, bulging, sunken, flat), the wall's weight from Tension, the
+  row's temperature on its skin, the °C at CV12 and CV4 on pins (last visit's numbers only on Last), water / gas / pulsation inside,
+  the gown and towel in profile; three bands tap (`data-abd-band`). No caption.
+- **Places grid** (`phAbdNineHtml`, Findings' first tab, replacing Summary's "Reads as" sentence): Whole row (the wall's tension,
+  signs on the whole belly, ⊘ checked none, Clear) over a 3 × 3 grid laid out as the chart is (My view or Front), each box its
+  place's words: tension there, °C at epi and lower, the signs on it. A tap on a box = a tap on that place (`cell:` →
+  `phAbdPlaceTap(…, "grid")`; the popup sits beside the box); hovering a box lights its place on the chart. Last shows last visit's
+  words, grey (`phAbdNineSwap` on Today / Both / Last). The grid carries `data-twice-keep`: its boxes say WHERE a sign sits, the
+  chips WHICH signs are on.
+- **Findings tabs:** Places · Fang Bing Ren · Guide · Note; counts plain numbers (no gold or white boxes). **Guide tab** (the patient's
+  page, only when today's signs reach the Guide or a mark could take a note): `phGdAbdPageInner` lists the formulas her Guide gives
+  for today's signs, the most-named first, the count of signs naming it (hover names them), the first 7 then "+ N"
+  (`phGdAbdFxAll`, `data-gd-abd-fxall`), then + Note and Guide. The old sign cards with pictures stay on the Guide's own Abdomen page.
+- **Words-only chips** (`phAbdChipHtml`): no colour square on Tension, no dots on cold / cool / warm, no plum `.tfp-lk` underline
+  (its Fang Bing Ren signs stay in the hover). Δ is plain: "Δ −1.1°", its words in the hover.
+- **Temperature named her way:** `PH_ABD_TEMPC` labels "Above umbilicus" · CV12 and "Below umbilicus" · CV4 (keys stay epi / lower,
+  no data change); `phAbdTempText` and the visit summary read "above umbilicus 34.2 °C, below umbilicus 33.1 °C, below 1.1 °C cooler".
+- **Still marks** (pick D): on the page a sign's motion plays once as the chart opens (`scan0`), on Replay and as the mark goes down
+  (`[data-m].in`), then rests; no loops. CSS only (`animation-iteration-count: 1`, `animation: none` outside those).
+- **My calls (disclosed):** the "→ feeds …" Patterns line and "Recorded as normal" sentence went with the Summary tab (no sentences);
+  Clear moved into the grid's Whole row; the Guide list shows a count, not dots (with her real lines a formula reaches 9 signs and the
+  dots squeezed the names); the visits table under the chart is unchanged (it is shared with Tongue and Pulse).
+- **Tested** in the sandbox on a made-up patient (and an empty one) at 1220 and 360: My view and Front, Today / Both / Last (the grid
+  follows), a box opens its popup, brush a sign then tap a place (grid, Guide tab and count follow; the mark pops once), Nothing
+  unusual, the Guide's own copy, the motion state (none at rest, once on open and Replay); no console errors. Audits against the
+  same page on session-a: nothing new. Left, all already on the page before: two round buttons (chipShape), the visits table's long
+  lines (voice), the patient's name, age and "Abdomen" in the title and rail (twice), the right column's empty space under Signs at
+  1220 (space "uneven", some runs), the Fang Bing Ren tab's own chips. Fewer than before: off-palette colours 90 → 7, card outlines 15 → 0.
