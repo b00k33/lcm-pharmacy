@@ -2890,6 +2890,8 @@ its note tagged Form; a later link brings back the patient's own conditions (her
 - **Complaints:** one line a complaint; no ⋯ (dates, scale, Baseline/Last and Chart sit on the table); no Pain ▾ chip (Pain tools on
   Exam › Pain); Change blank until today's score is in. How long's box holds how long ("4 mo" or her words) with Acute / Chronic beside
   it; a narrow table (the side bar open) shows Acute / Chronic on hover.
+- **One fact once (her yes 2026-12-04):** the History line leaves out a condition a complaint row names (that row says it); a
+  sign's Last stays empty when today's pick is last visit's word (the pick's hover says it).
 - **Title bar:** the visit summary's button says History, on one line with the cycle day. The kind of visit and the herbs answer are
   one paper tab on the binder's spine under her name (below 901px the rail keeps its two chips).
 - **History page:** always the full history; no Paste a note, no "Groups for each complaint", no Full / Allergies only / Not needed.

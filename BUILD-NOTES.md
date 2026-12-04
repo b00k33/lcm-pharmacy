@@ -21788,7 +21788,8 @@ the Pulse chart: a tiny dot chart, then six word columns). She picked **A**: the
 - **Named, not fixed (another session's patient sweep at 1220, side bar folded, on 93e21bc4 alone):** two twice-audit lines the
   Situational fold used to hide: "Asthma" (the visit summary's history line and a complaint of that name in the table) and "Same"
   (the last visit's word in the First / Last column beside today's Gone · Better · Same · Worse). Each pair says two different things
-  (history and complaint; last visit and today). Told her 2026-12-04; her word pending.
+  (history and complaint; last visit and today). Told her 2026-12-04; her "yes" the same day: both fixed (BUILD-NOTES
+  "Complaints: each fact once").
 
 ## Treat as a chart (2026-12-04)
 Her 2026-12-04 "redesign this page in context of clinical medical charting" (the Treat step of a patient with no Care Plan); three mocks
@@ -21995,3 +21996,24 @@ umbilicus" (sent in another session the same day).
 - **Front fix** (`0d4f1bc0`): the side strip shows its whole °C label (viewBox 0 -14 50 178, a phone 92 : 50) and the water sits clear of
   the row word.
 - **LIVE in build 20261204-131300** (her "push" in another session, which named the Abdomen page to her before publishing).
+
+## Complaints: each fact once — the History line and a sign's Last word (2026-12-04) — NOT LIVE
+
+**Her word:** "yes" (2026-12-04) to "should I change the two Complaints lines that show the same thing twice ("Asthma" and
+"Same")?", the two twice-audit lines named under "Complaints: fertility always together, diagnoses never rated" (`93e21bc4`).
+- **History line** (`phVsumHtml`): a condition that a complaint row of the Came for table names is left out of the visit summary's
+  history line (it is that row): the same words ("Asthma", "Endometriosis") or the paste box's words for it (`PH_HX_PASTE_RULES`, the
+  reader `phHxFromCc` uses: an "Irregular periods" complaint names Irregular menstruation). The rows are `phCxItems` (the chief, her
+  others, a sign on the bar), the list the table draws. The line already left out what she added today from the search (same idea).
+- **A sign's Last word** (`phCxTblHtml` › `sxRow`, a return visit's table with First / Last): last visit's Gone / Better / Same / Worse
+  shows in Last unless today's pick is that word; then Last stays empty and the picked button's hover says "Last visit: Same". Another
+  pick brings last visit's word back (each tap repaints the table). A complaint row's Last (its number) is unchanged; the phone's
+  cards have no Last column.
+- **My call (disclosed):** a condition named by the paste box's words goes too, not only the exact name ("Irregular menstruation" beside
+  an "Irregular periods" complaint was the same fact twice on the test patient). Only a complaint's name counts, not its More info.
+- **Tested** in the sandbox on a made-up fertility patient (complaints Endometriosis, Irregular periods, Asthma; history Asthma and
+  Thyroid Yes; one sign last visit Same, one Better) at 1220 (side bar narrow) and 360: the History line reads "Thyroid condition"
+  only; Painful periods (last Same, today Same) has Last empty and the hover; tap Better → Last "Same"; tap Better again → empty; no
+  console errors. Audits against the same page on session-a: twice "Same · 2" → clean at 1220; every other line the same as before
+  (at 1220 two round buttons, off-palette fills, a nudge's sentence, the nudge rows and the Me drawer's space; at 360 "History · 2",
+  the summary's button and the Timeline's History row, the "+ more" badge and two goal chips). NOT tested on her real records.
