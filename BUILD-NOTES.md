@@ -22256,7 +22256,7 @@ chip, refuse a date within 14 days of another start, Period history kept as it i
   the flowsheet scrolls sideways inside its own box (seven hormones). NOT tested: her real records, a real phone, Today's visit's
   card (it passes no `cpPage`, so it has no Ovulation row and no Blood test; its dates move with `phCycFacts`).
 
-## Diagnosis page stands still (2026-12-04) — NOT LIVE
+## Diagnosis page stands still (2026-12-04) — LIVE 20261204-221900
 
 **Her words:** "make this page less laggy improve visual MEDICAL CHARTING THEME" (on Diagnosis › Diagnosis), then "reduce animations".
 - **Measured** in the sandbox (a made-up patient: 11 patterns, 16 clues, 1320 wide): a tap on the page (a pattern, a card, Labels)
@@ -22272,7 +22272,7 @@ chip, refuse a date within 14 days of another start, Period history kept as it i
 - **Tested** in the sandbox: no animation running after opening the page, nor after a pattern, a card, Labels, the Colour key and
   the hints; the count shows at once; a card opens at once. NOT tested: her records, her laptop's own speed.
 
-## Diagnosis as one clue grid (2026-12-04) — NOT LIVE
+## Diagnosis as one clue grid (2026-12-04) — LIVE 20261204-221900
 
 **Her words:** "make this page less laggy improve visual MEDICAL CHARTING THEME" (Diagnosis › Diagnosis). Mocks 0 / A / B / C in
 `mocks/zz-dx-chart/`; her picks: **"B · Clue grid"** and the herb drawing **"Small, beside Zheng"**.
