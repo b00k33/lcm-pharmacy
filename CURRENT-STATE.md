@@ -885,7 +885,7 @@ snoozed one last, then A-Z. Next is Order for a bought jar and Refill for one ma
 state `phDashT.plan`): the same `data-ph-order-*` / `data-ph-refill-*` writes the Plan ▾ menus make, Make it now, Made [g] ✓ for a
 jar made here (`phBatchMade`), Edit (the edit drawer); a write closes it. The tool row (`phDashToolsHtml`): the search (repaints the
 table only), All · To order · To refill · Empty (a segment at 0 hides unless picked), Count formulas (the Formula count grid, drawn
-above the tool row while open) and Count herbs (Stocktake). Going out today (`phDashMustGoToday`) is a band on top of the table
+above the tool row while open) and Count herbs (Stocktake), each hidden on a phone while that count is a Do next row (2026-12-04). Going out today (`phDashMustGoToday`) is a band on top of the table
 under All with no search, each a row (a tap = Prepare, or Fix and its address line). End of day is the bar's one action from 4 pm
 (`PH_TOPBAR_ACTIONS.dashboard`). A phone draws Herb · Left · Next. The Urgent stock card, the two cards and the count lines are
 no longer drawn (their functions stay for the phone's old paths and history).
@@ -930,8 +930,8 @@ stock null) opens Inventory with no status filter (`phStatusStart`); one counted
 **Week pages (her 2026-11-02 audit) [Week pages audit]:** Dispense history and Stock movements' cards (up to 1400px) are white on
 the page tone with no outline; their dates are tint fields, × a 32px circle with the red line, + a 32px circle; Stock movements'
 rows are 36px and its date range the dropdown. Stock statistics: dates are fields, Usage period the dropdown; the value band and
-the six months say each fact once (meanings in hover titles, the profit tiles too). Suppliers: label-look heads, the count once,
-its two buttons the Button. Empty states: "No forms waiting", "None missing" / "No patients", "No match" / "Nothing dispensed".
+the six months ("6-month trend" since 2026-12-04) say each fact once (meanings in hover titles, the profit tiles too). Suppliers: label-look heads, the count once,
+From codes on its head line, Add supplier the bar's button (2026-12-04). Empty states: "No forms waiting", "None missing" / "No patients", "No match" / "Nothing dispensed".
 App-wide: the last column's drag grip stays inside its table (the "wider than the screen" note shows only on a table that really
 scrolls); a hidden `.ph-load-btn` stays hidden.
 **Relocation (her 2026-11-02 "fix the relocation taps") [Relocation taps]:** its four dialogs are white cards in the middle (a
@@ -984,6 +984,11 @@ round buttons. The phone keeps its chips and Scheduled line.
 - **Shelves:** `h.qty` = CBD, `h.qtyAC` = Acupreg, `h.qtyPP` = Lotus (`PH_SHELVES`; undefined = not kept there; `qtyACUnw` /
   `qtyPPUnw` = kept, not weighed yet). The clinic switch on every Herbs & stock page (`phClinicRowHtml`, `phClinicNow`) picks the shelf
   that page reads and writes; All clinics shows the three side by side.
+- **The top and one table look** (her 2026-12-04 synth22, "Build as shown"; PAGE-LOOKS "Herbs & stock"; BUILD-NOTES "Herbs & stock
+  slim top + one look"): from 641px two rows (title · pages · buttons; clinics · counts · words) in the clinic's colours; every table
+  the same head band, rows, 32px number boxes and the unit in each cell; Koda / GMP one chip (`phSupChip`). A clinic's Stocktake has
+  Save counts on its "Count today" head line (`data-clin-count-save` reads the section's counts); Formula refill at All clinics has no
+  clinic tag (the clinics bar says it); Suppliers' From codes is on its head line, Add supplier the bar's button.
 - A herb a clinic does not keep counts 0 in its warnings (`phQtyOn`, `phNotKept`): "not here" in the booking's prep list, "not
   stocked here" in the scheduled weigh list (2026-11-28, LIVE).
 - **Dispense:** `presDispShelf()` = the clinic picked on the prescription, else the patient's booking today, else the weekday. A herb

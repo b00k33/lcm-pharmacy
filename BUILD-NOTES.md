@@ -22383,3 +22383,55 @@ History "Bands, 4 a row"; Tongue "A · Sublingual today"; Abdomen "Findings acro
 - **Tested** (sandbox): History + Other opens its box (cursor in it), ✓ All → ✓ Asked; IVF More parts open and shut, Fresh | Frozen,
   the eggs and embryo boxes save to the round; Pulse Chart | Table, Rate & rhythm opens; Abdomen Findings tabs; Cycle Clots both bars,
   Pregnant? opens on the head line, another day shows today's CD again; Photos Select mode. NOT tested: her records.
+
+## Herbs & stock slim top + one look on every page and clinic (synth22 2026-12-04) — NOT LIVE
+
+**Her words** (synth22 items 2 and 3): on the Acupreg Dashboard's top, "improve this deisgn part of page according to make it more
+space saving"; on Lotus's To order, "audit all pages one by one with each location and make te pages consistent in deisng and table
+etc." Her "Yes, go" to the plan, then "Build as shown (Recommended)" to the mock of the real app (`mocks/herbs-slim-top-2026-12-04-
+computer.png`, `-phone-1.png`, `-phone-2.png`; local only, mocks/ is not published).
+- **The trade she approved:** keep each clinic's colours and mark, the Dashboard rooms, the shelf bottles and the pill boxes; the
+  decoration that shows no job goes (Acupreg's vine, the lacquer drawer wall, porcelain jars, signboard, abacus, lamps, Inventory's
+  test-tube chest) and its controls become 32px joined bars. Her 12/3 HARD RULES win over the 11/26 band sizes (drawers 50px, jars 58px).
+- **The top** (CSS "HERBS & STOCK SLIM TOP", just before PATIENT BINDER; from 641px, `body.ph-apoth`): row 1 = the clinic's mark +
+  "Herbs & stock" (20px) · the pages (one joined bar) · Update and the page's buttons at the right; row 2 = the clinics (one joined bar,
+  a colour dot each, the picked one filled in its colour) · the counts strip · the page's words at the right. A page with no buttons or
+  no clinics row keeps one row (its words end row 1). Bands: CBD white, Acupreg sage, Lotus red with a 2px gold edge, All clinics brown
+  with a gold edge. The phone keeps the app's usual look: the menu joins the title row, the clinics a full-width bar under it.
+  - **Swapped from the plan** (which had the clinics on row 1): at 1220 the title, pages and clinics need ~950px of ~934, and on every
+    LCM page the buttons sit right of the title row. Her pick "Build as shown" was on this swap.
+  - `phShellHead` puts the counts strip inside the title bar from 641px on the stock pages; Inventory always uses `phShellStripHtml`
+    (a 0 count hides, her 11/19 rule).
+  - `phApoDress` no longer dresses: it fits the lids and syncs the clinic look (`phLidFit`, `phThSync`). Deleted: `phRmAcPothos` (the
+    vine), `phInvVialsHtml` (the test-tube chest), `phThInd`, `phThIndLast`, `PH_APO_SPRIG`, `PH_APO_SEED`, `phApoLast`, `phApoText`.
+  - Measured at 1220 (sandbox): the top 151-300 -> 89-90px on every page and clinic (Suppliers 112-173 -> 49; CBD's Stock statistics
+    224 -> 125, its five counts wrap to a third row).
+- **One table look** (from 641px): a 32px head band (10.5/700 capitals), 40px rows, a typed number a 32px box, the unit in each cell
+  ("40g", "120 pills"; Counted and Arrived boxes "40 g"), heads without "(g)" (CBD and clinic Inventory, clinic Stocktake, the clinic
+  order card, Refill, Stock statistics); Koda and GMP one supplier chip on every table (`phSupChip`; style-audit's BRAND_TEXT lists
+  `.ph-supchip`); the row and section buttons (⋮, ✎, ×, chevrons, pages) 6px corners at every width.
+- **The older audit lines on these pages, fixed in the same pass** (each was there on the build before this one):
+  - Inventory: every herb row's first class `ph-inv-r` (the twice audit read "Koda" / "In house" in stopped, house and plain rows as
+    three places).
+  - Stock statistics: the six-month section is "6-month trend" (its "Last 6 months" repeated the Profit report's period, and the
+    Profit report has its own "By month"); the two chart keys carry `data-twice-keep` (a key of the drawing, not a fact).
+  - Acupreg room: zooms only under 912px (`phRmAcFit`; a 1220 window gives the room 918, and its 0.99 zoom drew the 32px bar at 30.8).
+  - Formula refill: at All clinics no "All clinics" tag (the clinics bar says it); a clinic's empty jar list "No formula jars" (was a
+    sentence) with no 220px floor; the phone's tabs one joined bar, as on a computer.
+  - To order: an empty herb reads "0g" (its badge says Empty); at All a Black Pearl box's clinic is its own quiet word after the name
+    (`.ph-osb-cl`; the line was a sentence by length).
+  - Stocktake at a clinic: Save counts on the "Count today" head line (the handler reads the counts in the section, then the sheet);
+    no Save counts while nothing is kept there.
+  - Suppliers: "From codes" on the head line; the row's "✎ Add supplier" hides (the bar's Add supplier clicks it); Herb restock 104px,
+    Formula restock 130px (FORMULA RESTOCK was cut at 1220).
+  - Phone: the bar's ＋ a 6px-corner box (was a 31px circle); a Do next row keeps its one button at its right; the tool row's Count
+    herbs / Count formulas hide while that count is a Do next row; the Dashboard table's opened Plan line starts "PLAN"; Left 27% so
+    "150 pills" shows whole; a clinic table's Order stays in its card row.
+- **Audits** (sandbox, made-up data; 9 pages x 4 clinics at 1220 and 360 = 72 views; tap, style, voice, space, titlebar, sheet,
+  twice): empty, but one line left on purpose: the Lotus room's bottle labels are 8.5px (the printing on the drawn bottles; her trade
+  keeps the rooms and bottles as they are).
+- **Tested** (sandbox): every page and clinic at both sizes, no console errors; Save counts from its new place (40 -> 47, "1 count
+  saved at Lotus"); the bar's Add supplier opens the form; From codes opens its sheet; the Acupreg room at 918px unzoomed looks as it
+  did zoomed. NOT tested: her records; 641-900px beyond the refill tabs.
+- **Dead rules left:** tap-audit's KEEP `.apo-d`, `.ph-apo-vt` and titlebar-audit's `.apo-d` skip now match nothing (the drawers and
+  the chest are gone); their CSS stays, unused.
