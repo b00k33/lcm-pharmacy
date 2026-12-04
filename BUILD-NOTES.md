@@ -22174,3 +22174,16 @@ Built as a competence call, no questions.
   line for line (with the folds open: Use ▸ size, the rail icon's row, 36px numbers, the frozen tile's card; four "twice" lines), none
   from this build. NOT tested: her own record's IVF page (the same function), a real phone.
 - **LIVE in build 20261204-165900** (her "push live"; a notes-only commit rode along).
+
+## Exam: Photos just before Tests for internal disease (her 2026-12-04 "move photos page to before test")
+**Her ask:** her screenshot of the Exam tabs (Photos · Cycle · IVF · History · Tongue · Pulse · Abdomen · Pain · Tests) + "move photos
+page to before test".
+- **Now:** `PH_VK_ORDER.acuint` = Cycle · IVF · History · Tongue · Pulse · Abdomen · Pain · Photos · Tests (Photos was first). Photos is
+  an Exam page only for internal disease, so the other two kinds are as they were. The one order drives the Exam tabs, the side bar's
+  Exam list, the Next walk (`phVkNextOf`: Complaints → Cycle → Photos → Tests & scans → Fang Bing Ren; a sometimes page's Next is
+  Photos) and the page the Exam step opens (the first counted page not done: Cycle when her cycle is tracked, else Photos).
+  WORKFLOW-LAW's three Exam orders now read as the code does (Ask her went 2026-11-18, IVF came 2026-12-04, Photos moved).
+- **Tested** in the sandbox (made-up Zz patient, internal disease): the tabs, Next on Cycle / Photos / Tests / IVF / History, the Exam
+  step, with and without a tracked cycle. `patient-sweep.js` on Complaints and the nine Exam pages at 1220 (side bar open and folded)
+  and 360: the same lines as the build before, but one Cycle line caught in a different moment of its fill-in motion (`.fillin`).
+  NOT tested: a real phone.

@@ -300,9 +300,10 @@ herbs"; her 8 picks, all the recommended one; memory project_lcm_three_patient_t
 the kind is READ, never stored (`phVisitKind`): a herbs-only booking (`phApptHerbsOnly`) = Herbs; any other booking, or none =
 acupuncture, musculoskeletal when the booking says MUSCULOSKELETAL / MSK or `phMskApplies`, else internal disease. Her tap on the chip
 under the name (`.g-vk`, `phVkChipHtml`) wins (`rec.visitKind`) until "Read from the booking". Each kind's Exam order is `PH_VK_ORDER`
-(Herbs: Ask her · Medical history · Cycle · Tongue · Pulse · Abdomen · Musculoskeletal · Tests & scans; musculoskeletal: Musculoskeletal ·
-Ask her · Cycle · history · tongue · pulse · abdomen · Tests & scans; internal disease: Ask her · Photos · Cycle · history · tongue ·
-pulse · abdomen · musculoskeletal · Tests & scans). A page done only SOMETIMES (`phVkQuiet`: an acupuncture patient's history, tongue,
+(Herbs: Medical history · Cycle · IVF · Tongue · Pulse · Abdomen · Musculoskeletal · Tests & scans; musculoskeletal: Musculoskeletal ·
+Cycle · IVF · history · tongue · pulse · abdomen · Tests & scans; internal disease: Cycle · IVF · history · tongue · pulse · abdomen ·
+musculoskeletal · Photos · Tests & scans; Ask her went into Fang Bing Ren 2026-11-18, IVF came under Cycle 2026-12-04, and Photos moved to
+just before Tests & scans on her 2026-12-04 "move photos page to before test"). A page done only SOMETIMES (`phVkQuiet`: an acupuncture patient's history, tongue,
 pulse, abdomen, and Musculoskeletal for internal disease; a herbs patient's Musculoskeletal unless a pain patient) is lighter (`.quiet`),
 never counted (`phVkParts` for n of m, the Exam ✓, the Next-up walk, the Dispense note) and never Next (`phVkNextOf`). Medical history and Tests & scans (Photos too for internal disease) are Exam PARTS (grp "exam" in `presAssessSections`; the chips History · Tests · Photos in the Exam bar), out of File's bars; when the kind's Exam does not list Medical history it sits in File. Fang Bing
 Ren lists Similar cases · Diagnosis · **Summary for her** (`phVsPageHtml`). Acupuncture patients' Treat bar starts with **Acupuncture**; a herbs patient has none (Fang Bing Ren → Herbs in the walk; the visits table is the part "Visits" in File's records bar). An acupuncture patient's Herbs is a **"+ Herbs"** part (Next stops after Acupuncture) until a formula is started (`phVkHasFormula`), then the part Herbs on every later visit. Never make a page
