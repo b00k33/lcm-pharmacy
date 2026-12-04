@@ -22255,3 +22255,19 @@ chip, refuse a date within 14 days of another start, Period history kept as it i
   cycles, and at 360 the Past cycles table wider than its box (283px before, 348px now; the date box and About stack there). At 360
   the flowsheet scrolls sideways inside its own box (seven hormones). NOT tested: her real records, a real phone, Today's visit's
   card (it passes no `cpPage`, so it has no Ovulation row and no Blood test; its dates move with `phCycFacts`).
+
+## Diagnosis page stands still (2026-12-04) — NOT LIVE
+
+**Her words:** "make this page less laggy improve visual MEDICAL CHARTING THEME" (on Diagnosis › Diagnosis), then "reduce animations".
+- **Measured** in the sandbox (a made-up patient: 11 patterns, 16 clues, 1320 wide): a tap on the page (a pattern, a card, Labels)
+  cost two or three long frames, each about 100–140 ms of style and layout. Three drawings in the herb-family flow looped forever
+  (`.ph-pfw-arrow` marching, `.ph-pfw-target` breathing, its `.ring` spreading) and a focused pattern's organs glowed in a loop
+  (`phPatOrgGlow`); each moving frame laid the whole page out again, so scrolling with the flow on screen ran under 10 frames a second.
+  The opening motion (the ring sweeping round, the rows rising one by one, the count counting up) and the folds' height animation
+  added more such frames.
+- **Now:** `#pharmacyPage .ph-pat * { animation: none; transition: none }` always (it was the reduced-motion rule); `presPatIntro`
+  returns false, so no `.intro` page and the count is drawn at once (the intro rules and `phPatRise` are gone); the flow's arrow,
+  target and ring stand still (`phPfwMarch` / `phPfwBreathe` / `phPfwRing` gone). The tab's own short fade (`phTlFadeIn`) stays.
+- **The chart look** is the next step, mock first.
+- **Tested** in the sandbox: no animation running after opening the page, nor after a pattern, a card, Labels, the Colour key and
+  the hints; the count shows at once; a card opens at once. NOT tested: her records, her laptop's own speed.
