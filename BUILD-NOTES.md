@@ -22074,3 +22074,16 @@ Her synth22 2026-12-04, Group B (Group A = the IVF chart, above). Her picks by p
   conflict, checked again.
 - **NOT tested:** her own patients, a real phone.
 - **LIVE in build 20261204-135400** (her "push live"; a notes-only commit rode along).
+
+## Pulse: Normal amplitude in the Intensity row; Soft / Weak / Flat draw their line (2026-12-04)
+
+Her words 2026-12-04 (on Exam > Pulse): "i want to change normal concavity to normal amplitude. and i want the soft weak pulses to
+have a pulse line drawn, not just arrows". Her pick by popup: "Into Intensity".
+- **Normal amplitude.** The "⌒ Normal" chip reads "⌒ Normal amplitude" and moved from Concavity into Intensity, between ↓ Soft and
+  ↑ Slight pounding (`PH_PULSE_GROUPS`, `PH_PLS_USUAL`), so the row is one amplitude scale. Concavity keeps ― Wiry alone; a row of one
+  chip is its own width (it was stretched to 260px). The stored quality stays "Normal" (old marks and the normal template unchanged);
+  the Guide's Pulses table leaves Normal out of its Intensity column, as it did in Concavity.
+- **Soft / Weak / Flat draw their line.** Ticked alone they draw the lowered arch of her 2026-12-03 pick G (lower, thinner, fading)
+  with their 1 / 2 / 3 down arrows, the same drawing Normal + Soft always made (`phPulseGlyphs`). Up arrows alone are unchanged.
+- **Not changed (my call, disclosed):** Normal amplitude is not one of the "one strength a box" qualities, so Normal + Pounding still
+  draws the arch with up arrows as before.
