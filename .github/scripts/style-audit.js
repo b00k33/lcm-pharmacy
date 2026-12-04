@@ -3,7 +3,7 @@
 
    HOW: same as tap-audit.js. In the sandbox, with the page drawn (menus, boxes and side panels open), evaluate tap-audit.js's text FIRST
    (chipShape reuses its KEEP list), then this file's text, inside the app's window, then call lcmStyleAudit() -> { mode, texts, sizes:
-   {size: n}, offSizes, offWeights, chipLooks, chipShape, offColours, sideLines, rowAlign: [{ what, sel, n, eg }] }. Pass { root: "<selector>" }
+   {size: n}, offSizes, offWeights, chipLooks, chipShape, offColours, sideLines, rowAlign, looseChips: [{ what, sel, n, eg }] }. Pass { root: "<selector>" }
    to audit one part (default "#pharmacyPage"; on a patient page pass "#presPanel": the patient chart is a fixed sheet over the patient list,
    which would otherwise be audited too). Run at 1220-1280px AND at 360px. A build is done when offSizes, offWeights, chipLooks, chipShape,
    sideLines and rowAlign are empty and every offColours line is on purpose (her word). patient-sweep.js runs it on every patient page.
@@ -40,7 +40,10 @@
      4px from its head's cell) and "centre" (boxes in one row whose middles differ by more than 4px). A box that opens under its row on
      purpose sits in its own row (a sub-row), never wrapped inside a cell. A calendar's day column (its blocks placed at their times,
      position absolute) is checked against its head only: its blocks sit down a time axis, not on one line.
-   A build is done when offSizes, offWeights, chipLooks, chipShape, sideLines and rowAlign are empty (or each line left is on purpose, with her word). */
+   - LOOSE CHIPS (her synth22 2026-12-04 "Add both"): looseChips lists a row of one category's picks (2+ chips, each a choice: on,
+     aria-pressed, aria-selected, a tab or a radio, and nothing else in the row) drawn as separate boxes with air between them. One
+     category = one joined bar (CLAUDE.md "Chip rows for one category join into a bar").
+   A build is done when offSizes, offWeights, chipLooks, chipShape, sideLines, rowAlign and looseChips are empty (or each line left is on purpose, with her word). */
 (function (W) {
   const D = W.document;
   const SCALE_PC = [20, 18, 13, 11.5, 10.5], SCALE_PH = [16, 13, 11.5, 11];
@@ -69,6 +72,31 @@
   // its own, a fold head (a summary or aria-expanded toggle with no outline and no fill of its own, or in capitals), and pictures (svg).
   const CHIP_SHAPE = "button, select, summary, [role=button], input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=image])";
   const CORNERS = ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"];
+  // LOOSE CHIPS (her synth22 2026-12-04 "Add both"): one category's picks (2+ chips side by side, each a choice: on, aria-pressed,
+  // aria-selected, a tab or a radio, and nothing else in the row) drawn as separate boxes with air between them, not one joined bar.
+  // Each line: { what, sel, n, eg }.
+  function looseChipsList(root) {
+    const TK = W.lcmTapKeep, cs = el => W.getComputedStyle(el), map = new Map();
+    const shown = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (!el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true })); };
+    const ownBox = el => { const s = cs(el), r = el.getBoundingClientRect(); return ["Top", "Right", "Bottom", "Left"].filter(k => parseFloat(s["border" + k + "Width"]) >= 1 && s["border" + k + "Style"] !== "none").length >= 3 && CORNERS.every(k => (parseFloat(s[k]) || 0) >= 4) && r.height <= 52; };
+    const pick = el => el.matches(".on, [aria-pressed], [aria-selected], [role=tab], [role=radio]");
+    const nm = el => el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).filter(c => !/^(on|sel|active)$/.test(c)).slice(0, 2).join(".") : "");
+    const parents = new Set();
+    root.querySelectorAll(CHIP_SHAPE).forEach(el => { if (el.parentElement && !el.closest("svg, [data-keep-size]")) parents.add(el.parentElement); });
+    parents.forEach(p => {
+      if (!shown(p) || (TK && p.matches(TK))) return;
+      const kids = [...p.children].filter(c => c.matches(CHIP_SHAPE) && shown(c) && !(TK && c.matches(TK)));
+      if (kids.length < 2 || !kids.every(pick) || !kids.every(ownBox)) return;
+      const all = (p.innerText || "").replace(/\s+/g, ""), own = kids.map(x => x.innerText || x.value || "").join("").replace(/\s+/g, "");
+      if (all.length > own.length + 2) return;                        // words of its own beside the chips: not a bare category row
+      let air = 0;
+      for (let i = 1; i < kids.length; i++) { const a = kids[i - 1].getBoundingClientRect(), b = kids[i].getBoundingClientRect(); if (Math.abs(a.top - b.top) < a.height / 2 && b.left - a.right >= 2) air++; }
+      if (!air) return;
+      const key = nm(p), o = map.get(key);
+      if (o) o.n++; else map.set(key, { what: kids.length + " picks as separate boxes (one category = one joined bar)", sel: key, n: 1, eg: kids.slice(0, 3).map(k => (k.innerText || k.value || "").trim().slice(0, 14)).join(" | ") });
+    });
+    return [...map.values()].sort((a, b) => b.n - a.n);
+  }
   function chipShapeList(root) {
     const TK = W.lcmTapKeep;
     if (!TK) return [{ what: "tap-audit.js not loaded: load it before style-audit.js (chipShape reuses its KEEP list)", sel: "-", n: 1, eg: "" }];
@@ -252,6 +280,6 @@
       }
     });
     const out = m => [...m.values()].sort((a, b) => b.n - a.n);
-    return { mode: (phone ? "phone " : "desktop ") + W.innerWidth, scale, texts, sizes, offSizes: out(offS), offWeights: out(offW), chipLooks: out(chipL), chipShape: chipShapeList(root), looks: looks.size, offColours: out(offC), sideLines: out(side), rowAlign: out(rowA) };
+    return { mode: (phone ? "phone " : "desktop ") + W.innerWidth, scale, texts, sizes, offSizes: out(offS), offWeights: out(offW), chipLooks: out(chipL), chipShape: chipShapeList(root), looks: looks.size, offColours: out(offC), sideLines: out(side), rowAlign: out(rowA), looseChips: looseChipsList(root) };
   };
 })(window);

@@ -19,9 +19,16 @@
                reads as one full column and one half-empty one: move a block up, or let the short one sit beside something).
    - loneRows  two or more short rows in a row (400px+ wide, 48px or less tall) whose words together fill under 80% of one row:
                they could share one line (a "Complaint ..." row over a "Screen ... Open" row). Rows of one table never share a line
-               (the search's list: a sign a row; the Habits calendar's Anytime rows: a habit a row, its ticks under the days).
+               (the search's list: a sign a row; the Habits calendar's Anytime rows: a habit a row, its ticks under the days). Rows of one
+               ruled chart (a label column down the left: each row's first cell a short label, the same width at the same place) are one
+               table too (her synth22 2026-12-04 chart look).
    - labelAbove (computer width only) a short label (3 words or less) alone on a 300px+ wide row with its value or box straight under it:
                label and value share one row where they fit.
+   - btnRow    (her synth22 2026-12-04 "Add both") a row 48px or less holding only action buttons: no words of its own, none beside it on
+               its line (a box she types into beside it counts as words), no picks (a bar of one category's picks is content; so is a bar of 2+
+               parts that open under it, each with aria-expanded). The buttons go in the band or the head line beside the words they act on.
+               The page's own next-page door (.ph-pres-stage-next) and the navigation (side bar, rail, the phone's page switcher, tabs)
+               are not checked.
    CALENDARS (her 2026-12-03 plan, "the space check also runs inside calendars"): a calendar's own day cells and blocks (and a 7-column
    day grid as a whole, its weekday letters too) are content, never "empty", and nothing inside one is measured; the calendar's box, the
    column it sits in and the rows round it are measured like any other part (a half-empty column beside a full one = uneven, an empty
@@ -124,14 +131,33 @@
     const isRow = el => { const s = cs(el); if (!/^(block|flex|grid|flow-root)$/.test(s.display) || el.matches("tr, td, th, li, option, .ph-sl-r, .ph-hr-cal .any, " + CONTROL)) return null; const r = el.getBoundingClientRect(); return r; };
     const fill = el => { const r = el.getBoundingClientRect(), c = C.get(el) || []; const h = merge(c.map(x => [Math.max(r.left, x[2]), Math.min(r.right, x[3])]).filter(x => x[1] > x[0])); return h.reduce((a, x) => a + x[1] - x[0], 0) / r.width; };
     const seenRow = new Set();
+    // rows of one ruled chart (her synth22 2026-12-04, the Exam pages' chart look: the name beside each row): a label column down the
+    // left (each row's first cell a short label, the same width at the same place as the row above or below) makes the rows one table,
+    // so they never share a line (the loneRows rule's own "rows of one table")
+    const kCell = e => { const k = e && e.firstElementChild; if (!k || k.matches(CONTROL) || k.querySelector(CONTROL)) return null; const t = (k.innerText || "").trim(); if (!t || (t.match(/\S+/g) || []).length > 3) return null; return k.getBoundingClientRect(); };
+    const chartRow = e => { const a = kCell(e); if (!a || !a.width) return false; return [e.previousElementSibling, e.nextElementSibling].some(s => { const b = s && shown(s) ? kCell(s) : null; return !!b && Math.abs(b.left - a.left) <= 1 && Math.abs(b.width - a.width) <= 1; }); };
     all.forEach(el => {
       if (keepBox(el) || !shown(el) || seenRow.has(el)) return;
       const r = isRow(el); if (!r) return;
       // a short wide row (400px+, 48px or less) under 60% filled; two or more in a row whose words would fit on one line between them
-      const lone = e => { const q = isRow(e); return q && shown(e) && q.width >= 400 && q.height <= 48 && q.height >= 14 && (C.get(e) || []).length && fill(e) < 0.6; };
+      const lone = e => { const q = isRow(e); return q && shown(e) && q.width >= 400 && q.height <= 48 && q.height >= 14 && (C.get(e) || []).length && fill(e) < 0.6 && !chartRow(e); };
       if (lone(el)) {
         const run = [el]; let nx = el.nextElementSibling, sum = fill(el); while (nx && lone(nx) && sum + fill(nx) <= 0.8) { sum += fill(nx); run.push(nx); nx = nx.nextElementSibling; }
         if (run.length >= 2) { checked++; run.forEach(e => seenRow.add(e)); add("loneRows", el, run.length + " rows " + Math.round(r.width) + "px wide, " + Math.round(100 * sum) + "% filled together"); }
+      }
+      // a row holding only buttons (her synth22 2026-12-04 "Add both"): a short row whose only content is action buttons (no words of its
+      // own, none beside it on its line, and no picks: a category bar of picks is content) takes a line the buttons do not need; they
+      // belong in the band or the head line beside the words they act on. The page's own next-page door (.ph-pres-stage-next) and the navigation are not checked.
+      if (r.height >= 14 && r.height <= 48 && !el.closest(".ph-pres-stage-next, #phSidebar, .ph-sb, .ph-flow-rail, #presPartBar, .ph-rail-bar, nav, [role=navigation], [role=tablist], .ph-stps, .ph-place-bar")) {
+        const ctl = [...el.querySelectorAll("button, [role=button]")].filter(shown);
+        const ownW = (el.innerText || "").replace(/\s+/g, ""), ctlW = ctl.map(c => c.innerText || c.getAttribute("aria-label") || "").join("").replace(/\s+/g, "");
+        const isPick = c => c.matches(".on, [aria-pressed], [aria-selected], [role=tab], [role=radio]") || !!c.closest("[role=tablist], [role=radiogroup]");
+        // a bar of 2+ parts that open under it (each button shows its state, aria-expanded) is a category bar, like tabs: not loose actions
+        const partsBar = ctl.length >= 2 && ctl.every(c => c.hasAttribute("aria-expanded"));
+        const kidsOf = p => [...p.children].flatMap(s => cs(s).display === "contents" ? kidsOf(s) : [s]);   // a display:contents box lays its children out as the parent's own
+        const beside = e => { const q = e.getBoundingClientRect(), p = e.parentElement; if (!p) return false; return kidsOf(p).some(s => { if (s === e || s.contains(e) || !shown(s)) return false; const b = s.getBoundingClientRect(); return Math.min(b.bottom, q.bottom) - Math.max(b.top, q.top) > Math.min(b.height, q.height) / 2 && (!!(s.innerText || "").trim() || s.matches("input, select, textarea") || !!s.querySelector("input, select, textarea")); }); };
+        const onWordLine = e => { for (let x = e; x && x !== root; x = x.parentElement) { if (beside(x)) return true; const p = x.parentElement; if (!p || p.getBoundingClientRect().height > 48) return false; } return false; };
+        if (ctl.length && !partsBar && ownW.length <= ctlW.length && !ctl.some(isPick) && !el.querySelector("select, input, textarea") && !onWordLine(el)) { checked++; add("btnRow", el, ctl.length + " button" + (ctl.length === 1 ? "" : "s") + ", no words on the line"); }
       }
       if (!phone && r.width >= 300 && r.height <= 32 && !el.matches("h1, h2, h3, h4, h5, h6, legend, [role=heading]") && !el.querySelector(CONTROL)) {
         const t = (el.innerText || "").trim(); if (!t || /\n/.test(t) || (t.match(/\S+/g) || []).length > 3) return;
@@ -141,7 +167,7 @@
       }
     });
     // innermost wins: drop a finding whose box holds another finding of the same kind; one finding a box (its plainest cause first)
-    const RANK = { reserved: 0, empty: 1, uneven: 2, hollow: 3, loneRows: 4, labelAbove: 5 };
+    const RANK = { reserved: 0, empty: 1, uneven: 2, hollow: 3, loneRows: 4, labelAbove: 5, btnRow: 6 };
     const keep = found.filter(f => !found.some(g => g !== f && ((g.kind === f.kind && f.el.contains(g.el)) || (g.el === f.el && RANK[g.kind] < RANK[f.kind]))));
     const map = new Map();
     keep.forEach(f => { const key = f.kind + "|" + label(f.el), o = map.get(key); if (o) o.n++; else map.set(key, { kind: f.kind, what: label(f.el), eg: clip(f.el.innerText), px: f.px, n: 1 }); });

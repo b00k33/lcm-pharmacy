@@ -60,10 +60,13 @@ Standing rules, same rank as the ★ rules in `CLAUDE.md`. "This file" and "furt
 - **The exam pages since 2026-11-18 (her synth22, 9 asks + 12 picks, mock `mocks/synth22-exam-pages-2026-11-18.html`; BUILD-NOTES
   "synth22 exam pages"):** the Plans row shows on the Care Plan page only (`presTpPlanTabsHtml`); no tab row above the exam pages (the
   rail is the way between them); the way back to a patient file is the sidebar's **Open patient** block (her 2026-11-26
-  "remove the bottom button": no floating "‹ name" chip, and Esc no longer reopens a file); Tongue is ONE top row since 2026-11-20 (her "improve view", 9
-  picks: the chart · Today · Last · Flash · Flash last, one size, up to 300 x 400 and shrinking together to stay one row; the tabs and picks
-  full width under it; no Past photos strip or trend line; never back to two halves without her word); Pulse = the chart, ONE description box (each position's words from the chart, hers win, `p.desc`) with Rate & rhythm as its
-  last line, and the visits table one column a position (no SHPD notes, From your guide, picture or Summary / Rate / Note tabs);
+  "remove the bottom button": no floating "‹ name" chip, and Esc no longer reopens a file); Tongue is ONE top row (her 2026-11-20 "improve view"; since her synth22
+  2026-12-04 "i just want to see natural tongue today and last session, and sublingual", pick A: the chart · Natural · Today · Natural ·
+  Last · Sublingual · Today, one size, shrinking together to stay one row; flash photos only in the Photo table and Photos), band 1 Photos
+  with the Photo table and Findings trend doors in it, band 2 Findings with the tabs and picks full width; no Past photos strip or trend
+  line; never back to two halves without her word); Pulse = 1 Qualities (Chart | Table in its band) · 2 Positions (the chart; its key, All normal and
+  Erase in the band) · 3 Words, ONE small table (her synth22 2026-12-04, as mocked: Cun · Guan · Chi across, Right and Left down, each
+  position's words from the chart, hers win, `p.desc`) with Rate & rhythm as its last row, and the visits table one column a position (no SHPD notes, From your guide, picture or Summary / Rate / Note tabs);
   Musculoskeletal's panel = Diagnosis · Signs · Plan (the method bar Acupuncture · Motor · Electro · Cupping · Gua sha · Moxa, a
   point's method on the point, `pts[i].m`); Similar cases ranks by the signs she shares with the case ("n shared", the shared signs
   as chips, the case's shared lines tinted); Ren's look rows and today's weight sit on Today's visit under the complaint, open on a
@@ -277,9 +280,10 @@ download"; 2026-11-30 "link wikipedia so i cna use it to search conditions and d
 - **Wiki** beside a condition, surgery or test and **Wikipedia** at the foot open Wikipedia's search in a new tab: only the words
   shown go, nothing of the patient.
 **Medical history reads as a chart band (her synth22 "continue making medical chart theme design to all pages", round 3 of 3; BUILD-NOTES
-"Medical history: a chart band"):** on the Exam step a question group's heading is the same ruled band Better / worse's table uses --
-pale paper tint, soft-ink capitals, ruled off from its rows (`.ph-pres-panel .ph-hx-group` / `.ph-hx-group-h`) -- not the older
-sentence-case card head; the "Other condition" remove button is 32px like every other icon-only circle. The other card heads in this
+"Medical history: a chart band"):** on the Exam step each question group is a numbered chart band (since her synth22 2026-12-04
+"Bands, 4 a row": pale paper, soft-ink capitals, the number counting on through Surgeries, + Other and ✓ All in the band;
+`.ph-pres-panel .ph-hx-group` / `.ph-hx-group-h`), its answers four a row and ruled (two on a phone), a Yes spanning two cells with its
+note inline, a group of one question on one line with its name -- not the older sentence-case card head; the "Other condition" remove button is 32px like every other icon-only circle. The other card heads in this
 panel (Supplements, Blood tests, Patient details, IVF history, Fang Bing Ren sidebar) still read the older way: carrying the chart
 theme to them is later work, her word first.
 **Today's visit is a steps table where the Ren card was open (her 2026-11-19 "this looks poorly designed. soo wide, no visual

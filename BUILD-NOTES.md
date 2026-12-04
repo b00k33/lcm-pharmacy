@@ -22333,3 +22333,50 @@ chip, refuse a date within 14 days of another start, Period history kept as it i
   520 pills and "+2 boxes"; Undo → 120, Ordered again; CBD's count untouched; Lotus Dashboard Order → On order; CBD plan line Order today →
   "Order ✓" / "Order · planned"; counting 500 in the sheet takes it off the Dashboard at once; All clinics names each clinic. NOT tested:
   her records.
+
+## Exam pages: one chart look (synth22 2026-12-04, 7 pages) — NOT LIVE
+
+**Her words:** seven Exam pages, each "MEDICAL CHARTING THEME": Cycle "improve view ... mock"; IVF "improve this"; History "improve
+this"; Tongue "i just want to see natural tongue today and last session, and sublingual ... mock"; Pulse "more space saving"; Abdomen
+"improve layout"; Photos "improve the layout". Her 10 picks on the plan, all the recommended: Cycle, IVF, Pulse and Photos as mocked;
+History "Bands, 4 a row"; Tongue "A · Sublingual today"; Abdomen "Findings across"; leftovers "These 7 pages now"; the two checks
+"Add both"; "Yes, build all, show me".
+- **The look:** one dated CSS block, "EXAM CHART LOOK", at the end of the main stylesheet (its phone half inside it). Every part is a
+  numbered band `.ph-txc-bd.ph-xb` (the Treat chart's band) with its own buttons in it; rows ruled, the name beside; one category = one
+  joined bar, words only; records are tables; each fact once; columns end level; phone side margins 0 inside the Exam stage.
+- **Cycle:** bands 1 Period · 2 Between periods · 3 Blood test (left), 4 Profile under the month (Pattern · Length · Contraception ·
+  Note), 5 PMS & mood across the page; Ovulated · Period and Pregnant? on the hormone drawing's head line (`phCpHeadHtml(rec, name,
+  true)` into `phCycDgHtml`, `topIn`); Clots two joined bars (size, how many); a phone keeps the name beside each row; today's cell
+  drops its CD while today is the open day.
+- **IVF:** Care team one row (Clinic · Specialist · Partner); each step's boxes under its own picture (`phIvfCellsHtml`, the same
+  `[data-ivfn]` door; a box `.ph-ivc-nb` = a `field-bare` input + its unit, 32px); More = one joined bar (`phIvfMoreHtml`,
+  `data-ivfx-tog`, `aria-expanded`), its part opening under it; the rail's fill and ring and the bank's lifting straw move once.
+- **History:** every group a numbered band (counting on through Surgeries) holding + Other (while its box is shut, `phHxOtherOpen`)
+  and ✓ All; four answers a row, ruled (two on a phone); a Yes spans two cells, its note inline; a long name wraps; a group of one
+  question (`.ph-hx-group.one`) shares one line with its name.
+- **Tongue:** the top row = the chart · Natural · Today · Natural · Last · Sublingual · Today (Add when none); band 1 Photos holds Photo
+  table · Findings trend (`phTngDoorsHtml`), band 2 Findings; the flash tiles left the page (still in the Photo table and Photos).
+- **Pulse:** 1 Qualities (Chart | Table in the band), 2 Positions (the chart; key, All normal, Erase in the band), 3 Words: one small
+  table (`.ph-pls-dtab`: Cun · Guan · Chi column heads, Right and Left rows, Rate & rhythm its last row).
+- **Abdomen:** the drawing beside 1 Signs and 2 Temperature (one line a °C reading), 3 Findings across under both with its bar in the
+  band; the nine places a ruled table; on a phone My view · Front · turn · Whole abdomen share one line and the head row drops its word.
+- **Photos:** one band (1 Photos, the count once, its buttons at the right; a phone says "9 photos"), the view choices four joined bars
+  on one line (View · Show · Dates · Size), "Fit page"; the swap button a 6px box.
+- **Changed from the mocks (small):** the Frozen bank count is said once (1 Care team's head), Pregnant? on the drawing's head line,
+  Pulse band 2 reads "Positions" (the View bar's "Chart" was the same word), the Profile row reads "Pattern" (a phone's page title is
+  Cycle), Tongue on a phone says "Today" / "Last", IUI & cancelled keeps its name beside its two Add buttons (as Semen analysis does).
+- **Checks added (her "Add both"):** style-audit `looseChips` (one category's picks as separate boxes); space-audit `btnRow` (a row
+  holding only buttons; not the next-page door or the navigation; a typed box beside, a bar of parts with `aria-expanded`, and items in
+  a `display: contents` box count) and `chartRow` (a label column makes rows one table: never loneRows); patient-sweep's `loose` list.
+  tap-audit KEEP `.ph-abd3-nine .g > button` (her Abdomen pick's ruled table: cells, not chips). `data-twice-keep`: IVF's box unit
+  words (a box's name, not a fact) and the head's ovulation sign (her 2026-12-04 Cycle picks 4 + 8 put it in the head and the
+  Ovulation row).
+- **Audits** (sandbox, made-up "Zz Test Cx", against the untouched build): the 7 pages at 1240 and 360, then patient-sweep's 26 pages
+  at 1240 (side bar open and folded) and 360. On the 7 pages 21 (1240) / 22 (360) old lines are gone; the other 19 pages unchanged.
+  Left, her word needed: twice "Period" (band 1's name, the head's next period, the phase strip) and "Luteal" (the day's head, the
+  phase strip), both from her 2026-11-21 and 2026-12-03 picks. The new checks' finds on other pages (for "Leftovers on other pages"):
+  btnRow on Similar, MSK, Patterns, Messages, Diagnosis, Patient, Ren and Today; looseChips on Patterns (Several | Ticked) and MSK
+  (Low | Moderate | High).
+- **Tested** (sandbox): History + Other opens its box (cursor in it), ✓ All → ✓ Asked; IVF More parts open and shut, Fresh | Frozen,
+  the eggs and embryo boxes save to the round; Pulse Chart | Table, Rate & rhythm opens; Abdomen Findings tabs; Cycle Clots both bars,
+  Pregnant? opens on the head line, another day shows today's CD again; Photos Select mode. NOT tested: her records.

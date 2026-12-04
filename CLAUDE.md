@@ -40,7 +40,7 @@ Her 2026-12-03: "I keep finding this pattern of there's a lot of space and empty
    - Related controls sit in one joined bar (THE LOOK "Chip box"); nothing floats alone in empty space.
    - Short rows that belong together share one line.
    - Check: by eye at 1220 and 360, with space-audit's `loneRows` and `uneven`.
-   - **One sheet** (her 2026-12-03 "the border connecting from title - do this for exam pages and other pages", plan "One sheet", picks A + "Build plan, then push"): every patient page (steps 1-4 and File) is one framed sheet. The title bar's line runs straight down both sides and across the foot of the page, in the title bar's colour, with no gap and no second outline. Inside the frame nothing is a loose card (its own outline with round corners, a shadow, or a tint with round corners): parts are ruled sections, a pale head band in capitals and hairline rows. Capital labels are the 10.5 size. Kept: photos, pictures and charts keep their shape; Medical history's groups stay ruled cards; Cycle's two halves are two columns; the Complaints category tab (her pick C). Check: `.github/scripts/sheet-audit.js` on every patient page.
+   - **One sheet** (her 2026-12-03 "the border connecting from title - do this for exam pages and other pages", plan "One sheet", picks A + "Build plan, then push"): every patient page (steps 1-4 and File) is one framed sheet. The title bar's line runs straight down both sides and across the foot of the page, in the title bar's colour, with no gap and no second outline. Inside the frame nothing is a loose card (its own outline with round corners, a shadow, or a tint with round corners): parts are ruled sections, a pale head band in capitals and hairline rows. Capital labels are the 10.5 size. Kept: photos, pictures and charts keep their shape; Medical history's groups are numbered bands, four answers a row (her synth22 2026-12-04 "Bands, 4 a row"); Cycle's two halves are two columns; the Complaints category tab (her pick C). Check: `.github/scripts/sheet-audit.js` on every patient page.
 
 **The older lines this gathers** (each keeps its detail; where one disagrees, these win): THE LOOK's **Terse** row, **Terse** under TAPPABLE THINGS, the "Standing preference ... terse" line, **Vertical space first** and **Dead space** under Fit the screen, and the build checklist's **Words** and **Space** steps.
 
@@ -434,11 +434,12 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   Her own dated picks stay as they are unless she says otherwise (the phone's patient herb line wraps to two lines, her
   2026-09-07; the locked session grid). The 2026-11-13 audit and its numbers: BUILD-NOTES.md "Vertical space audit".
 - **The Cycle page's Calendar tab (her 2026-11-21 "improve this view, make it more space saving"; her 8 picks, option C; memory
-  project_lcm_cycle_space_saving_2026_11_21; BUILD-NOTES "Cycle page space saving"):** ONE head line (‹ Today › CD n · phase, then
-  Ovulated · Period; the cycle day said once); the Period group folds to its title on a day with no bleeding and nothing of it
-  logged (one tap opens it, for spotting; a period day or a logged day is always open); PMS & mood is ONE joined field (no Mood / Gut /
-  Body words; its pictures kept, more rows instead); the Note and the Fang Bing Ren strip sit under the month; the month's days are
-  44px. Day card 783 -> 461px at 1440 (619 with Period open). Never back to two head lines or three PMS bars without her word.
+  project_lcm_cycle_space_saving_2026_11_21; BUILD-NOTES "Cycle page space saving"):** ONE head line (‹ Today › CD n · phase; the cycle day said once); Ovulated · Period and
+  Pregnant? ride on the hormone drawing's own head line (her synth22 2026-12-04, Cycle "as mocked"); the day log is numbered chart
+  bands, 1 Period · 2 Between periods · 3 Blood test on the left, 4 Profile (Pattern · Length · Contraception · Note) under the month, 5
+  PMS & mood across the page; ruled rows with the name beside (a phone too); every row one joined bar, words only (Flow, Colour and
+  Clots keep their drawn marks; Clots is two bars, size and how many); PMS & mood is ONE joined field; every section open (the
+  2026-11-21 folds went with her 2026-12-03 pick E); the month's days are 44px; today's cell drops its CD while today is the open day. Day card 783 -> 461px at 1440 (619 with Period open). Never back to two day-card head lines or three PMS bars without her word (the dates on the drawing's own head line are her 2026-12-04 pick).
 - Respect safe areas (`env(safe-area-inset-top/bottom)`). Nothing cut off
   under the status bar or at the phone's bottom edge.
 - Every dropdown/menu/popover/filter panel MUST open fully on-screen; if it

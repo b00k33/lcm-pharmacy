@@ -1141,7 +1141,8 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
 - **Back to a patient:** the sidebar's **Open patient** block (see Sidebar). The floating "‹ name" chip and its Esc are gone (her word
   "remove the bottom button").
 - **Tongue (since 2026-11-20, her 9 picks; BUILD-NOTES "Tongue page, photos up top"):** `phTngCmpHtml` = ONE top row (`.ph-tgz-top`):
-  the chart · Today · Last (or Healthy) · Flash · Flash last, every cell `flex: 0 1 300px` at 3 : 4 (up to 300 x 400, shrinking together so
+  the chart · Natural · Today · Natural · Last · Sublingual · Today (since 2026-12-04, her pick A; `phTngDoorsHtml` puts Photo table ·
+  Findings trend in band 1 Photos; flash photos only in the Photo table and Photos), every cell `flex: 0 1 300px` at 3 : 4 (up to 300 x 400, shrinking together so
   the row stays one line; `.has-ph` off = no photo yet: the chart 200 wide and the small Add today's box); every label line 32px (Today =
   the shot, then the camera = Add another and the healthy tongue as icons); ‹ › on the compared photo step through `pick.rest`
   (`data-tcmp-sel`). Under the row, full width: the tabs, the picks, Reads as (the Spleen yang picture a 32px chip at its end, Clear), then
@@ -1149,7 +1150,8 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   Today row carries + / − against the last visit (`phFvTableHtml`'s `chg`: in the words on Tongue, a line under the row on Abdomen and Pulse). The Abdomen page's
   table sits in the LEFT half under today's photo (her 2026-11-20 pick A; `phVisitAbdHtml`'s `pn.past`), not in the right panel's tail;
   a phone keeps it after the sign tabs (`.ph-abd3-left` is `display: contents` there, the table `order: 2`). No Past photos strip. A phone: the same row sliding sideways, a cell 44% wide.
-- **Pulse:** the chart, then the description box (`phPulseDescBoxHtml`): Right and Left, Cun · Guan · Chi each a box filled from
+- **Pulse:** bands 1 Qualities (Chart | Table) · 2 Positions (the chart) · 3 Words; the words are one small table
+  (`phPulseDescBoxHtml`, `.ph-pls-dtab`, since 2026-12-04): Cun · Guan · Chi across (column heads), Right and Left down, each a box filled from
   the chart's words (`phPulsePosWords`), hers saved as `constitPulse.desc` (cleared when the chart moves aside for a new day), then
   Rate & rhythm (its chip opens the Hammer form under it). The visits table has a column per position (`.ph-fvt.pls`).
   **Since 2026-11-20 (her 8 picks, BUILD-NOTES "Pulse page: one tap"):** the four quality rows sit over the chart at once (Concavity ·
@@ -1775,8 +1777,9 @@ each finding on its own pale-teal band, "Reads as" ruled off the paper rather th
 **every date column the same width and every photo the same 3:4 frame**, a photo of another shape whole inside it (her 2026-11-18
 "make the photo size equal"); the Tongue page's **Photo table** button, beside Findings trend, opens it there, narrowed to Tongue;
 **the Comparison table is always open (her 2026-11-30 "always show table all the time"): the old collapsed strip and its Show all /
-Hide toggle are gone, By visit / By type stay a tap away on the same bar, `presPhotosOpen` is always true.** Its Select and Add sit under a visible **Photos N** label (`.ph-tmpl-sec.ph-sec-line`, the "label + count, actions after"
-shape Visit history already uses; her 2026-12-02 "redesign it in context of clinical medical charting"); Select mode's Relabel,
+Hide toggle are gone, By visit / By type stay a tap away on the same bar, `presPhotosOpen` is always true.** Its head is one numbered band (since her synth22 2026-12-04, as mocked: 1 Photos, the count once, then Sort them, the tongue
+thumbnails · Compare, Progress letter, Select and Add at its right; a phone's band says "9 photos", the page title already saying
+Photos), the view choices four joined bars on one line (View · Show · Dates · Size); Select mode's Relabel,
 Change date, Delete, Cancel are the standard chip (32px, a phone's 30px; one open is teal), the band's thumbnails 32px.
 **In the Comparison table** (her 2026-12-02 "that area to tessellate well and take up 1-2 lines instead of 3 -- find a
 way to organise the chips"): By visit / By type, the All / Unsorted / type filter chips, **All dates | Pair** and the
@@ -2906,9 +2909,31 @@ its note tagged Form; a later link brings back the patient's own conditions (her
   one paper tab on the binder's spine under her name (below 901px the rail keeps its two chips).
 - **History page:** always the full history; no Paste a note, no "Groups for each complaint", no Full / Allergies only / Not needed.
 - **Side bar:** no valley picture (My valley is its own page).
-- **Cycle (pick E):** the hormone graph full width on top; signs left; the ruled month right with Profile and the Fang Bing Ren strip
-  under it; every section open; the cycle day under the date on Day 1 and today only; the phase bar lies over the day line.
-- **Abdomen:** the right column's groups are the app's joined bar (word-sized chips, a wrapped row filled); the °C readings a two-row
-  table (Epi over CV12); the torso, its motion and taps as before.
+- **Cycle (pick E; banded 2026-12-04):** the hormone graph full width on top, Ovulated · Period and Pregnant? on its head line; signs
+  left as numbered bands 1 Period · 2 Between periods · 3 Blood test; the ruled month right with 4 Profile (Pattern · Length ·
+  Contraception · Note) and the Fang Bing Ren strip under it; 5 PMS & mood across the page; every section open; the cycle day under the
+  date on Day 1 and today only (today's hides while today is the open day: the day's head says it); the phase bar lies over the day line.
+- **Abdomen (banded 2026-12-04, her pick "Findings across"):** the drawing left (3 : 2) beside 1 Signs (Erase in its band; the groups
+  the app's joined bar) and 2 Temperature (each °C reading one line: name · point · box), today's photo under them; 3 Findings across the
+  page under both, its Places · Fang Bing Ren · Note bar in its band; the nine places a ruled table, Whole its first column; a phone's
+  head row drops the word Abdomen (the page title says it); the torso, its motion and taps as before.
 - **Checks:** `patient-sweep.js` runs tap, style (`chipShape`), voice, space, sheet and twice on all 26 patient pages at 1220 and 360
-  (side bar open and folded, folds open). An icon alone is a 32px box with 6px corners (no circles).
+  (side bar open and folded, folds open). An icon alone is a 32px box with 6px corners (no circles). Since 2026-12-04 (her "Add both")
+  style-audit's `looseChips` (one category's picks as separate boxes) and space-audit's `btnRow` (a row holding only buttons) run too
+  (the sweep's `loose` and `sp` lists).
+
+## Exam pages: one chart look (synth22 2026-12-04; BUILD-NOTES "Exam pages: one chart look"; saved on session-a, NOT live until her "push live")
+
+Her 7 asks, each "MEDICAL CHARTING THEME"; every pick as mocked. Each part of an Exam page is a numbered band (`.ph-txc-bd.ph-xb`, the
+Treat chart's band) with its own buttons in it; rows ruled, the name beside; one category = one joined bar, words only; records are
+tables; each fact once; columns end level. The CSS is one dated block, "EXAM CHART LOOK", at the end of the main stylesheet (its phone
+half inside it).
+- **Cycle:** see "synth22 of 2026-12-03" (Cycle, banded 2026-12-04). `phCpHeadHtml(rec, name, true)` goes into `phCycDgHtml`'s head with
+  `phCpTopHtml` (Pregnant?), `topIn` keeps the tab row from drawing it twice. The ovulation sign after the date carries
+  `data-twice-keep` (her 2026-12-04 Cycle picks 4 + 8 put it in the head and in the Ovulation row).
+- **IVF:** see PAGE-LOOKS. `phIvfCellsHtml(r, n)` (each step's boxes, through the same `[data-ivfn]` door; a box is
+  `.ph-ivc-nb` with a `field-bare` input and its unit word, `data-twice-keep`); `phIvfMoreHtml(parts)` (the More bar,
+  `data-ivfx-tog` + `aria-expanded`, a part `.ph-ivfx-sec > .ph-ivfx-b`); the rail's fill and ring move once.
+- **Medical history:** see WORKFLOW-LAW. `phHxOtherOpen(w)`; a group's band holds + Other (while its box is shut) and ✓ All; a group of
+  one question (`.ph-hx-group.one`) shares one line with its name.
+- **Tongue, Pulse, Abdomen, Photos:** see their paragraphs above.

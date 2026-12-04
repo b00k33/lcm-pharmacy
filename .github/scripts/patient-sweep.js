@@ -13,10 +13,10 @@
      2. Evaluate this file's text in the page, then START it without awaiting (it takes a few minutes; a tool call may time out first):
           lcmPatientSweep({ patient: "Zz Test Cx" });
         Poll window.__patientSweepDone (window.__patientSweepAt says which page it is on). The answer is window.__patientSweep =
-          { width, sidebar, took, pages: { "<page> <open|folded>": { head, tap, sz, w, chip, shape, sl, row, vo, sp, sheet, twice, folds } | { skip } },
+          { width, sidebar, took, pages: { "<page> <open|folded>": { head, tap, sz, w, chip, shape, sl, row, loose, vo, sp, sheet, twice, folds } | { skip } },
             left: [ "<list> <finding>  <= <pages>" ] }
-        Lists: tap = tap-audit off; sz / w / chip / shape / sl / row = style-audit offSizes / offWeights / chipLooks / chipShape /
-        sideLines / rowAlign; vo = voice-audit off; sp = space-audit off; sheet = sheet-audit off; twice = twice-audit off; head = the page's
+        Lists: tap = tap-audit off; sz / w / chip / shape / sl / row / loose = style-audit offSizes / offWeights / chipLooks / chipShape /
+        sideLines / rowAlign / looseChips (her synth22 2026-12-04); vo = voice-audit off; sp = space-audit off; sheet = sheet-audit off; twice = twice-audit off; head = the page's
         title bar; folds = how many folds it opened. An empty list is left out. In `left` a finding is listed once with its pages, "(open
         only)" / "(folded only)" when it is not in both side-bar states. A page whose button is not on the chart (a page retired or hidden
         for this patient: on 2026-12-03 "plan" and "notes") says { skip }.
@@ -61,13 +61,13 @@
     tap: t => t.off.map(x => x.what + " x" + x.n + " eg:" + x.eg),
     sz: s => s.offSizes.map(x => x.what + " " + x.sel), w: s => (s.offWeights || []).map(x => x.what + " " + x.sel),
     chip: s => (s.chipLooks || []).map(x => x.what + " " + x.sel), shape: s => (s.chipShape || []).map(x => x.sel + " · " + x.what + " x" + x.n + " eg:" + x.eg),
-    sl: s => s.sideLines.map(x => x.what + " " + x.sel), row: s => (s.rowAlign || []).map(x => x.what + " " + x.sel + (x.extra ? " in " + x.extra : "")),
+    sl: s => s.sideLines.map(x => x.what + " " + x.sel), row: s => (s.rowAlign || []).map(x => x.what + " " + x.sel + (x.extra ? " in " + x.extra : "")), loose: s => (s.looseChips || []).map(x => x.what + " " + x.sel + " x" + x.n + " eg:" + x.eg),
     vo: v => v.off.map(x => x.kind + ":" + x.what), sp: p => p.off.map(x => x.kind + " " + x.what + " x" + x.n + " " + x.px + " eg:" + x.eg),
     sheet: h => (h.off || []).map(x => x.kind + " " + x.what), twice: t => t.off.map(x => '"' + x.what + '" x' + x.n + " @ " + x.eg)
   };
   function runAll(root) {
     const t = W.lcmTapAudit({ root }), s = W.lcmStyleAudit({ root }), v = W.lcmVoiceAudit({ root }), p = W.lcmSpaceAudit({ root, folds: false }), h = W.lcmSheetAudit();
-    return { tap: lines.tap(t), sz: lines.sz(s), w: lines.w(s), chip: lines.chip(s), shape: lines.shape(s), sl: lines.sl(s), row: lines.row(s), vo: lines.vo(v), sp: lines.sp(p), sheet: lines.sheet(h) };
+    return { tap: lines.tap(t), sz: lines.sz(s), w: lines.w(s), chip: lines.chip(s), shape: lines.shape(s), sl: lines.sl(s), row: lines.row(s), loose: lines.loose(s), vo: lines.vo(v), sp: lines.sp(p), sheet: lines.sheet(h) };
   }
   // the same finding in both states: space by its kind and element, the rest by the line without its count and example
   const same = (k, x) => k === "sp" ? x.split(" ").slice(0, 2).join(" ") : x.replace(/ x\d+( eg:.*)?$/, "");
@@ -123,7 +123,7 @@
       if (rec && opts.kinds) { if (hadKind === undefined) delete rec.visitKind; else rec.visitKind = hadKind; await openChart(name, ms); }
       // left: each finding once (lines that differ only in their numbers are one finding, shown as first seen), with the pages it is
       // on; a page's state is named only when the finding is not in every state
-      const L = new Map(), LISTS = ["tap", "sz", "w", "chip", "shape", "sl", "row", "vo", "sp", "sheet", "twice"];
+      const L = new Map(), LISTS = ["tap", "sz", "w", "chip", "shape", "sl", "row", "loose", "vo", "sp", "sheet", "twice"];
       Object.entries(out.pages).forEach(([key, o]) => {
         const m = /^(.*) (open|folded)$/.exec(key), pg = m ? m[1] : key, st = m ? m[2] : "";
         LISTS.forEach(f => (o[f] || []).forEach(s => {
