@@ -22073,3 +22073,4 @@ Her synth22 2026-12-04, Group B (Group A = the IVF chart, above). Her picks by p
   line for line the same as on the build before it. Merged onto 5df235c3 (Complaints each fact once; Diagnosis Table only) with no
   conflict, checked again.
 - **NOT tested:** her own patients, a real phone.
+- **LIVE in build 20261204-135400** (her "push live"; a notes-only commit rode along).
