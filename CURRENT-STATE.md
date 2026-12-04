@@ -1299,7 +1299,8 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   fatigue_pulse_sunken_lax Low, sunken pulse.
 
 ## Visit summary card, care team, Embryo transfer note (2026-11-20, her "build all three")
-The Complaints (Came in for) step opens with the visit summary card (`phVsumHtml`): phase · pregnant weeks or CD · next IVF date ·
+The Complaints (Came in for) step opens with the visit summary card (`phVsumHtml`; since her 2026-12-04 the cycle day and pregnant
+weeks are the Complaints table's Cycle row, not this card): phase · next IVF date ·
 next visit chips, then Medicines · Allergies · History · Last scan · Care team · Last visit lines, each a door to its page, all read on
 draw and never stored (the alert stays in the sidebar only). On a computer the summary opens from the words in the chart heading
 (`phTvqHead`, `.ph-vhd > .vl`, called from `presHeadFit`, `phTvqPaint` and the details' toggle); its own bar is hidden there. Patient details has a third card, Care team (`rec.care`: IVF clinic,
@@ -2894,7 +2895,14 @@ its note tagged Form; a later link brings back the patient's own conditions (her
   it; a narrow table (the side bar open) shows Acute / Chronic on hover.
 - **One fact once (her yes 2026-12-04):** the History line leaves out a condition a complaint row names (that row says it); a
   sign's Last stays empty when today's pick is last visit's word (the pick's hover says it).
-- **Title bar:** the visit summary's button says History, on one line with the cycle day. The kind of visit and the herbs answer are
+- **Cycle row for every woman (her 2026-12-04 "in complaints page i want to see cd info for all female patients regardless if it
+  is their complaint or not"; `phCxCycShows`, `phCxIvfRowsHtml`):** a patient whose cycle is tracked (`phCycleTracked`: a woman under
+  48, the cycle switched on, or a fertility / periods complaint or plan; never a man) or who is pregnant has the Cycle row whatever
+  she came for: under her first Watching fertility complaint, else at the top of the table (the phone list the same); before her
+  first complaint it leads the card, above Came for. CD n · LMP · Length · Regular · Phase; "CD n · late" (no phase) past her length
+  + 3 days unless on the pill, a hormonal IUD or an implant; "No period logged" with no date (the row opens Cycle); "Pregnant · 12w
+  0d". The IVF and History rows stay IVF-only. A woman 48 or over has no row unless her cycle is switched on.
+- **Title bar:** the visit summary's button says History; it no longer holds the cycle day (the Cycle row says it). The kind of visit and the herbs answer are
   one paper tab on the binder's spine under her name (below 901px the rail keeps its two chips).
 - **History page:** always the full history; no Paste a note, no "Groups for each complaint", no Full / Allergies only / Not needed.
 - **Side bar:** no valley picture (My valley is its own page).

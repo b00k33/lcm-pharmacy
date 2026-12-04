@@ -41647,6 +41647,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage .ph-cx-row.ivf .iv { flex: 1 1 100%; min-width: 0; }
 #pharmacyPage#pharmacyPage .ph-cx-row.ivf .ivm { display: flex; width: max-content; max-width: 100%; margin: 2px 0; }
 #pharmacyPage#pharmacyPage .ph-cx-row.ivf .iv:empty { display: none; }
+/* before her first complaint the Cycle row leads the card, its facts beside its name, wrapping only when narrow (2026-12-04) */
+#pharmacyPage#pharmacyPage .ph-cx.empty .ph-cx-row.ivf .iv { flex: 1 1 auto; }
 /* her 2026-12-04 pick "Rows A": the facts in four aligned columns with small labels; the phone wraps them */
 #pharmacyPage .ph-cx-ivg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 12px; align-items: center; min-height: 28px; }
 #pharmacyPage .ph-cx-ivg > .c { display: flex; align-items: baseline; gap: 4px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -120201,7 +120203,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // a tap opens both as they were. The line is read from the two blocks' own words (never a second reader) and repaints whenever either block does.
   let phTvqOpen = false;   // view state: stays open across a repaint
   // her synth22 2026-12-03 (item 5): the button says History (her word) when the summary holds medicines, allergies or history, else its
-  // own head chip (CD 6, Pregnant · 12 wk); the words are inside, on one line with the cycle day (item 6)
+  // own head chip (Herb caution); the cycle day is the Complaints page's Cycle row (2026-12-04)
   function phTvqWords(root, name) {
     if (root.querySelector(".ph-vsum-ln")) return "History";
     const c = root.querySelector(".ph-vsum-c"); return c ? c.textContent.trim() : "Visit";
@@ -141309,7 +141311,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // her 2026-12-01 ("this energy box is awkward. i dont need it viewed here, only when i search for energy related
     // symptoms"): dropped from this empty-complaint fallback. It still appears the moment a tracked row is an energy one
     // (s.energy, phCxRowHtml) -- typing an energy-family main complaint, or adding an energy sign, is what surfaces it.
-    if (!M.series.length) return `<div class="ph-cx empty" data-cx-host="1" data-cx-name="${esc(name)}" data-cx-plan="${esc(plan ? plan.id : "")}">${phCcCardHtml(t, true, { today: true })}${phCxPain0Html(name)}${phCiResultsHtml(name)}</div>`;
+    if (!M.series.length) return `<div class="ph-cx empty" data-cx-host="1" data-cx-name="${esc(name)}" data-cx-plan="${esc(plan ? plan.id : "")}">${phCxIvfRowsHtml(M, name, 0)}${phCcCardHtml(t, true, { today: true })}${phCxPain0Html(name)}${phCiResultsHtml(name)}</div>`;
     const sw = (on, attr, lab, dot) => `<button type="button" class="${on ? "on" : ""}" ${attr} aria-pressed="${on ? "true" : "false"}">${dot ? `<i style="background:${dot}"></i>` : ""}${lab}</button>`;
     const scaleSw = `<span class="ph-cx-sw" role="group" aria-label="Scale">${sw(M.scale === "ten", `data-cx-scale="ten"`, "0–10")}${sw(M.scale === "pct", `data-cx-scale="pct"`, "% better")}</span>`;
     const rangeSw = M.hasEarlier ? `<span class="ph-cx-sw" role="group" aria-label="Visits shown">${sw(M.range === "plan", `data-cx-range="plan"`, "This plan")}${sw(M.range === "all", `data-cx-range="all"`, "All")}</span>` : "";
@@ -141510,15 +141512,25 @@ Difficult to sweat|no_sweat_tend:r`;
     const steps = phIvfRailSteps(r); let last = -1; steps.forEach((s, i) => { if (s.has) last = i; });
     return { r, now, more: more.filter(Boolean), steps, last };
   }
-  // an IVF patient: the rows show (and the visit summary leaves her cycle day to them, one fact once)
+  // an IVF patient: the IVF and History rows show
   function phCxIvfShows(rec, name) {
     return !!(rec && name && !phFastIsMe(name) && phIvfOn(rec, name) && (phIvfCyclesSorted(rec).length || phTpPlans(name).some(p => p.templateName === "IVF Protocol")));
   }
-  // nC = the table's columns; none = the phone's list (phCxPartsHtml), the same three lines as rows of the list
+  // her 2026-12-04 "in complaints page i want to see cd info for all female patients regardless if it is their complaint or not": the
+  // Cycle row shows for every patient whose cycle is tracked (phCycleTracked: a woman under 48, or switched on, or a fertility or
+  // periods complaint or plan; never a man) or who is pregnant, whatever she came for. The visit summary leaves it to this row (one fact once)
+  function phCxCycShows(rec, name) {
+    if (!rec || !name || phFastIsMe(name) || rec.sex === "M") return false;
+    const preg = phPregAnchor(rec);
+    return !!((preg && phPregWk(preg)) || phCycleTracked(rec));
+  }
+  // nC = the table's columns; none = the phone's list (phCxPartsHtml) and the card before her first complaint, as rows of a list
   function phCxIvfRowsHtml(M, name, nC) {
     const rec = M.rec;
-    if (M.at || !phCxIvfShows(rec, name)) return "";
-    const rows = phIvfCyclesSorted(rec);
+    if (M.at || !rec) return "";
+    const ivf = phCxIvfShows(rec, name);
+    if (!ivf && !phCxCycShows(rec, name)) return "";
+    const rows = ivf ? phIvfCyclesSorted(rec) : [];
     // her 2026-12-04 pick "Rows A": the facts in four aligned columns, each with its small label (a blank cell keeps the columns)
     const cel = (lab, v, cls) => `<span class="c${cls ? " " + cls : ""}">${lab && v ? `<em>${esc(lab)}</em>` : ""}${v || ""}</span>`;
     const row = (k, go, nm, cells, words) => {
@@ -141531,12 +141543,16 @@ Difficult to sweat|no_sweat_tend:r`;
     // Cycle: the cycle day (pregnant: her weeks), the last period and the usual length; the phase only outside a round (a medicated
     // or transfer cycle does not follow the natural one)
     const preg = phPregAnchor(rec), wk = preg ? phPregWk(preg) : "";
-    const now = phCxIvfNow(rec);
+    const now = ivf ? phCxIvfNow(rec) : null;
     if (wk) html += row("Cycle", `data-flow-go="cycle"`, `Pregnant · ${wk}`, "", "");
     else if (phCycleTracked(rec)) {
       const c = phCycleComp(rec), cy = rec.cycle || {};
-      const lmp = cy.lmp ? phIvfDm(cy.lmp) : "", len = c && c.cycleLen ? `${c.cycleLen} d` : "", reg = cy.regular === true ? "Regular" : cy.regular === false ? "Irregular" : "", ph = now ? "" : (c && c.phaseLabel) || "";
-      if (c && c.day) html += row("Cycle", `data-flow-go="cycle"`, `CD ${c.day}`, cel("LMP", esc(lmp)) + cel("Length", esc(len)) + cel("", esc(reg)) + cel("Phase", esc(ph)), [lmp ? `LMP ${lmp}` : "", len, reg, ph].filter(Boolean).join(" · "));
+      // a period more than 3 days past her length reads "late", as the app's other cycle lines do (not on the pill, a hormonal IUD or
+      // an implant), and a late cycle shows no phase; no period date yet = "No period logged" (the app's words), the row logs it on Cycle
+      const late = !!(c && c.overdue && !phCycleSuppressed(rec));
+      const lmp = cy.lmp ? phIvfDm(cy.lmp) : "", len = c && c.cycleLen ? `${c.cycleLen} d` : "", reg = cy.regular === true ? "Regular" : cy.regular === false ? "Irregular" : "", ph = now || late ? "" : (c && c.phaseLabel) || "";
+      if (c && c.day) html += row("Cycle", `data-flow-go="cycle"`, `CD ${c.day}${late ? " · late" : ""}`, cel("LMP", esc(lmp)) + cel("Length", esc(len)) + cel("", esc(reg)) + cel("Phase", esc(ph)), [lmp ? `LMP ${lmp}` : "", len, reg, ph].filter(Boolean).join(" · "));
+      else html += row("Cycle", `data-flow-go="cycle"`, "No period logged", "", "");
     }
     // IVF: the round as her IVF history draws it (the same steps, small), then where she is and what comes next
     if (now) {
@@ -144614,13 +144630,8 @@ Difficult to sweat|no_sweat_tend:r`;
     // her synth22 2026-12-03 (item 8, one fact once): what she added today from the Came for search is listed in the Came for table (with
     // its ×) until tomorrow, so it is not here as well; and the history line has no "History" label (the button that opens this says it)
     const today = new Set(phSlBandList({ rec }).filter(x => x.t === "pt" || x.t === "al").map(x => phDxNorm(x.n))), notToday = v => !today.has(phDxNorm(v));
-    const preg = phPregAnchor(rec), wk = preg ? phPregWk(preg) : "";
-    if (phCxIvfShows(rec, name)) { /* an IVF patient: the Complaints table's Cycle row says it (her 2026-12-04 pick C) */ }
-    else if (wk) hd.push(chip("flow-prof", "cycle", `Pregnant · ${wk}`));
-    else {
-      const comp = phCycleTracked(rec) ? phCycleComp(rec) : null;
-      if (comp && comp.day) hd.push(chip("flow-go", "cycle", `CD ${comp.day}`));
-    }
+    // the cycle day and pregnant weeks are the Complaints page's Cycle row for every patient (her 2026-12-04 "cd info for all female
+    // patients", phCxCycShows), so the summary does not say them again
     const cns = Array.from(new Set(phMedsTaking(rec).map(m => phMedCaution(m.name)).filter(Boolean)));
     if (cns.length) hd.push(chip("flow-prof", "supplements", `Herb caution · ${cns.join(", ")}`, "wn"));
     // medicines: the Medication rows' own notes (Taking prescribed medication, Blood-thinning medication)

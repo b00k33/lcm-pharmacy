@@ -22047,3 +22047,29 @@ Her synth22 2026-12-04, Group B (Group A = the IVF chart, above). Her picks by p
 - **Clue words terse:** the Patterns clues `a_lowerL` / `a_lowerR` now read "Left / Right lower belly hard or tender" (the formula names left the clue; voice-audit flagged the long one as a sentence).
 - **Tested** in the sandbox on a made-up patient: the sides, the knot and the negatives above; the Link chip at 1220 and 360 (open, type, Enter, pick: item linked, sign ticked, other ticks kept, chip becomes FBR; a long name ends in "…" on a phone). patient-sweep.js against session-a (all 26 pages, folds open): 1220 three new lines, 360 two, all on the Patterns page and all the shapes session-a already has there (a clue named in the panel and in its card, "Abdomen" as a source like "Medical history"; the clue tile taller with one more clue); the long clue sentence fixed. Gone at 1220: the Table head's lone-row line.
 - **LIVE in build 20261204-134500** (her "Push live" 2026-12-04; with "Complaints: each fact once" `2c7b5f32`, named to her first).
+
+## Complaints: the Cycle row for every woman (her 2026-12-04 "in complaints page i want to see cd info for all female patients regardless if it is their complaint or not")
+- **Before:** only an IVF patient had the Cycle row (CD · LMP · Length · Regular · Phase) on the Complaints table: `phCxIvfRowsHtml`
+  drew nothing unless `phCxIvfShows`. Everyone else's cycle day was a chip in the visit summary, inside the title bar's History
+  button (its label only when she had no history), with no LMP, length or phase.
+- **Now:** `phCxCycShows(rec, name)`: her cycle is tracked (`phCycleTracked`: a woman under 48, the cycle switched on, or a fertility
+  / periods complaint or cycle plan; never a man) or she is pregnant. Then the Cycle row shows whatever she came for, where the IVF
+  rows sit (under her first Watching fertility complaint, else at the top of the table; the phone list the same). The IVF and
+  History rows stay IVF-only.
+  - A period date: `CD n` · LMP · Length · Regular / Irregular · Phase.
+  - Past her length + 3 days (`overdue`) and not on the pill, a hormonal IUD or an implant (`phCycleSuppressed`): `CD n · late`, no
+    phase (the app's other cycle lines say "late" the same way).
+  - No date: `No period logged` (the app's own words, as `presBandSubText`); the row opens Cycle to log it.
+  - Pregnant: `Pregnant · 12w 0d`, as IVF patients had.
+  - Before her first complaint (the Came for card alone) the rows lead the card, above Came for, on one line
+    (`.ph-cx.empty .ph-cx-row.ivf .iv`). Under Came for they sat beside "+ Pain" and the space check counted two lone rows.
+- **One fact once:** the visit summary (`phVsumHtml`) no longer has the CD / Pregnant chip. The title bar's button says History
+  when she has history, else it is not there (it said "CD 11").
+- **Not changed:** a woman 48 or over has no row unless her cycle is switched on (her 2026-10-04 rule: cycle data is asked below 48);
+  the Cycle page; the patient band's CD for a cycle plan.
+- **Tested** (sandbox, made-up patient "Zz Test Cx", every patient-sweep.js check on Complaints, side bar open and folded): a period
+  10 days ago, no date, 45 days with no period, pregnant 12 weeks, 55 years old (no row), a man (no row), an IVF round (Cycle with
+  no phase, IVF and History unchanged), no complaints yet; at 1220 and at 360 (a date, no date, no complaints). Every list left is
+  line for line the same as on the build before it. Merged onto 5df235c3 (Complaints each fact once; Diagnosis Table only) with no
+  conflict, checked again.
+- **NOT tested:** her own patients, a real phone.
