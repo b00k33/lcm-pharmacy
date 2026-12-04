@@ -21871,3 +21871,43 @@ Her 2026-12-04 "would removing the valley make my app faster? by how much?", the
 - **Tested** (rAF stubbed to 60 a second): before, 39 paints in 4 s; after, 0 paints after the first, the canvas fully painted;
   My valley's page 17 paints in 2 s; back on the small view, 0 paints in 3 s. No new console error.
 - **LIVE in build 20261204-113600** (her "Push live"; the two waiting notes-only commits rode along).
+
+## Habits & routines: every name whole, the clinic in the day's head (her 2026-12-04 "improve this page")
+Her screenshot of Habits & routines › Week (30 Nov – 6 Dec, her 1389px window, side rail folded) and "improve this page".
+- **Measured first** (a test copy, a made-up week shaped like hers; her own week read from her live build 20261204-102100, nothing
+  written): 40 of 44 blocks had their name or time cut ("Lu…", "T…", "3…"); a 3pm Lunch was a third of its day wide with nothing
+  beside it.
+- **Why:** (1) `phHrCalLanes` counted lanes per DAY, so every block of a day took the width of its busiest moment (her Monday and
+  Wednesday mornings: three overlapping things, one of them only because a routine ran 3 minutes into the next); (2) a block under
+  30px (a 15-minute Close) drew its name and its time in 22px, both cut top and bottom (only the phone had a rule for it); (3) the
+  clinic band's name sat at the band's top, under any block there (Friday's 11:30 Travel hid all of "Acupreg" but a "g"); (4) her
+  emoji-led title showed its coloured emoji (the work calendar's rule since 2026-11-24: none on a calendar); (5) ‹ › were circles
+  and the three week boxes loose (THE LOOK: an icon alone is a 32px box with 6px corners; one category is one joined bar); (6)
+  today's head sat 3px lower than the others (its dot pushed it down); (7) the foot said "this week" twice.
+- **Lanes** (`phHrCalLanes`, `PH_HR_CAL_TOUCH`): counted per group of blocks that overlap; a block alone has the whole day; a block
+  widens into the lanes beside it that stay free for its whole time (`it.span`); five minutes or less of overlap is back to back
+  (the later block is drawn over the earlier one's last pixels).
+- **Names whole** (`phHrCalFit`, after each paint and on a resize through one ResizeObserver; three layouts for the whole week):
+  a block under 100px wide packs its tick closer (`.nr`: a 16px tick, 3px gaps); a name or time too long for one line drops the
+  time (`.nt`) and the name takes the lines the block holds (`.wr`, `--hr-ln`: two in a half hour, four in an hour); only a name
+  that cannot fit stays one line, cut (the work calendar's rule for a calendar block; the full name on hover). A block under 30px
+  is one line, its name (`.xs`). The phone keeps its own narrow look; its blocks sit 1px in from their day's edges (`--hr-bm`), so
+  "Lunch" and "Travel" fit a 38px day.
+- **The clinic in the day's head** (`bandOf`, `bands`): under the date, "CBD · 7" (the Work routine over those hours, "Clinic"
+  when none, and the patient count; hover "CBD · 7 patients"; a phone the name only, whole). The band keeps its grey and a thin
+  line a patient, no words. Every day keeps the dot's room, so today's head is level with the others.
+- **Hour lines:** a hairline at each hour across the days (`.day` background, `--hr-hh`, the Appointments calendar's colour); a
+  band and the blocks lie over it.
+- **Her titles without a leading emoji** on the calendar (`phHrNoEmo`: blocks, Anytime names, the band's name); a title that is
+  only an emoji keeps it.
+- **Head:** ‹ 30 Nov – 6 Dec › is one joined bar (`ph-fast-jbar`), the arrows 32px boxes with 6px corners and an 18px glyph; the
+  pop-up's ⋯ is a 6px box too. **Foot:** "This week 4% · 1 vote · … in a row · Last week 0%" (the week's words once).
+- **Check script:** `space-audit.js` loneRows skips the calendar's Anytime rows (rows of one table never share a line).
+- **My calls, not asked (disclosed):** the band's words moved to the head (her pick "one grey band a day, a thin line a patient,
+  no names" stands); the 5 minutes; a cut with "…" kept for a name with no room (three things at once in a narrow day).
+- **Tested** (sandbox, the made-up week shaped like her real one): her 1389 window: 0 of 44 names cut (before 40); 1220 with the
+  rail folded 4, open 12 (two things at once in a 118-140px day); 360 19 (before 43). Tap, style (`chipShape`), title bar (the
+  head row and the top bar), voice, space, sheet and twice audits empty at 1389, 1220 (rail open and folded) and 360 (before: the
+  round ‹ ›). A tick to done with its box, Escape, the week arrows and the date, Week | Arrange, a drag (Sunday's Lunch 3:00 → 4:00,
+  "Moved · 4:00 · this day · Every day · Undo"). No console error. Merged onto c97a22b6 (the valley picture drawn once) with no
+  conflict. NOT tested: her own data on this build, a real phone, a finger drag.

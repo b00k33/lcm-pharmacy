@@ -19,7 +19,7 @@
                reads as one full column and one half-empty one: move a block up, or let the short one sit beside something).
    - loneRows  two or more short rows in a row (400px+ wide, 48px or less tall) whose words together fill under 80% of one row:
                they could share one line (a "Complaint ..." row over a "Screen ... Open" row). Rows of one table never share a line
-               (the search's list: a sign a row).
+               (the search's list: a sign a row; the Habits calendar's Anytime rows: a habit a row, its ticks under the days).
    - labelAbove (computer width only) a short label (3 words or less) alone on a 300px+ wide row with its value or box straight under it:
                label and value share one row where they fit.
    CALENDARS (her 2026-12-03 plan, "the space check also runs inside calendars"): a calendar's own day cells and blocks (and a 7-column
@@ -121,7 +121,7 @@
       }
     });
     // 4. rows: lone short rows that could share one line, and labels sitting above their values
-    const isRow = el => { const s = cs(el); if (!/^(block|flex|grid|flow-root)$/.test(s.display) || el.matches("tr, td, th, li, option, .ph-sl-r, " + CONTROL)) return null; const r = el.getBoundingClientRect(); return r; };
+    const isRow = el => { const s = cs(el); if (!/^(block|flex|grid|flow-root)$/.test(s.display) || el.matches("tr, td, th, li, option, .ph-sl-r, .ph-hr-cal .any, " + CONTROL)) return null; const r = el.getBoundingClientRect(); return r; };
     const fill = el => { const r = el.getBoundingClientRect(), c = C.get(el) || []; const h = merge(c.map(x => [Math.max(r.left, x[2]), Math.min(r.right, x[3])]).filter(x => x[1] > x[0])); return h.reduce((a, x) => a + x[1] - x[0], 0) / r.width; };
     const seenRow = new Set();
     all.forEach(el => {
