@@ -22173,3 +22173,4 @@ Built as a competence call, no questions.
   page as before. `patient-sweep.js` on the IVF page at 1220 (side bar open and folded) and 360: the same lines as the build before,
   line for line (with the folds open: Use ▸ size, the rail icon's row, 36px numbers, the frozen tile's card; four "twice" lines), none
   from this build. NOT tested: her own record's IVF page (the same function), a real phone.
+- **LIVE in build 20261204-165900** (her "push live"; a notes-only commit rode along).
