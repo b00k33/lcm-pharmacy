@@ -2757,7 +2757,7 @@ carries its Fang Bing Ren signs in its hover and the thin plum bar under it (`.t
 "Fang Bing Ren · N ticked" tab opens every linked chip in place (her "just open the chips", never the Fang Bing Ren page). The photo viewer's Tongue analysis (`phRenTngSecHtml`, her 2026-10-28 "similar to the tongue page") has the same
 tabs and lines, written to the photo's own day (today, a visit, or a dated review); no Fang Bing Ren tab there (its underline + panel
 show on today's finding); a sublingual shot opens on Sublingual; Drawing hides on Jiao.
-**Abdomen page since 2026-12-04** (her improved-mock picks A gown + towel · B Places grid · C A–Z · D still marks, her chip audit,
+**Abdomen page since 2026-12-04, LIVE 20261204-131300** (her improved-mock picks A gown + towel · B Places grid · C A–Z · D still marks, her chip audit,
 her note "temperature above/below umbilicus"; BUILD-NOTES 2026-12-04; where the lines below differ, this wins): one head bar Nothing
 unusual · Photo · Trend (no trend row, the photo tile only with a photo); the page's chart lies under a gown and a towel
 (`phAbdChartSvg` `scene`), My view with the couch drawn in (cropped under a 560px column); the side is a strip at the same scale

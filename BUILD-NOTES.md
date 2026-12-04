@@ -21943,7 +21943,7 @@ relevant". Two mocks each on the real page; **her pick: "IVF A + Rows A"**.
 - **Not done:** the real patient's clinic, doctor and partner are still only in her Zanda note; filled into the Care team only once
   this is live and she says yes.
 
-## Abdomen page: gown + towel on the couch, Places grid, words-only chips, still marks (2026-12-04) — NOT LIVE
+## Abdomen page: gown + towel on the couch, Places grid, words-only chips, still marks (2026-12-04) — LIVE 20261204-131300
 
 **Her words:** "mock improved version consistent with theme and context of clinical medical charting including animations chips
 everything" (on a picture of Exam › Abdomen); mid-round "audit these chips and make it more simple. too many colors and elements";
@@ -21992,3 +21992,6 @@ umbilicus" (sent in another session the same day).
   same page on session-a: nothing new. Left, all already on the page before: two round buttons (chipShape), the visits table's long
   lines (voice), the patient's name, age and "Abdomen" in the title and rail (twice), the right column's empty space under Signs at
   1220 (space "uneven", some runs), the Fang Bing Ren tab's own chips. Fewer than before: off-palette colours 90 → 7, card outlines 15 → 0.
+- **Front fix** (`0d4f1bc0`): the side strip shows its whole °C label (viewBox 0 -14 50 178, a phone 92 : 50) and the water sits clear of
+  the row word.
+- **LIVE in build 20261204-131300** (her "push" in another session, which named the Abdomen page to her before publishing).
