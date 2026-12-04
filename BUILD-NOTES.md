@@ -22203,3 +22203,4 @@ in this format in zanda - show me mock". Her picks by popup: "A - Essentials", "
   empty lines; a stubbed visit with every part gives each under its heading, Abdomen, Came for, Treat and Phase left out; All
   still starts with the date line.
 - **Headings paste bold** (her "does it bold pulse diagnosis tongue etc"): the formatted copy (`phCnHtml`) bolds a line that is one of the six Zanda headings, as Zanda's own field shows them; "R Cun:"-style labels stay bold as before. The plain-text copy is unchanged.
+- **An empty line before each heading** (her "leave an empty line before title", with her example): one empty line between parts; a part not taken is its heading alone (no extra line under it). `e018cda1`.
