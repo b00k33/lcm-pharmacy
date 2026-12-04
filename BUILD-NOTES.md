@@ -22188,3 +22188,17 @@ page to before test".
   and 360: the same lines as the build before, but one Cycle line caught in a different moment of its fill-in motion (`.fillin`).
   NOT tested: a real phone.
 - **LIVE in build 20261204-180400** (her "push live"; a notes-only commit rode along).
+
+## Treat copy: Essentials pastes in Zanda's note layout (2026-12-04)
+
+Her words 2026-12-04 (on the Treat step's copy page, beside Zanda's empty note field): "when i copy paste the notes, i need it
+in this format in zanda - show me mock". Her picks by popup: "A - Essentials", "Leave it empty", "Keep heading".
+- **Essentials = Zanda's six headings, in Zanda's order** (`PH_CN_ZANDA`, `phCnText` set "ess"): Pulse · Tongue · Diagnosis ·
+  Acupuncture · Herbs · Homework/Future plans. Each heading on its own line, the part's words under it without its "Label:"
+  (Diagnosis = the Dx part, Herbs = the Formula part). A part not taken today keeps its heading over an empty line;
+  Homework/Future plans is a heading only.
+- **Out of Essentials:** Abdomen (Zanda's field has no Abdomen heading; it stays in All). All copies as before; the copy page's
+  rows and their order are unchanged. The Essentials chip's tooltip names the Zanda parts.
+- **Tested** in the sandbox: a made-up patient with only a pulse taken gives Pulse and its five lines, then five headings with
+  empty lines; a stubbed visit with every part gives each under its heading, Abdomen, Came for, Treat and Phase left out; All
+  still starts with the date line.
