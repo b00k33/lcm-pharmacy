@@ -22202,3 +22202,4 @@ in this format in zanda - show me mock". Her picks by popup: "A - Essentials", "
 - **Tested** in the sandbox: a made-up patient with only a pulse taken gives Pulse and its five lines, then five headings with
   empty lines; a stubbed visit with every part gives each under its heading, Abdomen, Came for, Treat and Phase left out; All
   still starts with the date line.
+- **Headings paste bold** (her "does it bold pulse diagnosis tongue etc"): the formatted copy (`phCnHtml`) bolds a line that is one of the six Zanda headings, as Zanda's own field shows them; "R Cun:"-style labels stay bold as before. The plain-text copy is unchanged.
