@@ -21911,3 +21911,33 @@ Her screenshot of Habits & routines › Week (30 Nov – 6 Dec, her 1389px windo
   round ‹ ›). A tick to done with its box, Escape, the week arrows and the date, Week | Arrange, a drag (Sunday's Lunch 3:00 → 4:00,
   "Moved · 4:00 · this day · Every day · Undo"). No console error. Merged onto c97a22b6 (the valley picture drawn once) with no
   conflict. NOT tested: her own data on this build, a real phone, a finger drag.
+
+## IVF page as a chart; Complaints IVF rows in columns; Zanda notes say so (2026-12-04)
+
+**Her words (synth22, items 1-3):** "i like this but can you make the info more visually organised" (the Cycle / History rows),
+"redesign this to make it more clinical chart design" (the IVF page under Exam), "add doctor and clinic details to the ivf page where
+relevant". Two mocks each on the real page; **her pick: "IVF A + Rows A"**.
+- **IVF page = one chart sheet** (`phIvfHistoryBodyHtml` with a name → `.ph-ivf-body.ph-ivc`), the Treat chart's look (`.ph-txc-bd`
+  band heads in the IVF colour, a 120px label column, hairline rows, no card):
+  1 **Care team** (`phIvfCareHtml`): Clinic and Specialist side by side, through Patient details' own door (`[data-pres-care]`,
+  `rec.care`; one place to type them), and Partner (`phPtnRowHtml`, moved up from the old "Partner · semen analysis" fold).
+  2 **Current round · date** (`phIvfRailHtml` with a name; the band says the round's clinic only when it differs from the care
+  team's): the same step pictures, then rows Collection (date, eggs, mature, fert, blasts, PGT ok, frozen) · Transfer (date,
+  ~ estimate, fresh / frozen, day, embryos) · Beta (date, outcome) (`phIvfNowRowsHtml`), every box the same `[data-ivfn]` /
+  `[data-ivf-tfield]` door as before; a step still jumps to its row.
+  3 **Earlier rounds** (`phIvcPastHtml`, newest first): a line each, the lab counts (each its own piece) and each transfer's outcome;
+  a tap opens that round under Edit rounds (`[data-ivc-round]`). 4 **More**: Edit rounds (the old All rounds list + the add
+  buttons) · Frozen bank · Semen analysis · IUI & cancelled rounds · One egg through the lab. The frozen bank's Use opens Edit rounds.
+  The head's "· 2 egg collections · 3 transfers" shows only while the page is folded (band 3 says it).
+- **Complaints rows in columns** (`phCxIvfRowsHtml`, `.ph-cx-ivg`): four aligned columns, each fact with its small label: Cycle =
+  LMP · Length · Regular · Phase (no phase during a round); IVF = the steps · Day 5 frozen · Beta 9 Dec; History = Transfers (a mark
+  each: − Chem Misc Ect + Born …, its word and date on hover, `PH_CX_IVF_MARK`) · Frozen · PGT ok. The phone list wraps the same cells.
+- **A note copied from clinic notes says so** (`phHxGroupNotesHtml`): a group note starting "From Zanda notes:" (or Cliniko, Halaxy,
+  Heidi) is tagged "Zanda notes · date" with the prefix dropped; it had read "From the patient's form".
+- **Tested** on a sandbox patient (two rounds, a frozen transfer awaiting): each box saves (eggs, transfer date, embryos, fresh /
+  frozen, ~ estimate, Beta, outcome, specialist), the chart repaints in place; a step jumps to its row; an earlier round opens under
+  Edit rounds; + Partner opens its picker in the row; the note tag. `patient-sweep.js` against the session-a copy: 1220 66 vs 100,
+  360 55 vs 70. Left, all the old ones under new class names: twice "Transfer" (step + row) and "frozen", the copied note's own words.
+  At 360 two Messages chips read 27.6px: the hidden test pane froze the Messages pane mid-animation (scale .985); their CSS is 28px.
+- **Not done:** the real patient's clinic, doctor and partner are still only in her Zanda note; filled into the Care team only once
+  this is live and she says yes.
