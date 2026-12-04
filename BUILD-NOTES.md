@@ -22234,7 +22234,7 @@ chip, refuse a date within 14 days of another start, Period history kept as it i
   next box, the box she moves to keeps her caret through the repaint); the cycle's other test days under it. P4 30+ is teal (title
   "Ovulated"), 16-29 plain ("Borderline"), under 16 red ("Low"). **hCG** joined `PH_BLD_MARKERS` (no range, never flags).
 - **The hormone drawing** gets her results as dots on their own lines on their days with the value beside them (`phCycDgDots`; E2,
-  P4, LH, FSH; the curves stay a drawing). **The month**: a confirmed ovulation day carries a ✓ (`.c.ov.cf`), a blood-test day a ring
+  P4, LH, FSH; the curves stay a drawing; one label a test day, on its highest dot, e.g. "FSH 6.8 · E2 160 · LH 5.1", so the dots of one day never write over each other or the phase bar). **The month**: a confirmed ovulation day carries a ✓ (`.c.ov.cf`), a blood-test day a ring
   dot (`.mk.dots i.bt`; spill days show no dots, as before).
 - **Past cycles add row** (`phCycPastAddHtml`, always the first body row; the table now shows even with no finished cycle): Started
   date box + About (saved as the log's `approx`, the row reads "~21 Jul") · Length worked out to the next start as she types ·
