@@ -27,5 +27,6 @@ own record keeps its rail.
 **The data check's four rules (her 2026-11-01 picks, BUILD-NOTES "Data check"):** a batch's maker is worked out when drawn (`phRefillMaker`: the entry's own source, else the jar's, else In house) and the three make paths always record it; a review or check-in whose patient got new herbs after it is left out of Due on read (`phFuContactRows`), never written; one supplier code on two jars = Twin jars in Inventory's ⋯ (`phTwinPairs` / `phTwinMerge`: the keeper by rule, Undo in the one toast, the twin's name kept as `h.aka` and read by `findHerbByName`); Today's visit asks once for a missing sex, birth date or phone in Worth a look (`phTodayAskHtml`, the Patient details fields and handlers) and opens on that line for a patient without sex and birth date. The profile's Start here card stays the first ask.
 **IVF (under Exam) is a chart sheet (her 2026-12-04 pick "IVF A").** Numbered bands in the IVF colour with the Treat chart's look:
 1 Care team (Clinic · Specialist side by side, Partner) · 2 Current round (the steps, then Collection · Transfer · Beta rows) ·
-3 Earlier rounds (a line each, a tap opens it) · 4 More (folds). Complaints' Cycle / IVF / History rows are four aligned columns with
+3 Earlier rounds (a line each, a tap opens it) · 4 More (folds). No "IVF history" bar: the counts (egg collections · frozen left ·
+transfers) sit at the right of 1 Care team's head (her 2026-12-04 "the top 3 rows can be merged into 1"). Complaints' Cycle / IVF / History rows are four aligned columns with
 small labels (her pick "Rows A").

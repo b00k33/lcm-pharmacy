@@ -19964,6 +19964,10 @@
   #pharmacyPage .ph-ivfx-b > .ph-ivfe, #pharmacyPage .ph-ivfx-b > .ph-ivfk { border: 0; padding: 0; }
   /* the IVF page as a clinical chart (her 2026-12-04 pick "IVF A"): the Treat chart's numbered bands and hairline rows, one sheet */
   #pharmacyPage .ph-ivf-body.ph-ivc { gap: 0; }
+  /* her 2026-12-04 "the top 3 rows can be merged into 1": the page has no fold bar, so its wrapper and body add no space of their
+     own (no gap above 1 Care team, which carries the counts; the bands as wide as the page) */
+  #pharmacyPage#pharmacyPage .ph-ivf-fold.ph-ivf-pg { margin-top: 0; }
+  #pharmacyPage#pharmacyPage .ph-ivf-fold.ph-ivf-pg > .ph-ivf-body { margin: 0; padding: 0; }
   #pharmacyPage .ph-ivc .ph-ivc-bd { --bnd-c: var(--ph-gyn); border-bottom: 1px solid var(--ph-line); }
   #pharmacyPage .ph-ivc :is(.ph-ivfn-card, .ph-ivfx) { border: 0; border-radius: 0; padding: 0; background: none; overflow: visible; }
   #pharmacyPage .ph-ivc-r { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 0 10px; min-height: 36px; padding: 2px 10px; border-bottom: 1px solid var(--ph-line); box-sizing: border-box; font-size: var(--fs-13); }
@@ -82516,20 +82520,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         return;
       }
       // ==== IVF history (her ask 2026-09-13) ==================================
-      // her IVF redesign 2026-10-16 ("remember it's open across visits"):
-      // this used to be a plain session-only toggle (presIvfHistOpen), reset
-      // to closed on every fresh load -- exactly the "collapses shut every
-      // time you leave and come back" she described. It's now a durable
-      // per-patient preference on the record itself; once she opens it, it
-      // stays open on this patient from then on, across any number of
-      // reloads, until she explicitly closes it again.
-      const ivfFoldToggle = e.target.closest("[data-ivf-fold-toggle]");
-      if (ivfFoldToggle) {
-        const rec = phCycleTargetRec();
-        if (rec) { rec.ivfHistOpen = !phIvfFoldOpen(rec); savePharmacy(); }
-        phCycleRerender();
-        return;
-      }
+      // (the page's "IVF history" fold bar and its toggle are gone since her 2026-12-04 "the top 3 rows can be merged into 1";
+      // rec.ivfHistOpen is no longer read)
       // her IVF redesign 2026-10-16, item 1 ("quick-log by moment"): open/
       // close whichever tiny form a moment button asks for. A second tap
       // on the same one closes it again (her existing fold idiom).
@@ -122978,7 +122970,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // of what plan theyre on"): the tab itself is no longer gated to an IVF plan or existing
     // rounds -- any woman has the tab available to start logging in, same rule as phIvfHistoryFoldHtml.
     // her 2026-11-21 IVF | Off switch: Off (phIvfOn) takes the page out of Her file; its rounds stay saved
-    if (name && (phIvfCyclesSorted(peek).length || phTpPlans(name).some(p => p.templateName === "IVF Protocol") || phIsFemale(peek) || (peek && peek.sex === "M")) && phIvfOn(peek, name)) sections.push({ id: "ivf", label: peek && peek.sex === "M" && !phIvfCyclesSorted(peek).length ? "Semen analysis" : "IVF", body: () => presBandHtml("ivf", name) + phIvfHistoryFoldHtml(name) });
+    if (name && (phIvfCyclesSorted(peek).length || phTpPlans(name).some(p => p.templateName === "IVF Protocol") || phIsFemale(peek) || (peek && peek.sex === "M")) && phIvfOn(peek, name)) sections.push({ id: "ivf", label: peek && peek.sex === "M" && !phIvfCyclesSorted(peek).length ? "Semen analysis" : "IVF", body: () => phIvfHistoryFoldHtml(name) });
     if (name) sections.push({ id: "apptshist", label: "Appointments", body: () => presApptHistoryTabHtml(name) });
     if (name && peek && Array.isArray(peek.clinikoVisits) && peek.clinikoVisits.length) sections.push({ id: "clkvisits", label: "Visits", body: () => phClkVisitsHtml(name) });
     if (name) sections.push({ id: "vrec", label: "Visit record", body: () => phVrPageHtml(name) });   // her 2026-11-24 pick: one composed record a visit
@@ -170269,11 +170261,10 @@ Difficult to sweat|no_sweat_tend:r`;
      are now durable per-patient fields instead of session-only globals, so
      a fold or round she's opened stays open on THIS patient across any
      number of reloads, not just for the rest of today's session. */
-  // her 2026-10-31 pick (idea 4, "empty pages open on their first action"): until she has touched them, the fold is open and
-  // the round this plan is on (else the latest dated one) is open. Her own close is still remembered on the patient
-  // (rec.ivfHistOpen / rec.ivfOpenIds, her 2026-10-16 "remember it's open across visits"): once set they win, and a write first
-  // materialises the default so a close closes what she sees. Nobody on her 27 Oct export had set either yet.
-  function phIvfFoldOpen(rec) { return rec && rec.ivfHistOpen != null ? !!rec.ivfHistOpen : true; }
+  // her 2026-10-31 pick (idea 4, "empty pages open on their first action"): until she has touched them, the round this plan is
+  // on (else the latest dated one) is open. Her own close is still remembered on the patient (rec.ivfOpenIds, her 2026-10-16
+  // "remember it's open across visits"): once set it wins, and a write first materialises the default so a close closes what
+  // she sees. (The page's own fold, rec.ivfHistOpen, is gone since her 2026-12-04: the page never folds shut.)
   function phIvfOpenIdsOf(rec, rows) {
     if (rec && Array.isArray(rec.ivfOpenIds)) return rec.ivfOpenIds;
     rows = rows || phIvfCyclesSorted(rec);
@@ -170290,27 +170281,11 @@ Difficult to sweat|no_sweat_tend:r`;
     // her ask 2026-10-16 ("i want ivf protocol to be visible for all female patients regardless
     // of what plan theyre on"): any woman can start logging a round here even with nothing on
     // file and no IVF plan -- she is not fertility-plan-gated any more, just sex-gated.
-    if (!rows.length && !hasPlan && !phIsFemale(rec)) return rec && rec.sex === "M" ? `<div class="ph-ivf-fold">${phPtnRowHtml(name)}${phSaHtml(name)}</div>` : "";
-    const nTr = rows.reduce((n, r) => n + (r.transfers || []).length, 0);
-    const nIui = phOrRows(rec).filter(r => r.kind === "iui").length;
-    const cnt = rows.length || nIui ? [rows.length ? `${rows.length} egg collection${rows.length === 1 ? "" : "s"} · ${nTr} transfer${nTr === 1 ? "" : "s"}` : "", nIui ? `${nIui} IUI${nIui === 1 ? "" : "s"}` : ""].filter(Boolean).map(x => "· " + x).join(" ") : "· nothing yet";
-    const open = phIvfFoldOpen(rec);
-    // her IVF redesign 2026-10-16, item 1 ("quick-log by moment"): shown
-    // whenever there's at least one round to attach a quick log to, OR a
-    // moment is actually due today (which can itself start the first
-    // round) -- visible whether the fold below is open or shut, since the
-    // whole point is charting fast without having to open everything first.
-    const due = phIvfQuickDue(rec);
-    void due;   // her 2026-11-20 pick A: the four quick-log buttons gave way to the two boxes under the rail
-    // her 2026-10-30 pick: the Partner row lives here, at the head of the page whose "Partner semen analysis" row
-    // reads it (moved from Patient details; same picker and handlers, phPtnRepaint repaints it in place)
-    return `<div class="ph-ivf-fold">
-      <button type="button" class="ph-ivf-foldhd" data-ivf-fold-toggle="1" aria-expanded="${open ? "true" : "false"}">
-        <svg class="icn ic" aria-hidden="true"><use href="#i-egg"/></svg><b>IVF history</b><span class="cnt">${open && name ? "" : cnt}</span>
-        <span class="chev">${open ? "▾" : "▸"}</span>
-      </button>
-      ${open ? phIvfHistoryBodyHtml(rec, rows, name) : ""}
-    </div>`;
+    if (!rows.length && !hasPlan && !phIsFemale(rec)) return rec && rec.sex === "M" ? `${presBandHtml("ivf", name)}<div class="ph-ivf-fold">${phPtnRowHtml(name)}${phSaHtml(name)}</div>` : "";
+    // her 2026-12-04 "the top 3 rows can be merged into 1": the counts row, the "IVF history" fold bar and 1 Care team's head are
+    // one row. The page's tab already says IVF, so it has no bar of its own and never folds shut; the counts (egg collections ·
+    // frozen left · transfers, their words on hover) sit at the right of 1 Care team's head (phIvfCareHtml)
+    return `<div class="ph-ivf-fold ph-ivf-pg">${phIvfHistoryBodyHtml(rec, rows, name)}</div>`;
   }
   // her ask 2026-09-25: 2 tables, not one merged list -- egg collections/
   // freezes and transfers, side by side (stacked on phone), each its own
@@ -170362,7 +170337,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phIvfCareHtml(rec, name) {
     const c = (rec && rec.care) || {};
     const inp = (k, lab) => `<input type="text" class="field-bare ph-ivc-in" data-pres-care="${k}" value="${esc(c[k] || "")}" placeholder="Add" autocomplete="off" maxlength="80" aria-label="${lab}">`;
-    return `<div class="ph-ivc-sec">${phIvcBd(1, "Care team")}${phIvcRow("Clinic", `<div class="ph-ivc-two">${inp("clinic", "IVF clinic")}<span class="k2">Specialist</span>${inp("doctor", "Specialist")}</div>`)}${phIvcRow("Partner", phPtnRowHtml(name), "ptn")}</div>`;
+    return `<div class="ph-ivc-sec">${phIvcBd(1, "Care team", presBandHtml("ivf", name, "", false, true))}${phIvcRow("Clinic", `<div class="ph-ivc-two">${inp("clinic", "IVF clinic")}<span class="k2">Specialist</span>${inp("doctor", "Specialist")}</div>`)}${phIvcRow("Partner", phPtnRowHtml(name), "ptn")}</div>`;
   }
   function phIvcOutsHtml(r) {
     return (r.transfers || []).filter(Boolean).map(t => `<span class="ph-ivc-out ${PH_IVC_OUT_CLS[t.outcome || "awaiting"] || ""}">${t.date ? `${esc(phIvfDm(t.date))} · ` : ""}${esc(PH_CX_IVF_OUT[t.outcome || "awaiting"] || t.outcome || "")}</span>`).join("");

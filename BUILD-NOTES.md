@@ -22154,3 +22154,22 @@ file through the intake review and the file still read "No consent".
   (82 s) and 360 (29 s): every line left is on pages this build does not touch (IVF, Today, Diagnosis, Photos, Messages, Cycle, MSK,
   Patterns, Ren, Visit record, Summary); File › Consent is not among its 26 pages, so it was audited on its own above. NOT tested: a real clipboard
   paste in her Chrome (the test sent the same paste event the browser sends), a real phone.
+
+## IVF page: the top 3 rows are one (her 2026-12-04 "the top 3 rows can be merged into 1")
+**Her ask:** her screenshot of the IVF page (1 Care team · 2 Current round · 3 More) + "the top 3 rows can be merged into 1". The three
+rows: the counts row (egg collections · frozen left · transfers, `PRES_BANDS.ivf`), the "IVF history" fold bar, and 1 Care team's head.
+Built as a competence call, no questions.
+- **Now:** one row, 1 Care team's head with the counts at its right (`phIvfCareHtml`: `phIvcBd(1, "Care team", presBandHtml("ivf",
+  name, "", false, true))`; the band keeps its sigs and repaints in place, `data-band-in`). The page's tab already says IVF, so the
+  fold bar is gone and the page never folds shut: `phIvfHistoryFoldHtml` returns `.ph-ivf-fold.ph-ivf-pg` around the body; the
+  `data-ivf-fold-toggle` handler and `phIvfFoldOpen` are gone, and `rec.ivfHistOpen` is no longer read (left on the records). The
+  wrapper and body add no margin or padding (`.ph-ivf-pg`), so the bands are as wide as the page: about 86px less above Care team at
+  1220, and on the phone the Clinic and Specialist boxes are 28px wider ("Add" shows whole).
+- **Not changed:** a man with no rounds (the Semen analysis page): his counts row, Partner and Semen analysis as before (the band call
+  moved inside `phIvfHistoryFoldHtml`, the same output). The Ren review fold keeps `.ph-ivf-fold` / `.ph-ivf-foldhd` (its own toggle).
+- **Tested** in the sandbox (made-up Zz patient, never her data): the IVF page at 1142 (her window), 1220 and 360, pictures before and
+  after; an old folded-shut choice (`ivfHistOpen` false) shows the whole page; typing Frozen 6 saves it and the head's count turns 6 in
+  place, still in the head; a woman with IVF on and no rounds: 1 Care team 0 0 0 · 2 New round · 3 More; a man: the Semen analysis
+  page as before. `patient-sweep.js` on the IVF page at 1220 (side bar open and folded) and 360: the same lines as the build before,
+  line for line (with the folds open: Use ▸ size, the rail icon's row, 36px numbers, the frozen tile's card; four "twice" lines), none
+  from this build. NOT tested: her own record's IVF page (the same function), a real phone.
