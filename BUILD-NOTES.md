@@ -22187,3 +22187,4 @@ page to before test".
   step, with and without a tracked cycle. `patient-sweep.js` on Complaints and the nine Exam pages at 1220 (side bar open and folded)
   and 360: the same lines as the build before, but one Cycle line caught in a different moment of its fill-in motion (`.fillin`).
   NOT tested: a real phone.
+- **LIVE in build 20261204-180400** (her "push live"; a notes-only commit rode along).
