@@ -21911,6 +21911,7 @@ Her screenshot of Habits & routines › Week (30 Nov – 6 Dec, her 1389px windo
   round ‹ ›). A tick to done with its box, Escape, the week arrows and the date, Week | Arrange, a drag (Sunday's Lunch 3:00 → 4:00,
   "Moved · 4:00 · this day · Every day · Undo"). No console error. Merged onto c97a22b6 (the valley picture drawn once) with no
   conflict. NOT tested: her own data on this build, a real phone, a finger drag.
+- **LIVE in build 20261204-125700** (her "Push live" in another session, which named this change to her before publishing).
 
 ## IVF page as a chart; Complaints IVF rows in columns; Zanda notes say so (2026-12-04) — LIVE 20261204-125700
 
