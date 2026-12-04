@@ -21870,3 +21870,4 @@ Her 2026-12-04 "would removing the valley make my app faster? by how much?", the
   again) and the forecast arriving draw it again. My valley's own page keeps its motion.
 - **Tested** (rAF stubbed to 60 a second): before, 39 paints in 4 s; after, 0 paints after the first, the canvas fully painted;
   My valley's page 17 paints in 2 s; back on the small view, 0 paints in 3 s. No new console error.
+- **LIVE in build 20261204-113600** (her "Push live"; the two waiting notes-only commits rode along).
