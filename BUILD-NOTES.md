@@ -21912,7 +21912,7 @@ Her screenshot of Habits & routines › Week (30 Nov – 6 Dec, her 1389px windo
   "Moved · 4:00 · this day · Every day · Undo"). No console error. Merged onto c97a22b6 (the valley picture drawn once) with no
   conflict. NOT tested: her own data on this build, a real phone, a finger drag.
 
-## IVF page as a chart; Complaints IVF rows in columns; Zanda notes say so (2026-12-04)
+## IVF page as a chart; Complaints IVF rows in columns; Zanda notes say so (2026-12-04) — LIVE 20261204-125700
 
 **Her words (synth22, items 1-3):** "i like this but can you make the info more visually organised" (the Cycle / History rows),
 "redesign this to make it more clinical chart design" (the IVF page under Exam), "add doctor and clinic details to the ivf page where
