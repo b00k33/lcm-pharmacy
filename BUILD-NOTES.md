@@ -22089,7 +22089,7 @@ have a pulse line drawn, not just arrows". Her pick by popup: "Into Intensity".
   draws the arch with up arrows as before.
 - **LIVE in build 20261204-141800** (her "push live"; a notes-only commit rode along).
 
-## Consent page and its own consent link (2026-12-04) — NOT LIVE
+## Consent page and its own consent link (2026-12-04) — LIVE 20261204-152600
 
 **Her words:** "i want a separate consent page with its own patient intake link" (on a past patient's File › Details with the Start-here
 card). **Her picks** (popup, each the recommended): a signed link goes **straight onto the file** · the link asks the **consent only** ·
@@ -22129,7 +22129,7 @@ card). **Her picks** (popup, each the recommended): a signed link goes **straigh
   empty space (space, hollow) at 1220; at 360 the "+ more" condition badge (tap, chipShape) and the title's name beside the patient list
   behind (twice, outside the patient page). NOT tested: her real records, the live link, a real phone's touch.
 
-## Consent: paste a signature picture (2026-12-04) — NOT LIVE
+## Consent: paste a signature picture (2026-12-04) — LIVE 20261204-152600
 
 **Her words:** "give option to paste image of signature" (on a screenshot of a consent signed on the Acupuncture Pregnancy Clinic's
 own intake form: "I consent to treatment: Yes", the consent words, a drawn signature), right after that form's answers went onto a
