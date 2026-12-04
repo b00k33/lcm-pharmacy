@@ -72594,9 +72594,12 @@ function stop(){if(raf) cancelAnimationFrame(raf); raf=0; stopReplay(); playing=
 /* up to 30 pictures a second, fewer on a slower device: painting never takes more than about 40% of the time */
 let cost=0;
 let lastC=null;
-function loop(now){raf=0; const c=canvas(); if(!c||!c.clientWidth){stop(); lastC=null; return;} if(lastC&&lastC!==c&&isMini(c)){Object.keys(BIG).forEach(k=>delete BIG[k]); Object.keys(CLOUD).forEach(k=>delete CLOUD[k]); FRAME=null; FADE=null;} lastC=c; raf=requestAnimationFrame(loop); if(!st) return; const dt=(now-last)/1000; if(dt<Math.max(isMini(c)?.1:.033,Math.min(.2,cost*.0025))) return; last=now; if(paused||document.hidden) return; const b=c.getBoundingClientRect(); if(b.bottom<0||b.top>innerHeight) return;
+function loop(now){raf=0; const c=canvas(); if(!c||!c.clientWidth){stop(); lastC=null; return;} if(isMini(c)){lastC=null; still(); return;} lastC=c; raf=requestAnimationFrame(loop); if(!st) return; const dt=(now-last)/1000; if(dt<Math.max(isMini(c)?.1:.033,Math.min(.2,cost*.0025))) return; last=now; if(paused||document.hidden) return; const b=c.getBoundingClientRect(); if(b.bottom<0||b.top>innerHeight) return;
  const step=Math.min(.2,dt); clockT+=step; easeVis(step); if(playing){mode.h+=step*1.1; if(mode.h>=24){mode.h=23.98; playing=false;}} const t0=performance.now(); paint(); cost=performance.now()-t0;}
-const redraw=()=>{if(st) paint();};
+/* a still picture shows where the change ends, never a step of its easing */
+const snap=()=>{if(easing){vis=target(st); settle(st); easing=false;}};
+const still=()=>{if(!st) return; stop(); snap(); paint();};
+const redraw=()=>{if(!st) return; const c=canvas(); if(c&&isMini(c)) snap(); paint();};
 function hold(patch){const S=moment(); mode={live:false,y:S.y,m:S.m,d:S.d,h:S.h,season:mode.live?null:mode.season,...patch}; playing=false;}
 /* a past day keeps the clock she is looking at; coming from the live view after dark, it opens mid-afternoon so it can be seen */
 function setDay(n,ease){DAYN=Math.max(0,Math.min(LAST,n)); if(DAYN===LAST){if(mode.fromDay) mode={live:true};} else {const D=DAYS[DAYN].d, S=moment(), y=D.getFullYear(), m=D.getMonth()+1, d=D.getDate(), r=riseSet(y,m,d); const h=mode.live&&(S.h<r.rise+.5||S.h>r.set-.5)?15:S.h; mode={live:false,y,m,d,h,season:null,fromDay:true};} setState(ease); if(!replayT||paused) redraw();}
@@ -72625,8 +72628,9 @@ function html(){return `<div class="ph-hub ph-vly" data-hub-host="1" id="phVly">
 <canvas id="phVlyCan" role="img" aria-label="My valley, as full of life as my streaks keep it, in the light and weather of the chosen moment"></canvas><div class="vmk" id="phVlyMarks"></div>
 <div class="vtl"><div id="phVlyTop"></div><div class="info" id="phVlyInfo"></div></div><div id="phVlyUi"></div><div class="vcard" id="phVlyCard" hidden></div><input type="file" accept=".json,application/json" data-vly-file hidden></div>`;}
 function mount(){const c=canvas(); if(!c) return; if(!st) setState(false); text(document.querySelector('#phVly [data-vly="import"]'),BIRD?'Replace my birds':'Import my birds'); chips(); forecast(); paint(); if(!raf) raf=requestAnimationFrame(loop);}
-/* the sidebar's small view: about ten pictures a second, the page's own picture when the page is open */
-function mountMini(){if(!canvas()) return; if(!st) setState(false); forecast(); if(!raf){paint(); raf=requestAnimationFrame(loop);}}
+/* the small view (Habits & routines' head): drawn once and still, never a loop (her 2026-12-04 "draw once": ten paints a second took
+   a slow phone about a quarter of its time); a tick, a repaint or the forecast arriving draws it again */
+function mountMini(){const c=canvas(); if(!c) return; if(!st) setState(false); forecast(); if(isMini(c)){still(); return;} if(!raf){paint(); raf=requestAnimationFrame(loop);}}
 return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, chips, dims, NEAR, st:()=>st, view:()=>VIEW, game:()=>gameAt(LAST), ladder:ladderOf,
   onPaint:f=>{onPaint=f;}, pan:d=>{PANX=Math.max(0,Math.min(1,PANX+d)); redraw();}, sparkle:list=>{FRESH=list.map(([x,y])=>[x,y,30,clockT]);}, arrive:s=>{if(st&&vis&&!paused){vis.sky=s; easing=true;}},
   look:()=>({st, DAYN, LAST, paused, place:PLACE, photos:Object.keys(IMG), fc:!!FC})};

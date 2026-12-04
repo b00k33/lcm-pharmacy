@@ -21857,3 +21857,16 @@ the real Complaints page (A one line, B a picture strip, C rows in the table); *
   the Beta box sets the date and the IVF row shows it. `patient-sweep.js` against the session-a copy: 1220 94 vs 95, 360 83 vs 85,
   nothing new; gone: twice "CD 19" (both) and twice "IVF HISTORY" (360).
 - **Not done (named in my advice, left for her word):** the Cycle page still estimates ovulation during a round.
+
+## Habits & routines: the valley picture drawn once (2026-12-04)
+Her 2026-12-04 "would removing the valley make my app faster? by how much?", then "Yes, draw once".
+- **Measured first** (a test copy of build 20261204-102100 on the laptop): My valley's code (317 KB of the 18.6 MB page) adds
+  about 25 ms to the 1.2 s the page's code takes to read (2%); off its two pages the engine never starts (`phVlyE` is built on
+  first use, its page-wide listeners return at once). The cost was the small picture in the Habits & routines head row
+  (`#phHrVlyCan`): about 10 paints a second at about 5.5 ms each (5% of the laptop; a quarter or more of a slow phone, estimated).
+- **What:** the small view is painted once and stays still: `mountMini` paints through `still()` (stop any loop, snap an easing to
+  its end, paint) and never starts the loop; the loop stops itself when it finds the small view (coming back from My valley);
+  `redraw` on the small view snaps an easing first, so a tick shows where the change ends. A tick (the page repaints and mounts it
+  again) and the forecast arriving draw it again. My valley's own page keeps its motion.
+- **Tested** (rAF stubbed to 60 a second): before, 39 paints in 4 s; after, 0 paints after the first, the canvas fully painted;
+  My valley's page 17 paints in 2 s; back on the small view, 0 paints in 3 s. No new console error.
