@@ -22375,8 +22375,9 @@ History "Bands, 4 a row"; Tongue "A · Sublingual today"; Abdomen "Findings acro
   Ovulation row).
 - **Audits** (sandbox, made-up "Zz Test Cx", against the untouched build): the 7 pages at 1240 and 360, then patient-sweep's 26 pages
   at 1240 (side bar open and folded) and 360. On the 7 pages 21 (1240) / 22 (360) old lines are gone; the other 19 pages unchanged.
-  Left, her word needed: twice "Period" (band 1's name, the head's next period, the phase strip) and "Luteal" (the day's head, the
-  phase strip), both from her 2026-11-21 and 2026-12-03 picks. The new checks' finds on other pages (for "Leftovers on other pages"):
+  Twice "Period" (band 1's name, the head's next period, the phase strip) and "Luteal" (the day's head, the phase strip): her
+  2026-12-04 pick "Keep all" (each a different fact); the strip's phase names and the top line's Period carry `data-twice-keep`.
+  The new checks' finds on other pages (for "Leftovers on other pages"):
   btnRow on Similar, MSK, Patterns, Messages, Diagnosis, Patient, Ren and Today; looseChips on Patterns (Several | Ticked) and MSK
   (Low | Moderate | High).
 - **Tested** (sandbox): History + Other opens its box (cursor in it), ✓ All → ✓ Asked; IVF More parts open and shut, Fresh | Frozen,

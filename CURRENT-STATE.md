@@ -2930,7 +2930,8 @@ tables; each fact once; columns end level. The CSS is one dated block, "EXAM CHA
 half inside it).
 - **Cycle:** see "synth22 of 2026-12-03" (Cycle, banded 2026-12-04). `phCpHeadHtml(rec, name, true)` goes into `phCycDgHtml`'s head with
   `phCpTopHtml` (Pregnant?), `topIn` keeps the tab row from drawing it twice. The ovulation sign after the date carries
-  `data-twice-keep` (her 2026-12-04 Cycle picks 4 + 8 put it in the head and in the Ovulation row).
+  `data-twice-keep` (her 2026-12-04 Cycle picks 4 + 8 put it in the head and in the Ovulation row), as do the phase strip's names and
+  the top line's Period (her 2026-12-04 "Keep all": band 1 is named Period, the day's head says today's phase).
 - **IVF:** see PAGE-LOOKS. `phIvfCellsHtml(r, n)` (each step's boxes, through the same `[data-ivfn]` door; a box is
   `.ph-ivc-nb` with a `field-bare` input and its unit word, `data-twice-keep`); `phIvfMoreHtml(parts)` (the More bar,
   `data-ivfx-tog` + `aria-expanded`, a part `.ph-ivfx-sec > .ph-ivfx-b`); the rail's fill and ring move once.
