@@ -22206,7 +22206,7 @@ in this format in zanda - show me mock". Her picks by popup: "A - Essentials", "
 - **An empty line before each heading** (her "leave an empty line before title", with her example): one empty line between parts; a part not taken is its heading alone (no extra line under it). `e018cda1`.
 - **LIVE in build 20261204-194800** (her "push live"; notes-only commits rode along).
 
-## Cycle: ovulation by blood and discharge, Blood test flowsheet, Past cycles add row (2026-12-04) — NOT LIVE
+## Cycle: ovulation by blood and discharge, Blood test flowsheet, Past cycles add row (2026-12-04) — LIVE 20261204-201100
 
 **Her words:** "sometimes patients have blood tests to confirm their ovulation. add option to record confirmed ovulation via blood
 test. also add ovulation estimate from vaginal discharge also add option to record hormonal blood test results e.g. oestrogen
