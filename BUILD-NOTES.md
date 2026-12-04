@@ -22017,3 +22017,32 @@ umbilicus" (sent in another session the same day).
   console errors. Audits against the same page on session-a: twice "Same · 2" → clean at 1220; every other line the same as before
   (at 1220 two round buttons, off-palette fills, a nudge's sentence, the nudge rows and the Me drawer's space; at 360 "History · 2",
   the summary's button and the Timeline's History row, the "+ more" badge and two goal chips). NOT tested on her real records.
+
+## Diagnosis: Table only, one-box sign cells, Came-for Link chip; lower belly by side; key signs show what she has (2026-12-04)
+
+Her synth22 2026-12-04, Group B (Group A = the IVF chart, above). Her picks by popup: "A - One box", "Link chip per item",
+"Yes, as shown"; "add it" for the left lower quadrant.
+- **Key signs show what she has (B0).** "15 ticks, 0/5 key signs": Si Ni Tang has seven signs at its top weight and the A–Z cut kept
+  five not ticked, hiding the patient's ticked sinking and weak pulses. `phFbrKeySigns`: among equal weights the ticked ones come first, then
+  A–Z. The same patient now reads 3/5. Also found: 115 of 138 Came-for items across her patients are typed words with no
+  `fbrKey`, so they tick nothing (the Link chip below).
+- **Lower belly by side (B1, integrate33).** New Bing signs `lowabd_left_tender_now` "Abdominal: left lower belly tender or hard",
+  `lowabd_right_tender_now` (right), `shaofu_jijie_now` "Abdominal: acute knot in the lower belly (shao fu ji jie)". Weights
+  (`PH_FBR_LLQ`, my picks, hers to change): left = Gui Zhi Fu Ling Wan 5, Tao He Cheng Qi Tang 4; right = Dang Gui Shao Yao San 4
+  (Chai Gui Tang takes it from its half); the knot = Tao He Cheng Qi Tang 5. The abdomen chart ticks a side from a tender mark or a hard
+  tension at that iliac fossa (`PH_FBR_CHART_PREFILL`); the knot has no chart mark (her tap only). Patterns: `a_lowerL` joins Blood
+  stasis (it was labelled but scored nothing); each side's sign counts as its clue once. Body picture: a fifth value on
+  `PH_BING_SITE` draws one side only. Search words in `PH_BING_ALIAS`. "Lower belly tender on pressure" still ticks from any lower-belly
+  or iliac mark. Tested on a made-up patient: left mark → Gui Zhi Fu Ling Wan 1st, Tao He Cheng Qi Tang 2nd; right mark → Dang Gui
+  Shao Yao San 13th → 5th; knot tap → Tao He Cheng Qi Tang 1st; a centre or a cold mark → neither side sign.
+- **Table only (B2).** The Columns and Steps views, their switch, the Fang check cards and the unused tile grid are gone
+  (`phFbrView`, `phFbrViewOf`, `phFbrStep`, `phFbrCheckHtml`, `phClHtml`, `phClBackHtml`, the mosaic, their CSS); Came for takes the row.
+  An old `daybook-ph-fbr-view` value on a device is simply not read.
+- **One-box cells (B3, pick A).** The sign board's tick cell: no family dot, the whole cell taps the box, the ✕ only on a hover (a
+  touch screen: on a cell already answered), the points beside a tick. Bing | Ren head each column once (`.ph-bd-hd`, sticky); the
+  area bars no longer repeat them.
+- **Came-for Link chip.** A typed Came-for item shows a dashed "Link" chip where a linked one shows FBR / Ren (Complaints table and
+  phone rows, `phCxLnkHtml`). A tap lists the signs its words match (the add box's own search, a box to change the words, Enter takes
+  the first, Esc closes); a pick links the item (`fbrKey`) and ticks the sign today (`phCcSignYes`). Nothing is guessed.
+- **Clue words terse:** the Patterns clues `a_lowerL` / `a_lowerR` now read "Left / Right lower belly hard or tender" (the formula names left the clue; voice-audit flagged the long one as a sentence).
+- **Tested** in the sandbox on a made-up patient: the sides, the knot and the negatives above; the Link chip at 1220 and 360 (open, type, Enter, pick: item linked, sign ticked, other ticks kept, chip becomes FBR; a long name ends in "…" on a phone). patient-sweep.js against session-a (all 26 pages, folds open): 1220 three new lines, 360 two, all on the Patterns page and all the shapes session-a already has there (a clue named in the panel and in its card, "Abdomen" as a source like "Medical history"; the clue tile taller with one more clue); the long clue sentence fixed. Gone at 1220: the Table head's lone-row line.
