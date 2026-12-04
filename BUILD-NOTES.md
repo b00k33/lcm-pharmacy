@@ -22128,3 +22128,29 @@ card). **Her picks** (popup, each the recommended): a signed link goes **straigh
   nothing on the page; left, all on the Details page too: two round buttons (chipShape), the "fill other:140" colours, the Me drawer's
   empty space (space, hollow) at 1220; at 360 the "+ more" condition badge (tap, chipShape) and the title's name beside the patient list
   behind (twice, outside the patient page). NOT tested: her real records, the live link, a real phone's touch.
+
+## Consent: paste a signature picture (2026-12-04) — NOT LIVE
+
+**Her words:** "give option to paste image of signature" (on a screenshot of a consent signed on the Acupuncture Pregnancy Clinic's
+own intake form: "I consent to treatment: Yes", the consent words, a drawn signature), right after that form's answers went onto a
+file through the intake review and the file still read "No consent".
+- **Where:** the signing cover (`phCnsOpen`, opened by Sign here on File › Consent or the Start-here chip). Under the signature box,
+  Clear and **Paste** are one joined bar (`.ph-tng2-seg` / `.ph-ltr-qual`, `data-cns-clear`, `data-cns-paste`), Sign & save stays on
+  the right. Paste reads the clipboard picture (`navigator.clipboard.read`; when the browser says no: "Press Ctrl+V to paste"); Ctrl+V
+  with a picture on the clipboard works on the cover, and on File › Consent (outside a box) it opens the cover with the picture in.
+- **How a picture becomes a signature** (`phCnsPasteImg`): the ink (dark, not see-through: `phCnsInk`) is found, its box fitted to
+  the 320 x 150 grid with a 6px margin (never stretched), and each row of ink becomes one short line, so the signature is kept as the
+  same path a finger signature makes (`phConsentSig` accepts it; it syncs and draws on the Consent page like any other). A path over
+  23000 characters takes every 2nd, 3rd or 4th row (the 2.4px line closes the gaps); still too long: "Crop the picture to the
+  signature". No ink: "No signature in the picture". The answers, read tick and name are still hers to set before Sign & save.
+- **Saved** through `phConsentWrite` with `src: "paste"` (`PH_CNP_HOW` "Pasted": the Consent page's Date reads "4 Dec 2026 · Pasted")
+  and no wording version `v` (the patient read the other form's words, not `PH_CONSENT_WORDS[1]`, so the page shows no Consent wording
+  for it). Clear after a paste goes back to an ordinary in-clinic signature (`phCns.pasted`).
+- **Tested** in the sandbox (made-up Zz patient, never her data) at 1280 and 360: a pasted picture → the cover opens from File ›
+  Consent, the signature drawn, Yes / Yes / No, tick, Sign & save → On file, "4 Dec 2026 · Pasted", the signature; a blank picture, a
+  noise picture (crop message), Clear (back to in-clinic). Audits on File › Consent: nothing. On the cover, nothing from this build; left
+  from the cover as it was: the round ✕ (chipShape), the guardian tick's words (voice chip; patient-facing words, hers to change), and at
+  1280 "I CONSENT TO" over its rows and the Cupping / Please tell us heads (space labelAbove, loneRows). `patient-sweep.js` at 1220
+  (82 s) and 360 (29 s): every line left is on pages this build does not touch (IVF, Today, Diagnosis, Photos, Messages, Cycle, MSK,
+  Patterns, Ren, Visit record, Summary); File › Consent is not among its 26 pages, so it was audited on its own above. NOT tested: a real clipboard
+  paste in her Chrome (the test sent the same paste event the browser sends), a real phone.

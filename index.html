@@ -121531,7 +121531,7 @@ Difficult to sweat|no_sweat_tend:r`;
      ?c=1, made by phIntakeOpen(name, "consent")) and Sign in clinic (phCnsOpen). On file: the three answers, who signed, the date and how,
      the signature; the words she read under Consent wording (open while none is on file); the earlier ones (rec.consentHistory) in a table.
      Read on draw; on file only when rec.consent.on is set (the chip's and the Visit record's test). ==== */
-  const PH_CNP_HOW = { intake: "Intake form", clinic: "In clinic", link: "Link" };
+  const PH_CNP_HOW = { intake: "Intake form", clinic: "In clinic", link: "Link", paste: "Pasted" };
   const phCnpLinkWait = rec => !!(rec && rec.consentLink && rec.consentLink.url && !rec.consentLink.done);
   let phCnpChkAt = 0;
   function phCnpWordsHtml(v, open) {
@@ -121620,11 +121620,11 @@ Difficult to sweat|no_sweat_tend:r`;
       + phCnsTickHtml("guardian", "I am signing as the parent or guardian")
       + `<div class="ph-cns-lab">Signature</div>`
       + `<div class="ph-cns-sig" id="phCnsSig"><div class="ln"></div><canvas id="phCnsCv" aria-label="Signature"></canvas><span class="ph">Sign here</span></div>`
-      + `<div class="ph-cns-ft"><button type="button" class="ph-cns-clr" data-cns-clear="1">Clear</button><button type="button" class="ph-cns-go" data-cns-save="1">Sign &amp; save</button></div>`;
+      + `<div class="ph-cns-ft"><span class="ph-tng2-seg" role="group" aria-label="Signature"><button type="button" class="ph-ltr-qual" data-cns-clear="1">Clear</button><button type="button" class="ph-ltr-qual" data-cns-paste="1" title="Paste a signature picture (Ctrl+V)">Paste</button></span><button type="button" class="ph-cns-go" data-cns-save="1">Sign &amp; save</button></div>`;
   }
   function phCnsOpen(name) {
     if (!name) return;
-    phCns = { name, ans: {}, read: false, guardian: false, strokes: [], pts: 0 };
+    phCns = { name, ans: {}, read: false, guardian: false, strokes: [], pts: 0, pasted: false };
     let host = document.getElementById("phCnSign");
     if (!host) { host = document.createElement("div"); host.id = "phCnSign"; (document.getElementById("pharmacyPage") || document.body).appendChild(host); }
     host.className = "ph-cns";
@@ -121652,7 +121652,8 @@ Difficult to sweat|no_sweat_tend:r`;
     if (phCnsSigLen() < PH_CNS_SIG_MIN_LEN) miss.push(document.getElementById("phCnsSig"));
     host.querySelectorAll(".miss").forEach(el => el.classList.remove("miss"));
     if (miss.length) { miss.forEach(el => { if (el) el.classList.add("miss"); }); if (miss[0]) miss[0].scrollIntoView({ block: "center", behavior: "smooth" }); return; }
-    const rec = phConsentWrite(phCns.name, { v: 1, read: true, name: nm.trim().slice(0, 120), guardian: !!phCns.guardian, on: phCnsToday(), acu: phCns.ans.acu, herb: phCns.ans.herb, cup: phCns.ans.cup, sig: { w: PH_CNS_SIG_W, h: PH_CNS_SIG_H, d: phCnsSigPath() }, src: "clinic" });
+    // a pasted signature (phCnsPasteImg) is saved as "paste" with no wording version: the patient read the other form's words, not PH_CONSENT_WORDS
+    const rec = phConsentWrite(phCns.name, Object.assign(phCns.pasted ? {} : { v: 1 }, { read: true, name: nm.trim().slice(0, 120), guardian: !!phCns.guardian, on: phCnsToday(), acu: phCns.ans.acu, herb: phCns.ans.herb, cup: phCns.ans.cup, sig: { w: PH_CNS_SIG_W, h: PH_CNS_SIG_H, d: phCnsSigPath() }, src: phCns.pasted ? "paste" : "clinic" }));
     try { phProfileStamp(rec); } catch (x) {}
     if (savePharmacy() === false) { presSavedToast(PH_PAT_SAVE_FAIL); return; }
     phCnsClose(); renderPresPanel(); presSavedToast("Consent saved");
@@ -121698,11 +121699,63 @@ Difficult to sweat|no_sweat_tend:r`;
     if (v) { phCns.ans[v.closest("[data-cns-k]").dataset.cnsK] = v.dataset.cnsV; const r = v.closest(".miss"); if (r) r.classList.remove("miss"); phCnsPaint(); return; }
     const tk = t.closest("[data-cns-tick]");
     if (tk) { const f = tk.dataset.cnsTick; phCns[f] = !phCns[f]; if (phCns[f]) tk.classList.remove("miss"); phCnsPaint(); return; }
-    if (t.closest("[data-cns-clear]")) { phCns.strokes = []; phCns.pts = 0; phCnsSigRedraw(); return; }
+    if (t.closest("[data-cns-clear]")) { phCns.strokes = []; phCns.pts = 0; phCns.pasted = false; phCnsSigRedraw(); return; }
+    if (t.closest("[data-cns-paste]")) { phCnsPasteTap(); return; }
     if (t.closest("[data-cns-save]")) phCnsSave();
   }, true);
   window.addEventListener("keydown", e => { if (e.key === "Escape" && phCns) { e.preventDefault(); e.stopImmediatePropagation(); phCnsClose(); } }, true);   // Esc closes the cover only, never the patient page under it
   window.addEventListener("resize", () => { if (phCns) phCnsSigFit(); });
+  // ---- A PASTED SIGNATURE (her 2026-12-04 "give option to paste image of signature", on a consent signed on another clinic system's form):
+  // Paste (or Ctrl+V) on the signing cover reads a picture of the signature and redraws its ink as the cover's own strokes, one short line
+  // per row of ink on the 320 x 150 grid, so it is kept, synced and drawn exactly like a signature written here (phConsentSig accepts it).
+  // Ctrl+V of a picture on the Consent page opens the cover with it. The answers, read tick and name are still hers to set before Sign & save.
+  const phCnsInk = (p, i) => p[i + 3] > 96 && (p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000 < 160;
+  const phCnsRunsPath = r => r.map(s => "M" + s[0] + "," + s[1] + "L" + s[2] + "," + s[3]).join("");
+  async function phCnsPasteImg(blob) {
+    if (!phCns || !blob) return;
+    let bm = null;
+    try { bm = await createImageBitmap(blob); } catch (x) { phFlashShow("Not a picture"); return; }
+    if (!phCns) return;
+    const sc = Math.min(1, 1600 / Math.max(bm.width, bm.height)), W = Math.max(1, Math.round(bm.width * sc)), H = Math.max(1, Math.round(bm.height * sc));
+    const a = document.createElement("canvas"); a.width = W; a.height = H;
+    const ax = a.getContext("2d", { willReadFrequently: true }); ax.drawImage(bm, 0, 0, W, H);
+    const ap = ax.getImageData(0, 0, W, H).data;
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (phCnsInk(ap, (y * W + x) * 4)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) { phFlashShow("No signature in the picture"); return; }
+    // the ink's own box, fitted to the grid with a 6px margin (never stretched)
+    const M = 6, bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = Math.min((PH_CNS_SIG_W - 2 * M) / bw, (PH_CNS_SIG_H - 2 * M) / bh);
+    const gw = Math.max(1, Math.round(bw * k)), gh = Math.max(1, Math.round(bh * k)), ox = Math.round((PH_CNS_SIG_W - gw) / 2), oy = Math.round((PH_CNS_SIG_H - gh) / 2);
+    const g = document.createElement("canvas"); g.width = gw; g.height = gh;
+    const gx = g.getContext("2d", { willReadFrequently: true }); gx.drawImage(a, x0, y0, bw, bh, 0, 0, gw, gh);
+    const gp = gx.getImageData(0, 0, gw, gh).data;
+    const rows = step => { const out = []; for (let y = 0; y < gh; y += step) { let s = -1; for (let x = 0; x <= gw; x++) { const on = x < gw && phCnsInk(gp, (y * gw + x) * 4); if (on && s < 0) s = x; else if (!on && s >= 0) { out.push([ox + s, oy + y, ox + Math.max(x - 1, s + 1), oy + y]); s = -1; } } } return out; };
+    // the kept path stays under phConsentSig's 24000 characters: every row, else every 2nd, 3rd or 4th (the 2.4px line closes the gaps)
+    let st = null;
+    for (let step = 1; step <= 4 && !st; step++) { const r = rows(step); if (phCnsRunsPath(r).length <= 23000) st = r; }
+    if (!st) { phFlashShow("Crop the picture to the signature"); return; }
+    phCns.strokes = st; phCns.pts = st.length * 2; phCns.pasted = true; phCnsSigRedraw();
+    const box = document.querySelector("#phCnSign #phCnsSig.miss"); if (box && phCnsSigLen() >= PH_CNS_SIG_MIN_LEN) box.classList.remove("miss");
+  }
+  async function phCnsPasteTap() {
+    try {
+      for (const it of await navigator.clipboard.read()) { const ty = it.types.find(x => /^image\//.test(x)); if (ty) { phCnsPasteImg(await it.getType(ty)); return; } }
+      phFlashShow("Copy a signature picture first");
+    } catch (x) { phFlashShow("Press Ctrl+V to paste"); }
+  }
+  document.addEventListener("paste", e => {
+    const it = [...((e.clipboardData && e.clipboardData.items) || [])].find(i => i.kind === "file" && /^image\//.test(i.type));
+    if (!it) return;
+    if (!phCns) {
+      const t = e.target;
+      if (t && t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
+      const pg = document.querySelector("[data-cnp]");
+      if (!pg || !pg.offsetParent) return;
+      phCnsOpen(pg.dataset.cnp);
+    }
+    e.preventDefault(); e.stopImmediatePropagation();
+    phCnsPasteImg(it.getAsFile());
+  }, true);
 
   // her 2026-10-30 pick (mock details-extras-mock-2026-10-30.html, option A "where they are read"): the partner, the
   // addresses and the health fund are entered on the page that reads them -- IVF history's head, a booking's Delivery
