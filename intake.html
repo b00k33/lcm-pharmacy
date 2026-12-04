@@ -221,6 +221,9 @@
   if (!window.supabase) { document.getElementById("app").innerHTML = '<div class="center"><h2>Couldn’t load this form</h2><p>Something went wrong loading this form. Please try again, or contact your practitioner.</p></div>'; return; }
   var sb = window.supabase.createClient("https://jkpfhqaxhsiwtijxxzql.supabase.co", "sb_publishable_td_6_5ACewMZq8fVEB3Gww_KB-EDlYY");
   var token = new URLSearchParams(location.search).get("t");
+  // her 2026-12-04 "i want a separate consent page with its own patient intake link": a link made on her Consent page (c=1, and prefill.kind
+  // "consent") asks the Consent to treatment card only and sends it as history = { kind: "consent", consent } (no SQL change)
+  var consentOnly = new URLSearchParams(location.search).get("c") === "1";
   var app = document.getElementById("app");
 
   function centerScreen(title, text) {
@@ -440,6 +443,39 @@
     if (window.ResizeObserver) new ResizeObserver(sigFit).observe(cv);
     else if (!sigWired) { sigWired = true; window.addEventListener("resize", sigFit); }
     sigFit();
+  }
+  // the consent link: the Consent to treatment card on its own, the same words, answers, name, guardian tick and signature as the full form
+  function renderConsentForm(name, again) {
+    consentOnly = true;
+    document.title = "Consent to treatment — " + document.title.split(" — ").slice(1).join(" — ");
+    var sub = document.querySelector("header.top p"); if (sub) sub.textContent = "Consent to treatment";   // the banner says it: the card's own heading goes
+    app.innerHTML =
+      '<div class="card">' +
+        '<p class="lead">Hi ' + esc(titleCase(name)) + ' — please read this and sign before your treatment.</p>' +
+        '<p class="note">Your answers go straight to your practitioner. Nothing else on this device is shared, and there’s nothing else to see here.</p>' +
+      '</div>' +
+      (again ? '<div class="card again"><p class="lead">You signed this' + (again.at ? ' on ' + esc(longDate(again.at)) : '') + '.</p><p class="note">To change it, sign again.</p></div>' : '') +
+      '<form id="intakeForm">' +
+        consentHtml() +
+        '<p class="note" id="missNote" aria-live="polite"></p>' +
+        '<p class="err" id="formErr" hidden></p>' +
+        '<div class="submitbar"><button type="submit" class="submitbtn" id="submitBtn">' + (again ? "Send again" : "Send") + '</button></div>' +
+      '</form>';
+    document.querySelectorAll("[data-cn-item] .hx-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var row = btn.closest("[data-cn-item]"), wasOn = btn.classList.contains("on");
+        row.querySelectorAll(".hx-btn").forEach(function (b) { b.classList.remove("on"); });
+        if (!wasOn) btn.classList.add("on");
+      });
+    });
+    var form = document.getElementById("intakeForm");
+    var sh = form.querySelector(".section-h"); if (sh) sh.hidden = true;
+    form.addEventListener("submit", onSubmit);
+    form.addEventListener("input", gateChanged);
+    form.addEventListener("change", gateChanged);
+    form.addEventListener("click", function () { setTimeout(gateChanged, 0); });
+    sigInit();
+    refreshGate();
   }
   function renderForm(name, prefill, again, createdAt) {
 
@@ -728,6 +764,7 @@
   function missingItems() {
     var miss = [];
     var blank = function (id) { return !document.getElementById(id).value.trim(); };
+    if (!consentOnly) {
     if (!document.querySelector("#sexSeg .sexbtn.on")) miss.push({ label: "Sex", el: document.getElementById("sexSeg") });
     if (!dobIso()) miss.push({ label: "Date of birth", el: document.getElementById("dobField") });
     if (blank("fPhone")) miss.push({ label: "Mobile number", el: document.getElementById("fPhone") });
@@ -740,6 +777,7 @@
       if (blank("fFlowDays")) miss.push({ label: "Days you bleed", el: document.getElementById("fFlowDays") });
       if (blank("fMenarche")) miss.push({ label: "Age at first period", el: document.getElementById("fMenarche") });
       if (!document.getElementById("ivfQ").hidden && !document.querySelector("#ivfSeg .sexbtn.on")) miss.push({ label: "IVF question", el: document.getElementById("ivfSeg") });
+    }
     }
     CONSENT_TX.forEach(function (t) {
       var row = document.querySelector('[data-cn-item="' + t[0] + '"]');
@@ -774,7 +812,7 @@
     note.textContent = "Still to answer: " + names.join(", ") + ".";
   }
 
-  function gateChanged() { showMissing = true; refreshGate(); }
+  function gateChanged() { if (!document.getElementById("intakeForm")) return; showMissing = true; refreshGate(); }   // the thank-you screen has no form
 
   function numOrNull(id) {
     var v = document.getElementById(id).value;
@@ -782,6 +820,7 @@
   }
 
   function collectPayload() {
+    if (consentOnly) return { demographics: null, history: { kind: "consent", consent: consentCollect() }, cycle: null };
     var sexBtn = document.querySelector("#sexSeg .sexbtn.on");
     var sex = sexBtn ? sexBtn.dataset.sex : "";
     var demographics = {
@@ -871,12 +910,13 @@
         centerScreen("Already sent", "This was already sent — thank you! If you need to change anything, contact your practitioner directly.");
         return;
       }
-      centerScreen("Thank you", "Your information has been sent to your practitioner for review before your visit. You can close this page now.");
+      if (consentOnly) centerScreen("Thank you", "Your consent has been sent to your practitioner. You can close this page now.");
+      else centerScreen("Thank you", "Your information has been sent to your practitioner for review before your visit. You can close this page now.");
     }).catch(function () {
       errEl.textContent = "Something went wrong sending this — please try again.";
       errEl.hidden = false;
       submitting = false;
-      btn.textContent = document.querySelector(".again") ? "Send again" : "Submit";
+      btn.textContent = document.querySelector(".again") ? "Send again" : consentOnly ? "Send" : "Submit";
       refreshGate();
     });
   }
@@ -907,10 +947,12 @@
     if (!row) { centerScreen("Link not found", "This link isn’t valid. Check you copied the whole link, or ask your practitioner to send a new one."); return; }
     if (row.status === "submitted" || row.status === "applied") {
       if (!row.history && !row.demographics) { centerScreen("Already submitted", "You’ve already submitted this — thank you! If you need to make changes, contact your practitioner directly."); return; }
+      if (consentOnly || (row.history && row.history.kind === "consent")) { renderConsentForm(row.patient_name || "there", { at: row.submitted_at }); return; }
       renderForm(row.patient_name || "there", answersAsPrefill(row), { at: row.submitted_at });
       return;
     }
     if (row.status === "dismissed") { centerScreen("Link no longer active", "This link is no longer active. Please contact your practitioner for a new one."); return; }
+    if (consentOnly || (row.prefill && row.prefill.kind === "consent")) { renderConsentForm(row.patient_name || "there", null); return; }
     renderForm(row.patient_name || "there", row.prefill, null, row.created_at);
   }).catch(function () {
     centerScreen("Couldn’t load this form", "Something went wrong loading this form. Please try again, or contact your practitioner.");

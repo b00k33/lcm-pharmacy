@@ -108,7 +108,7 @@ Standing rules, same rank as the ★ rules in `CLAUDE.md`. "This file" and "furt
   (`PH_VK_ORDER`: Tongue · Pulse · Abdomen · Cycle if tracked · IVF (IVF history, under Cycle, a sometimes page; her 2026-12-04 "i also prefer ivf in the exam dropdown") · Pain (Musculoskeletal) · Tests (Tests & scans) · History (Medical history) · Photos
   for internal disease), a sometimes page lighter (`.quiet`, `phVkQuiet`) and never counted, a ✓ on a part done; **Diagnosis** = Fang Bing Ren ·
   Similar cases · Diagnosis · Summary for her; **Treat** = Acupuncture · Herbs · Care Plan · Timeline (a fertility / pregnancy plan only) · Copy for
-  Cliniko; **File** = two joined bars on one row, her file (Details · Medical history only when the kind's Exam does not list it · Ren · Usual ·
+  Cliniko; **File** = two joined bars on one row, her file (Details · Consent (2026-12-04, never locked) · Medical history only when the kind's Exam does not list it · Ren · Usual ·
   Medicines · Checklist; IVF history left for Exam 2026-12-04) and the records (Log · Diet · Photos · Appointments · Cliniko visits · Messages · Notes · Visits). **A step
   opens on its first part not done** (never a quiet part, never the Care Plan or Timeline); **a part she picks stays picked for the open visit**
   (`presNavPick`, cleared by `presOpenScript`). The gold "next up" dot sits on the part's chip while its step is open, on the step's row while not.

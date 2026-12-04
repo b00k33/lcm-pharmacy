@@ -22088,3 +22088,43 @@ have a pulse line drawn, not just arrows". Her pick by popup: "Into Intensity".
 - **Not changed (my call, disclosed):** Normal amplitude is not one of the "one strength a box" qualities, so Normal + Pounding still
   draws the arch with up arrows as before.
 - **LIVE in build 20261204-141800** (her "push live"; a notes-only commit rode along).
+
+## Consent page and its own consent link (2026-12-04) — NOT LIVE
+
+**Her words:** "i want a separate consent page with its own patient intake link" (on a past patient's File › Details with the Start-here
+card). **Her picks** (popup, each the recommended): a signed link goes **straight onto the file** · the link asks the **consent only** ·
+**"Use these words"** for the patient-facing text below.
+- **The page** (`phCnpPageHtml`, File › Consent, `sections` id `consent`, right under Details in Her file: `L1`, the rail's fold order,
+  `PRES_RAIL_ICN` `i-sign`): never locked (it is what opens a new file; not in `PH_PFW_LOCKED`), not on her own record. One head bar: where
+  consent stands (On file · Past patient · No consent, the hero's tags), "Link · <date>" while a link waits, then the app's joined bar
+  Send link · Sign here (Sign here = the in-clinic cover, `phCnsOpen`). On file: a chart (Acupuncture · Herbs · Cupping on one line, then
+  Signed by and Date · Intake form / In clinic / Link), the signature beside it; "Signed by" reads Patient when the typed name is the
+  file's own (the title says the name; the typed name in the hover), else the name (· Guardian). Consent wording under one fold (open
+  while none is on file; two columns from 600px, so the document reads like the printed form). The earlier consents
+  (`rec.consentHistory`) in a table: Earlier (date · how) · Acupuncture · Herbs · Cupping.
+- **The Details chip** "Consent <date>" opens the page (it opened a card sheet); the card (`phConsentCardHtml` / `Open` / `Close`, its Esc
+  and close handlers, its `.ph-lk-card.ph-cnc` width and `.ph-cnc-r` rules) is gone. `PH_CONSENT_WORDS` and the `.ph-cnc-w` / `.ph-cnc-wb`
+  / `.ph-cnc-sg` rules stay for the page.
+- **The link** (`phIntakeOpen(name, "consent")`, `phIntakeKind`): the intake dialog titled "Send consent link", the same Copy / message /
+  Messages / Email; the link is `intake.html?t=<id>&c=1` with `prefill = { kind: "consent" }` (nothing from her file travels with it); a
+  link still waiting is shown again, not made twice (`rec.consentLink = { id, at, url, done }`). Her approved words: the text "Hi <first
+  name>, before your treatment please read and sign this consent form: <link>" then "Thanks, Linh"; the email subject "Your consent form —
+  <clinic>".
+- **The patient's page** (`intake.html`, `consentOnly`, `renderConsentForm`): only the Consent to treatment card (the same words, Yes / No
+  each, the read tick, name, guardian tick, finger signature); the banner reads Consent to treatment; "Hi <name> — please read this and
+  sign before your treatment." and "Your answers go straight to your practitioner. Nothing else on this device is shared, and there's
+  nothing else to see here."; Send; the thank-you "Your consent has been sent to your practitioner. You can close this page now." Sent as
+  `history = { kind: "consent", consent }` through the same `submit_intake_form` (no SQL change); the same link reopens to sign again (within
+  90 days, where the resubmit setup is in). `gateChanged` now does nothing once the thank-you screen has replaced the form (it read a box that was gone).
+- **Back onto the file** (`phCnpLinkApply`, called from `phIntakeQueueLoad`): a signed consent-only form for a patient with a file is
+  written through the one door `phConsentWrite` (src "link", the earlier one to Earlier), the row marked applied, the link marked done,
+  a "Consent signed · <name>" toast, the open page redrawn; a form for a name with no file stays in Intake review. The queue loads at sign-in
+  as before, and the Consent page looks once a minute while a link waits. The one check of a form's consent is `phConsentOfForm` (the
+  intake review uses it too: src "intake", or "link" for a consent-only form).
+- **Tested** in the sandbox (made-up Zz patients; a pretend cloud in the page's own storage, never her Supabase) at 1220 and 360: signed,
+  none on file, past patient; Send link → the dialog and its text → the link on a 375px phone → answers, tick, name, a drawn signature →
+  Send → the thank-you → back on her file: On file, "4 Dec 2026 · Link", the signature, the file unlocked, the toast; the link shown again
+  while waiting; the Details chip opens the page; Sign here opens the cover; an ordinary intake link and its full form unchanged. Audits:
+  nothing on the page; left, all on the Details page too: two round buttons (chipShape), the "fill other:140" colours, the Me drawer's
+  empty space (space, hollow) at 1220; at 360 the "+ more" condition badge (tap, chipShape) and the title's name beside the patient list
+  behind (twice, outside the patient page). NOT tested: her real records, the live link, a real phone's touch.
