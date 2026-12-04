@@ -22087,3 +22087,4 @@ have a pulse line drawn, not just arrows". Her pick by popup: "Into Intensity".
   with their 1 / 2 / 3 down arrows, the same drawing Normal + Soft always made (`phPulseGlyphs`). Up arrows alone are unchanged.
 - **Not changed (my call, disclosed):** Normal amplitude is not one of the "one strength a box" qualities, so Normal + Pounding still
   draws the arch with up arrows as before.
+- **LIVE in build 20261204-141800** (her "push live"; a notes-only commit rode along).
