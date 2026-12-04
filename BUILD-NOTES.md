@@ -22301,3 +22301,35 @@ chip, refuse a date within 14 days of another start, Period history kept as it i
   name in the Diagnosis row and the grid head, "Diagnosis" as tab and row head, Main and Zheng (her picked mock).
 - **Tested** in the sandbox (made-up "Zz Dx Lag"): focus / unfocus a column, Agree, Hide and Show hidden, hints fold, Labels,
   Make main, a clue's go, Colour key, 360 and 1240. NOT tested: her records, her laptop's own speed.
+
+## Black Pearl in the low lists (2026-12-04) — NOT LIVE
+
+**Her words:** "i needed to order black pearl pills for lotus but didnt see the low stock" (synth22 item 1; her "Yes, go" to the plan).
+- **Cause:** Black Pearl boxes live in `PHARMACY.pills` (pills, not grams). Their low (`phPillIsLow`: under one box of 200, or her own
+  line) painted only the box on Inventory › Shelf view and in its sheet; the Dashboard's Low / Empty and To order's Running low read herbs
+  only, so a low Lotus box never reached either.
+- **Now** (CBD and Lotus, each its own count; Acupreg keeps none):
+  - **Dashboard:** a low box stands after the bottles. Lotus: its tag, level and Order / On order; All / Low / Empty count it. CBD: its tag
+    and "Order" / "Order · planned" / "Ordered"; a tap opens the plan line (Order today or Remove · Edit = its sheet); All / To order / Empty
+    count it. The phone tables the same (Kind "Pills").
+  - **To order:** Running low lists it under a "Black Pearl pills" band (box · name · supplier · pills + level · Low at in pills · Add to
+    order / Order now); To order under its supplier's band (− n + × 200, the stage bar To order · Ordered · Arrived, × takes it off; the
+    Total adds the box price); Arrived (date · + n boxes · pills now · Undo). The tab counts, "x of y on the list", + N older and Clear
+    include the boxes. All clinics lists CBD's and Lotus's, each row naming its clinic.
+  - **One write door** `phPillOrd(id, shelf, act)`: add, remove, ordered, toorder, q ±1 (1-20 boxes), arrived (+200 pills a box,
+    `arr = { d, b, was }`), unarrive (the pills back out, Ordered again). The state sits on the shelf's own count (CBD's on the product,
+    Lotus's in `p.at.pp`): `ord`, `ordd`, `ordq`, `arr`. Rows come from `phPillRows(shelf)`; `phPillPagesRepaint` redraws To order or the
+    Dashboard after any change, the sheet's count, dispense and Undo included.
+  - The "Left (g)" head is "Left" with the unit in each cell (herbs "40g", boxes "120 pills") on To order and the clinic phone Dashboard.
+- **Changed from the plan:** no "Pills to count" list on Stocktake. At a clinic a box with no count is one not kept there (her Lotus
+  drawer keeps two of the six), so the list would ask her to count boxes she does not have. A box with no count never reads low, as before.
+- **Not a Stock movements line:** an arrival changes the drawer's count only, as a typed pill count always has; a pill dispense keeps its
+  own log entry. The box price is in To order's Total, not in Stock statistics' restock cost (pills never were).
+- **Audits** (sandbox, made-up counts; 1240 and 360; To order's three tabs at Lotus, CBD and All; the Lotus and CBD Dashboards, CBD's plan
+  line open): tap, style, voice, space, titlebar, sheet and twice add nothing. Left, all there before (same on the old build): the herbs'
+  round ⋮ (chipShape; the × on a box row has 6px corners), the phone head's round + disc, the Lotus Dashboard's 8.5px room labels, "empty"
+  twice on an empty herb's phone row, "Count herbs" twice on CBD's phone Dashboard.
+- **Tested** (sandbox): Lotus 120 pills → Running low 6 with it; Add to order → To order 1 and the toast; 2 boxes; Ordered; Arrived →
+  520 pills and "+2 boxes"; Undo → 120, Ordered again; CBD's count untouched; Lotus Dashboard Order → On order; CBD plan line Order today →
+  "Order ✓" / "Order · planned"; counting 500 in the sheet takes it off the Dashboard at once; All clinics names each clinic. NOT tested:
+  her records.

@@ -35297,6 +35297,18 @@ svg.icn { width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.15em; disp
   #pharmacyPage .ph-pill-rxrow .bxs { display: flex; gap: 6px; }
   #pharmacyPage .ph-pbx.sm { width: 40px; border-bottom-width: 0; }
   #pharmacyPage .ph-pbx.sm svg { width: 40px; height: 53px; }
+  /* Black Pearl in the low lists (her 2026-12-04): the box small in a list's jar slot, shelf-size on the Dashboard */
+  #pharmacyPage .ph-ost-pbx { display: flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; }
+  #pharmacyPage .ph-ost-pbx svg { display: block; width: 23px; height: 30px; }
+  #pharmacyPage .ph-ost-li .ph-ost-pbx { width: 28px; height: 28px; }
+  #pharmacyPage .ph-ost-li .ph-ost-pbx svg { width: 21px; height: 28px; }
+  #pharmacyPage#pharmacyPage .ph-ost .ph-ost-acts .ph-os-dots[data-pill-ord] { border-radius: 6px; }   /* THE LOOK: an icon alone is a 32px box with 6px corners */
+  #phDashboardWrap .rmd-pl { display: flex; align-items: flex-end; justify-content: center; height: 100%; transition: transform .2s ease; }
+  #phDashboardWrap .rmd-pl svg { display: block; width: 44px; height: 58px; }
+  #phDashboardWrap .rmd-b:hover .rmd-pl, #phDashboardWrap .rmd-c.picked .rmd-pl { transform: translateY(-4px); }
+  #phDashboardWrap .rmd-c.empty .rmd-pl { opacity: .45; }
+  @media (prefers-reduced-motion: reduce) { #phDashboardWrap .rmd-pl { transition: none; } }
+
   #pharmacyPage .ph-pill-rxrow .had { display: flex; flex-direction: column; gap: 2px; align-self: center; padding-bottom: 6px; font: 400 var(--fs-11-5) var(--font-body); color: var(--ph-ink); }
   /* her 2026-11-25 "add a bit more 3d effect of the inventory shelf view": light from above, each lid a raised cap with its shadow on the
      shelf, the shelf a recessed board with a front lip (a bottom edge only, never a side line); static, nothing moves */
@@ -47051,6 +47063,84 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       return `<button type="button" class="ph-pbx${on ? " on" : ""}" data-ph-pill="${p.id}" data-pill-sh="${phPillSh(sh)}" aria-pressed="${on}" aria-label="${nm}, ${N.q == null ? "not counted" : `${N.q} pills${N.nB > 1 ? `, ${N.nB} boxes` : ""}`}${N.low ? ", low" : ""}" title="${nm} · ${N.q == null ? "not counted" : `${N.q} pills`}">${phPillBoxSvg(p, p.id + phPillSh(sh), sh)}</button>`;
     }).join("")}</div></div>`;
   }
+  // ---- BLACK PEARL IN THE LOW LISTS (her 2026-12-04 synth22 item 1, "i needed to order black pearl pills for lotus but didnt see the low
+  // stock"; her "Yes, go" to the plan): a box under its low line shows where a low herb does, at its own clinic: the Dashboard's stock and
+  // To order's Running low. Add to order puts it on that clinic's list in BOXES; Ordered and Arrived as a herb's; Arrived adds 200 pills a
+  // box to that drawer and Undo takes them back out (it is Ordered again). A box with no count is one not kept at that clinic (Lotus keeps
+  // two of the six), so it never reads low and is not listed. The order sits on the shelf's own count (phPillSt): ord = on the list since,
+  // ordd = ordered on, ordq = boxes, arr = { d, b, was } the last arrival. A pill count was never a Stock movements line (her typed count,
+  // the sheet), so an arrival is not one either.
+  const phPillShelfOf = c => c === "pp" ? "pp" : c === "ac" ? "" : "cbd";   // the drawer a clinic's page reads (All reads CBD's, as its To order does)
+  const phPillLowLine = st => phPillOwnLow(st) ? +st.low : PH_PILL_BOX;
+  function phPillRows(sh) {
+    if (!sh || !PH_PILL_SHELVES.includes(sh)) return [];
+    return phPills().map(p => {
+      const st = phPillSt(p, sh), N = phPillNums(p, sh), ln = phPillLowLine(st);
+      return { p, st, N, sh, ln, pct: N.q == null ? 0 : ln > 0 ? Math.min(100, Math.round(N.q / ln * 100)) : 100, key: `${phPillName(p)} ${p.en || ""}`.toLowerCase() };
+    }).sort((a, b) => phAz(a.p.n, b.p.n));
+  }
+  const phPillLowRows = sh => phPillRows(sh).filter(x => x.N.low && !x.st.ord);   // running low, not on the list yet
+  const phPillListRows = sh => phPillRows(sh).filter(x => x.st.ord);
+  const phPillArrRows = sh => phPillRows(sh).filter(x => x.st.arr && !x.st.ord);
+
+  const phPillMini = (x, cls) => `<span class="${cls}" aria-hidden="true">${phPillBoxSvg(x.p, x.p.id + x.sh + cls.replace(/[^a-z]/g, ""), x.sh)}</span>`;
+  // the one write door for a box's order at one clinic
+  function phPillOrd(id, sh, act, v) {
+    const p = phPills().find(x => x.id === id); if (!p || !PH_PILL_SHELVES.includes(sh)) return false;
+    const st = phPillStW(p, sh), today = keyOf(TODAY), was = JSON.stringify(st), off = () => { delete st.ord; delete st.ordd; delete st.ordq; };
+    if (act === "add") { st.ord = today; st.ordq = Math.max(1, Math.round(+st.ordq || 1)); delete st.ordd; }
+    else if (act === "remove") off();
+    else if (act === "ordered") { if (!st.ord) st.ord = today; st.ordd = today; }
+    else if (act === "toorder") delete st.ordd;
+    else if (act === "q") st.ordq = Math.max(1, Math.min(20, Math.round(+st.ordq || 1) + (+v || 0)));
+    else if (act === "arrived") {
+      const b = Math.max(1, Math.round(+st.ordq || 1));
+      st.arr = { d: today, b, was: st.q == null ? null : Math.round(+st.q) };
+      st.q = (st.q == null ? 0 : Math.round(+st.q)) + b * PH_PILL_BOX; off();
+    } else if (act === "unarrive") {
+      const a = st.arr; if (!a) return false;
+      const q = Math.round(+st.q || 0) - a.b * PH_PILL_BOX;
+      st.q = a.was == null && q <= 0 ? null : q; st.ord = a.d; st.ordd = a.d; st.ordq = a.b; delete st.arr;
+    } else return false;
+    p.up = Date.now();
+    if (savePharmacy() === false) {
+      Object.keys(st).forEach(k => delete st[k]); Object.assign(st, JSON.parse(was));
+      presSavedToast("That could not be saved — check the warning at the top and try again.", 3200); return false;
+    }
+    phPillShelfRepaint(); phPillPagesRepaint();
+    return true;
+  }
+  function phPillPagesRepaint() {
+    const t = PHARMACY.activeTab;
+    if (t === "restock") renderPhRestock(); else if (t === "dashboard") renderPhDashboardPage();
+  }
+  document.addEventListener("click", e => {
+    const b = e.target instanceof Element && e.target.closest("[data-pill-ord]"); if (!b || b.disabled) return;
+    const [sh, id, act, v] = b.dataset.pillOrd.split(":"), p = phPills().find(x => x.id === id); if (!p || !PH_SHELVES[sh]) return;
+    if (PHARMACY.activeTab === "dashboard") phDashT.plan = null;
+    const bx = Math.max(1, Math.round(+phPillSt(p, sh).ordq || 1));
+    if (!phPillOrd(id, sh, act, v)) return;
+    if (act === "add") presSavedToast(`${esc(p.n)} · To order · ${PH_SHELVES[sh].name}`);
+    else if (act === "arrived") presSavedToast(`+${bx * PH_PILL_BOX} pills · ${esc(p.n)} · ${PH_SHELVES[sh].name}`, { undo: () => phPillOrd(id, sh, "unarrive") });
+  });
+  // To order's Clear takes this clinic's arrived boxes off the Arrived tab too
+  document.addEventListener("click", e => {
+    if (!(e.target instanceof Element) || !e.target.closest("#phRestockWrap [data-ph-clear-arrived]")) return;
+    const cn = phClinicNow(); let n = 0;
+    (cn === "all" ? PH_PILL_SHELVES : [phPillShelfOf(cn)].filter(Boolean)).forEach(sh => phPills().forEach(p => { const st = phPillSt(p, sh); if (st.arr && !st.ord) { delete st.arr; p.up = Date.now(); n++; } }));
+    if (n) { savePharmacy(); renderPhRestock(); }
+  });
+  // a box on a clinic's Dashboard shelf (Lotus): the herbs' cell, the box for the bottle, Order puts it on that clinic's list
+  function phPillRmCell(x) {
+    const l1 = x.N.q > 0 ? `${x.N.q} pills` : "Empty";
+    return `<div class="rmd-c cl pl${x.N.q > 0 ? "" : " empty"}"><button type="button" class="rmd-b" data-ph-pill="${x.p.id}" data-pill-sh="${x.sh}" title="${esc(`${phPillName(x.p)} · ${l1} · ${x.pct}%`)}">${phPillMini(x, "rmd-pl")}</button><span class="rmd-tag"><b>${esc(l1)}</b><span class="rmd-lv"><i style="width:${x.pct}%"></i></span><span>${x.pct}%</span></span>${x.st.ord ? `<span class="rmd-on">On order</span>` : `<button type="button" class="ph-dash-pc" data-pill-ord="${x.sh}:${x.p.id}:add">Order</button>`}</div>`;
+  }
+  // a box's plan line on CBD's Dashboard (the herbs' own: Order today or Remove, then Edit = its sheet)
+  function phPillPlanHtml(x, cols) {
+    const c = (attrs, words, extra) => `<button type="button" class="ph-dash-pc${extra || ""}" ${attrs}>${words}</button>`;
+    const pl = `<div class="ph-dash-pl">${x.st.ord ? c(`data-pill-ord="${x.sh}:${x.p.id}:remove"`, "Remove") : c(`data-pill-ord="${x.sh}:${x.p.id}:add"`, "Order today", " main")}${c(`data-ph-pill="${x.p.id}" data-pill-sh="${x.sh}"`, "Edit", " ed")}</div>`;
+    return cols ? `<tr class="plan"><td colspan="${cols}">${pl}</td></tr>` : `<div class="ph-dsb-plan"><b>${esc(phPillName(x.p))}</b>${pl}</div>`;
+  }
   // the prescription line, in the app's one sheet. Sold by the box only (her 2026-11-25 "they are sold by the box only"): she picks the
   // dose for the label (pills each time x times a day) and the BOXES; the sheet works out the pills and how long they last. Opened from a
   // patient's prescription (her "yes needs to go into patient prescription") it writes ONE dispense entry on that patient (PHARMACY.log,
@@ -47134,11 +47224,11 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       if (!savePharmacy()) { st.q = was; st.out = wasOut; if (entry) PHARMACY.log = PHARMACY.log.filter(x => x !== entry); phPillSheetPaint(); return; }
       // a dispense for a patient redraws the whole prescription panel (her 2026-11-28 "i just prescribed 10pills 3 times a day ... and the log
       // is not there": only the Black Pearl row redrew, so Visit history still read 0 until the next page change)
-      S.drop = true; phPillSheetPaint(); phPillShelfRepaint(); if (rx) phPillRxRedraw(rx.id);
+      S.drop = true; phPillSheetPaint(); phPillShelfRepaint(); phPillPagesRepaint(); if (rx) phPillRxRedraw(rx.id);
       const rxId = rx && rx.id;
       presSavedToast(`✓ ${S.b} box${S.b === 1 ? "" : "es"} · ${p.n}${rx ? ` · ${phTitle(presPatientFor(rx))}` : ""}`, { undo: () => {
         st.q = was; st.out = wasOut; p.up = Date.now(); if (entry) PHARMACY.log = PHARMACY.log.filter(x => x !== entry);
-        savePharmacy(); phPillSheetPaint(); phPillShelfRepaint(); if (rxId) phPillRxRedraw(rxId);
+        savePharmacy(); phPillSheetPaint(); phPillShelfRepaint(); phPillPagesRepaint(); if (rxId) phPillRxRedraw(rxId);
       } });
     }
   });
@@ -47151,7 +47241,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     else if (k === "price") { const n = parseFloat(v.replace(/[$,]/g, "")); p.price = v === "" || !isFinite(n) ? null : Math.max(0, n); }
     else if (k === "low") { const n = Math.round(parseFloat(v)); st.low = v === "" || !isFinite(n) || n === PH_PILL_BOX && !phPillOwnLow(st) ? null : Math.max(0, n); }
     else if (k === "q") { const n = Math.round(parseFloat(v)); st.q = v === "" || !isFinite(n) ? null : Math.max(0, n); }
-    p.up = Date.now(); savePharmacy(); phPillSheetPaint(); phPillShelfRepaint();
+    p.up = Date.now(); savePharmacy(); phPillSheetPaint(); phPillShelfRepaint(); phPillPagesRepaint();
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && phPillSheet) { e.stopPropagation(); phPillClose(); } }, true);
   // rows = how many lids fit across, so A-Z reads down a column, then on to the next one
@@ -77955,14 +78045,18 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       };
       return `<div class="ph-dash-split ph-dsb-split">${shelf("Formulas", fm, true)}${shelf("Herbs", hb, false)}</div>`;
     }
+    // Black Pearl (her 2026-12-04): CBD's boxes under their low line, after the herbs; a tap opens their plan line
+    const plR = phDashT.f === "refill" ? [] : phPillRows("cbd").filter(x => x.N.low && (phDashT.f !== "empty" || x.N.q <= 0) && (!q || x.key.includes(q)));
+    const plRows = plR.map(x => { const open = phDashT.plan === "pl:" + x.p.id; return `<tr class="r${open ? " picked" : ""}" data-ph-dash-plan="pl:${x.p.id}" tabindex="0" aria-expanded="${open}" title="${esc(phPillName(x.p))}"><td class="nm"><b>${esc(phPillName(x.p))}</b></td><td><span class="dot">${x.N.q > 0 ? `${x.N.q} pills` : "Empty"}</span></td><td>${x.st.ordd ? "Ordered" : x.st.ord ? "Order ✓" : "Order"}</td></tr>${open ? phPillPlanHtml(x, cols) : ""}`; }).join("");
     const body = goes + (goes && list.length ? band("Stock", list.length) : "")
-      + shown.map(row).join("")
+      + shown.map(row).join("") + plRows
       + (list.length > shown.length ? `<tr class="more"><td colspan="${cols}"><button type="button" class="ph-dash-pc" data-ph-dash-tall="1">Show all ${list.length}</button></td></tr>` : "")
-      + (!list.length && !out.length && !soon.length ? `<tr class="none"><td colspan="${cols}">${q || phDashT.f !== "all" ? "No match" : "All stocked"}</td></tr>` : "");
+      + (!list.length && !plR.length && !out.length && !soon.length ? `<tr class="none"><td colspan="${cols}">${q || phDashT.f !== "all" ? "No match" : "All stocked"}</td></tr>` : "");
     return `<table><colgroup>${cg}</colgroup><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>`;
   }
   function phDashToolsHtml() {
-    const all = phDashTRows(), n = { all: all.length, order: all.filter(r => r.next === "order").length, refill: all.filter(r => r.next === "refill").length, empty: all.filter(r => r.empty).length };
+    const all = phDashTRows(), pl = phPillRows("cbd").filter(x => x.N.low);   // + CBD's Black Pearl boxes under their low line (her 2026-12-04)
+    const n = { all: all.length + pl.length, order: all.filter(r => r.next === "order").length + pl.length, refill: all.filter(r => r.next === "refill").length, empty: all.filter(r => r.empty).length + pl.filter(x => x.N.q <= 0).length };
     const seg = (k, label) => !n[k] && phDashT.f !== k && k !== "all" ? "" : `<button type="button" class="ph-ltr-qual${phDashT.f === k ? " on" : ""}" data-ph-dash-tf="${k}" aria-pressed="${phDashT.f === k}">${label}<i>${n[k]}</i></button>`;
     const jarsN = phCountJars().length;
     return `<div class="ph-dash-tools">
@@ -78006,14 +78100,16 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const f = PH_SHELVES[sc].f, nm = PH_SHELVES[sc].name, list = phShelfHerbs(sc).filter(h => !h.stopped);
     const ratio = h => { const l = phShelfLow(h, sc); return l > 0 ? (+h[f] || 0) / l : 0; };
     const wl = list.filter(h => !phShelfUnw(h, sc)), zero = wl.filter(h => !(+h[f] > 0)), low = wl.filter(h => +h[f] > 0 && +h[f] <= phShelfLow(h, sc)), need = [...zero, ...low];
+    // Black Pearl (her 2026-12-04): this clinic's boxes under their low line, after its herbs
+    const pl = phPillRows(sc).filter(x => x.N.low), plZero = pl.filter(x => x.N.q <= 0), plLow = pl.filter(x => x.N.q > 0), shownPl = phClinDashF === "zero" ? plZero : phClinDashF === "low" ? plLow : pl;
     const shown = (phClinDashF === "zero" ? zero : phClinDashF === "low" ? low : need).slice().sort((a, b) => ratio(a) - ratio(b) || phByName(a, b));
-    const seg = [["all", "All", need.length], ["low", "Low", low.length], ["zero", "Empty", zero.length]];
+    const seg = [["all", "All", need.length + pl.length], ["low", "Low", low.length + plLow.length], ["zero", "Empty", zero.length + plZero.length]];
     const bar = `<span class="ph-tng2-seg wrap" role="tablist" aria-label="Show"><span class="ph-tng2-wr">${seg.map(([k, l, n]) => `<button type="button" class="ph-ltr-qual${phClinDashF === k ? " on" : ""}" role="tab" aria-selected="${phClinDashF === k}" data-clin-dash-f="${k}">${l} · ${n}</button>`).join("")}</span></span>`;
     const rows = shown.map(h => {
       const q = +h[f] || 0, low1 = phShelfLow(h, sc), onList = h.ordS && h.ordS[sc];
-      return `<tr class="ph-row-short"><td class="c-herb">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<b>${esc(phPinyinName(h))}</b></td><td data-label="Kind">${phIsFormula(h) ? "Formula" : "Herb"}</td><td class="num" data-label="Left (g)">${phFmtG(q)}</td><td data-label="Level">${phStockBarPct(q, low1)}</td><td class="c-act">${onList ? `<span class="ph-sub">On order list</span>` : `<button type="button" class="ph-load-btn" data-clin-dash-order="${sc}:${esc(h.id)}">Order</button>`}</td></tr>`;
-    }).join("");
-    const table = `<div class="ph-ost-card"><div class="ph-ost-scroll"><table class="ph-ost-tbl ph-clin-tbl"><thead><tr><th class="c-herb">Herb</th><th>Kind</th><th class="num">Left (g)</th><th>Level</th><th class="c-act">Next</th></tr></thead><tbody>${rows || `<tr><td class="ph-ost-empty" colspan="5">${list.length ? "Nothing low at " + nm : "Nothing is kept at " + nm + " yet"}</td></tr>`}</tbody></table></div></div>`;
+      return `<tr class="ph-row-short"><td class="c-herb">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<b>${esc(phPinyinName(h))}</b></td><td data-label="Kind">${phIsFormula(h) ? "Formula" : "Herb"}</td><td class="num" data-label="Left">${phFmtG(q)}g</td><td data-label="Level">${phStockBarPct(q, low1)}</td><td class="c-act">${onList ? `<span class="ph-sub">On order list</span>` : `<button type="button" class="ph-load-btn" data-clin-dash-order="${sc}:${esc(h.id)}">Order</button>`}</td></tr>`;
+    }).join("") + shownPl.map(x => `<tr class="ph-row-short"><td class="c-herb"><b>${esc(phPillName(x.p))}</b></td><td data-label="Kind">Pills</td><td class="num" data-label="Left">${x.N.q} pills</td><td data-label="Level">${phStockBarPct(x.N.q, x.ln)}</td><td class="c-act">${x.st.ord ? `<span class="ph-sub">On order list</span>` : `<button type="button" class="ph-load-btn" data-pill-ord="${x.sh}:${x.p.id}:add">Order</button>`}</td></tr>`).join("");
+    const table = `<div class="ph-ost-card"><div class="ph-ost-scroll"><table class="ph-ost-tbl ph-clin-tbl"><thead><tr><th class="c-herb">Herb</th><th>Kind</th><th class="num">Left</th><th>Level</th><th class="c-act">Next</th></tr></thead><tbody>${rows || `<tr><td class="ph-ost-empty" colspan="5">${list.length ? "Nothing low at " + nm : "Nothing is kept at " + nm + " yet"}</td></tr>`}</tbody></table></div></div>`;
     const go = phNxRows().todo.filter(r => /^sp:/.test(r.key) && r.sh === sc);
     const goHtml = go.length ? `<div class="ph-ost-card ph-clin-go"><div class="ph-ost-suph">Going out · ${go.length}</div>${go.map(r => `<div class="ph-clin-go-r"><div><b>${esc(r.title)}</b><div class="ph-sub">${esc(r.sub)}</div></div><div>${(r.btns || []).map(([l, a]) => `<button type="button" class="ph-load-btn" ${a}>${esc(l)}</button>`).join(" ")}</div></div>`).join("")}</div>` : "";
     return `<div class="ph-clin-dash" style="--cl:${phShelfColour(sc)}"><div class="ph-clin-dash-tools">${bar}</div>${table}${goHtml}</div>`;
@@ -78161,21 +78257,30 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     }).join("");
     const more = list.length > shown.length ? `<div class="rmd-c rmd-n"><button type="button" class="ph-dash-pc" data-ph-dash-tall="1">+ ${list.length - shown.length}</button></div>` : "";
     const open = list.find(r => r.h.id === phDashT.plan);
-    return `<div class="rmd-board">${cells + more || `<p class="rmd-none">${q || phDashT.f !== "all" ? "No match" : "All stocked"}</p>`}</div>${open ? phDashTPlanHtml(open) : ""}`;
+    // Black Pearl (her 2026-12-04): CBD's boxes under their low line, after the bottles; a tap opens their plan line
+    const pls = phDashT.f === "refill" ? [] : phPillRows("cbd").filter(x => x.N.low && (phDashT.f !== "empty" || x.N.q <= 0) && (!q || x.key.includes(q)));
+    const plOpen = pls.find(x => phDashT.plan === "pl:" + x.p.id);
+    const plCells = pls.map(x => {
+      const on = phDashT.plan === "pl:" + x.p.id, l1 = x.N.q > 0 ? `${x.N.q} pills` : "Empty", l2 = x.st.ordd ? "Ordered" : x.st.ord ? "Order · planned" : "Order";
+      return `<div class="rmd-c pl${on ? " picked" : ""}${x.N.q > 0 ? "" : " empty"}"><button type="button" class="rmd-b" data-ph-dash-plan="pl:${x.p.id}" aria-expanded="${on}" title="${esc(`${phPillName(x.p)} · ${l1} · ${l2}`)}">${phPillMini(x, "rmd-pl")}</button><span class="rmd-tag"><b>${esc(l1)}</b><span>${esc(l2)}</span></span></div>`;
+    }).join("");
+    return `<div class="rmd-board">${cells + more + plCells || `<p class="rmd-none">${q || phDashT.f !== "all" ? "No match" : "All stocked"}</p>`}</div>${open ? phDashTPlanHtml(open) : plOpen ? phPillPlanHtml(plOpen) : ""}`;
   }
   function phRmStockClin(sc) {
     const f = PH_SHELVES[sc].f, nm = PH_SHELVES[sc].name, all = phShelfHerbs(sc).filter(h => !h.stopped);
     const ratio = h => { const l = phShelfLow(h, sc); return l > 0 ? (+h[f] || 0) / l : 0; };
     const wl = all.filter(h => !phShelfUnw(h, sc)), zero = wl.filter(h => !(+h[f] > 0)), low = wl.filter(h => +h[f] > 0 && +h[f] <= phShelfLow(h, sc)), need = [...zero, ...low];
+    // Black Pearl (her 2026-12-04): this clinic's boxes under their low line, after its bottles
+    const pl = phPillRows(sc).filter(x => x.N.low), plZero = pl.filter(x => x.N.q <= 0), plLow = pl.filter(x => x.N.q > 0), shownPl = phClinDashF === "zero" ? plZero : phClinDashF === "low" ? plLow : pl;
     const shown = (phClinDashF === "zero" ? zero : phClinDashF === "low" ? low : need).slice().sort((a, b) => ratio(a) - ratio(b) || phByName(a, b));
-    const seg = [["all", "All", need.length], ["low", "Low", low.length], ["zero", "Empty", zero.length]];
+    const seg = [["all", "All", need.length + pl.length], ["low", "Low", low.length + plLow.length], ["zero", "Empty", zero.length + plZero.length]];
     const bar = `<span class="ph-tng2-seg" role="tablist" aria-label="Show">${seg.map(([k, l, n]) => `<button type="button" class="ph-ltr-qual${phClinDashF === k ? " on" : ""}" role="tab" aria-selected="${phClinDashF === k}" data-clin-dash-f="${k}">${l} · ${n}</button>`).join("")}</span>`;
     const cells = shown.map(h => {
       const q = +h[f] || 0, lo = phShelfLow(h, sc), pct = lo > 0 ? Math.min(100, Math.round(q / lo * 100)) : 0, onList = h.ordS && h.ordS[sc], l1 = q > 0 ? `${phFmtG(q)} g` : "Empty";
       const bot = sc !== "ac" ? phRmBottle(h, `data-ph-herb-edit="${h.id}"`, `${phPinyinName(h)} · ${l1} · ${pct}%`)
         : `<button type="button" class="rmd-b" data-ph-herb-edit="${h.id}" title="${esc(`${phPinyinName(h)} · ${l1} · ${pct}%`)}">${phIsFormula(h) ? phRmBt(phPinyinName(h), phRmSup(h), true).replace('class="rm-bt ', 'class="rm-bt ac-kf ') : `<span class="ac-cap" aria-hidden="true"><span class="ac-cl"><b>${esc(phPinyinName(h))}</b><i>${esc(phHerbCode(h) || "")}</i></span></span>`}</button>`;
       return `<div class="rmd-c cl${q > 0 ? "" : " empty"}">${bot}<span class="rmd-tag"><b>${esc(l1)}</b><span class="rmd-lv"><i style="width:${pct}%"></i></span><span>${pct}%</span></span>${onList ? `<span class="rmd-on">On order</span>` : `<button type="button" class="ph-dash-pc" data-clin-dash-order="${sc}:${esc(h.id)}">Order</button>`}</div>`;
-    }).join("");
+    }).join("") + shownPl.map(phPillRmCell).join("");
     return { bar, board: `<div class="rmd-board cl">${cells || `<p class="rmd-none">${all.length ? "Nothing low at " + esc(nm) : "Nothing kept at " + esc(nm)}</p>`}</div>` };
   }
   const PH_RM_BAG = big => `<svg class="rmd-bag" width="${big ? 46 : 26}" height="${big ? 60 : 34}" viewBox="0 0 50 64" aria-hidden="true"><path d="M5 14h40l3 48H2z" fill="#C9A06A"/><path d="M5 14h40l-1 5H6z" fill="#A97F48"/><path d="M5 14l4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5z" fill="#D9B47E"/><rect x="13" y="30" width="24" height="17" rx="2" fill="#FFFEF8"/><path d="M19 41c3-6 9-7 12-7-1 4-5 8-12 7z" fill="#5E8C6A"/></svg>`;
@@ -91995,6 +92100,9 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       && phNotSnoozed(h))
       .sort(phByName);
     const snoozed = osSh ? [] : phSnoozedHerbs().sort(phByName);
+    // Black Pearl pills (her 2026-12-04): this clinic's drawer; All = CBD's and Lotus's, each row naming its clinic; Acupreg keeps none
+    const plCn = phClinicNow(), plShs = plCn === "all" ? PH_PILL_SHELVES : [phPillShelfOf(plCn)].filter(Boolean);
+    const plLow = plShs.flatMap(phPillLowRows), plList = plShs.flatMap(phPillListRows), plArrAll = plShs.flatMap(phPillArrRows);
     if (!snoozed.length) { phRestockSnoozeOpen = false; phOsSnzOpen = false; }
     if (!phOsMenu) phOsMenuPlan = null;   // the ⋮'s Plan the refill fold closes with the ⋮
     // Recently arrived: self-cleaning (her ask 2026-08-04) -- stays here, greyed,
@@ -92012,7 +92120,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       .sort((a, b) => (b.arrivedDate || "").localeCompare(a.arrivedDate || "") || ((phOsMoved[b.id] || 0) - (phOsMoved[a.id] || 0)));
     // (the To order / On the way supplier maps of 2026-08-10 became one list in 2026-10-29's two steps: bySupList below)
     // what is low and not yet on the list, against what is: the gold bar beside the Running low tab
-    const covered = toOrder.length, lowOpen = unflagged.length;
+    const covered = toOrder.length + plList.length, lowOpen = unflagged.length + plLow.length;
     const coverPct = covered + lowOpen ? Math.round(covered / (covered + lowOpen) * 100) : 0;
     // the bar eases from where it was (only on a change; the first paint just draws it)
     const osGbarFrom = phOsGbarPct != null && phOsGbarPct !== coverPct ? phOsGbarPct : null;
@@ -92073,8 +92181,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const osQ = phOsFilter.trim().toLowerCase();
     const osHit = h => !osQ || [phHerbLabel(h), phPinyinName(h), h.name, h.supplier || "", ...phHerbCodes(h)].join(" ").toLowerCase().includes(osQ);
     const osLineSum = list => list.reduce((sum, h) => sum + (h.bottleCost != null ? h.bottleCost * (h.orderQty != null ? h.orderQty : 1) : 0), 0);
-    const listN = stillToOrder.length + onTheWay.length;
-    const needsTotal = osLineSum(stillToOrder) + osLineSum(onTheWay);
+    const listN = stillToOrder.length + onTheWay.length + plList.length;
+    const needsTotal = osLineSum(stillToOrder) + osLineSum(onTheWay) + plList.reduce((t, x) => t + (x.p.price > 0 ? +x.p.price * Math.max(1, Math.round(+x.st.ordq || 1)) : 0), 0);
     const bySupList = {};
     [...stillToOrder, ...onTheWay].sort(phByName).forEach(h => { (bySupList[h.supplier || ""] = bySupList[h.supplier || ""] || []).push(h); });
     // "Arrived" shows the last 14 days; older-but-not-yet-settled items wait
@@ -92083,9 +92191,10 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const arrCutKey = keyOf(arrCutD);
     const arrRecent = recentlyArrived.filter(h => (h.arrivedDate || "") >= arrCutKey);
     const arrOlder = recentlyArrived.filter(h => (h.arrivedDate || "") < arrCutKey);
+    const plArrRecent = plArrAll.filter(x => (x.st.arr.d || "") >= arrCutKey), plArrOlderN = plArrAll.length - plArrRecent.length;
     // the tab is picked on the first paint (To order, unless that list is empty) and then only her own tap changes it;
     // an emptied Snoozed tab hands over to Running low, where its herbs went
-    if (phOsbSide == null) phOsbSide = listN || !unflagged.length ? "toorder" : "low";
+    if (phOsbSide == null) phOsbSide = listN || !(unflagged.length + plLow.length) ? "toorder" : "low";
     if (phOsbSide === "snoozed" && !snoozed.length) phOsbSide = "low";
     { const cs = phClinicSolo(), cn = phClinicNow();
       if (cs && (phOsbSide === "acupreg" || phOsbSide === "lotus" || phOsbSide === "snoozed")) phOsbSide = "toorder";
@@ -92216,12 +92325,12 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const osOrdLn = h => { const { qty, bottleAuto, lineTotal } = osCalc(h); const ln = lineTotal != null ? lineTotal : (bottleAuto != null ? phRound2(bottleAuto * qty) : null); return ln != null ? `<span class="ph-ost-qt ph-ost-ln">${phMoney(ln)}</span>` : ""; };
     const osOrdTxt = (h, stage) => { const { pack, qty, bottleAuto, lineTotal } = osCalc(h); const ln = lineTotal != null ? lineTotal : (bottleAuto != null ? phRound2(bottleAuto * qty) : null); return `<span class="ph-ost-qt" title="${phFmtG(pack * qty)}g is added to stock when it arrives">${qty} × ${phFmtG(pack)}g${ln != null ? ` · ${phMoney(ln)}` : ""}</span>`; };
     const osStageBar = (h, stage) => `<span class="ph-tng2-seg ph-ost-stage" role="group" aria-label="Stage">${[["toorder", "To order"], ["ordered", "Ordered"], ["arrived", "Arrived"]].map(([k, l]) => `<button type="button" class="ph-ltr-qual${stage === k ? " on" : ""}"${stage === k ? ' aria-pressed="true"' : ` data-ph-stage-set="${h.id}:${k}"`}${k === "ordered" && h.orderedDate ? ` title="Ordered ${osDay(h.orderedDate)}"` : ""}>${l}</button>`).join("")}</span>`;   // her pick B: the stage is ONE joined bar a row, so the band's All arrived is the one solid button
-    const OS_COL = { herb: ["Herb"], sup: ["Supplier"], stock: ["Left (g)", "num"], level: ["Level"], stage: ["Stage", "num"], low: ["Low at", "num"], order: ["Order"], cost: ["Cost", "num"], status: ["Status"], act: ["", "act"], ad: ["Arrived"], add: ["Added", "num"], now: ["Now", "num"] };
+    const OS_COL = { herb: ["Herb"], sup: ["Supplier"], stock: ["Left", "num"], level: ["Level"], stage: ["Stage", "num"], low: ["Low at", "num"], order: ["Order"], cost: ["Cost", "num"], status: ["Status"], act: ["", "act"], ad: ["Arrived"], add: ["Added", "num"], now: ["Now", "num"] };
     const OS_TAB_COLS = { toorder: ["herb", "stock", "level", "order", "stage", "act"], low: ["herb", "sup", "stock", "level", "low", "act"], arrived: ["herb", "sup", "ad", "add", "now", "act"], snoozed: ["herb", "sup", "stock", "status", "act"] };
     const osCls = k => `c-${k}${OS_COL[k][1] ? " " + OS_COL[k][1] : ""}`;
     const osCell = (h, k, stage) => k === "herb" ? osHb(h)
       : k === "sup" ? osSupTxt(h)
-      : k === "stock" ? (h.qty == null ? "—" : phFmtG(h.qty))
+      : k === "stock" ? (h.qty == null ? "—" : phFmtG(h.qty) + "g")
       : k === "level" ? phStockBarPct(h.qty, h.low)
       : k === "stage" ? osStageBar(h, stage)
       : k === "low" ? (h.low != null ? `${phFmtG(h.low)}g` : "—")
@@ -92233,6 +92342,40 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       : k === "add" ? `<span class="plus">+${phFmtG(h.arrivedGrams || 0)}g</span>`
       : k === "now" ? `${phFmtG(h.qty || 0)}g` : "";
     const osTr = (h, stage, cols, i) => `<tr class="ph-ost-r${i % 2 ? " st" : ""}${stage !== "arrived" && h.qty != null && (h.qty <= 0 || (h.low > 0 && h.qty <= h.low)) ? " short" : ""}${phOsSide === h.id ? " open" : ""}${osGlow(h)}" data-ph-os-row="${h.id}">${cols.map(k => `<td class="${osCls(k)}">${osCell(h, k, stage)}</td>`).join("")}</tr>${!osSh && stage === "arrived" && phArrEditId === h.id ? `<tr class="ph-ost-sub"><td colspan="${cols.length}">${osArrEdit(h)}</td></tr>` : ""}`;
+    // Black Pearl rows (her 2026-12-04): the herb rows' cells and buttons, with pills and boxes for grams and bottles; every tap is one
+    // data-pill-ord write (phPillOrd); the box opens its sheet; at All each row names its clinic
+    const plA = (x, a) => `${x.sh}:${x.p.id}:${a}`, plQ = x => Math.max(1, Math.round(+x.st.ordq || 1)), plArrB = x => x.st.arr ? x.st.arr.b : 0;
+    const plHb = x => `<div class="ph-ost-hb" data-ph-pill="${x.p.id}" data-pill-sh="${x.sh}" title="${esc(phPillName(x.p) + (x.p.en ? " · " + x.p.en : ""))}">${phPillMini(x, "ph-ost-pbx")}<span class="ph-osb-nm">${esc(phPillName(x.p))}${plCn === "all" ? ` · ${PH_SHELVES[x.sh].name}` : ""}</span></div>`;
+    const plOrder = x => { const n = plQ(x); return `<span class="ph-ost-ord"><span class="ph-os-step"><button type="button" class="ph-os-stepb" data-pill-ord="${plA(x, "q:-1")}" aria-label="One fewer box of ${esc(x.p.n)}"${n <= 1 ? " disabled" : ""}>−</button><b class="ph-os-qn">${n}</b><button type="button" class="ph-os-stepb" data-pill-ord="${plA(x, "q:1")}" aria-label="One more box of ${esc(x.p.n)}">+</button></span><span class="x">×</span><span class="ph-ost-qt" title="${PH_PILL_BOX} pills a box">${PH_PILL_BOX}</span></span>`; };
+    const plStage = (x, stage) => `<span class="ph-tng2-seg ph-ost-stage" role="group" aria-label="Stage">${[["toorder", "To order"], ["ordered", "Ordered"], ["arrived", "Arrived"]].map(([k, l]) => `<button type="button" class="ph-ltr-qual${stage === k ? " on" : ""}"${stage === k ? ' aria-pressed="true"' : ` data-pill-ord="${plA(x, k)}"`}${k === "ordered" && x.st.ordd ? ` title="Ordered ${osDay(x.st.ordd)}"` : ""}>${l}</button>`).join("")}</span>`;
+    const plActs = (x, stage) => stage === "low" ? `<button type="button" class="ph-ost-btn${x.N.q <= 0 ? " red" : ""}" data-pill-ord="${plA(x, "add")}" title="Put ${esc(phPillName(x.p))} on the order list">${x.N.q <= 0 ? "Order now" : "Add to order"}</button>`
+      : stage === "arrived" ? `<button type="button" class="ph-ost-btn" data-pill-ord="${plA(x, "unarrive")}" title="Take the ${plArrB(x) * PH_PILL_BOX} pills back out">Undo</button>`
+      : `<button type="button" class="ph-os-dots" data-pill-ord="${plA(x, "remove")}" aria-label="Take ${esc(x.p.n)} off the list" title="Take off the list">×</button>`;
+    const plCell = (x, k, stage) => k === "herb" ? plHb(x)
+      : k === "sup" ? esc(phPillSup(x.p))
+      : k === "stock" ? (x.N.q == null ? "—" : `${x.N.q} pills`)
+      : k === "level" ? phStockBarPct(x.N.q, x.ln)
+      : k === "stage" ? plStage(x, stage)
+      : k === "low" ? `${x.ln} pills`
+      : k === "order" ? plOrder(x)
+      : k === "act" ? `<div class="ph-ost-acts">${plActs(x, stage)}</div>`
+      : k === "ad" ? osDay(x.st.arr && x.st.arr.d)
+      : k === "add" ? `<span class="plus">+${plArrB(x)} box${plArrB(x) === 1 ? "" : "es"}</span>`
+      : k === "now" ? `${x.N.q == null ? 0 : x.N.q} pills` : "";
+    const plTr = (x, stage, cols, i) => `<tr class="ph-ost-r${i % 2 ? " st" : ""}${stage !== "arrived" && x.N.low ? " short" : ""}">${cols.map(k => `<td class="${osCls(k)}">${plCell(x, k, stage)}</td>`).join("")}</tr>`;
+    const plStk = x => {   // the herbs' stock cell (osStk): the level bar against the low mark, then the pills
+      if (x.N.q == null) return `<span class="ph-ost-stk">—</span>`;
+      const q = x.N.q, cls = q <= 0 ? "zero" : x.pct < 30 ? "crit" : x.pct < 60 ? "warn" : "ok";
+      return `<span class="ph-ost-stk" title="${x.pct}% of the ${x.ln}-pill low mark"><span class="ph-stockbar ${cls}"><span class="ph-stockbar-fill" style="width:${q <= 0 ? 0 : x.pct}%"></span></span><span class="g${q <= 0 ? " zero" : ""}">${q <= 0 ? "empty" : q + " pills"}</span></span>`;
+    };
+    const plLi = (x, stage, i) => {
+      const f = stage === "low" ? `${plStk(x)}${esc(phPillSup(x.p))}`
+        : stage === "arrived" ? `<span>${osDay(x.st.arr && x.st.arr.d)}</span><span class="plus">+${plArrB(x)} box${plArrB(x) === 1 ? "" : "es"}</span><span>→ ${x.N.q == null ? 0 : x.N.q} pills</span>`
+        : `${plStk(x)}<span class="ph-ost-qt">${plQ(x)} × ${PH_PILL_BOX}</span>${stage === "ordered" ? `<span class="ph-ost-bdg teal"><svg class="icn" aria-hidden="true"><use href="#i-check"/></svg>Ordered${x.st.ordd ? " " + osDay(x.st.ordd) : ""}</span>` : `<button type="button" class="ph-ost-btn ph-ost-ordb" data-pill-ord="${plA(x, "ordered")}">Ordered</button>`}`;
+      const acts = stage === "toorder" || stage === "ordered" ? `<button type="button" class="ph-ost-btn" data-pill-ord="${plA(x, "arrived")}" title="It arrived (adds ${plQ(x) * PH_PILL_BOX} pills)"><svg class=icn aria-hidden=true><use href=#i-carton></use></svg> Arrived</button>${plActs(x, stage)}` : plActs(x, stage);
+      return `<div class="ph-ost-li${i % 2 ? " st" : ""}">${plHb(x)}<div class="ph-ost-acts">${acts}</div><div class="ph-ost-f">${f}</div></div>`;
+    };
+    const plBand = (label, n, ncols) => { const inner = `<span class="nm">${esc(label)}</span><span class="meta">${n} item${n === 1 ? "" : "s"}</span><span class="sp"></span>`; return osTbl ? `<tr class="ph-ost-sup"><td colspan="${ncols}"><div class="ph-ost-suph">${inner}</div></td></tr>` : `<div class="ph-ost-suph">${inner}</div>`; };
     // the phone (her pick 7): two lines per herb -- jar, code + name, the Button and ⋮; then its facts
     const osLi = (h, stage, i) => {
       const f = stage === "toorder" ? `${osStk(h)}${osOrdTxt(h, stage)}${osOrdB(h)}`
@@ -92282,9 +92425,18 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       osAny = shown.length > 0;
       osRows = shown.map((h, i) => osTbl ? osTr(h, side, cols, i) : osLi(h, side, i)).join("");
     }
+    { // Black Pearl boxes after the herbs: To order under their supplier's band, Running low and Arrived under one band
+      const pl = (side === "toorder" ? plList : side === "low" ? plLow : side === "arrived" ? (phOsArrOlderOpen ? plArrAll : plArrRecent) : []).filter(x => !osQ || x.key.includes(osQ));
+      if (pl.length) {
+        osAny = true;
+        const row = (x, i) => { const st = side === "toorder" ? (x.st.ordd ? "ordered" : "toorder") : side; return osTbl ? plTr(x, st, cols, i) : plLi(x, st, i); };
+        if (side === "toorder") { const by = {}; pl.forEach(x => (by[phPillSup(x.p)] = by[phPillSup(x.p)] || []).push(x)); Object.keys(by).sort(phAz).forEach(sup => { osRows += plBand(sup, by[sup].length, cols.length) + by[sup].map(row).join(""); }); }
+        else osRows += plBand("Black Pearl pills", pl.length, cols.length) + pl.map(row).join("");
+      }
+    }
     // the tabs: one joined bar, the open one filled, each with its count; a herb that just flew in lights its tab gold
     const litOn = Date.now() < phOsbTabLit ? phOstLitTab : "";
-    const osTabs = [["toorder", "To order", listN], ["low", "Running low", unflagged.length], ["arrived", "Arrived", recentlyArrived.length], ["snoozed", "Snoozed", snoozed.length], ["acupreg", "Acupreg", phShelfOrderList("ac").length], ["lotus", "Lotus", phShelfOrderList("pp").length]]
+    const osTabs = [["toorder", "To order", listN], ["low", "Running low", unflagged.length + plLow.length], ["arrived", "Arrived", recentlyArrived.length + plArrAll.length], ["snoozed", "Snoozed", snoozed.length], ["acupreg", "Acupreg", phShelfOrderList("ac").length], ["lotus", "Lotus", phShelfOrderList("pp").length]]
       .filter(([k, , n]) => { const cn = phClinicNow();
         if (cn === "ac" || cn === "pp") return k === "toorder" || k === "low" || k === "arrived";
         if (k === "acupreg") return cn === "all" && phShelfCount("ac") > 0;
@@ -92294,10 +92446,10 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     // one fact beside the tabs: how many are ordered / how much of what is low is on the list (the gold bar) / Clear
     const osMeta = side === "toorder" ? (onTheWay.length ? `<span class="ph-ost-meta">${onTheWay.length} ordered</span>` : "")
       : side === "low" ? `<span class="ph-ost-meta" title="${covered} of ${covered + lowOpen} low herbs are on the order list"><span class="ph-os-gbar"><i style="width:${coverPct}%${osGbarFrom != null ? `;--from:${osGbarFrom}%` : ""}"${osGbarFrom != null ? ` class="ease"` : ""}></i></span>${covered} of ${covered + lowOpen} on the list</span>`
-      : side === "arrived" ? `<span class="ph-ost-meta">${arrOlder.length && !phOsArrOlderOpen ? "last 14 days" : ""}${recentlyArrived.length ? `<button type="button" class="ph-ost-chip" data-ph-clear-arrived="1" title="Take every arrived row off the list">Clear</button>` : ""}</span>` : "";
+      : side === "arrived" ? `<span class="ph-ost-meta">${arrOlder.length + plArrOlderN && !phOsArrOlderOpen ? "last 14 days" : ""}${recentlyArrived.length + plArrAll.length ? `<button type="button" class="ph-ost-chip" data-ph-clear-arrived="1" title="Take every arrived row off the list">Clear</button>` : ""}</span>` : "";
     const osEmpty = osQ ? "No match" : { toorder: "Nothing on the list", low: "Nothing running low", arrived: "Nothing arrived", snoozed: "Nothing snoozed", acupreg: "Nothing running low at Acupreg", lotus: "Nothing running low at Lotus" }[side];
     const osFoot = side === "toorder" && osAny;
-    const osOlder = side === "arrived" && !phOsArrOlderOpen && arrOlder.length ? `<button type="button" class="ph-ost-chip ph-ost-older" data-ph-os-arr-older="1">+ ${arrOlder.length} older</button>` : "";
+    const osOlder = side === "arrived" && !phOsArrOlderOpen && arrOlder.length + plArrOlderN ? `<button type="button" class="ph-ost-chip ph-ost-older" data-ph-os-arr-older="1">+ ${arrOlder.length + plArrOlderN} older</button>` : "";
     const osCard = side === "acupreg" || side === "lotus" ? phShelfOrderCardHtml(side === "acupreg" ? "ac" : "pp", osHit, osNm, osSupTxt) : osTbl
       ? `<div class="ph-ost-card"><div class="ph-ost-scroll"><table class="ph-ost-tbl ${side}"><thead><tr>${cols.map(k => `<th class="${osCls(k)}">${OS_COL[k][0]}</th>`).join("")}</tr></thead><tbody>${osAny ? osRows : `<tr><td class="ph-ost-empty" colspan="${cols.length}">${osEmpty}</td></tr>`}</tbody>${osFoot ? `<tfoot><tr><td colspan="3">Total</td><td class="c-order"><b data-ost-money="total">${phMoney(needsTotal)}</b></td><td colspan="2"></td></tr></tfoot>` : ""}</table></div></div>`
       : `<div class="ph-ost-card">${osAny ? osRows : `<div class="ph-ost-empty">${osEmpty}</div>`}${osFoot ? `<div class="ph-ost-foot"><span>Total</span><b data-ost-money="total">${phMoney(needsTotal)}</b></div>` : ""}</div>`;
@@ -92332,7 +92484,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       phOstBodyOnly = !!oldBody; renderPhRestock(); return;
     }
     // the tabs' counts and the order total roll when they change (her 2026-10-20 pick: "counts roll")
-    phOsbRolls({ toorder: listN, low: unflagged.length, arrived: recentlyArrived.length, snoozed: snoozed.length, total: needsTotal });
+    phOsbRolls({ toorder: listN, low: unflagged.length + plLow.length, arrived: recentlyArrived.length + plArrAll.length, snoozed: snoozed.length, total: needsTotal });
     if (litOn) phOsbTabUnlitLater();
     if (phOsMenu) phRefillMenuFixPosition();
     const typing = document.activeElement && document.activeElement.matches && document.activeElement.matches("#pharmacyPage [data-ph-ost-q]");
