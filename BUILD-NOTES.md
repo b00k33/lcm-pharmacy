@@ -22205,3 +22205,53 @@ in this format in zanda - show me mock". Her picks by popup: "A - Essentials", "
 - **Headings paste bold** (her "does it bold pulse diagnosis tongue etc"): the formatted copy (`phCnHtml`) bolds a line that is one of the six Zanda headings, as Zanda's own field shows them; "R Cun:"-style labels stay bold as before. The plain-text copy is unchanged.
 - **An empty line before each heading** (her "leave an empty line before title", with her example): one empty line between parts; a part not taken is its heading alone (no extra line under it). `e018cda1`.
 - **LIVE in build 20261204-194800** (her "push live"; notes-only commits rode along).
+
+## Cycle: ovulation by blood and discharge, Blood test flowsheet, Past cycles add row (2026-12-04) — NOT LIVE
+
+**Her words:** "sometimes patients have blood tests to confirm their ovulation. add option to record confirmed ovulation via blood
+test. also add ovulation estimate from vaginal discharge also add option to record hormonal blood test results e.g. oestrogen
+progesterone etc. mock it", then "give option to add cycles directly in the past cycle view", then "stick to medical charting theme"
+and "MEDICAL CHARTING THEME" (said twice: the Blood test as chips that open boxes was not chart-like; re-mocked as a flowsheet), then
+"Build both". Her picks (popups, all the recommended option): Blood test in the day log; progesterone 30 nmol/L or more confirms;
+discharge = the last egg-white day; Blood > LH > Discharge > Calendar; results as dots on the hormone drawing; results save to Tests;
+the seven hormones E2 · P4 · LH · FSH · AMH · PRL · hCG; the head line names the sign; Past cycles: an add row always on top, an About
+chip, refuse a date within 14 days of another start, Period history kept as it is.
+- **Which sign dates ovulation** (`phCycFacts`, so every reader of the cycle -- head line, month, phase bar, fertile window, the
+  sentence, the BBT chart, Care Plan and Today's visit -- moves together): LH+ the day after, else the **last egg-white day** (the peak
+  day; before this build discharge was not used), else the calendar (length minus the luteal days). A **progesterone of
+  `PH_CYC_P4_OK` (30) or more** dated inside the cycle (`phCycP4`: Tests results and the IVF scans' bloods, the list Tests shows)
+  **confirms** it: `ovSrc` "bt", `ovConf` true, dated by the best of the other signs. A sign she taps on the **Ovulation row** is kept
+  per cycle in `rec.cycleOvSrc[start]` (LH / Discharge only while that cycle has one; Blood with no result = confirmed on her word);
+  the picked sign tapped again goes back to the app's pick. New fields on the facts: `ovSrc`, `ovConf`, `p4`. "~" now means "not LH
+  and not confirmed" (`phCycOvSure`) on the head line, the sentence and the BBT chart.
+- **The Ovulation row** (`phCycOvRowHtml`, Cycle page only, first row of Between periods): Calendar · LH · Discharge · Blood as one
+  joined bar (a sign the cycle lacks is greyed), the date read out at the row's end. **The head line** says the sign after the date:
+  "Ovulated ~26 Nov · Discharge", confirmed "Ovulated 26 Nov · Blood ✓" (`.cp-hdm .src`).
+- **Blood test** (`phCycBtHtml`, Cycle page only, its own group between Between periods and PMS & mood, a Tests chip in its head that
+  opens Tests): a lab flowsheet in the Past cycles table's own look (`.cp-past.ph-cs-btt`: dark capitals head, ruled rows): Date ·
+  CD · E2 · P4 · LH · FSH · AMH · PRL · hCG, the unit under each head; the card's day on top, typed in place (a value saves when she
+  leaves the box, `phCycBtSet`, into that day's Tests result `rec.bloods`, made if there is none; cleared = taken off; Enter = the
+  next box, the box she moves to keeps her caret through the repaint); the cycle's other test days under it. P4 30+ is teal (title
+  "Ovulated"), 16-29 plain ("Borderline"), under 16 red ("Low"). **hCG** joined `PH_BLD_MARKERS` (no range, never flags).
+- **The hormone drawing** gets her results as dots on their own lines on their days with the value beside them (`phCycDgDots`; E2,
+  P4, LH, FSH; the curves stay a drawing). **The month**: a confirmed ovulation day carries a ✓ (`.c.ov.cf`), a blood-test day a ring
+  dot (`.mk.dots i.bt`; spill days show no dots, as before).
+- **Past cycles add row** (`phCycPastAddHtml`, always the first body row; the table now shows even with no finished cycle): Started
+  date box + About (saved as the log's `approx`, the row reads "~21 Jul") · Length worked out to the next start as she types ·
+  Days bled (her usual `flowDays`) · Add (Enter adds). Refused, with the reason at the row's end (`phCycPastWhy`): on or after this
+  cycle's start ("After this cycle"), already there, within 14 days of another start ("Within 14 days of 15 Oct"). Adds through
+  `phCycleAddHistoryDate` (the Period history path, so the average length updates the same way), then sets `flowDays` / `approx`;
+  the new row flashes once (`phCycPastNew`, off under reduced motion).
+- **Tested** in the sandbox (made-up "Zz Cycle Mock", never her data) at 1220 and 360: egg-white 25-26 Nov -> ovulation ~26 Nov,
+  fertile 21-26 Nov, the phase bar and month with it; P4 42 typed with real keys -> saved on Tests (4 Dec column), Blood ✓ on the head,
+  the row and the month (26 Nov ✓, 4 Dec ring in December's view), a P4 dot on the drawing, the caret moved to LH; Calendar tapped ->
+  ~25 Nov · Calendar, tapped again -> back to Blood; a 14 Nov result row (E2, LH, FSH, AMH, PRL) under the day's row and as dots;
+  Tests chip -> Tests; add row: 5 Oct refused (within 14 days of 15 Oct), 20 Nov refused (after this cycle), 21 Jul + About + 6 days
+  -> "~21 Jul 29 days 6", saved `{flowDays: 6, approx: true}`, current LMP unchanged. Audits (tap, style, voice, space, sheet) on
+  Exam › Cycle Calendar and Past cycles at 1220 and 360 against the same page before this build: nothing new except **space
+  `uneven` at 1220 on the Calendar tab** (the month column is 528 of 972px beside the longer day log): that is her pick A (Blood test
+  in the day log; the mock showed the same), left for her word. Left as they were before this build: `labelAbove` on the day log at
+  1220 (the card's labels sit over their chips at that width; the Ovulation row follows them), sheet `card · div.cp-foot` on Past
+  cycles, and at 360 the Past cycles table wider than its box (283px before, 348px now; the date box and About stack there). At 360
+  the flowsheet scrolls sideways inside its own box (seven hormones). NOT tested: her real records, a real phone, Today's visit's
+  card (it passes no `cpPage`, so it has no Ovulation row and no Blood test; its dates move with `phCycFacts`).
