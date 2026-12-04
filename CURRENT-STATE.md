@@ -2922,7 +2922,7 @@ its note tagged Form; a later link brings back the patient's own conditions (her
   style-audit's `looseChips` (one category's picks as separate boxes) and space-audit's `btnRow` (a row holding only buttons) run too
   (the sweep's `loose` and `sp` lists).
 
-## Exam pages: one chart look (synth22 2026-12-04; BUILD-NOTES "Exam pages: one chart look"; saved on session-a, NOT live until her "push live")
+## Exam pages: one chart look (synth22 2026-12-04; BUILD-NOTES "Exam pages: one chart look"; LIVE 20261204-235600)
 
 Her 7 asks, each "MEDICAL CHARTING THEME"; every pick as mocked. Each part of an Exam page is a numbered band (`.ph-txc-bd.ph-xb`, the
 Treat chart's band) with its own buttons in it; rows ruled, the name beside; one category = one joined bar, words only; records are

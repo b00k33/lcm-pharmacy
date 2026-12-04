@@ -22302,7 +22302,7 @@ chip, refuse a date within 14 days of another start, Period history kept as it i
 - **Tested** in the sandbox (made-up "Zz Dx Lag"): focus / unfocus a column, Agree, Hide and Show hidden, hints fold, Labels,
   Make main, a clue's go, Colour key, 360 and 1240. NOT tested: her records, her laptop's own speed.
 
-## Black Pearl in the low lists (2026-12-04) — NOT LIVE
+## Black Pearl in the low lists (2026-12-04) — LIVE 20261204-235600
 
 **Her words:** "i needed to order black pearl pills for lotus but didnt see the low stock" (synth22 item 1; her "Yes, go" to the plan).
 - **Cause:** Black Pearl boxes live in `PHARMACY.pills` (pills, not grams). Their low (`phPillIsLow`: under one box of 200, or her own
@@ -22334,7 +22334,7 @@ chip, refuse a date within 14 days of another start, Period history kept as it i
   "Order ✓" / "Order · planned"; counting 500 in the sheet takes it off the Dashboard at once; All clinics names each clinic. NOT tested:
   her records.
 
-## Exam pages: one chart look (synth22 2026-12-04, 7 pages) — NOT LIVE
+## Exam pages: one chart look (synth22 2026-12-04, 7 pages) — LIVE 20261204-235600
 
 **Her words:** seven Exam pages, each "MEDICAL CHARTING THEME": Cycle "improve view ... mock"; IVF "improve this"; History "improve
 this"; Tongue "i just want to see natural tongue today and last session, and sublingual ... mock"; Pulse "more space saving"; Abdomen
