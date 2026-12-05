@@ -22435,3 +22435,32 @@ computer.png`, `-phone-1.png`, `-phone-2.png`; local only, mocks/ is not publish
   did zoomed. NOT tested: her records; 641-900px beyond the refill tabs.
 - **Dead rules left:** tap-audit's KEEP `.apo-d`, `.ph-apo-vt` and titlebar-audit's `.apo-d` skip now match nothing (the drawers and
   the chest are gone); their CSS stays, unused.
+
+## Small charting fixes: pills in boxes, points fixed as typed, tongue order (synth22 2026-12-05, step 1 of 5) — NOT LIVE
+
+Her 2026-12-05 batch (10 items; her "Yes, go"). Step 1 = the small fixes with no mock; Complaints, Abdomen and Treat + Herbs follow,
+each after its mock.
+
+- **Black Pearl pills count in boxes** (her "stock ... is not about pill numbers, its about boxes"): the shelf still stores pills
+  (`q`), everything shown is boxes (`phPillBoxes` = boxes started, `phPillBx` the wording): the Pills row, the sheet ("Only 1 box",
+  "Shelf after: 2 boxes"), Dashboard, To order, the toast. Low = **1 box or none** (her pick; `phPillLowB`, `phPillIsLow`); her own
+  line per pill is `st.lowB` in boxes (an older `low` in pills is read as boxes of 200). The sheet's Stock fields: On shelf (boxes;
+  blank = not stocked) and Low line. A Dispense is judged in boxes and takes what the box holds (`Math.min(q, boxes x 200)`), so a
+  part box goes out as one box and Undo puts back exactly that.
+- **Only stocked pills on a shelf** (her "dont show pills i dont stock"): a pill shows on a clinic's Pills row when it has a count
+  there, 0 included; the rest are in the "+ Pill" list on the row's head (`.ph-pill-hdrow`, `select.ph-pill-add`, opens that pill's
+  sheet to give it a count).
+- **Points fix themselves on leaving the box** (her "stomach 36" -> ST36): `phAcuPointFix` / `phAcuPointsFix` (`PH_ACU_CHAN` channel
+  names and codes, `PH_ACU_SHORT`) on `#presAcuPoints`, `#presAcuPressExtra`, `#presAcuPressFree` and the add-point box. A word that
+  is not a point stays as typed; "right" / "left" after a point stays.
+- **The prescription's three-dots menu has no Case choice** (dermatology / fertility ...): `presMenuHtml` keeps Phase only.
+- **Back from a new prescription started on an open one returns to that one** (`presNewFrom`, `presNewBack`; on ‹, Back, Esc and
+  Cancel). One started from the list closes to the list as before.
+- **Tongue tabs in her order**: Colour · Shape · Coat · Moisture · Marks · Movement · Jiao · Sublingual (`PH_TNG_STEPS`). Dots moved
+  to Colour, Edges (teethmarks, two lines) to Shape, the foamy line to Moisture; Marks = Cracks · Raised (`PH_TNG_STEP_ROWS`,
+  `phTngStepN`, `phTngStepHtml`). Stored keys unchanged.
+- **Audits** (sandbox, made-up data, 1220 + 360; tap, style, voice, space, titlebar, sheet, twice on the Pills row, the pill sheet,
+  Tongue and the prescription): nothing new; the lines left were there before (the sheet's ✕, a "Tip" word, "cracks" twice).
+- **Tested** (sandbox): shelf with one stocked pill + the "+ Pill" list; part box 120 pills = "1 box", Dispense 1 box -> 0, Undo ->
+  120; points "stomach 36, li 4, liv3, yin tang, gb34 right" -> "ST36, LI4, LIV3, Yin Tang, GB34 right"; tongue tabs at both sizes;
+  Back from a new prescription three ways. NOT tested: her records; a dispense from a patient's prescription with a part box.
