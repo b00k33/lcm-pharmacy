@@ -22618,3 +22618,24 @@ mobile and what i want to keep local on laptop". Plan and mocks: LCM Phone Plan 
 - **Checks (sandbox, made-up data):** tap, style, title bar, voice and space audits empty on Today at 375; at 1220 nothing of this
   shows and the Appointments grid's audit lines are the ones it already had. Tick and untick (1 / 4 -> 0 / 4), camera opens the photo
   sheet for that patient, Day grid -> grid, ☰ Today -> Today, ☰ Habits -> Habits & routines. Not tested: her real record, a device.
+
+## Habits grid + Week chart sheet (her synth22 2026-12-05, pick "Yes, both as shown")
+
+Her asks (screenshots of Habits & routines' Week and of Week): "mock a version where its more space saving, less redundant info, no
+empty space" and "mock a version of this page where it follows medical atomic habits theme". Mock: LCM Phone Plan sections 3 and 4.
+- **Habits (`phHrWeekHtml`, rewritten):** no hour grid. Rows from `phHabList()` (L) and `phHrRoutines` (R); routines with the same
+  `phHrRowKey` join into one row (a day's cell is the first routine with a cell that day). Each row: name (`.anm`, opens the habit
+  as before, `data-voice-skip`: her own words) and its usual time (the most common start that week, `phMeRtHm`), then a cell a
+  day from the same `phHrHabDay` / `phHrRtDay` as before, so ticks, the day box, red on the second miss and skips are unchanged.
+  Rows sort by part of day (before 12:00, before 17:00, later, no time) then time; a row with no cell this week is left out. The
+  clinic day (a Work routine holding her patients) is said once in the day's head and its routine row is left out that day. The
+  drag-to-move handlers stay but find no blocks: times move on Arrange.
+- **Week (`phHubTodoHtml`):** the outer To-dos band and the Priorities / Personal / Social / Work / No category / Done columns are
+  replaced by numbered bands (`.ph-wk-bh`): 1 Priorities (`phPriHtml`, three across), 2 To-dos with the Area select at its right,
+  then the + field, then ONE list (`.ph-wk-tdl`, CSS columns 3, 1 on a phone) of her day groups; a row and its open chips are
+  wrapped (`.ph-wk-it`) so a column never splits them; a placed to-do shows `<em class="cg">P|S|W</em>`. Done this week is band ✓.
+  The to-do and priority ticks are drawn as an 18px square inside the 32px button (`.bx::before`).
+- **Checks (sandbox, made-up data):** tap, style, voice and space audits on `.ph-hr` empty at 1220 and 375; on `.ph-wk` the only
+  lines are ones the build already had (to-do titles' weight 400, the day panel's round habit ticks, the week arrows, 3 dots'
+  colour), checked against the same page on the current build. Ticking Gym today opens the day box and records done; ticking a
+  to-do moves it to Done this week. Not changed: the week table (a row a day, steps, opening a day). Not tested: her real record.
