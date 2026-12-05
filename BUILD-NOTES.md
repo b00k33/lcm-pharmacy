@@ -22731,3 +22731,15 @@ the epigastrium and the lower place took the colour).
 - Words, Findings, Fang Bing Ren signs and the side view are unchanged (the mark is still at `epi` / `lower`).
 - **Tested** (sandbox, 1220): cool above + warm below colour both blocks to the line; a chip off clears its block; switching cool
   to cold recolours. NOT tested: her records; the side view's middle row (not coloured); a past visit's small chart.
+
+## Phone look: space saving and sleek (her 2026-12-06 "for the phone mobile view, make it space saving and sleek")
+- Today (≤640): habit ticks are one joined block, two across, each one line (tick · name · time, 32px); a booking row is time ·
+  name / service · a plain camera icon (no box); "Day grid" sits in the Appointments head (one row less); Prepare / Make 28px.
+- Website place bars (`phPlaceBarHtml`, `phWebOnly()`): only the pages the website opens (Patients: Patient profile, Photos;
+  Herbs & stock: Pickups, Formula refill, To order). Before, the other chips sent her back to Today. The laptop copy keeps every chip.
+  On a phone the chips fill the bar.
+- Pickups (≤640): a Do next row with two or more buttons puts them under its words (a name was squeezed to one word a line);
+  the page's 12px edge is the only side margin.
+- Formula refill (≤640): the list is as tall as its formulas (no 220px box); Make is as wide as its word.
+- Audits at 375 / 360 / 1220: empty on the parts changed. Still flagged, and there before: the Pickups row sentence (voice) and the
+  patient list's name link / round buttons (style).
