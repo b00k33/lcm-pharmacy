@@ -22640,7 +22640,7 @@ empty space" and "mock a version of this page where it follows medical atomic ha
   colour), checked against the same page on the current build. Ticking Gym today opens the day box and records done; ticking a
   to-do moves it to Done this week. Not changed: the week table (a row a day, steps, opening a day). Not tested: her real record.
 
-## Abdomen: Temperature first, Overall band, sides in the place box, umbilicus line (synth22 2026-12-05, step 3 of 5) — NOT LIVE
+## Abdomen: Temperature first, Overall band, sides in the place box, umbilicus line (synth22 2026-12-05, step 3 of 5) — LIVE 20261205-234700
 
 Her words: "i usually check temperature first"; "i will tap areas for cold and tender becuase theyre usually specific. give iption
 for tender all over"; the right side keeps "things that apply to whole abdomen", the specific signs (pulsation, gas sounds) go to
