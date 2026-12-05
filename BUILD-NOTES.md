@@ -22667,7 +22667,7 @@ more space saving"; "add a line horizontal at umbilicus level"; then "make taht 
   NOT tested: her records; a past visit's read-only view; the Guide's abdomen page.
 - **Not built:** cold / warm colour only the epigastrium / lower place, not the whole half above / below the line.
 
-## Abdomen: sweep line out, smoother marks and tap ripple (2026-12-05) — NOT LIVE
+## Abdomen: sweep line out, smoother marks and tap ripple (2026-12-05) — LIVE 20261205-235400
 
 Her words: "improve the animation. it looks too basic at the moment. make it more medical and smooth" (her picks: the moving marks
 and the tap ripple), then "remove hte sweep animation".
