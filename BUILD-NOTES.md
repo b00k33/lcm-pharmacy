@@ -22598,3 +22598,23 @@ app". Her "go" to the plan (A one look, B Dashboard, C Formula refill with a × 
   build already had: the shelf bottles' printed labels (`span.rm-lb` 8.5px) and, on the phone, the weighing view's ‹, ✓ all and 44px
   gold button. × 3 -> 300 g; 250 g -> × 2.5 with "Use × 3"; Use × 3 -> 300 / 3; ✓ Made adds the grams; Make refill from the line
   makes and offers Undo; Undo puts it back.
+
+## Phone Today screen + phone menu (her synth22 2026-12-05, picks "A · Today screen" and the sort "as shown")
+
+Her asks: "i need a radical change with lcm based on what i use it for on my mobile" (adding photos to patient profiles, checking
+the calendar, dispensing and making refills, ticking habits), then "be strategic of what gets uploaded live ... so i can access via
+mobile and what i want to keep local on laptop". Plan and mocks: LCM Phone Plan (private), her four picks all the recommended one.
+- **Today (`phPhoneTodayHtml`, before `renderPhAppointmentsPage`):** at ≤640px (`phPhoneTodayOn`) the Appointments page paints Today
+  instead of the grid: Habits (`phPtHabHtml`: `phHabList()` items she ticks herself and due today, in time order; each a button with
+  `data-hab-tk`, so the app's own tick handler records it; the strip repaints in place after a tick), Appointments (today's bookings,
+  time · name · service · a camera button `data-pt-cam` -> `phCapOpenSheet(name)`, the photo sheet that files to that patient),
+  Pickups (open pickups due within 7 days; Prepare opens the Dashboard's cabinet and slip), Refill (`phRefillFlagged()`, grams left,
+  a level bar when the batch size is known, Make opens Formula refill). Empty sections are left out; Appointments says None.
+- **Switching:** "Day grid" (`data-pt-grid`) sets `phPhoneToday = false` for this visit; any `[data-ph-tab="appointments"]` tap (☰
+  Today, the brand) and a reload bring Today back. A C22 deep link (`phApptDeepLinkBefore`) goes straight to the grid.
+- **Phone menu:** five `.ph-sb-ph` buttons in `.ph-sb-places` (Today, Pickups, Formula refill, To order, Habits), hidden above 640px;
+  at ≤640px Work, Guide, Herbs and Me hide. Habits opens her Habits & routines (`phMineOpen("hub-hab")`; the sidebar sits outside
+  `#pharmacyPage`, so the menu's own click handler does it).
+- **Checks (sandbox, made-up data):** tap, style, title bar, voice and space audits empty on Today at 375; at 1220 nothing of this
+  shows and the Appointments grid's audit lines are the ones it already had. Tick and untick (1 / 4 -> 0 / 4), camera opens the photo
+  sheet for that patient, Day grid -> grid, ☰ Today -> Today, ☰ Habits -> Habits & routines. Not tested: her real record, a device.

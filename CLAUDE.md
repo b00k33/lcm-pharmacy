@@ -466,8 +466,15 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   6. Appointments = Cliniko's day view (solid full-width colour blocks, time
      gutter, page scrolls, no inner scroller) and OPENS ON GRID even on the
      phone (not List); List is a tap away via the Grid|List toggle.
+  7. **PHONE TODAY + PHONE MENU (her synth22 2026-12-05 picks: "A · Today screen", sort "as shown"; mock LCM Phone Plan).** At
+     ≤640px the Appointments place opens on ONE Today screen (`phPhoneTodayHtml`): her habit ticks (square tick + name + time, one tap,
+     time order), today's bookings (time · name · a camera each = `phCapOpenSheet`), pickups in the next 7 days (Prepare = the
+     Dashboard), formulas flagged to make (Make = Formula refill). "Day grid" shows law 6's grid for that visit; ☰ Today brings Today
+     back. The ☰ drawer holds only Today · Patients · Pickups · Formula refill · To order · Habits (`.ph-sb-ph`); Work, Guide, Herbs
+     and Me hide on the phone (Find a page still reaches every page). Wider screens are untouched. Her sort for later: Boundaries,
+     Review, Numbers & Stars and Money move to the laptop only (not uploaded), as the LAST step.
 - **Dashboard + landing laws** (phone AND desktop alike): the app OPENS on
-  Appointments (her daily schedule check). The Dashboard is drastically
+  Appointments (her daily schedule check; on a phone that is the Today screen, law 7). The Dashboard is drastically
   simple and herbs-only (her 2026-09-15 "exclusive for herbal inventory
   management, i rely on appointments page to organise appointments"). **Since
   her 2026-11-19 picks it is ONE table** ("make the dashboard more simple", pick A of
