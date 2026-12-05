@@ -984,6 +984,14 @@ read its section there in full. When a build changes a part, rewrite that part's
 ---
 
 # Deploy & git
+- **WEBSITE = PHONE PAGES ONLY; THE LAPTOP COPY HAS EVERYTHING (her 2026-12-05: "i only want to push live things that i use on my
+  mobile. keep most things offline"; picks: all non-phone pages off the website, only this laptop, their data laptop-only).**
+  She opens LCM on her laptop from the desktop icon "LCM (this laptop)" = `Claude 2026/lcm-local/` (private, never committed):
+  it copies session-a's newest commit byte for byte and serves it at `http://localhost:47334` (her gold Update still installs it).
+  So a commit reaches her laptop with NO push live. The website (`phWebOnly()`: any host but localhost) opens only
+  `PH_WEB_TABS` (Appointments/Today, Patients and a patient's whole file, Pickups = Dashboard, Formula refill, To order) and her
+  own record's Habits & routines; every other page opens Today and the menu is the phone menu at every width.
+  **Ask for "push live" only when a change touches what the website opens**; a change to a laptop-only page needs no publish.
 - **Push live only when she says "push live"**, each time, for that change
   (the 4pm daily auto-deploy was removed 2026-10-05). Commit freely on
   `session-a`; a push is her call.

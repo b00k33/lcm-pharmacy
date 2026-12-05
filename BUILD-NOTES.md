@@ -22682,3 +22682,19 @@ and the tap ripple), then "remove hte sweep animation".
 - **Tap ripple** (`.ph-abd2-rp`): the dot presses in then releases; the rings fade in and ease out (fast start, gentle stop).
 - **Tested** (sandbox, 1220): no sweep line; marks animate; a tap draws the ripple and opens the place box; no new console
   errors. NOT tested: motion judged by eye on her devices; the Guide's abdomen page.
+
+## Website = phone pages only; the laptop copy has every page (her 2026-12-05, step 2 of 3)
+
+Her words: "reduce the live things that i dont access from my mobile", then "i only want to push live things that i use on my
+mobile. keep most things offline". Picks: all non-phone pages off the website, only this laptop, their data laptop-only (step 3).
+- **Step 1 (no code):** `Claude 2026/lcm-local/` (private): the desktop icon "LCM (this laptop)" copies session-a's newest commit
+  byte for byte (`git -c core.autocrlf=false -c core.eol=lf archive`), serves it at `http://localhost:47334` and opens Chrome.
+- **`phWebOnly()`** (before `renderPharmacy`): true on any host but localhost / 127.0.0.1 / [::1]; localStorage `lcm-site-test` =
+  "phone" makes a laptop copy act as the website (tests). `renderPharmacy` adds `html.lcm-web` and sends any tab outside
+  `PH_WEB_TABS` (appointments, prescriptions, photos, dashboard, refill, restock) to appointments. `presMineCycleNorm` keeps her
+  own record on Habits & routines, `presNavBuildMe` keeps only My day › Habits & routines in her rail, `phMineOpen` always opens
+  hub-hab. CSS: `html.lcm-web` shows the phone menu (`.ph-sb-ph`) at every width and hides Work, Guide, Herbs, Me and Find a page.
+- **A patient's file is whole on the website** (Treat, Prescription, Dispense and Photos live inside it; its data is synced).
+- **Checks (sandbox):** website mode: menu Today · Pickups · Formula refill · To order · Habits (+ Patients at ≤640 and in the Work
+  book tabs above 900), Guide and Stocktake open Today, Formula refill opens, her record opens Habits with a one-part rail; laptop
+  mode unchanged (Work · Guide · Me).
