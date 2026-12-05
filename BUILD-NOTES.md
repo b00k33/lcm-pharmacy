@@ -22567,7 +22567,7 @@ gone, fade the symptom", then "yes". The table (a computer's card, `phCxTblHtml`
 - **Not built:** the phone's list has none of this (a past complaint does leave it, and cannot be brought back from a phone);
   a ticked sign cannot be marked Past (she unticks it); names are tight on the 730px card with Freq and the wider Change.
 
-## Dispensing chart look: Dashboard strip + Formula refill × box (her 2026-12-05 synth22, pick "1 · Tidy room") — NOT LIVE
+## Dispensing chart look: Dashboard strip + Formula refill × box (her 2026-12-05 synth22, pick "1 · Tidy room") — LIVE 20261205-232800 (publish 561eb1f8; riders 73915eb0 Black Pearl pills in Inventory, 6720321e Complaints table step 2)
 Her asks (pictures of the CBD Dashboard and Formula refill): "improve this page according to MEDICAL CHARTING THEME with
 pharmaceutical and apothecary design. eliminate empty space"; of the refill strip, "when i make a refill, those chips are not
 conisstent with rules"; of Formula refill, "i also need a sepcific recipe multiplier" and "keep pages consistent as part of same

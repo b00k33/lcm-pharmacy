@@ -992,7 +992,7 @@ round buttons. The phone keeps its chips and Scheduled line.
   the same head band, rows, 32px number boxes and the unit in each cell; Koda / GMP one chip (`phSupChip`). A clinic's Stocktake has
   Save counts on its "Count today" head line (`data-clin-count-save` reads the section's counts); Formula refill has no clinic tag at any clinic
   (the red clinic label says it; 2026-12-05); Suppliers' From codes is on its head line, Add supplier the bar's button.
-- **The dispensing chart look** (her 2026-12-05 synth22, pick "1 · Tidy room"; BUILD-NOTES "Dispensing chart look", NOT LIVE): the Dashboard
+- **The dispensing chart look** (her 2026-12-05 synth22, pick "1 · Tidy room"; BUILD-NOTES "Dispensing chart look", LIVE 20261205-232800): the Dashboard
   keeps its shelves; from 641px the CBD jars spread over the whole shelf, every tag whole. A jar's refill strip is one cream label (brass
   double rule): its name on a line, then one row of 32px buttons of one or two words (Made [g] ✓ Made joined, Make now, This week, Next
   week, Pick week, Snooze 1 week, Edit; an order: Order today, Pick date, No date). Do next's small lines are a few words (one name
