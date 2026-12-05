@@ -40267,6 +40267,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cbag.cur { border-color: #8E2B2B; background: rgba(142, 43, 43, .06); }
   #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cbag svg { flex: none; width: 16px; height: 20px; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cbag.post svg { width: 20px; height: 16px; filter: drop-shadow(0 0 .6px #6B5636); }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cdot { flex: none; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .7); }
   #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cbag b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cbag small { margin-left: auto; padding-left: 4px; white-space: nowrap; font: 600 var(--fs-10-5)/1 var(--font-body); color: #6B5636; }
   /* in a cubby the bag is the label itself: kraft paper (a postage satchel grey), the name on it */
@@ -78368,7 +78369,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   const phNxSup = h => ((h.suppliers || []).find(x => x.isDefault) || (h.suppliers || [])[0] || {}).name || "your supplier";
   const phNxDayOf = v => typeof v === "number" ? keyOf(new Date(v)) : typeof v === "string" ? v.slice(0, 10) : "";
   const phNxNames = (hs, n) => hs.slice(0, n).map(h => phPinyinName(h)).join(", ") + (hs.length > n ? ` and ${hs.length - n} more` : "");
-  function phNxRows() {
+  function phNxRows(every) {   // every: all three clinics' pickups whatever the clinic picked (the pickup cabinet)
     const rows = [], today = keyOf(TODAY), all = PRESC.scheduled || [];
     const open = all.filter(x => !x.dispensedAt);
     const need = new Map();
@@ -78398,7 +78399,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     if (jarsN && phDaysSince(fLast) >= PH_COUNT_DUE_DAYS) rows.push({ key: "cf", d: "9993", o: 4, title: "Count formulas", sub: `${jarsN} jars${fLast ? " · last " + phShortDate(fLast) : ""}`, btns: [["Count", `data-ph-cnt-open="1"`]] });
     if (phDaysSince(hLast) >= PH_HERB_COUNT_DUE_DAYS) rows.push({ key: "ch", d: "9994", o: 5, title: "Count herbs", sub: hLast ? "Last " + phShortDate(hLast) : "Never counted", btns: [["Count", `data-ph-tab="stocktake"`]] });
     rows.sort((a, b) => a.d.localeCompare(b.d) || a.o - b.o);
-    { const cn = phClinicNow(); if (cn !== "all") for (let i = rows.length - 1; i >= 0; i--) if (rows[i].sh && rows[i].sh !== cn) rows.splice(i, 1); }
+    { const cn = phClinicNow(); if (cn !== "all" && !every) for (let i = rows.length - 1; i >= 0; i--) if (rows[i].sh && rows[i].sh !== cn) rows.splice(i, 1); }
     const live = new Set(rows.map(r => r.key)), dn = [];
     all.filter(x => x.dispensedAt && phNxDayOf(x.dispensedAt) === today && !live.has("sp:" + x.id)).forEach(x => {
       const t = PRESC.items.find(p => p.id === x.prescriptionId);
@@ -78727,7 +78728,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       (PRESC.scheduled || []).filter(x => !x.dispensedAt).forEach(x => { const due = schedDueDate(x) || ""; schedPrepProgress(x).items.forEach(i => { const hh = findHerbByName(i.herb || i.name || ""); if (hh && phIsFormula(hh) && (!need[hh.id] || due < need[hh.id])) need[hh.id] = due; }); });
       phRmMakes().forEach(h => out.push({ k: "mk", id: "mk:" + h.id, h, d: need[h.id] || "9999" }));
     }
-    phNxRows().todo.filter(r => /^sp:/.test(r.key) && (!sc || r.sh === sc)).forEach(r => {
+    phNxRows(true).todo.filter(r => /^sp:/.test(r.key) && (!sc || r.sh === sc)).forEach(r => {
       const s = (PRESC.scheduled || []).find(x => x.id === r.sid);
       out.push({ k: "sp", id: "sp:" + r.sid, r, s, d: (s && schedDueDate(s)) || "9998", items: s ? schedPrepProgress(s).items : [] });
     });
@@ -78752,7 +78753,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // the bench's card for a pickup / postage: the recipe card's paper, its herbs and grams, Prepare (or Resume) its one main button
   function phRmSlipHtml(j) {
     const t2 = phRmSplit(j.r), bt = j.r.btns || [], main = bt.filter(b => /^(Prepare|Resume)$/.test(b[0])), rest = bt.filter(b => !main.includes(b));
-    const prog = j.s ? schedPrepProgress(j.s) : null, shn = phClinicNow() === "all" && PH_SHELVES[j.r.sh] ? PH_SHELVES[j.r.sh].name + " · " : "";
+    const prog = j.s ? schedPrepProgress(j.s) : null, shn = PH_SHELVES[j.r.sh] && j.r.sh !== phClinicNow() ? PH_SHELVES[j.r.sh].name + " · " : "";
     const sub = prog && prog.items.length ? `${shn}${prog.items.length - prog.weighedN} to weigh · ${prog.finalN - prog.checksN} checks` : j.r.sub || "";
     const btn = (b, m) => `<button type="button" class="ph-dash-pc${m ? " main" : ""}" ${b[1]}>${esc(b[0])}</button>`;
     return `<div class="rm-recipe rmd-slip"><div class="rm-rh"><div><b>${esc(t2[1])}</b><small>${esc(t2[0])}</small></div>${main.map(b => btn(b, true)).join("")}</div>`
@@ -78771,19 +78772,21 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // could see that that's what I need to dispense"): two weeks of cubbies from today, a day each, every pickup / postage its bag in its day (one
   // past its day sits in today's, marked late), empty days shown empty, anything later on one line under it. A bag is the work line's job: a tap
   // puts its slip beside the cabinet. The phone lists only the days with bags; a bag opens its Prepare panel under the cabinet. CSS "DISPENSARY: APOTHECARY TOP".
+  // Every clinic's cabinet holds all three clinics' pickups (her 2026-12-05 "cabinet view show all 3 locations worth of pikcups"): a bag
+  // carries its clinic's colour dot, and its clinic's name in its hover
   function phRmCabHtml(jobs, curId, phone) {
-    const sp = jobs.filter(j => j.k === "sp"), t0 = keyOf(TODAY), days = [];
+    const sp = phRmJobs("").filter(j => j.k === "sp"), t0 = keyOf(TODAY), days = [];
     for (let i = 0; i < 14; i++) { const d = parseKey(t0); d.setDate(d.getDate() + i); days.push(keyOf(d)); }
     const by = new Map(), later = [], due = j => (j.s && schedDueDate(j.s)) || "";
     sp.forEach(j => { const d = due(j), k = d && d < t0 ? t0 : d; if (k && k <= days[13]) { if (!by.has(k)) by.set(k, []); by.get(k).push(j); } else later.push(j); });
     const dl = (k, o) => parseKey(k).toLocaleDateString("en-AU", o);
     const bag = (j, withDay) => {
       const t2 = phRmSplit(j.r), post = !!(j.s && j.s.method === "postage"), d = due(j), late = !!d && d < t0, nm = t2[1] || t2[0];
-      const short = !phone && !withDay && /\s/.test(nm.trim()) ? (w => w[0] + " " + w[w.length - 1][0] + ".")(nm.trim().split(/\s+/)) : nm;   // a cubby is narrow: "Amber R."; the full name is its hover words and its slip's
+      const short = !phone && !withDay && /\s/.test(nm.trim()) ? nm.trim().split(/\s+/)[0] : nm;   // a cubby is narrow (and holds a clinic dot): the first name; the full name is its hover words and its slip's
       const tm = post ? "Post" : (j.s && j.s.pickupTime) || "", main = (j.r.btns || []).find(b => /^(Prepare|Resume|Fix)$/.test(b[0])) || (j.r.btns || [])[0];
       const attrs = (phone ? (main ? main[1] : "disabled") : `data-ph-rm-job="${esc(j.id)}"`) + ` aria-pressed="${j.id === curId}"`;
       const sub = [withDay && d ? dl(d, { weekday: "short", day: "numeric", month: "short" }) : "", phone ? tm : "", phone && late ? "Late" : ""].filter(Boolean).join(" · ");
-      return `<button type="button" class="rmd-cbag${post ? " post" : ""}${late ? " late" : ""}${j.id === curId ? " cur" : ""}" ${attrs} title="${esc(j.r.title)}">${post ? PH_RM_SATCHEL(false) : PH_RM_BAG(false)}<b>${esc(short)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
+      return `<button type="button" class="rmd-cbag${post ? " post" : ""}${late ? " late" : ""}${j.id === curId ? " cur" : ""}" ${attrs} title="${esc(j.r.title + (PH_SHELVES[j.r.sh] ? " · " + PH_SHELVES[j.r.sh].name : ""))}">${post ? PH_RM_SATCHEL(false) : PH_RM_BAG(false)}${PH_SHELVES[j.r.sh] ? `<i class="rmd-cdot" style="background:${phShelfColour(j.r.sh)}"></i>` : ""}<b>${esc(short)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
     };
     const head = `<div class="rmd-cabh"><span class="rmd-rx" aria-hidden="true">℞</span><b>Pickup cabinet</b><span>${sp.length ? sp.length + " to dispense" : "None due"}</span></div>`;
     const lat = later.length ? `<div class="rmd-later"><b>Later</b>${later.map(j => bag(j, true)).join("")}</div>` : "";
@@ -78791,9 +78794,9 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     return `<div class="rmd-cab">${head}<div class="rmd-cubs">${days.map(k => { const b = by.get(k) || []; return `<div class="rmd-cub${k === t0 ? " today" : ""}${b.length ? " has" : ""}"><div class="rmd-cubh"><b>${k === t0 ? "Today" : esc(dl(k, { weekday: "short" }))}</b><small>${parseKey(k).getDate()}</small></div><div class="rmd-cbags">${b.map(j => bag(j, false)).join("")}</div></div>`; }).join("")}</div>${lat}</div>`;
   }
   function phDashRoomHtml(sc) {
-    const js = phRmJobs(sc);
+    const js = sc ? phRmJobs("").filter(j => j.k === "sp") : phRmJobs(sc);   // a clinic: every clinic's pickups (the cabinet holds all three), no formulas to make
     if (phRmJob && !js.some(j => j.id === phRmJob)) phRmJob = null;
-    const cur = js.find(j => j.id === phRmJob) || js[0];
+    const cur = js.find(j => j.id === phRmJob) || js.find(j => j.k === "mk" || !j.r.sh || phClinicNow() === "all" || j.r.sh === phClinicNow()) || js[0];
     if (cur && cur.k === "mk") phRmCur = cur.h.id;
     const t = document.createElement("div"); t.innerHTML = phRoomHtml(sc);
     const rm = t.firstElementChild; if (!rm) return "";
@@ -78812,7 +78815,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const goneHtml = gone.length ? `<div class="rmd-gone">${gone.map(r => `<p>${esc(r.title)}</p>`).join("")}</div>` : "";
     // her 2026-12-05 pick B: the pickups and postage stand in the two-week cabinet (phRmCabHtml); the work line keeps only the formulas to make. The
     // bench's counter goes (Acupreg's table too): the slip (or the recipe card) and a supplier's phone with an order due sit beside the cabinet
-    const cab = phRmCabHtml(js, cur && cur.id, false), mkLine = line.filter(j => j.k === "mk");
+    const cab = phRmCabHtml(null, cur && cur.id, false), mkLine = line.filter(j => j.k === "mk");
     wall.outerHTML = (sc === "ac" ? `<div class="ac-cabwrap"><div class="ac-cab">${stockHtml}</div></div>` : `<div class="rm-wall rmd-wall">${stockHtml}</div>`)
       + `${mkLine.length ? `<div class="rm-wall rmd-work">${wsh(mkLine)}</div>` : ""}<div class="rmd-floor">${cab}<div class="rmd-side"></div></div>${goneHtml}`;
     phRmJobShift = false;

@@ -22465,7 +22465,7 @@ each after its mock.
   120; points "stomach 36, li 4, liv3, yin tang, gb34 right" -> "ST36, LI4, LIV3, Yin Tang, GB34 right"; tongue tabs at both sizes;
   Back from a new prescription three ways. NOT tested: her records; a dispense from a patient's prescription with a part box.
 
-## Dispensary: apothecary top + pickup cabinet (her 2026-12-05 picks) — NOT LIVE
+## Dispensary: apothecary top + pickup cabinet (her 2026-12-05 picks)
 Her asks (a Lotus Dashboard picture of the live build): "issues with the sizing of the dispensary. There's empty space. I don't
 like that" and "how do I see the scheduled dispensing? ... I want a scheduled dispensing shelf visual of some kind so that I could
 see that that's what I need to dispense"; then, of the top, "make it more space saving ... pharmaceutical dispensing medical theme
@@ -22497,3 +22497,9 @@ see that that's what I need to dispense"; then, of the top, "make it more space 
   the Dashboard at CBD, Acupreg, Lotus and All, and on the eight other pages' tops at Lotus and All, except what the live build
   already had: the shelf bottles' printed labels (`span.rm-lb` 8.5px, a picture) and, on the phone at CBD / All, two Do next lines
   over eight words.
+- **All three clinics in every cabinet** (her 2026-12-05, after seeing it: "modify cabinet view. cabinet view show all 3 locations
+  worth of pikcups in the week"): `phNxRows(every)` skips its picked-clinic filter when `every`; `phRmJobs` asks with `true` and
+  `phRmCabHtml` reads `phRmJobs("")` whatever page it is on. A clinic's room picks from every clinic's pickups (no formulas to make);
+  the default pick is the page's own clinic's first. A bag has its clinic's dot (`.rmd-cdot`, `phShelfColour`), its hover adds the
+  clinic, a cubby shows the first name only (the dot left no room for the initial); the slip names the clinic when it is not the
+  page's. The phone cabinet the same. Audits as above.
