@@ -22666,3 +22666,19 @@ more space saving"; "add a line horizontal at umbilicus level"; then "make taht 
   the twin following; warm above / cool below on / off; flank box title; phone width with no sideways scroll. No console errors.
   NOT tested: her records; a past visit's read-only view; the Guide's abdomen page.
 - **Not built:** cold / warm colour only the epigastrium / lower place, not the whole half above / below the line.
+
+## Abdomen: sweep line out, smoother marks and tap ripple (2026-12-05) — NOT LIVE
+
+Her words: "improve the animation. it looks too basic at the moment. make it more medical and smooth" (her picks: the moving marks
+and the tap ripple), then "remove hte sweep animation".
+
+- **Sweep out:** the line that swept down the drawing on opening, and the outline drawing itself, no longer play
+  (`.ph-abd2-scan` stays hidden; `phAbd2Scan` / `phAbd2Draw` are unused). The marks fade in together (.4s, no stagger).
+- **Marks** (each still plays once on first sight, on Replay and when a mark is put on; CSS only, `phAbd2*` keyframes):
+  every move eases in and out and ends where the mark rests, so nothing jumps at the end. Pulsation = a two-part beat with rings
+  that fade in then out; tender = a glow that spreads and settles; distended = one slow breath (5.2s); water tilts ±4° from
+  level and back; gas bubbles drift up with a small sway and return; heat lines and cold crystals rise / fall slower with a
+  soft fade.
+- **Tap ripple** (`.ph-abd2-rp`): the dot presses in then releases; the rings fade in and ease out (fast start, gentle stop).
+- **Tested** (sandbox, 1220): no sweep line; marks animate; a tap draws the ripple and opens the place box; no new console
+  errors. NOT tested: motion judged by eye on her devices; the Guide's abdomen page.
