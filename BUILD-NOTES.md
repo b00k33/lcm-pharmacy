@@ -22464,3 +22464,36 @@ each after its mock.
 - **Tested** (sandbox): shelf with one stocked pill + the "+ Pill" list; part box 120 pills = "1 box", Dispense 1 box -> 0, Undo ->
   120; points "stomach 36, li 4, liv3, yin tang, gb34 right" -> "ST36, LI4, LIV3, Yin Tang, GB34 right"; tongue tabs at both sizes;
   Back from a new prescription three ways. NOT tested: her records; a dispense from a patient's prescription with a part box.
+
+## Dispensary: apothecary top + pickup cabinet (her 2026-12-05 picks) — NOT LIVE
+Her asks (a Lotus Dashboard picture of the live build): "issues with the sizing of the dispensary. There's empty space. I don't
+like that" and "how do I see the scheduled dispensing? ... I want a scheduled dispensing shelf visual of some kind so that I could
+see that that's what I need to dispense"; then, of the top, "make it more space saving ... pharmaceutical dispensing medical theme
+... touches of a apothecary ... Show me a mock". Her picks on the Dispensary Mock: top **A · Apothecary labels**, pickups
+**B · Two-week cabinet**, phone **one line each**.
+- **Top (from 641px, every Herbs & stock page; CSS "DISPENSARY: APOTHECARY TOP + PICKUP CABINET", 9 x `#pharmacyPage` over the
+  slim top's 8):** the h1's words go to 0px (kept for a screen reader; the Dashboard sets its hover to "Herbs & stock · <date>"),
+  its `::after` is the 32px ℞ label; `.ph-place-bar .ph-tng2-seg.wrap` and `.ph-clin-bar` are cream labels (#F6EEDC, #B8925A
+  edge, inset rule), buttons Georgia, 7px sides, the picked one #8E2B2B. A title bar with the clinics row and no counts row
+  (`:not(:has(> :is(.ph-shell-strip, .ph-shell-fbar, .ph-widget-head)))`) loses the slim top's row break: one line, Day end at
+  its end. Pages with counts keep two rows (one line would leave the counts alone on a second row, off the bar's centre: the
+  title-bar audit). `phClinicRowHtml`: "All clinics" -> "All". The Dashboard passes no meta from 641px (`phRmOn()`); `phDashDateTips`
+  puts the date on the ℞ mark's and Day end's hover.
+- **Room (`phDashRoomHtml`):** `phRmCabHtml(jobs, curId, phone)` draws the cabinet: 14 cubbies from `keyOf(TODAY)`, the `sp` jobs
+  by `schedDueDate` (an earlier date sits in today's, `.late`), later or no date on the Later line. A cubby bag is a button
+  `.rmd-cbag` (`data-ph-rm-job`, `aria-pressed`), 32px, one line, the name shortened to "First L." (a cubby is ~75px at 1220);
+  the Later line and the phone keep the bag icon and the full name. The work line keeps only `mk` jobs. `.rmd-floor` = the
+  cabinet + `.rmd-side` (the picked job's card moved out of `.rm-make`; `.rm-calls` moved in only while a phone is live); the
+  `.rm-bench` is removed for every clinic; the Prepare panel goes after `.rmd-floor`. Acupreg's table picture is deleted
+  (`phRmAcDesk`, `PH_RM_AC_LILY`, `PH_RM_AC_SIGN`, and their CSS lines `.ac-far`, `.ac-deco`, `.ac-desk`, `.ac-under`, `.ac-t
+  .rm-bench/.rm-top/.rm-make/.rm-calls/.rmd-prep`). `phRmSlipHtml` writes its own count line ("n to weigh · n checks", the clinic
+  first only at All) instead of the Do next row's sub. The side card's name carries `data-twice-keep` (the picked bag's own card).
+- **Phone (`phClinicDashHtml`):** `phRmCabHtml(phRmJobs(sc), "sp:" + schedPrepOpenId, true)` on top: the days with bags, a bag a
+  line (name, time), its tap the row's Prepare / Resume / Fix attrs; the open one's Prepare panel under the cabinet (the clinic
+  phone had no panel before). The "Going out · N" list at the foot is gone. The herb table rows are one 40px grid line (name ·
+  grams · level bar · Order; Kind and the % hidden).
+- **Not changed:** the pill rows and words (the Lotus coder session's `phPill*`), Do next, the stock shelves.
+- **Checks (sandbox, made-up "Zztest" patients):** tap, style, title bar, voice, space and twice audits empty at 1220 and 360 on
+  the Dashboard at CBD, Acupreg, Lotus and All, and on the eight other pages' tops at Lotus and All, except what the live build
+  already had: the shelf bottles' printed labels (`span.rm-lb` 8.5px, a picture) and, on the phone at CBD / All, two Do next lines
+  over eight words.
