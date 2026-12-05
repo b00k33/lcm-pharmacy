@@ -22503,3 +22503,24 @@ see that that's what I need to dispense"; then, of the top, "make it more space 
   the default pick is the page's own clinic's first. A bag has its clinic's dot (`.rmd-cdot`, `phShelfColour`), its hover adds the
   clinic, a cubby shows the first name only (the dot left no room for the initial); the slip names the clinic when it is not the
   page's. The phone cabinet the same. Audits as above.
+
+## Black Pearl pills in the Inventory list, with buy and sell price (2026-12-05) — NOT LIVE
+
+Her 2026-12-05 "similar to herbal granules inventory, theres purcahse price and selling price. i need the pills in the inventory
+list", then "i like black pearl pills" on the mock.
+
+- **A clinic's Inventory table** (Lotus; `phClinicInvPaint`): a "Pills" label row after Herbs, one row a pill that has a count on
+  that shelf: name, supplier, boxes, level bar, low line (boxes), and Buy / Sell in the last cell (`td.ph-pill-pr`). Acupreg keeps
+  no pills, so none there.
+- **The main grid** (CBD and All; `phPillInvGridRows`, called from `renderPhRows`): the same pills as a "Pills" group at the top of
+  page 1 (the grid is paged, so the end would hide them), in the grid's own columns: Supplier, Sell (the box's selling price),
+  Bottle $ (the box's purchase price), Stock in boxes (CBD, and Lotus at All), Level, Low at. A column she has hidden stays hidden.
+- **A row opens the pill's sheet** for that shelf (`data-pill-inv`, `data-pill-sh`; click or Enter). The sheet's Stock fields: On
+  shelf, Low line, Supplier, **Buy price** (new, `p.buy`, a box) and **Sell price** (was "Box price", `p.price`, unchanged in use:
+  what a dispense charges). Closing or changing the sheet repaints the list (`phPillShelfRepaint`).
+- The search box filters pill rows by name.
+- **Audits** (sandbox, made-up data; tap, style, voice, space, titlebar, sheet, twice at 1220 on Lotus, CBD and All, and at 375 on
+  Lotus): empty.
+- **Tested** (sandbox): Lotus, CBD and All lists; a row opens its sheet on the right shelf; Buy price 12 and On shelf 4 saved and the
+  row repainted ("4 boxes · Buy $12 · Sell $20"); no console errors. NOT tested: her records; the phone's compact CBD list has no
+  pill rows yet (the phone's Lotus list has them).
