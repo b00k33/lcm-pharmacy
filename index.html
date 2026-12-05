@@ -57417,6 +57417,32 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     if ((mine.modesUp || 0) > (theirs.modesUp || 0) || (mine.brought || 0) > (theirs.brought || 0) || (mine.profileUp || 0) > (theirs.profileUp || 0)) return true;
     return ["items", "todos", "bdays", "pre"].some(k => Object.keys(mine[k] || {}).some(id => { const y = (theirs[k] || {})[id]; return !y || (mine[k][id].up || 0) > (y.up || 0); }));
   }
+  /* ==== LAPTOP-ONLY PARTS (her 2026-12-05 "keep most things offline", step 3; her pick: the data of the pages that left the website
+     stays on the laptop only). The cloud row keeps what her phone uses (her calendar items and habits, ticks, steps, fasts, herb
+     doses, meals, workouts, her own file, profile, modes); these parts are kept by the laptop copy (localhost) alone:
+     to-dos, birthdays / people, event presets, trips, money (prices, bills, tax, plans, due), journal, health, Numbers & Stars, dishes,
+     shopping, shop foods, exercise plans. The laptop copy takes them out of the row only after it has them: written on this laptop
+     first and a copy of the row kept in IndexedDB lcm-me-backup. The website never adds or removes them: it sends the row's own back
+     unchanged. A device on an older build may put them back; the laptop copy takes them out again on its next sync. ---- */
+  const PH_ME_LAPTOP = ["todos", "bdays", "pre", "trips", "tplan", "tnotes", "price", "bills", "taxp", "plans", "jn", "dueT", "hlth", "hlim", "nsme", "nsrd", "nsdl", "dishes", "shop", "sfood", "fex", "ftp", "fsp", "fgl", "fdk", "fdx", "fxt", "fbt"];
+  function phMeOnWebsite() { try { if (localStorage.getItem("lcm-site-test") === "phone") return true; } catch (e) { /* none */ } return !/^(localhost|127.0.0.1|[::1])$/.test(location.hostname); }
+  const phMeHasLaptop = raw => !!raw && typeof raw === "object" && PH_ME_LAPTOP.some(k => raw[k] && typeof raw[k] === "object" && Object.keys(raw[k]).length > 0);
+  const phMeCloudView = d => { const o = Object.assign({}, d); PH_ME_LAPTOP.forEach(k => { o[k] = {}; }); return o; };
+  function phMeCloudOut(merged, raw) {
+    const o = Object.assign({}, merged), web = phMeOnWebsite();
+    PH_ME_LAPTOP.forEach(k => { if (web && raw && raw[k] !== undefined) o[k] = raw[k]; else delete o[k]; });
+    return o;
+  }
+  function phMeKeepCopy(raw) {
+    return new Promise(res => {
+      try {
+        const q = indexedDB.open("lcm-me-backup", 1);
+        q.onupgradeneeded = () => { q.result.createObjectStore("b"); };
+        q.onerror = () => res(false);
+        q.onsuccess = () => { try { const tx = q.result.transaction("b", "readwrite"); tx.objectStore("b").put({ at: new Date().toISOString(), data: raw }, "before-laptop-" + Date.now()); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch (e) { res(false); } };
+      } catch (e) { res(false); }
+    });
+  }
   const phMeClient = () => (window.__lcmGetClient && window.__lcmGetClient()) || null;
   const phMeOwnerOk = () => !!(window.__lcmOwnerOk && window.__lcmOwnerOk());
   function phMePushSoon() { clearTimeout(phMePushT); phMePushT = setTimeout(() => phMeSync(true), 1500); }
@@ -57435,9 +57461,11 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         if (!r.data) { const S = phMeS(); phMeWrite({ d: S.d, rev: S.rev, who: [], dirty: S.dirty }); break; }   // this login is not one of hers
         const row = r.data, remote = phMeNormData(row.data), who = (row.members || []).map(x => String(x).trim().toLowerCase());
         const S0 = phMeS(), dirtyAt = S0.dirty, merged = phMeMerge(remote, S0.d);
-        let rev = row.rev, sent = !phMeAhead(S0.d, remote);
+        const strip = !phMeOnWebsite() && phMeHasLaptop(row.data);   // LAPTOP-ONLY PARTS: the laptop copy takes them out of the row
+        let rev = row.rev, sent = !phMeAhead(phMeCloudView(S0.d), phMeCloudView(remote)) && !strip;
+        if (strip && (!(await phMeKeepCopy(row.data)) || !phMeWrite({ d: phMeMerge(merged, phMeS().d), rev: S0.rev, who, dirty: phMeS().dirty }))) break;   // kept here first, or the row stays as it is
         if (!sent && who.includes(phMeOwner()) && phMeOwnerOk()) {
-          const u = await sb.from("lcm_me").update({ data: merged, rev: row.rev + 1 }).eq("id", PH_ME_ROW).eq("rev", row.rev).select("rev");
+          const u = await sb.from("lcm_me").update({ data: phMeCloudOut(merged, row.data), rev: row.rev + 1 }).eq("id", PH_ME_ROW).eq("rev", row.rev).select("rev");
           if (u.error) break;
           if (!u.data || !u.data.length) continue;   // another write came first: read it and merge again
           rev = row.rev + 1; sent = true;
@@ -80813,7 +80841,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // the website opens only the phone pages: Today / Appointments, Patients (a patient's file is whole: Treat, Prescription and Photos
   // live in it), Pickups (Dashboard), Formula refill, To order, and her own record's Habits & routines. Any other page opens Today.
   // localStorage "lcm-site-test" = "phone" makes a laptop copy behave like the website (tests only).
-  const PH_WEB_TABS = ["appointments", "prescriptions", "photos", "dashboard", "refill", "restock"];
+  const PH_WEB_TABS = ["appointments", "prescriptions", "photos", "dashboard", "refill", "restock", "settings"];   // Settings: the photo relay, Back up and Restore (step 3 fix)
   const phWebOnly = () => { try { if (localStorage.getItem("lcm-site-test") === "phone") return true; } catch (e) { /* none */ } return !/^(localhost|127.0.0.1|[::1])$/.test(location.hostname); };
   function renderPharmacy() {
     if (phWebOnly()) { document.documentElement.classList.add("lcm-web"); if (!PH_WEB_TABS.includes(PHARMACY.activeTab)) PHARMACY.activeTab = "appointments"; }

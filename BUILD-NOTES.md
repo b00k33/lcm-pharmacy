@@ -22698,3 +22698,21 @@ mobile. keep most things offline". Picks: all non-phone pages off the website, o
 - **Checks (sandbox):** website mode: menu Today · Pickups · Formula refill · To order · Habits (+ Patients at ≤640 and in the Work
   book tabs above 900), Guide and Stocktake open Today, Formula refill opens, her record opens Habits with a one-part rail; laptop
   mode unchanged (Work · Guide · Me).
+
+## Her own pages' data stays on the laptop (her 2026-12-05, step 3 of 3)
+
+Step 2 above went LIVE in 20261205-235400 (with the Lotus seat's Abdomen publish, her "Yes, publish both").
+- **`PH_ME_LAPTOP`** (before `phMeClient`): todos, bdays, pre, trips, tplan, tnotes, price, bills, taxp, plans, jn, dueT, hlth, hlim,
+  nsme, nsrd, nsdl, dishes, shop, sfood, fex, ftp, fsp, fgl, fdk, fdx, fxt, fbt. Kept in the cloud (her phone reads them): items
+  (calendar, routines, habits, the room's ticks), modes, profile, self, hab, stp, idn, fasts, herb doses, meals, fwo / fpl / fdn,
+  hubset.
+- **`phMeSync`:** "ahead" is judged on the cloud parts only (`phMeCloudView`); the write sends `phMeCloudOut(merged, row.data)`. On
+  the laptop copy (`phMeOnWebsite()` false) a row that still holds laptop parts is taken back out (`strip`), but only after
+  `phMeKeepCopy` has put the row in IndexedDB `lcm-me-backup` and `phMeWrite` has kept the merged parts on this laptop; either
+  failing leaves the row as it is. On the website the row's own laptop parts go back unchanged (never added, never removed).
+- **Settings** joins `PH_WEB_TABS` (the photo relay, Back up and Restore were blocked on the website).
+- **Checks (sandbox, a stand-in cloud client):** laptop with an empty store: one write, the row keeps items / profile / hab only, the
+  laptop keeps the to-do, the bill and the item, one IndexedDB copy; a second sync writes nothing; website with an old build's to-do
+  back in the row: its write keeps the row's to-do, never sends its own stale one, sends its new item, no bills.
+- **Not moved yet:** what Chrome keeps only on the old web app's storage on her laptop (patient photos `lcm-ren-photos`, case note
+  photos, Boundaries `lcm-boundaries`, Study, the Guide on the PC). The laptop copy is a new address, so these need copying across.

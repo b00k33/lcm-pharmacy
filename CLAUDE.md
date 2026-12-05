@@ -992,6 +992,10 @@ read its section there in full. When a build changes a part, rewrite that part's
   `PH_WEB_TABS` (Appointments/Today, Patients and a patient's whole file, Pickups = Dashboard, Formula refill, To order) and her
   own record's Habits & routines; every other page opens Today and the menu is the phone menu at every width.
   **Ask for "push live" only when a change touches what the website opens**; a change to a laptop-only page needs no publish.
+  **Her own pages' data is laptop-only (step 3):** the Me row (`lcm_me`) no longer carries `PH_ME_LAPTOP` (to-dos, birthdays,
+  presets, trips, money, journal, health, Numbers & Stars, dishes, shopping, exercise plans). Only the laptop copy takes them out of
+  the row, after writing them on the laptop and keeping the row in IndexedDB `lcm-me-backup`; the website sends the row's own back
+  untouched. Her Back up file carries them (`me`). Never add a cloud write of those parts.
 - **Push live only when she says "push live"**, each time, for that change
   (the 4pm daily auto-deploy was removed 2026-10-05). Commit freely on
   `session-a`; a push is her call.
