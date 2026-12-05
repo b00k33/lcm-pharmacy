@@ -22524,3 +22524,45 @@ list", then "i like black pearl pills" on the mock.
 - **Tested** (sandbox): Lotus, CBD and All lists; a row opens its sheet on the right shelf; Buy price 12 and On shelf 4 saved and the
   row repainted ("4 boxes · Buy $12 · Sell $20"); no console errors. NOT tested: her records; the phone's compact CBD list has no
   pill rows yet (the phone's Lotus list has them).
+
+## Complaints table: fewer buttons, frequency, sides, Past history, Organise (synth22 2026-12-05, step 2 of 5) — NOT LIVE
+
+Her 2026-12-05 batch items 3, 7 and 10, mocked from the real page and refined by her replies: "try to make buttons more terse or less
+quantity", "i like the gone better same worse buttons. just use first letter", "write better and same in small words and keep gone
+and worse one letter", "for rating, give option to rate with range e.g. 4-6/10. add an option to record frequency", "when i select
+gone, fade the symptom", then "yes". The table (a computer's card, `phCxTblHtml`); the phone keeps its own list.
+
+- **First / Last are not columns** (her "more discrete"): their cells are zero-width at every card width (the 860px rule, now always);
+  on a card from 861px a quiet "7 → 5" (`.fl`) sits in Today, on a narrower one the Today cell's hover says "First 7 · Last 5". A
+  symptom's last word shows the same way.
+- **"Same as last time" / "Same again" are gone** (both chips; `phCxRestSame` stays, unused). The bar shows Same until she picks.
+- **Change reads G · Better · Same · W** (`.wd` = the two words at 11.5; the full word is the button's name and hover). A row picked
+  **Gone today fades** (`tr.gone`, 40%), its Change buttons stay.
+- **The row's "+" (add Sx) is hidden** in the table: the search line adds, Organise files, and the Priority menu's "Sx of" moves one.
+- **The rate chip is "/10"** ("%" on the percent scale). A range was already taken by the box ("4-6" shows "4–6", stored `rg`).
+- **How often** (`fq`, `data-cx-fq`, list `phCxFqList`: Constant, Daily, Most days, 2-3/wk, Weekly, Monthly, Rare, or her words): a
+  closed box beside the rating on every complaint and symptom, kept a visit each on the day's entry (`.f`; `phCxWriteRun` keeps an
+  entry that only has `.f`). The Timeline's Re-check line says it after the score.
+- **How long is closed until tapped** (no box line until hover or focus; "+" where empty).
+- **A row added after the first visit says when** in its How long cell ("+20 Nov": the box's placeholder while How long is empty,
+  a quiet word beside it on a wide cell once it is filled, the hover always). The day comes from the complaint's new `at`, else its
+  first scored day; a symptom's from its pin, else its first rated day.
+- **How long no longer starts at the visit day** (her "doesn't update over time"): a complaint added from the search line was given
+  that day as its start (`phCxAddSecondary`), so "0 days" grew into "7 days". It now starts empty and keeps the add day in `at`.
+  Older rows keep what they have.
+- **R / L on an ache** (`PH_CX_ACHE`, never a Fertility row or a Pain-page row): one chip, taps go R, L, R+L, off
+  (`ccTrack.side[rowKey]` = "r" | "l" | "rl"; `PH_CX_SIDE`).
+- **Organise** (a chip on the Watching band, only while something would move; `phCxOrgMoves`, `phCxOrganise`): a complaint outside
+  Watching goes under the Watching complaint of its own subject (`ccTrack.under`), a loose symptom too (`sxGrp`). Urine's words now
+  include nocturia, dysuria, reduced output, weak stream, dribbling (`PH_CX_SUBJ_GUESS`).
+- **Past history** (her pick "No, record only"; Priority menu › Past history, on a typed complaint only): `ccTrack.past[rowKey]` =
+  the day. A past complaint leaves `phCxItems` (so the table, the phone list, Diagnosis, the notes and the Timeline) and
+  `phFbrCcList` (Fang Bing Ren); the table lists it under a "Past history" band with "Current" to bring it back.
+- **Audits** (sandbox, made-up patient, 1220; tap, style, voice, space, titlebar, sheet, twice): nothing new but one line, a "Link"
+  tag clipped behind a cut name (style.rowAlign; the tag is not drawn there). The rest were on the page before.
+- **Tested** (sandbox): Organise filed two complaints under the main one; Past history took a complaint out of the table, the
+  complaint list and Fang Bing Ren's list, Current brought it back; the menu has no Past history on the chief complaint; "4-6" saved
+  as a range; Daily / 3/night saved on a complaint and a symptom; R/L cycled and saved; Gone faded its row. No console errors.
+  NOT tested: her records; a past visit's view; the percent scale.
+- **Not built:** the phone's list has none of this (a past complaint does leave it, and cannot be brought back from a phone);
+  a ticked sign cannot be marked Past (she unticks it); names are tight on the 730px card with Freq and the wider Change.

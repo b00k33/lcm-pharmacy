@@ -232,11 +232,11 @@ behind a menu, or spread these over the card's width, without her word.
 where i need to input data nad the essentials are show and the table format is very easy to see", pick A of
 `mocks/better-worse-table-mock-2026-11-19.html`; then "audit so theres not too many different fonts - keep it simple" and "audit the
 chips as well to keep it consistent with the app code"; memory project_lcm_better_worse_galcott_2026_11_19):** one header band (the
-column names in capitals on the pale tint): Priority · Complaint · How long · First · Last · Today · Change · More info (a first visit:
+column names in capitals on the pale tint): Priority · Complaint · How long · Today · Change · More info since 2026-12-05 (First and Last are a quiet "7 → 5" in Today or its hover, never columns; a first visit:
 Priority · Complaint · How long · Today · More info). Main complaint / Also came in for / Signs to check / Tests and scans are bands; Energy is a row (am · pm · ev, three boxes).
 Where she types is a white 32px box on a shaded row (an empty score box has the colour's line): Today's score (Enter = the next box),
 More info; Change is worked out from Last (a dot and Better / Same / Worse with the move, never typed); a sign is the app's joined bar
-Gone · Better · Same · Worse. The ▾ by a name opens its details under the row. Two text sizes only (13, the capitals 10.5), weights
+Gone · Better · Same · Worse, written G · Better · Same · W on every row since 2026-12-05 (a row picked Gone fades); beside the rating a closed How often box; no "Same as last time", no + on a row (BUILD-NOTES "Complaints table: fewer buttons ..."). The ▾ by a name opens its details under the row. Two text sizes only (13, the capitals 10.5), weights
 400 / 600 / 700; every box, chip and circle the app's own (32px, 6px corners, `.ph-tng2-seg` for the bar). No slider, no Progress
 table, no ⋯ on a row in it; the chart opens from ⋯ › Chart only. A phone keeps its own list. Never bring the sliders or a second
 type size back into it without her word.
