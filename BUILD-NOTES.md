@@ -22566,3 +22566,35 @@ gone, fade the symptom", then "yes". The table (a computer's card, `phCxTblHtml`
   NOT tested: her records; a past visit's view; the percent scale.
 - **Not built:** the phone's list has none of this (a past complaint does leave it, and cannot be brought back from a phone);
   a ticked sign cannot be marked Past (she unticks it); names are tight on the 730px card with Freq and the wider Change.
+
+## Dispensing chart look: Dashboard strip + Formula refill × box (her 2026-12-05 synth22, pick "1 · Tidy room") — NOT LIVE
+Her asks (pictures of the CBD Dashboard and Formula refill): "improve this page according to MEDICAL CHARTING THEME with
+pharmaceutical and apothecary design. eliminate empty space"; of the refill strip, "when i make a refill, those chips are not
+conisstent with rules"; of Formula refill, "i also need a sepcific recipe multiplier" and "keep pages consistent as part of same
+app". Her "go" to the plan (A one look, B Dashboard, C Formula refill with a × box, D the other pages), then her pick "1 · Tidy room"
+(keep the shelves) on the mock.
+- **CSS "DISPENSING CHART LOOK"** (after the apothecary block): `.ph-dsb-plan` is a cream label (#F7F1E4, #B8925A edge, inset rule),
+  its `> b` a Georgia 13px line of its own (`data-twice-keep`: the slip may list the same herb), `.ph-dash-pl` one wrapping row of 32px
+  6px-corner buttons; `.ph-dash-mk` one white box (inset 1px line) holding "Made", the 52px grams field and the green "✓ Made"
+  (`phDashTPlanHtml` adds the word). From 641px `.rmd-board` is a grid (`minmax(78px, 1fr)`), its tags full width, never cut.
+  `.rmd-cab` wears the same label. The top's labels have 6px sides (7px before): at 1220 with a scrollbar Day end wrapped.
+- **Words (`phDashTPlanHtml`):** Make it now -> Make now, Pick a week… -> Pick week, Pick a date… -> Pick date, Add, no date -> No date
+  (the voice audit: one or two words a button). **Do next (`phNxRows`):** `phNxNames(hs, 1)` = one name and "+N"; a pickup's sub is
+  herbs · grams (the "to weigh, checks" counts are the slip's), its clinic only at All; an empty one "No herbs yet".
+- **Formula refill:** `#refMultWrap` (now `.ph-ref-x`, before the grams field) holds `<b>×</b><input id="refMult">`;
+  `renderRefMultiplier` builds it once and writes its value unless she is typing in it (grams ÷ recipe, 2 decimals; no grams yet =
+  her last batch's multiple, which still fills the grams as before). The input handler (`e.target.id === "refMult"`) writes
+  `refGrams = recipe sum × n` into the same field: × 12 and typing 612 stay one code path. Over her stock: red figure, hover
+  "Not enough <herb>" (`refStockCeiling`). The select, `REF_MAX_BATCH`'s list and its option words are gone (the cap still guards
+  the opening fill). `phRefActsUp()` (after `renderRefPreviewInner`) moves `.ph-ref-bar-acts` into `#refActs` on the formula's line
+  when `phRefSheetMode()` (over 900px); there `#refBar` hides (the confirm zone stays). The strip drops "× N of S g recipe" (the
+  table's Total line says the recipe) and, from 901px, its ✕ (Cancel clears). The after-make note: "✓ Refill made · +N g · N herbs
+  out", the bottle $/g its hover; Undo 32px. From 901px: brass frame on the card, 240px search, 32px fields, ⓘ a 32px square,
+  cream small-capital table head, herb names 18px (16 was off the scale). The "For <clinic>" pill in the top is hidden (grey words on
+  the green pill under the slim top; the red clinic label names it).
+- **Not changed:** the phone's bench bar and weighing view (her 2026-10-02 pick), refMake and every write, the shelves' bottles.
+- **Checks (sandbox, made-up data):** tap, style, title bar, voice, space and twice audits empty at 1220 and 360 on the Dashboard
+  (with a jar's strip open) at CBD, Acupreg, Lotus and All, and on Formula refill at CBD, Lotus and All (1220), except what the live
+  build already had: the shelf bottles' printed labels (`span.rm-lb` 8.5px) and, on the phone, the weighing view's ‹, ✓ all and 44px
+  gold button. × 3 -> 300 g; 250 g -> × 2.5 with "Use × 3"; Use × 3 -> 300 / 3; ✓ Made adds the grams; Make refill from the line
+  makes and offers Undo; Undo puts it back.

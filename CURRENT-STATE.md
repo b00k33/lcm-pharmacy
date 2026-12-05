@@ -990,8 +990,19 @@ round buttons. The phone keeps its chips and Scheduled line.
   counts row (the Dashboard) is one line (its date the ℞ mark's and Day end's hover words), the others two rows (title · pages · buttons;
   clinics · counts · words) in the clinic's colours; every table
   the same head band, rows, 32px number boxes and the unit in each cell; Koda / GMP one chip (`phSupChip`). A clinic's Stocktake has
-  Save counts on its "Count today" head line (`data-clin-count-save` reads the section's counts); Formula refill at All clinics has no
-  clinic tag (the clinics bar says it); Suppliers' From codes is on its head line, Add supplier the bar's button.
+  Save counts on its "Count today" head line (`data-clin-count-save` reads the section's counts); Formula refill has no clinic tag at any clinic
+  (the red clinic label says it; 2026-12-05); Suppliers' From codes is on its head line, Add supplier the bar's button.
+- **The dispensing chart look** (her 2026-12-05 synth22, pick "1 · Tidy room"; BUILD-NOTES "Dispensing chart look", NOT LIVE): the Dashboard
+  keeps its shelves; from 641px the CBD jars spread over the whole shelf, every tag whole. A jar's refill strip is one cream label (brass
+  double rule): its name on a line, then one row of 32px buttons of one or two words (Made [g] ✓ Made joined, Make now, This week, Next
+  week, Pick week, Snooze 1 week, Edit; an order: Order today, Pick date, No date). Do next's small lines are a few words (one name
+  "+N"; a pickup: herbs · grams, its clinic only at All). **Formula refill** (from 901px): formula · **× box** · grams · ⓘ · Cancel ·
+  Make refill on one line; the × box (`#refMult` in `#refMultWrap`, `renderRefMultiplier`) and the grams field write each other
+  (`refGrams` is the one value; × 2.5 = 2.5 × the recipe; a figure past the stock turns red, its hover names the herb that runs out);
+  the "Use × N" fix stays; the pinned sentence bar (`#refBar`) hides and its buttons move up (`phRefActsUp` into `#refActs`); the
+  strip is a cream label (abbreviation · grams · herbs · cost · whole-gram tick; the recipe size is the table's Total line); cream
+  small-capital table head; herb names 18px; after a make, "✓ Refill made · +N g · N herbs out" (bottle $/g on hover) and a 32px
+  Undo. The phone keeps its bench bar and weighing view.
 - A herb a clinic does not keep counts 0 in its warnings (`phQtyOn`, `phNotKept`): "not here" in the booking's prep list, "not
   stocked here" in the scheduled weigh list (2026-11-28, LIVE).
 - **Dispense:** `presDispShelf()` = the clinic picked on the prescription, else the patient's booking today, else the weekday. A herb
