@@ -22716,3 +22716,18 @@ Step 2 above went LIVE in 20261205-235400 (with the Lotus seat's Abdomen publish
   back in the row: its write keeps the row's to-do, never sends its own stale one, sends its new item, no bills.
 - **Not moved yet:** what Chrome keeps only on the old web app's storage on her laptop (patient photos `lcm-ren-photos`, case note
   photos, Boundaries `lcm-boundaries`, Study, the Guide on the PC). The laptop copy is a new address, so these need copying across.
+
+## Abdomen: cold / cool / warm colours the whole block above or below the umbilicus line (2026-12-06) — NOT LIVE
+
+Her words: "why is it not coloring hte block above umbilicus line?" (Above umbilicus set to cool, Below umbilicus to warm; only
+the epigastrium and the lower place took the colour).
+
+- **The Temperature band remembers the half** (`tq` click in `phAbdClick`): beside the mark it always made at `epi` / `lower`, the
+  chart keeps `half: { epi: [...], lower: [...] }` = the cold / cool / warm set from the band for that half.
+- **The drawing** (`phAbdChartSvg`, after the zones): for such a sign every other place of that half takes the same wash, cut at
+  the umbilicus line (the middle row is split by a clip at `PH_ABD_UMB_Y`); a place with a temperature of its own keeps its own.
+  A cold tapped on one place in its box stays on that place only. A chart saved before this build has no `half`: a half with a
+  °C reading is drawn as the whole block.
+- Words, Findings, Fang Bing Ren signs and the side view are unchanged (the mark is still at `epi` / `lower`).
+- **Tested** (sandbox, 1220): cool above + warm below colour both blocks to the line; a chip off clears its block; switching cool
+  to cold recolours. NOT tested: her records; the side view's middle row (not coloured); a past visit's small chart.
