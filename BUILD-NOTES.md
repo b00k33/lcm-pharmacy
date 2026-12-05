@@ -22504,7 +22504,7 @@ see that that's what I need to dispense"; then, of the top, "make it more space 
   clinic, a cubby shows the first name only (the dot left no room for the initial); the slip names the clinic when it is not the
   page's. The phone cabinet the same. Audits as above.
 
-## Black Pearl pills in the Inventory list, with buy and sell price (2026-12-05) — NOT LIVE
+## Black Pearl pills in the Inventory list, with buy and sell price (2026-12-05) — LIVE 20261205-232800
 
 Her 2026-12-05 "similar to herbal granules inventory, theres purcahse price and selling price. i need the pills in the inventory
 list", then "i like black pearl pills" on the mock.
@@ -22525,7 +22525,7 @@ list", then "i like black pearl pills" on the mock.
   row repainted ("4 boxes · Buy $12 · Sell $20"); no console errors. NOT tested: her records; the phone's compact CBD list has no
   pill rows yet (the phone's Lotus list has them).
 
-## Complaints table: fewer buttons, frequency, sides, Past history, Organise (synth22 2026-12-05, step 2 of 5) — NOT LIVE
+## Complaints table: fewer buttons, frequency, sides, Past history, Organise (synth22 2026-12-05, step 2 of 5) — LIVE 20261205-232800
 
 Her 2026-12-05 batch items 3, 7 and 10, mocked from the real page and refined by her replies: "try to make buttons more terse or less
 quantity", "i like the gone better same worse buttons. just use first letter", "write better and same in small words and keep gone
@@ -22639,3 +22639,30 @@ empty space" and "mock a version of this page where it follows medical atomic ha
   lines are ones the build already had (to-do titles' weight 400, the day panel's round habit ticks, the week arrows, 3 dots'
   colour), checked against the same page on the current build. Ticking Gym today opens the day box and records done; ticking a
   to-do moves it to Done this week. Not changed: the week table (a row a day, steps, opening a day). Not tested: her real record.
+
+## Abdomen: Temperature first, Overall band, sides in the place box, umbilicus line (synth22 2026-12-05, step 3 of 5) — NOT LIVE
+
+Her words: "i usually check temperature first"; "i will tap areas for cold and tender becuase theyre usually specific. give iption
+for tender all over"; the right side keeps "things that apply to whole abdomen", the specific signs (pulsation, gas sounds) go to
+the place she taps; "give option to indicate r or left or both for the abdominal indications e.g. hypochondrium"; "make that box
+more space saving"; "add a line horizontal at umbilicus level"; then "make taht horizontal line more subtle. then build and push".
+
+- **Right panel = two bands** (`phVisitAbdHtml`): **1 Temperature**, one row each for Above / Below umbilicus (`PH_ABD_TEMPC`): the
+  °C box and cold · cool · warm · sweaty for that half (`data-abd3="tq:<epi|lower>:<sign>"` → `phAbdToggleAt`), the difference
+  under them. **2 Overall** (Erase in its band): tension 1–5, then flat · distended all over · tender all over (`PH_ABD_WHOLE`;
+  "tender all over" is a one-tap sign, `PH_ABD_ONETAP`, stored as `tender` at the whole-abdomen place). The Feel / Seen / Sounds
+  tabs left the panel: a specific sign is put on by tapping its place on the drawing.
+- **Place box** (`phAbdPopHtml`): one header line (place name · R · L · Both on hypochondrium, flank and iliac fossa,
+  `PH_ABD_SIDED` / `phAbdTwin` · ✕), Clear on the tabs line, no footer; width fits its chips (max 430px). With Both on, a sign
+  tapped goes on / off the twin place too (`presAbdPopBoth`, reset when another place opens).
+- **Umbilicus line** (`phAbdChartSvg`, `.ph-abd2-umbl`): a faint dashed line across the drawing at navel level, both sides of the
+  navel, no taps.
+- **Layout from 641px**: the drawing and its view chips beside the two bands; today's photo, Findings and the visits table each
+  the full width under them (the left half lends its parts to the grid), so nothing sits beside an empty column.
+- **Audits** (sandbox, made-up patient, 1220 and 375; tap, style, voice, space, titlebar, sheet, twice): no new line; the page's
+  old "empty under the panel" line is gone. Lines that were there before stay (history table sentences, "Whole abdomen" lone
+  button, "Findings" twice).
+- **Tested** (sandbox): tension; tender all over on / off; distended all over; a place box on hypochondrium with R / L / Both and
+  the twin following; warm above / cool below on / off; flank box title; phone width with no sideways scroll. No console errors.
+  NOT tested: her records; a past visit's read-only view; the Guide's abdomen page.
+- **Not built:** cold / warm colour only the epigastrium / lower place, not the whole half above / below the line.
