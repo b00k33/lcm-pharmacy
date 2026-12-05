@@ -22384,7 +22384,7 @@ History "Bands, 4 a row"; Tongue "A · Sublingual today"; Abdomen "Findings acro
   the eggs and embryo boxes save to the round; Pulse Chart | Table, Rate & rhythm opens; Abdomen Findings tabs; Cycle Clots both bars,
   Pregnant? opens on the head line, another day shows today's CD again; Photos Select mode. NOT tested: her records.
 
-## Herbs & stock slim top + one look on every page and clinic (synth22 2026-12-04) — NOT LIVE
+## Herbs & stock slim top + one look on every page and clinic (synth22 2026-12-04) — LIVE 20261205-224100
 
 **Her words** (synth22 items 2 and 3): on the Acupreg Dashboard's top, "improve this deisgn part of page according to make it more
 space saving"; on Lotus's To order, "audit all pages one by one with each location and make te pages consistent in deisng and table
@@ -22436,7 +22436,7 @@ computer.png`, `-phone-1.png`, `-phone-2.png`; local only, mocks/ is not publish
 - **Dead rules left:** tap-audit's KEEP `.apo-d`, `.ph-apo-vt` and titlebar-audit's `.apo-d` skip now match nothing (the drawers and
   the chest are gone); their CSS stays, unused.
 
-## Small charting fixes: pills in boxes, points fixed as typed, tongue order (synth22 2026-12-05, step 1 of 5) — NOT LIVE
+## Small charting fixes: pills in boxes, points fixed as typed, tongue order (synth22 2026-12-05, step 1 of 5) — LIVE 20261205-224100
 
 Her 2026-12-05 batch (10 items; her "Yes, go"). Step 1 = the small fixes with no mock; Complaints, Abdomen and Treat + Herbs follow,
 each after its mock.
@@ -22465,7 +22465,7 @@ each after its mock.
   120; points "stomach 36, li 4, liv3, yin tang, gb34 right" -> "ST36, LI4, LIV3, Yin Tang, GB34 right"; tongue tabs at both sizes;
   Back from a new prescription three ways. NOT tested: her records; a dispense from a patient's prescription with a part box.
 
-## Dispensary: apothecary top + pickup cabinet (her 2026-12-05 picks)
+## Dispensary: apothecary top + pickup cabinet (her 2026-12-05 picks) — LIVE 20261205-224100
 Her asks (a Lotus Dashboard picture of the live build): "issues with the sizing of the dispensary. There's empty space. I don't
 like that" and "how do I see the scheduled dispensing? ... I want a scheduled dispensing shelf visual of some kind so that I could
 see that that's what I need to dispense"; then, of the top, "make it more space saving ... pharmaceutical dispensing medical theme
