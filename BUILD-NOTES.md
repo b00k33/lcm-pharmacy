@@ -23146,3 +23146,8 @@ standing rule "audit = apply", her "continue".
 - Left: the Day head's fasting chip (`.ph-fast-bar.done`, 7 PA Lotus's, told); "uneven" on Your fasts goes with 12+ fasts on
   file (the test copy had 2); the chart's own colours (period, luteal, the running bar) are the chart's, not chips.
 - Checked in the test copy with made-up data: app-sweep at 1240 and 360, Stop / Start / Continue. Laptop-only pages.
+
+## Calendar fast bar: kept at its own size (2026-12-07) — NOT LIVE (laptop Appointments)
+The app sweep at 1240 flagged `.ph-fast-bar.done` ("11.4 h": 33.8px tall, 0 corners, text 16) as a chip. It is the fast drawn on the
+calendar: a 4px bar as tall as the fast's hours (a picture of its time, tap = her Fasting page), so it gets `data-keep-size` and the
+size checks skip it. Nothing else changes.
