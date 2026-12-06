@@ -22795,3 +22795,18 @@ Her words: "Yes, phone code only", then after the measurement (about 3% of the c
   `function renderPhGuidePage() { return ""; }`); her signed-in data.
 - **First real build (Actions run 47604214877):** "web-trim: 15317373 -> 14881457 bytes (2.8% off); 27 laptop pages answer \"\", 364
   laptop-only names left out", the same numbers as the sandbox run; the live site serves the stub and boots with no console errors.
+
+## Schedule popup: charting card that names the formula (2026-12-06) — NOT LIVE
+
+Her synth22 12/5 items 8 + 9 ("a scheduled pickup does not say which formula"; popup in the medical charting theme), mock shown
+12/6, her "yes".
+
+- **`schedFormHtml`, preset case only** (opened from a patient's prescription): returns a chart (`.ph-sched-form.ph-txc.ph-schc`,
+  the Treat chart's table look): band 1 Herbs › Formula (`schedRxLineHtml`: name · grams · herb count, or "No formula"), band 2
+  Hand-over › Method (Pickup · Post chips, same `data-sched-method-pick`) · Date (+ time) or Name / Address / Post / Date · Repeat
+  (wk). Foot: Cancel · Save. Every field keeps its id, so `schedReadFormDraft` and the save are unchanged.
+- **`schedSheetPaint`**: title "Schedule · <who>"; the card is 440px wide while it holds the chart; the Scheduled list view gets the
+  formula line (`.ph-sch-rx`) above its table.
+- The general form (pickups page, patient picked first) is unchanged.
+- **Tested** (sandbox, made-up patient, 1220 + 360): both methods paint and fit. NOT tested: saving a schedule from the new card on
+  her records; saved addresses in the Post view; the list view with a real schedule.
