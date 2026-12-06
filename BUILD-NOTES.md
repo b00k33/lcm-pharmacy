@@ -23047,3 +23047,21 @@ too. then build", and "how do i add notes for my personal appointments?".
 - Not built from the mock: the planned fast row before a fast starts, and "Had 3:48" on the last meal.
 - Checked in the test copy with made-up data at 1440: start, stop, the row, CD chip, a one-day note; audit lines the same as the
   unchanged app.
+
+
+## The day page's To do: smaller, tighter rows (her 2026-12-06 "improve font sizing for to do list and make it more space saving", on a screenshot of Monday's To do third) — NOT LIVE (laptop Appointments)
+- Found: each to-do was its own pale box (42-44px, a 4px gap between), the group heads 11.5px on a 32px line, and in a narrow third
+  (172-205px wide on her laptop) a linked to-do's two chips (Order + its due day) squeezed its words to 0-40px wide, so the row ran
+  90-270px tall.
+- Now: a group is ONE pale block of 36px rows (no box a row, no gap; corners on the block's ends), its head the 10.5 capital label
+  (THE LOOK) on a 24px line, 8px between groups. The words get at least 64px and wrap beside their chips; the chips go under the words
+  (right-aligned) only when less is left. A to-do with no day shows the calendar icon in its 32px box (`#i-cal`, title "Due") in place
+  of the word "Due"; the Add box's chip too. The link chips read Order / Make / Pickup (no ›, TAPPABLE THINGS). CSS only, plus
+  `phBkTdChip` and `phBkTdDayChip`; the phone does not draw this third (its Today screen), so nothing changes there.
+- Measured (test copy, made-up to-dos: 2 Personal, 3 typed Business incl. a linked order and pickup, the pharmacy's own job rows):
+  at a 203px third the same five typed to-dos 546 -> 440px; at 172px the old rows were 140-286px (words squeezed), now 36-68px.
+  Sunday's half page (259px): every typed to-do one 36px line.
+- A "show the empty Due chip only on the row she points at" step was tried and dropped: her laptop reports a touch screen with no
+  hover, so it could never appear.
+- Checks at 1440 (Monday 2/3 | 1/3 and Sunday 1/2 | 1/2), root `.ph-bk-day`: tap-audit off 0, style-audit only a booking card's
+  Cliniko colour (a data colour, unchanged), voice-audit 0, space-audit 0; the due-day picker opens and its None chip keeps its width.
