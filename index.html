@@ -40465,6 +40465,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-none { margin: 0; padding: 8px 10px 0; font: 400 11.5px/1.2 Inter, sans-serif; color: var(--ph-soft); }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-row { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 10px; align-items: stretch; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-row > .rmd-cab { margin: 0; display: flex; flex-direction: column; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-row > .rmd-cab .rmd-cabh { height: 44px; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-row > .rmd-cab .rmd-cabh > .one-plan { margin-left: auto; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-row > .rmd-cab .rmd-cabh > .one-plan + span:last-child { margin-left: 0; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-row > .rmd-cab .rmd-cubs { flex: 1; grid-auto-rows: 1fr; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-side > .rmd-slip { margin: 0; }
@@ -79267,7 +79270,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     let slip = cur ? phRmSlipHtml(cur) : `<div class="rm-recipe rmd-slip one-none"><b>Nothing to dispense</b></div>`;
     if (cur && cur.s && !cur.s.dispensedAt) slip = slip.replace(`<div class="rmd-sb">`, `<div class="rmd-sb"><button type="button" class="ph-dash-pc" data-one-disp="${cur.s.id}" title="Given at the visit: no stock moved">Dispensed</button>`);
     const open = (PRESC.scheduled || []).find(x => x.id === schedPrepOpenId && !x.dispensedAt && js.some(j => j.id === "sp:" + x.id));
-    return { cab: phRmCabHtml(null, cur && cur.id, false), slip: slip.replace(`<b>${esc(cur ? phRmSplit(cur.r)[1] : "")}</b>`, m => m.replace("<b>", "<b data-twice-keep>")), prep: open ? `<div class="rmd-prep">${schedPrepPanelHtml(open)}</div>` : "" };
+    return { cab: phRmCabHtml(null, cur && cur.id, false).replace(`</b><span>`, `</b><button type="button" class="ph-dash-pc one-plan" data-one-sched="1">+ Plan</button><span>`), slip: slip.replace(`<b>${esc(cur ? phRmSplit(cur.r)[1] : "")}</b>`, m => m.replace("<b>", "<b data-twice-keep>")), prep: open ? `<div class="rmd-prep">${schedPrepPanelHtml(open)}</div>` : "" };
   }
   function phOneEmpties(sc) {
     const s = sc || "cbd", b = phEbtRead(s), n1 = +b.n || 0, n2 = +b.n250 || 0, low = n1 + n2 <= (+b.low || 0), koda = { name: "", suppliers: [{ name: "Koda", isDefault: true }] };
@@ -79293,6 +79296,24 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const p = phOnePickups(sc), ld = phLdDay();
     return `<div class="ph-one" id="phRoom">${phBtDefs()}${ld ? `<div class="one-ld">${phLdHeadHtml(ld, "disp")}</div>` : ""}${phOneRefills(sc)}<div class="one-row">${p.cab}<div class="one-side">${p.slip}${phOneEmpties(sc)}</div></div>${p.prep}${phOneOrders(sc)}</div>`;
   }
+  // the schedule form over the Dashboard (the form is schedFormHtml, the patient page's own; only this sheet is the Dashboard's)
+  let phOneSched = false;
+  function phOneSchedPaint(wrap) {
+    if (phOneSched && !schedFormOpen) {   // saved (its "Scheduled ..." words) or Cancel
+      const msg = phFlash && /^Scheduled /.test(String(phFlash)) ? String(phFlash).replace(/<[^>]+>/g, "") : "";
+      if (msg) { phFlash = null; presSavedToast(`✓ ${esc(msg)}`); }
+      phOneSched = false;
+    }
+    if (!phOneSched || !wrap) return;
+    const fl = phFlash ? String(phFlash).replace(/<[^>]+>/g, "") : ""; if (fl) phFlash = null;
+    wrap.insertAdjacentHTML("beforeend", `<div class="ph-lk-sheet" id="phOneSchedSheet"><div class="ph-lk-backdrop" data-one-sched-close="1"></div><div class="ph-lk-card ph-sch-card" role="dialog" aria-label="Plan a dispense"><div class="ph-lk-card-hd"><h3>Plan a dispense</h3><button type="button" data-one-sched-close="1" aria-label="Close">✕</button></div>${fl ? `<div class="ph-sch-flash" role="alert">${esc(fl)}</div>` : ""}${schedFormHtml()}</div></div>`);
+  }
+  document.addEventListener("click", e => {
+    const T = e.target instanceof Element ? e.target : null; if (!T) return;
+    if (T.closest("[data-one-sched]")) { phOneSched = true; schedFormOpen = true; schedFormPresetId = null; schedFormMethod = "pickup"; schedFormDraft = {}; schedOpenAction = null; schedAddrEditId = null; renderPharmacy(); return; }
+    if (T.closest("[data-one-sched-close]")) { phOneSched = false; schedCloseForm(); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && phOneSched) { e.stopPropagation(); phOneSched = false; schedCloseForm(); } }, true);
   // a jar opens her weighing bench straight away, the batch she planned (else the usual size); Cancel and Make bring her back here
   function phOneMake(id) {
     const h = PHARMACY.herbs.find(x => x.id === id), rc = h && phRefillRecipe(h);
@@ -79566,6 +79587,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     if (!phRmOn()) { if (sc) phClinicPageBody(wrap, lv !== "disp" ? phLdRoomHtml(ld, lv, true) : (ld ? `<div class="ph-lday ph-lday-ph"><div class="ph-lday-head">${phLdHeadHtml(ld, lv)}</div></div>` : "") + phClinicDashHtml(sc)); phLdAfter(wrap); return; }   // the phone keeps the plain table and list
     phClinicPageBody(wrap, phDashRelocationLineHtml() + (phDashCount && (phDashCount.sc || "") === sc ? phDashCountHtml() : "") + (lv !== "disp" ? phLdRoomHtml(ld, lv, false) : phDashOneHtml(sc)) + (sc ? "" : phDashStockTaskBottomHtml()));
     phLdAfter(wrap);
+    phOneSchedPaint(wrap);
     phRmAcFit();
     phDashDateTips(wrap);
     phDashCountFocusFirst(wrap);

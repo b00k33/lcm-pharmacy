@@ -22811,7 +22811,7 @@ Her synth22 12/5 items 8 + 9 ("a scheduled pickup does not say which formula"; p
 - **Tested** (sandbox, made-up patient, 1220 + 360): both methods paint and fit. NOT tested: saving a schedule from the new card on
   her records; saved addresses in the Post view; the list view with a real schedule.
 
-## The Dashboard in one place (her 2026-12-06 synth22 "go", mock "Dashboard One Place") — NOT LIVE (touches phone pages: waits for her "push live")
+## The Dashboard in one place (her 2026-12-06 synth22 "go", mock "Dashboard One Place") — LIVE 20261206-153600 (her "push live"; published with the Schedule popup card and the prescription chart card)
 Her asks: "multiple things are in multiple places ... start with one"; call it Dashboard, a section for formula refills, a section for to
 order; "How I make formulas is I need the recipe" (no Made ✓); "i like this animation for whenever i need to make prescription or refill
 a formula" (the weighing bench); "i want the bottle visuals to be consistent"; empty bottles (140 g / 250 g) shown; "Short and sweet is
@@ -22850,3 +22850,12 @@ Her synth22 12/5 item 8 ("new-prescription page odd"; whole page in the medical 
   are unchanged.
 - **Tested** (sandbox, made-up patient, 1220 + 360): paints, herbs add, fits. NOT tested: saving on her records; a formula recipe's
   form; Delete's confirm zone inside the card.
+
+## + Plan on the Pickup cabinet (her 2026-12-06 "i want the option to add a herb dispense plan on the dashboard table") — NOT LIVE (laptop Dashboard)
+- The cabinet's head (computer Dashboard, `phOnePickups`) holds "+ Plan" (`data-one-sched`): it opens the schedule form (`schedFormHtml`,
+  the patient page's own: 1 Patient, 2 Prescription, 3 Pickup / Postage, 4 When) in a sheet over the Dashboard (`phOneSchedPaint`, drawn
+  at the end of `renderPhDashboardPage`, inside the page so it leaves with it). Pickup is picked first. The form's own words ("Choose a
+  pickup date and time first.") show in the sheet; saved, the sheet closes, "✓ Scheduled pickup for …" is the toast and the bag stands in
+  its day. ✕, the backdrop, Cancel and Escape close it (`schedCloseForm`).
+- Checks (sandbox, made-up data): audits empty at 1220 at CBD, Acupreg, Lotus and All (the cabinet head 44px, "+ Plan" before the count);
+  a made-up patient's pickup on Thu 10 lands in Thu 10's cubby.
