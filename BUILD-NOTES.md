@@ -22761,3 +22761,13 @@ advised" pick list), mock shown 12/6, her "yes".
   2+ visit records, the 10 most used, A–Z; a tick adds or removes the line in today's Advice. No such lines yet = no dropdown.
 - **Tested** (sandbox, made-up patient, 1220 + 375): each of the four; fits on the phone. NOT tested: her records; a Care Plan
   patient's Treat page (the bar shows in its therapy box too); Copy from last visit carrying a side.
+
+## Shelf bottle names on the tag (her 2026-12-06 "fix the shelf bottle labels too") — laptop only, NOT LIVE (no phone page)
+The Dashboard shelves' bottles printed their names at 8.5px (off the scale) on a 37px label, and half the names were cut.
+- `phRmBt`: the label is a printed paper with no words (two ink rules in its CSS); a big bottle carries its name as its hover title.
+- The shelf cells (CBD's `phRmBottle` cells, a clinic's low board) put the name first on the tag: `i.rmd-nm`, 10.5px 600 ink, at most
+  two lines (the bottle's hover has it whole), `data-twice-keep` (the recipe card may list the same jar). Acupreg's capped jars keep
+  their own printed caps (no name added).
+- The rows grow for it: `--rh` 106 → 130px, a clinic's 140 → 170px; `.rmd-b` keeps its 62px (`flex: none`).
+- Checks (sandbox, made-up data): audits empty at 1220 at CBD, Acupreg, Lotus and All (with a jar's strip open); no cell overflows; the
+  phone (360) shows no shelf.
