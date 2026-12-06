@@ -76591,10 +76591,20 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // the pharmacy's open jobs: o (on the order list), m (a refill to make), p (a bag to pick up)
   function phBkTdJobs() {
     const tk = keyOf(TODAY), out = [], back = k => { if (!k || k >= "9998") return ""; const d = parseKey(k); d.setDate(d.getDate() - 1); const b = keyOf(d); return b < tk ? k : b; };
-    (PHARMACY.herbs || []).filter(h => h.order && !h.ordered && !h.stopped).sort(phByName).forEach(h => out.push({ k: "order", id: "o:" + h.id, h, t: phRfcTitle(phPinyinName(h)), sub: phNxSup(h) === "your supplier" ? "" : phNxSup(h), d: tk }));
+    // a formula made here is never an Order (her 2026-12-06 "these orders BXHPT etc are not accurate. they are formulas made in house"):
+    // on the order list it is a Make (the Dashboard's own rule, phDashTRows: formula + phMadeInHouse = refill; an In house supplier says the same), dated by its planned day,
+    // and it leaves by itself once a batch of it is made on or after the day it went on the list
+    const inH = h => phIsInHouseSup(phNxSup(h)) || (phIsFormula(h) && phMadeInHouse(h)), onList = h => h.order && !h.ordered && !h.stopped;
+    (PHARMACY.herbs || []).filter(h => onList(h) && !inH(h)).sort(phByName).forEach(h => out.push({ k: "order", id: "o:" + h.id, h, t: phRfcTitle(phPinyinName(h)), sub: phNxSup(h) === "your supplier" ? "" : phNxSup(h), d: tk }));
     phRmJobs("").forEach(j => {
       if (j.k === "mk") out.push({ k: "make", id: "m:" + j.h.id, h: j.h, t: phRfcTitle(phPinyinName(j.h)), sub: "Refill", d: back(j.d) });
       else if (j.s) { const sp = phRmSplit(j.r), fs = [...new Set(schedPrepProgress(j.s).items.map(i => { const n = i.herb || i.name || "", hh = n ? findHerbByName(n) : null; return phRfcTitle(hh ? phPinyinName(hh) : n); }).filter(Boolean))]; out.push({ k: "pickup", id: "p:" + j.s.id, s: j.s, lab: /^Postage/.test(sp[0]) ? "Post" : "Pickup", t: sp[1], sub: fs.length > 2 ? fs.length + " herbs" : fs.join(", "), d: j.d < "9998" ? j.d : "" }); }
+    });
+    const mk = new Set(out.filter(j => j.k === "make").map(j => j.h.id));
+    (PHARMACY.herbs || []).filter(h => onList(h) && inH(h) && !mk.has(h.id)).sort(phByName).forEach(h => {
+      const from = h.orderOn && h.orderOn <= tk ? h.orderOn : tk;
+      if ((PHARMACY.log || []).some(e => e && e.kind === "refill" && e.targetId === h.id && (e.date || "") >= from)) return;   // made since: done
+      out.push({ k: "make", id: "m:" + h.id, h, t: phRfcTitle(phPinyinName(h)), sub: "In house", d: h.orderOn && h.orderOn > tk ? h.orderOn : tk });
     });
     return out;
   }

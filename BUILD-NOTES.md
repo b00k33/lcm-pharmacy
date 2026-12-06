@@ -23065,3 +23065,18 @@ too. then build", and "how do i add notes for my personal appointments?".
   hover, so it could never appear.
 - Checks at 1440 (Monday 2/3 | 1/3 and Sunday 1/2 | 1/2), root `.ph-bk-day`: tap-audit off 0, style-audit only a booking card's
   Cliniko colour (a data colour, unchanged), voice-audit 0, space-audit 0; the due-day picker opens and its None chip keeps its width.
+
+## Day page To do: a formula made in house is a Make, never an Order (her 2026-12-06)
+
+Her words: "these orders BXHPT etc are not accurate. they are formulas made in house" (Business list: "Order Ban Xia Hou Po Tang
+· Today · In house", Post Ovulation, Xiao Chai Hu Tang).
+
+- **Cause:** `phBkTdJobs` listed every herb on the order list (`h.order`) as an Order. The Dashboard already reads a formula made here
+  as a refill (`phDashTRows`: formula + `phMadeInHouse`); the To do did not.
+- **Now:** an item on the order list that is made here (`phIsInHouseSup(phNxSup(h))`, or a formula with `phMadeInHouse`) is a Make
+  row ("Make X · In house", its planned day or today; the tick opens the bench, `phOneMake`). It leaves by itself once a batch of
+  it is logged (`kind: "refill"`, `targetId`) on or after the day it went on the list (`orderOn`, else today). One row per formula:
+  a formula already on To make (`phRmJobs`) is not added twice. Bought items stay Orders.
+- **Checked** in her laptop copy (read only): the three are formulas, `source: "onsite"`, default supplier In house. Sandbox: Order
+  for a bought herb, Make for in-house formulas, gone after a batch; no errors. Not changed: the order flag itself (the To order
+  page lists what it listed before). Laptop-only page: no push live needed.
