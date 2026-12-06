@@ -23093,3 +23093,16 @@ mocks/day-1day-mock-2026-12-06.png; my defaults: the next day, places At home ·
   The Add box under a place adds there (At clinic = Business); dragging a row onto another place moves its place only.
 - Checked in the test copy with made-up to-dos at 1440: 1 day, the column following the Day page, back to 3 days (today
   again), Place groups, Add under Out, the switch remembered; audit lines the same as the unchanged views.
+
+## Day page head: cycle day, birthday and fasting chips that open their pages (2026-12-06) — NOT LIVE (laptop Day page)
+Her 2026-12-06 "color cycle day and fasting (based on fasting progress) and allow me to go straight to these pages via the chips
+... bear in mind the space saving factor", "cycle chip, keep it to one color", "add birthday chip too", then "build it" (mock:
+mocks/day-chips-colour-mock-2026-12-06.png).
+- `phBkChipsHtml(k)`: CD n in one colour (the gyn tint, a dot) → her Cycle page; on a day with birthdays a gold chip, cake + the
+  first name (+N for more) → her People page (`bdays`). Each `data-bk-go` → `phMineOpen(tab)`.
+- `phBkFastBtnHtml`: Start fast, or one joined bar "h:mm / 16 h | Stop"; the time part fills with the fast's progress (`--p`,
+  updated each minute) and turns solid with ✓ at the goal; the time opens her Fasting page, Stop stops the fast. The colour is the
+  Fasting page's own green (`--c22-g-fitness`; the app's --ph-green / --ph-good are teal); the fast row in the day uses it too.
+- Space: no ring, "/ 16 h", the head's gap 6px and it may wrap; "0 patients" is left out on a day with none.
+- Checked in the test copy with made-up data at 1440 (the 7-day book): one line, each chip opens its page, Stop; audit lines only
+  the week grid's own birthday chip (there before).
