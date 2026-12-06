@@ -23080,3 +23080,16 @@ Her words: "these orders BXHPT etc are not accurate. they are formulas made in h
 - **Checked** in her laptop copy (read only): the three are formulas, `source: "onsite"`, default supplier In house. Sandbox: Order
   for a bought herb, Make for in-house formulas, gone after a batch; no errors. Not changed: the order flag itself (the To order
   page lists what it listed before). Laptop-only page: no push live needed.
+
+## Appointments: "1 day" beside the Day page; to-dos by Type or Place (2026-12-06) — NOT LIVE (laptop Appointments)
+Her 2026-12-06 "give option to view the page on right as a 1 day column taking up 1/3 of page and that extends the day page with
+to dos", "give option to organise to dos based on location e.g. to dos at home", then "build it" (mock:
+mocks/day-1day-mock-2026-12-06.png; my defaults: the next day, places At home · At clinic · Out).
+- Today's "Days on the right page" bar: 7 days · 3 days · **1 day** (remembered, `lcm-appt-today-days` = 1). 1 day: the book is
+  2/3 Day page + 1/3 one day column (`.ph-bk-one`); the column is the day after the Day page (`phBkOneKey`), and follows when
+  the Day page's ‹ › move; schedule and to-dos sit side by side, the to-do groups in two columns.
+- To-dos: a Type | Place bar (`data-bk-td-by`, remembered in `lcm-bk-td-by`). Place groups At home (gold) · At clinic (teal) ·
+  Out (grey); a to-do's place is `pl` (h / c / o), else Business and the pharmacy's own jobs at the clinic, Personal at home.
+  The Add box under a place adds there (At clinic = Business); dragging a row onto another place moves its place only.
+- Checked in the test copy with made-up to-dos at 1440: 1 day, the column following the Day page, back to 3 days (today
+  again), Place groups, Add under Out, the switch remembered; audit lines the same as the unchanged views.

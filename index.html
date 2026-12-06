@@ -41465,7 +41465,15 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage .ph-bk-td .ph-bk-tdd.none[data-bk-td-due] .icn { width: 16px; height: 16px; }
   #pharmacyPage .ph-bk-td .ph-bk-tdg > .ph-me-row > .ph-me-tick { margin: 0; }
   #pharmacyPage .ph-bk-td h3 i { width: 8px; height: 8px; border-radius: 50%; background: var(--ph-gold); }
-  #pharmacyPage .ph-bk-td h3 i.b { background: var(--ph-herb); }
+  #pharmacyPage .ph-bk-td h3 i.b, #pharmacyPage .ph-bk-td h3 i.c { background: var(--ph-herb); }
+  #pharmacyPage .ph-bk-td h3 i.h { background: var(--ph-gold); }
+  #pharmacyPage .ph-bk-td h3 i.o { background: var(--ph-soft); }
+  #pharmacyPage#pharmacyPage .ph-bk-td .ph-bk-tdby { align-self: flex-start; }
+  /* 1 day: the day page two thirds, the one day column a third; schedule and to-dos side by side, the to-do groups in two columns */
+  #pharmacyPage#pharmacyPage .ph-apptpage.ph-bk-spread.ph-bk-one { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  #pharmacyPage#pharmacyPage .ph-bk-one .ph-bk-day .ph-bk-sp { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  #pharmacyPage#pharmacyPage .ph-bk-one .ph-bk-day .ph-bk-td { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; column-gap: 12px; }
+  #pharmacyPage#pharmacyPage .ph-bk-one .ph-bk-day .ph-bk-td > .ph-bk-tdby { grid-column: 1 / -1; }
   #pharmacyPage .ph-bk-td h3 span { font-weight: 400; letter-spacing: 0; color: var(--ph-soft); }
   #pharmacyPage .ph-bk-td .ph-me-row { cursor: grab; }
   #pharmacyPage .ph-bk-td .ph-me-row { padding-block: 6px; }
@@ -76477,8 +76485,10 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // her 2026-11-30 ("for the right side week display, i want to toggle 3 day view"): the book's right page shows the week (7) or 3 days
   // (today + the next 2); remembered per device, the week first
   var phBkDays = null;
-  function phBkDaysGet() { if (phBkDays === null) { try { phBkDays = localStorage.getItem("lcm-appt-today-days") === "3" ? 3 : 7; } catch (e) { phBkDays = 7; } } return phBkDays; }
-  function phBkSpreadOn(dc, lView) { return !lView && phBkTodayGet() && (dc === 7 || dc === 3); }
+  function phBkDaysGet() { if (phBkDays === null) { try { const v = localStorage.getItem("lcm-appt-today-days"); phBkDays = v === "3" ? 3 : v === "1" ? 1 : 7; } catch (e) { phBkDays = 7; } } return phBkDays; }
+  function phBkSpreadOn(dc, lView) { return !lView && phBkTodayGet() && (dc === 7 || dc === 3 || (dc === 1 && window.innerWidth > 900)); }
+  // 1 day: the right page is the day after the day page
+  const phBkOneKey = () => { const d = parseKey(phBkDayKey || keyOf(TODAY)); d.setDate(d.getDate() + 1); return keyOf(d); };
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("#pharmacyPage [data-ph-apptcal-days]");
     if (!b) return;
@@ -76486,6 +76496,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const c = Number(b.dataset.phApptcalDays), same = c === phApptCalEnsureDayCount() && phApptCalEnsureView() !== "list";
     phBkToday = want;
     try { localStorage.setItem("lcm-appt-today", want ? "1" : "0"); } catch (er) { /* this visit only */ }
+    if (want && c === 1) { phBkDays = 1; try { localStorage.setItem("lcm-appt-today-days", "1"); } catch (er) { /* this visit only */ } phApptCalAnchorKey = phBkOneKey(); }
     if (want && (c === 7 || c === 3)) {
       phBkDays = c;
       try { localStorage.setItem("lcm-appt-today-days", String(c)); } catch (er) { /* this visit only */ }
@@ -76506,6 +76517,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     if (st) D.setDate(D.getDate() + st);
     phBkDayKey = st && keyOf(D) !== keyOf(TODAY) ? keyOf(D) : null;
     const host = b.closest(".ph-bk-day");
+    if (host && host.closest(".ph-bk-one")) { phApptCalAnchorKey = phBkOneKey(); renderPharmacy(); return; }
     if (host) { host.innerHTML = phBkDayHtml([]); host.scrollTop = 0; }
     document.querySelectorAll("#pharmacyPage .ph-bk-spread .ph-apptcal-daylabel").forEach(l => l.classList.toggle("bk-on", !!phBkDayKey && l.dataset.phApptcalDay === phBkDayKey));
   }, true);
@@ -76625,6 +76637,15 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     if (cur) out.push(`<button type="button" class="ph-bk-tdd none" data-bk-td-day="${esc(key)}|">None</button>`);
     return `<div class="ph-bk-tddays">${out.join("")}</div>`;
   }
+  // a to-do's place: her pick, else Business (and the pharmacy's own jobs) at the clinic, Personal at home
+  const phBkTdPl = t => t.pl === "h" || t.pl === "c" || t.pl === "o" ? t.pl : t.g === "b" || t.lk ? "c" : "h";
+  let phBkTdBy = null;
+  const phBkTdByGet = () => { if (phBkTdBy === null) { try { phBkTdBy = localStorage.getItem("lcm-bk-td-by") === "place" ? "place" : "type"; } catch (e) { phBkTdBy = "type"; } } return phBkTdBy; };
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#pharmacyPage [data-bk-td-by]"); if (!b) return;
+    phBkTdBy = b.dataset.bkTdBy === "place" ? "place" : "type"; try { localStorage.setItem("lcm-bk-td-by", phBkTdBy); } catch (er) { /* this visit only */ }
+    phBkTdPaint();
+  });
   function phBkTdHtml() {
     const tk = keyOf(TODAY), jobs = phBkTdJobs(), all = phMeLive(phMeD().todos).filter(t => !t.done);
     const shut = all.filter(t => t.lk && !phBkTdOpen(t.lk, jobs));   // the pharmacy did it: tick it (after this paint)
@@ -76639,20 +76660,22 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     };
     const job = j => `<div class="ph-me-row ph-bk-job${j.d && j.d < tk ? " late" : ""}"><button type="button" class="ph-me-tick" data-bk-ph-tick="${esc(j.id)}" title="${j.k === "order" ? "Ordered" : j.k === "make" ? "Make" : "Dispensed"}" aria-label="${PH_BKTD_K[j.k]}: ${esc(j.t)}"></button><button type="button" class="ph-me-txt" data-bk-ph-go="${esc(j.id)}" title="Open ${PH_BKTD_K[j.k]}">${j.lab || PH_BKTD_K[j.k]} ${esc(j.t)}<small>${[j.d ? `<b data-twice-keep${j.d < tk ? ' class="late"' : ""}>${esc(phMeDayShort(j.d))}</b>` : "", esc(j.sub || "")].filter(Boolean).join(" · ")}</small></button></div>`;
     const grp = (g, name) => {
-      const ts = mine.filter(t => (t.g === "b") === (g === "b"));
-      const rows = ts.map(t => ({ d: phMeTdDay(t) || "9999", h: typed(t) })).concat(g === "b" ? auto.map(j => ({ d: j.d || "9999", h: job(j) })) : []);
+      const byPl = g === "h" || g === "c" || g === "o";
+      const ts = mine.filter(t => byPl ? phBkTdPl(t) === g : (t.g === "b") === (g === "b"));
+      const rows = ts.map(t => ({ d: phMeTdDay(t) || "9999", h: typed(t) })).concat(g === "b" || g === "c" ? auto.map(j => ({ d: j.d || "9999", h: job(j) })) : []);
       rows.sort((a, z) => a.d.localeCompare(z.d));
       const nk = "new:" + g, nd = phBkTdNewDay[g] || "";
       return `<div class="ph-bk-tdg" data-bk-tdg="${g}"><h3><i class="${g}"></i>${name}<span>${rows.length}</span></h3>${rows.map(r => r.h).join("")}<div class="ph-bk-tdadd"><label class="ph-me-fld"><input type="text" class="field-bare" data-bk-td-new="${g}" placeholder="Add" aria-label="New ${name.toLowerCase()} to-do" autocomplete="off" enterkeyhint="done"></label>${phBkTdDayChip(nd, nk)}</div>${phBkTdDue === nk ? phBkTdDaysHtml(nk, nd) : ""}</div>`;
     };
-    return grp("p", "Personal") + grp("b", "Business");
+    const by = phBkTdByGet(), bar = `<div class="ph-tng2-seg ph-bk-tdby" role="group" aria-label="Group to-dos">${[["type", "Type"], ["place", "Place"]].map(([k, l]) => `<button type="button" class="ph-ltr-qual${by === k ? " on" : ""}" data-bk-td-by="${k}" aria-pressed="${by === k}">${l}</button>`).join("")}</div>`;
+    return bar + (by === "place" ? grp("h", "At home") + grp("c", "At clinic") + grp("o", "Out") : grp("p", "Personal") + grp("b", "Business"));
   }
   // a typed to-do: its group, the day picked for it, and its pharmacy link (an order goes on the order list too)
   function phBkTdAdd(text, g) {
     const t = String(text || "").trim(); if (!t) return;
     const lk = phBkTdDetect(t), id = uid(), day = phBkTdNewDay[g] || "";
     if (lk && lk.k === "order") { const h = PHARMACY.herbs.find(x => x.id === lk.h); if (h && (!h.order || h.ordered)) { h.order = true; h.orderOn = keyOf(TODAY); delete h.ordered; delete h.orderedDate; delete h.orderSnoozedUntil; delete h.snoozedUntil; savePharmacy(); } }
-    if (!phMeSave((d, now) => { d.todos[id] = Object.assign({ id, t: t.slice(0, 300), at: now, up: now }, g === "b" || lk ? { g: "b" } : {}, day ? { day } : {}, lk ? { lk } : {}); })) return;
+    if (!phMeSave((d, now) => { d.todos[id] = Object.assign({ id, t: t.slice(0, 300), at: now, up: now }, g === "b" || g === "c" || lk ? { g: "b" } : {}, g === "h" || g === "c" || g === "o" ? { pl: g } : {}, day ? { day } : {}, lk ? { lk } : {}); })) return;
     delete phBkTdNewDay[g]; if (phBkTdDue === "new:" + g) phBkTdDue = null;
     const inp = document.activeElement; if (inp && inp.dataset && inp.dataset.bkTdNew) inp.value = "";
     phMeDrwPaint();
@@ -76703,7 +76726,9 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   document.addEventListener("drop", e => {
     const gEl = phBkTdDrag && e.target.closest && e.target.closest("#pharmacyPage .ph-bk-td [data-bk-tdg]"); if (!gEl) return;
     e.preventDefault(); const id = phBkTdDrag, g = gEl.dataset.bkTdg; phBkTdDrag = null;
-    const t = phMeD().todos[id]; if (!t || (t.g === "b") === (g === "b")) return;
+    const t = phMeD().todos[id]; if (!t) return;
+    if (g === "h" || g === "c" || g === "o") { if (phBkTdPl(t) !== g && phMeSave((d, now) => { if (d.todos[id]) { d.todos[id].pl = g; d.todos[id].up = now; } })) phMeDrwPaint(); return; }
+    if ((t.g === "b") === (g === "b")) return;
     if (phMeSave((d, now) => { if (d.todos[id]) { if (g === "b") d.todos[id].g = "b"; else delete d.todos[id].g; d.todos[id].up = now; } })) phMeDrwPaint();
   });
   document.addEventListener("dragend", () => { phBkTdDrag = null; });
@@ -76901,7 +76926,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         </div>
         ${isCurrent ? "" : `<button type="button" class="ph-atb-box" data-ph-apptcal-nav="0">Today</button>`}
         ${viewBarHtml}
-        ${window.innerWidth > 900 && phBkSpreadOn(dcNow, lView) ? `<div class="ph-msg-seg ph-atb-seg ph-bk-span" role="group" aria-label="Days on the right page">${vSeg("7 days", `data-ph-apptcal-days="7" data-bk-v="today"`, dcNow === 7)}${vSeg("3 days", `data-ph-apptcal-days="3" data-bk-v="today"`, dcNow === 3)}</div>` : ""}
+        ${window.innerWidth > 900 && phBkSpreadOn(dcNow, lView) ? `<div class="ph-msg-seg ph-atb-seg ph-bk-span" role="group" aria-label="Days on the right page">${vSeg("7 days", `data-ph-apptcal-days="7" data-bk-v="today"`, dcNow === 7)}${vSeg("3 days", `data-ph-apptcal-days="3" data-bk-v="today"`, dcNow === 3)}${vSeg("1 day", `data-ph-apptcal-days="1" data-bk-v="today"`, dcNow === 1)}</div>` : ""}
         <label class="ph-atb-search"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" class="ph-tl-search ph-apptcal-search" data-ph-apptcal-q="1" value="${esc(phApptCalQ)}" placeholder="Search patient" aria-label="Search appointments"></label>
         ${showMenuHtml}
       </div>`}
@@ -76910,7 +76935,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       ${phFlashHtml()}
       ${view === "list" ? phApptCalListHtml(days, selKey) : window.innerWidth > 900 && phBkSpreadOn(dcNow, lView)
         // LCM AS BOOKS: Today, the open book (today's page left, the week right)
-        ? `<div class="ph-apptpage ph-bk-spread"><div class="ph-bk-day">${phBkDayHtml(days)}</div><div class="ph-apptpage-cal">${gridHtml}</div></div>` : (window.innerWidth > 900
+        ? `<div class="ph-apptpage ph-bk-spread${dcNow === 1 ? " ph-bk-one" : ""}"><div class="ph-bk-day">${phBkDayHtml(days)}</div><div class="ph-apptpage-cal">${gridHtml}</div></div>` : (window.innerWidth > 900
         // desktop: her toolbar beside the grid, on every week (HER TOOLBAR AND BODY); a tapped booking opens its popup
         ? `<div class="ph-apptpage rail${phApsFold ? " folded" : ""}"><div class="ph-apptpage-cal">${gridHtml}</div><div class="ph-apptpage-side">${phApsHtml()}${n === 1 && c22 ? phHabDayCardHtml() : ""}</div></div>`
         : gridHtml)}
