@@ -23005,3 +23005,12 @@ with the app", "dont need dispense on this page. just patient profile list" (moc
   dates "4 Dec" (another year: "4 Dec 25"); empty cells blank; rows 32px; "+N more" shows the rest. Recent puts never-dispensed last.
 - Phone unchanged. Checked in the test copy with made-up patients at 1220 and 360: audits clean (the one 360 line, Me head, is
   also on the unchanged app); search, Not seen and All work.
+
+## Day page: her own events split in two, name | notes (2026-12-06) — NOT LIVE (laptop Day page)
+Her 2026-12-06 "mock where the personal appointment is split in 2, left half is the name of the event, right half are the notes",
+then "build it" (mock: mocks/day-personal-split-mock-2026-12-06.png).
+- `phBkDayHtml`: each of her own calendar events (Me items, trips, workouts, doses: `phC22ItemsFor`) carries its note (`x.x`);
+  its row is `.ph-bk-away.ph-bk-me2`: the name half (the tint it had) and the notes half (a paler tint, no line between); a long
+  note ends in "…" (the whole note in its hover); no note = the half stays empty. A clinic Break row is unchanged.
+- The notes half is her own words (`data-voice-skip`). Checked in the test copy with made-up events at 1440 / 1220: audit lines
+  the same as the unchanged app.
