@@ -22699,7 +22699,7 @@ mobile. keep most things offline". Picks: all non-phone pages off the website, o
   book tabs above 900), Guide and Stocktake open Today, Formula refill opens, her record opens Habits with a one-part rail; laptop
   mode unchanged (Work · Guide · Me).
 
-## Her own pages' data stays on the laptop (her 2026-12-05, step 3 of 3)
+## Her own pages' data stays on the laptop (her 2026-12-05, step 3 of 3) — LIVE 20261206-111900
 
 Step 2 above went LIVE in 20261205-235400 (with the Lotus seat's Abdomen publish, her "Yes, publish both").
 - **`PH_ME_LAPTOP`** (before `phMeClient`): todos, bdays, pre, trips, tplan, tnotes, price, bills, taxp, plans, jn, dueT, hlth, hlim,
@@ -22717,7 +22717,7 @@ Step 2 above went LIVE in 20261205-235400 (with the Lotus seat's Abdomen publish
 - **Not moved yet:** what Chrome keeps only on the old web app's storage on her laptop (patient photos `lcm-ren-photos`, case note
   photos, Boundaries `lcm-boundaries`, Study, the Guide on the PC). The laptop copy is a new address, so these need copying across.
 
-## Abdomen: cold / cool / warm colours the whole block above or below the umbilicus line (2026-12-06) — NOT LIVE
+## Abdomen: cold / cool / warm colours the whole block above or below the umbilicus line (2026-12-06) — LIVE 20261206-111900
 
 Her words: "why is it not coloring hte block above umbilicus line?" (Above umbilicus set to cool, Below umbilicus to warm; only
 the epigastrium and the lower place took the colour).
@@ -22732,7 +22732,7 @@ the epigastrium and the lower place took the colour).
 - **Tested** (sandbox, 1220): cool above + warm below colour both blocks to the line; a chip off clears its block; switching cool
   to cold recolours. NOT tested: her records; the side view's middle row (not coloured); a past visit's small chart.
 
-## Phone look: space saving and sleek (her 2026-12-06 "for the phone mobile view, make it space saving and sleek")
+## Phone look: space saving and sleek (her 2026-12-06 "for the phone mobile view, make it space saving and sleek") — LIVE 20261206-111900
 - Today (≤640): habit ticks are one joined block, two across, each one line (tick · name · time, 32px); a booking row is time ·
   name / service · a plain camera icon (no box); "Day grid" sits in the Appointments head (one row less); Prepare / Make 28px.
 - Website place bars (`phPlaceBarHtml`, `phWebOnly()`): only the pages the website opens (Patients: Patient profile, Photos;
