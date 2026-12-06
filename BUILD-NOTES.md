@@ -22743,3 +22743,21 @@ the epigastrium and the lower place took the colour).
 - Formula refill (≤640): the list is as tall as its formulas (no 220px box); Make is as wide as its word.
 - Audits at 375 / 360 / 1220: empty on the parts changed. Still flagged, and there before: the Pickups row sentence (voice) and the
   patient list's name link / round buttons (style).
+
+## Treat: sides on points and therapies, formula joined to Herbs, usual advice list (2026-12-06) — NOT LIVE
+
+Her synth22 12/5 item 8 (side R / L / both for points + therapies; a formula typed on Treat must connect to Herbs; a "commonly
+advised" pick list), mock shown 12/6, her "yes".
+
+- **Points** (`phAcuSideFix` inside `phAcuPointFix`): a side word after the number (right, rt, r, left, lt, l, both, bilateral, bil, b)
+  becomes ` R` / ` L` / ` Both`. Any other tail stays as typed.
+- **Therapies**: each picked therapy's row has an R · L · Both bar (`data-pres-acu-ther-side="key:R|L|B"`, stored `entry.side`; a
+  second tap clears). Saved with the visit (`session.treatmentTherapies`), shown in the last-visit column and after the therapy's
+  name in `phTpPointSummaryText`.
+- **Formula** (`data-pres-acu-fpk` click): the pick pours into the open prescription at once (`phAcuFPour`) when its herb list is
+  empty or was filled by an earlier Treat pick (`t.fromTreat`); never over dispensed or hand-built herbs, never into a formula's
+  own recipe. Toast "✓ <name> in Herbs" with Undo. Dispense still pours as before.
+- **Advice** (`phTxcAdTop`, `data-txc-ad`): a "Usual" dropdown beside the box = her own advice lines (split on , ; newline) used in
+  2+ visit records, the 10 most used, A–Z; a tick adds or removes the line in today's Advice. No such lines yet = no dropdown.
+- **Tested** (sandbox, made-up patient, 1220 + 375): each of the four; fits on the phone. NOT tested: her records; a Care Plan
+  patient's Treat page (the bar shows in its therapy box too); Copy from last visit carrying a side.

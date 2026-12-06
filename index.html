@@ -40726,6 +40726,10 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage .ph-txc .ph-txc-ther > .ph-txc-txt { align-self: center; min-width: 0; }
 /* the therapies: a dropdown with ticks inside (TAPPABLE THINGS 3: 8 options, several picks), its list opening under the chip in the cell */
 #pharmacyPage .ph-txc .ph-txc-thdd { flex: none; position: relative; }
+#pharmacyPage .ph-txc .ph-txc-adw { display: flex; align-items: flex-start; gap: 8px; }
+#pharmacyPage .ph-txc .ph-txc-adw > .ph-txc-vr { flex: 1 1 auto; min-width: 0; }
+#pharmacyPage .ph-txc .ph-txc-thl.r { left: auto; right: 0; }
+#pharmacyPage .ph-txc .ph-txc-ther > .ph-ther-side { flex: none; }
 #pharmacyPage .ph-txc .ph-txc-thdd > summary { list-style: none; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--ph-line); border-radius: 6px; background: #fff; color: var(--ph-ink); font: 600 var(--fs-13)/1 var(--font-body); white-space: nowrap; cursor: pointer; }
 #pharmacyPage .ph-txc .ph-txc-thdd > summary::-webkit-details-marker { display: none; }
 #pharmacyPage .ph-txc .ph-txc-thdd > summary::after { content: "▾"; font-size: var(--fs-11-5); }
@@ -87221,6 +87225,13 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         presAcuOpenRefresh();
         return;
       }
+      const acuTherSide = e.target.closest("[data-pres-acu-ther-side]");
+      if (acuTherSide) {
+        const [key, sd] = acuTherSide.dataset.presAcuTherSide.split(":");
+        const entry = presAcuTherapiesDraft.find(t => t.key === key);
+        if (entry) { entry.side = entry.side === sd ? "" : sd; presAcuOpenRefresh(); }
+        return;
+      }
       const acuTherChip = e.target.closest("[data-pres-acu-ther-chip]");
       if (acuTherChip) {
         const [key, word] = acuTherChip.dataset.presAcuTherChip.split(":");
@@ -87323,6 +87334,14 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       if (fPk) {
         presAcuInstructFormula = fPk.dataset.n; presAcuInstructSrc = fPk.dataset.presAcuFpk;
         presAcuFPickOpen = false; presAcuFPickQv = ""; presAcuFPop = true;
+        const tH = PRESC.items.find(x => x.id === presOpenId), nmH = presAcuInstructFormula;
+        const pourH = !!tH && !!nmH && !presIsFormula(tH) && !tH.pendingDispensedAt && !(presPending[tH.id] || []).length
+          && (!(tH.ingredients || []).length || tH.fromTreat) && phAcuFNorm(nmH) !== phAcuFNorm(presActualFormula(tH));
+        if (pourH) {
+          const wasH = JSON.stringify(tH);
+          phAcuFPour(tH, presAcuInstructSrc, nmH); tH.fromTreat = true; savePresc();
+          presSavedToast(`✓ ${phDispName(nmH, true)} in Herbs`, { undo: () => { Object.keys(tH).forEach(k => { delete tH[k]; }); Object.assign(tH, JSON.parse(wasH)); savePresc(); renderPresPanel(); } });
+        }
         presAcuOpenRefresh();
         return;
       }
@@ -159542,16 +159561,18 @@ Difficult to sweat|no_sweat_tend:r`;
   // spaces only ("st36 li4 gb34") become a comma list.
   const PH_ACU_CHAN = [["large intestine", "LI"], ["small intestine", "SI"], ["urinary bladder", "BL"], ["gall bladder", "GB"], ["gallbladder", "GB"], ["san jiao", "SJ"], ["triple burner", "SJ"], ["triple heater", "SJ"], ["triple energizer", "SJ"], ["triple warmer", "SJ"], ["conception vessel", "CV"], ["governing vessel", "GV"], ["pericardium", "PC"], ["stomach", "ST"], ["bladder", "BL"], ["spleen", "SP"], ["kidney", "KI"], ["liver", "LIV"], ["heart", "HT"], ["lung", "LU"]];
   const PH_ACU_SHORT = new Set("LU LI ST SP HT HE SI BL UB KI KID KD PC P SJ TE TB TH TW GB LIV LR LV CV REN RN GV DU".split(" "));
+  // a side typed after the number ("st36 right", "gb34 bilateral") is written the one short way: R / L / Both
+  const phAcuSideFix = t => String(t || "").replace(/^\s*[-(]?\s*(right|rt|r|left|lt|l|both sides|both|bilateral|bilat|bil|b)\s*\)?\s*$/i, (_, w) => { const k = w[0].toLowerCase(); return " " + (k === "r" ? "R" : k === "l" ? "L" : "Both"); });
   function phAcuPointFix(part) {
     const s = String(part || "").trim().replace(/\s+/g, " "); if (!s) return "";
     const lo = s.toLowerCase();
     for (const [w, ab] of PH_ACU_CHAN) {
       if (!lo.startsWith(w)) continue;
       const m = /^\s*[-.]?\s*(\d{1,2})(?!\d)(.*)$/.exec(s.slice(w.length));
-      if (m) return ab + m[1] + m[2];
+      if (m) return ab + m[1] + phAcuSideFix(m[2]);
     }
     const m = /^([a-z]{1,3})\s*[-.]?\s*(\d{1,2})(?!\d)(.*)$/i.exec(s);
-    return m && PH_ACU_SHORT.has(m[1].toUpperCase()) ? m[1].toUpperCase() + m[2] + m[3] : s;
+    return m && PH_ACU_SHORT.has(m[1].toUpperCase()) ? m[1].toUpperCase() + m[2] + phAcuSideFix(m[3]) : s;
   }
   function phAcuPointsFix(text) {
     let parts = String(text || "").split(",").map(x => x.trim()).filter(Boolean);
@@ -159597,9 +159618,10 @@ Difficult to sweat|no_sweat_tend:r`;
   function presAcuTherapyBoxHtml(entry) {
     const presets = PH_TP_THERAPY_PRESETS[entry.key];
     const chips = presets ? `<div class="ph-tp-ther-chips">${presets.map(p => `<button type="button" class="ph-tp-ther-chip" data-pres-acu-ther-chip="${esc(entry.key)}:${esc(p)}">${esc(p)}</button>`).join("")}</div>` : "";
+    const side = `<span class="ph-tng2-seg ph-ther-side" role="group" aria-label="${esc(entry.label)} side">${[["R", "R"], ["L", "L"], ["B", "Both"]].map(([k, l]) => `<button type="button" class="ph-ltr-qual${entry.side === k ? " on" : ""}" data-pres-acu-ther-side="${esc(entry.key)}:${k}" aria-pressed="${entry.side === k}">${l}</button>`).join("")}</span>`;
     return `<div class="ph-tp-ther-box">
       ${chips}
-      <input type="text" class="ph-tp-ther-line" placeholder="${esc(entry.label)} — note" value="${esc(entry.both || "")}" data-pres-acu-ther-field="${esc(entry.key)}:both">
+      <input type="text" class="ph-tp-ther-line" placeholder="${esc(entry.label)}" value="${esc(entry.both || "")}" data-pres-acu-ther-field="${esc(entry.key)}:both">${side}
       ${entry.left || entry.right ? `<div class="ph-tp-ther-lr">
         <div class="side"><span class="tag">Left</span><textarea placeholder="Left-side only" data-pres-acu-ther-field="${esc(entry.key)}:left">${esc(entry.left || "")}</textarea></div>
         <div class="divider"></div>
@@ -160662,6 +160684,21 @@ Difficult to sweat|no_sweat_tend:r`;
       return !emptyOnly || !N[id];
     });
   }
+  // her own advice, most used first (every patient's visit records); none yet = no list
+  const phTxcAdSplit = v => String(typeof v === "string" ? v : "").split(/[;,\n]/).map(x => x.trim()).filter(Boolean);
+  function phTxcAdTop() {
+    const n = new Map();
+    Object.values(PHARMACY.patients || {}).forEach(r => Object.values((r && r.vrec) || {}).forEach(d => phTxcAdSplit(d && d.ad).forEach(x => { const k = x.toLowerCase(), e = n.get(k) || { t: x, n: 0 }; e.n++; n.set(k, e); })));
+    return [...n.values()].filter(e => e.n >= 2).sort((a, b) => b.n - a.n || phAz(a.t, b.t)).slice(0, 10).map(e => e.t).sort(phAz);
+  }
+  let phTxcAdOpen = false;
+  document.addEventListener("click", e => {
+    const b = e.target instanceof Element ? e.target.closest("[data-txc-ad]") : null; if (!b) return;
+    const host = b.closest(".ph-acu-open"), name = host && host.dataset.acuName; if (!name) return;
+    const day = keyOf(TODAY), cur = phTxcAdSplit(phVrOf(phPatientPeek(name) || {}, day).ad), w = b.dataset.txcAd, i = cur.findIndex(x => x.toLowerCase() === w.toLowerCase());
+    if (i >= 0) cur.splice(i, 1); else cur.push(w);
+    phTxcAdOpen = true; phVrWrite(name, day, "ad", cur.join(", ")); const inp = document.getElementById("phTxcVr-ad"); if (inp) inp.value = cur.join(", "); presAcuOpenRefresh();
+  });
   let phTxcThOpen = false;   // the Therapies list stays open across the chart's repaint while she ticks
   function phTxcHtml(name, sessions) {
     const rec = phPatientPeek(name) || {};
@@ -160707,9 +160744,10 @@ Difficult to sweat|no_sweat_tend:r`;
     const therRows = boxes ? [...boxes.querySelectorAll(".ph-tp-ther-box")].map(bx => {
       const f = bx.querySelector("[data-pres-acu-ther-field]"), key = f ? f.dataset.presAcuTherField.split(":")[0] : "";
       const lt = L && L.therList ? L.therList.find(t => t && t.key === key && t.on) : null;
-      const lv = lt ? [lt.note, lt.both, lt.left ? "L " + lt.left : "", lt.right ? "R " + lt.right : ""].filter(Boolean).join(" · ") : "";
+      const lv = lt ? [lt.note, lt.both, lt.side ? ({ R: "R", L: "L", B: "Both" })[lt.side] : "", lt.left ? "L " + lt.left : "", lt.right ? "R " + lt.right : ""].filter(Boolean).join(" · ") : "";
       const chips = [...bx.querySelectorAll(".ph-tp-ther-chip")];
-      const ins = `<div class="ph-txc-ther">${[...bx.querySelectorAll("input")].map(i => i.outerHTML).join("")}</div>`;
+      const sd = bx.querySelector(".ph-ther-side");
+      const ins = `<div class="ph-txc-ther">${[...bx.querySelectorAll("input")].map(i => i.outerHTML).join("")}${sd ? sd.outerHTML : ""}</div>`;
       return `<tr class="sub"><td class="k"></td><td class="v">${ins}</td>${L ? `<td class="l"><div class="lv"><span class="t" data-voice-skip>${esc(lv)}</span></div></td>` : ""}</tr>`
         + (chips.length ? `<tr class="sub"><td class="k"></td><td class="v" colspan="${L ? 2 : 1}"><span class="ph-tng2-seg" role="group">${chips.map(c => { c.className = "ph-ltr-qual"; return c.outerHTML; }).join("")}</span></td></tr>` : "");
     }).join("") : "";
@@ -160735,7 +160773,11 @@ Difficult to sweat|no_sweat_tend:r`;
       band(3, "Herbs"),
       row("Prescription", herbs, "hb"),
       band(4, "Plan"),
-      row("Advice", vr("ad"), "ad"),
+      row("Advice", (() => {
+        const top = phTxcAdTop(); if (!top.length) return vr("ad");
+        const cur = phTxcAdSplit(phVrOf(rec, today).ad).map(x => x.toLowerCase());
+        return `<div class="ph-txc-adw">${vr("ad")}<details class="ph-txc-thdd ph-txc-addd"${phTxcAdOpen ? " open" : ""}><summary aria-label="Usual advice" data-sum="Usual">${phTxcAdOpen ? "Done" : "Usual"}</summary><div class="ph-txc-thl r" role="group" aria-label="Usual advice">${top.map(t => `<button type="button" class="ph-ltr-qual${cur.includes(t.toLowerCase()) ? " on" : ""}" data-txc-ad="${esc(t)}" aria-pressed="${cur.includes(t.toLowerCase())}">${esc(t)}</button>`).join("")}</div></details></div>`;
+      })(), "ad"),
       row("Adverse", vr("av"), "av"),
       row("Referral", vr("rf"), "rf"),
       cn ? row("Consent", cn, "") : "",
@@ -160794,8 +160836,8 @@ Difficult to sweat|no_sweat_tend:r`;
     const box = b.closest(".ph-txc"), name = box && box.dataset.acuName;
     if (name) phTxcCopy(name, String(b.dataset.txcCp || b.dataset.txcAll || "").split(",").filter(Boolean));
   });
-  document.addEventListener("toggle", e => { if (e.target instanceof Element && e.target.matches("#pharmacyPage .ph-txc-thdd")) { phTxcThOpen = e.target.open; const s = e.target.querySelector(":scope > summary"); if (s) s.textContent = e.target.open ? "Done" : s.dataset.sum; } }, true);   // open, the chip closes the list (an opened part never repeats its row)
-  document.addEventListener("click", e => { document.querySelectorAll("#pharmacyPage details.ph-txc-thdd[open]").forEach(d => { if (!d.contains(e.target)) { d.open = false; phTxcThOpen = false; } }); }, true);
+  document.addEventListener("toggle", e => { if (e.target instanceof Element && e.target.matches("#pharmacyPage .ph-txc-thdd")) { if (e.target.classList.contains("ph-txc-addd")) phTxcAdOpen = e.target.open; else phTxcThOpen = e.target.open; const s = e.target.querySelector(":scope > summary"); if (s) s.textContent = e.target.open ? "Done" : s.dataset.sum; } }, true);   // open, the chip closes the list (an opened part never repeats its row)
+  document.addEventListener("click", e => { document.querySelectorAll("#pharmacyPage details.ph-txc-thdd[open]").forEach(d => { if (!d.contains(e.target)) { d.open = false; if (d.classList.contains("ph-txc-addd")) phTxcAdOpen = false; else phTxcThOpen = false; } }); }, true);
   // the points box is the visit's points: a copy from last visit shows in it, and once she types, the box's words are what is saved
   // (with no plan the save reads the box only while presAcuPointsCustom is empty)
   document.addEventListener("input", e => {
@@ -170161,9 +170203,10 @@ Difficult to sweat|no_sweat_tend:r`;
   // one reads the label then two indented lines, "—" when a side is
   // blank so the shape stays predictable to paste into her own notes.
   function phTpPointSummaryText(phase) {
-    const onList = phTpTherapyList(phase).filter(t => t.on && ((t.both || "").trim() || (t.left || "").trim() || (t.right || "").trim()));
+    const onList = phTpTherapyList(phase).filter(t => t.on && ((t.both || "").trim() || (t.left || "").trim() || (t.right || "").trim() || t.side));
     if (!onList.length) return "";
-    return onList.map(t => {
+    return onList.map(t0 => {
+      const t = t0.side ? Object.assign({}, t0, { label: `${t0.label} ${({ R: "R", L: "L", B: "Both" })[t0.side] || ""}`.trim() }) : t0;
       const lines = [];
       const both = (t.both || "").trim();
       const left = (t.left || "").trim();
