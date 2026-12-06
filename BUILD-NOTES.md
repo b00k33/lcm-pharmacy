@@ -23006,7 +23006,7 @@ with the app", "dont need dispense on this page. just patient profile list" (moc
 - Phone unchanged. Checked in the test copy with made-up patients at 1220 and 360: audits clean (the one 360 line, Me head, is
   also on the unchanged app); search, Not seen and All work.
 
-## Day page: her own events split in two, name | notes (2026-12-06) — NOT LIVE (laptop Day page)
+## Day page: her own events split in two, name | notes (2026-12-06) — LIVE (rode out before 20261206-212300)
 Her 2026-12-06 "mock where the personal appointment is split in 2, left half is the name of the event, right half are the notes",
 then "build it" (mock: mocks/day-personal-split-mock-2026-12-06.png).
 - `phBkDayHtml`: each of her own calendar events (Me items, trips, workouts, doses: `phC22ItemsFor`) carries its note (`x.x`);
@@ -23033,7 +23033,7 @@ then "build it" (mock: mocks/day-personal-split-mock-2026-12-06.png).
   typed make (Business, chip opens the bench), pickup tick = Dispensed, due chip saves, an older typed to-do gets its chip and stays
   open; app-sweep at 1360: two older lines only (Restock's "3 ordered" twice with this data, the Patterns table head at this width).
 
-## Day page: Fasting button, fast row, cycle day; a note on one day of a routine (2026-12-06) — NOT LIVE (laptop Day page)
+## Day page: Fasting button, fast row, cycle day; a note on one day of a routine (2026-12-06) — LIVE 20261206-212300
 Her 2026-12-06 "add a fasting button and connect my fasting with it" (mock: mocks/day-fasting-mock-2026-12-06.png), "add cycle day
 too. then build", and "how do i add notes for my personal appointments?".
 - Day head (`phBkFastBtnHtml`): "Start fast", or the running fast as ring + h:mm + "of 16 h" + Stop: her one fasting clock
