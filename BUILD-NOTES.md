@@ -23187,3 +23187,8 @@ Her 2026-12-07 "i want this stocked at acupreg and want to see stock from cbd lo
   cells and To order's clinic Low box now set that clinic's own line (they used to set the one shared h.low and clear the others).
   A stock under its low reads red, over its overstock gold. Acupreg / Lotus overstock numbers show in this table only (the
   Overstocked list is CBD's). Checked in the test copy at 1440 and 360; audits add no lines.
+- 2026-12-07, her "see how the slide out panel blocks the make herbs now. make formula - the date chips, minimise them and make them
+  space saving" (relayed by 7 PA Lotus; mock https://claude.ai/artifact/KRwiyKVTCrax2R58dpbV7m, her pick "A · Make day in panel"): the
+  Make row moved from under the shelves to the top of the formula panel: Make, one joined bar of the week (Today, then the weekday's
+  letter and the date, 32px), Not now, Make now. While the panel is open the page makes room for it (padding the panel's width) and the
+  right column goes under the cabinet, so nothing is covered. Checked at 1364: audits empty; a day tap schedules and closes.
