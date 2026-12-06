@@ -22936,3 +22936,29 @@ covered by its own buttons, one tall narrow column).
 - Patients toolbar's Schedule icon: 6px corners (was a circle; `.ph-pl-mode` rule won).
 - Checks (sandbox, made-up patients, 1220 + 360): audits show only lines the Build tab shows too (the card head's and foot's button
   rows, "Ren" twice on the phone), none new.
+
+## One look, every page: the whole-app sweep (her 2026-12-06 "audit the app to check for consistencies via app rules for ui" + "make the pages consistent with being in the same app, and consistent in space saving compact designs no dead space") — NOT LIVE
+- Ran `app-sweep.js` (every sidebar page + every patient page, 3 kinds of visit) at 1240 and on the phone: 25 + 60 lines before.
+- **Fixed** (one CSS block "ONE LOOK, EVERY PAGE" + three words):
+  - An icon alone is a 32px box with 6px corners everywhere (Appointments ‹ ›, the day's ‹, the title bar's back, the Guide's page
+    turns, fold and Learned ribbon, Relocation's ⋯, the prescription ⋯, Log's +, the Journey's edit button, the dispense ‹ and +).
+  - Every chip and bar row is 32px on the phone too (place bars, the record photo bar, Undo on Formula refill, Log's select / + / ×,
+    the template chips and + New template, Find the Ren's and Fang Bing Ren's bars). Joined bars: the buttons 30px inside the 1px line.
+  - One phone title size (16px); the history pill 11.5px on the phone (was 9px).
+  - The file's part-group names (Her file, Records) in the cap look on one line (the phone left them at 16px, wrapped).
+  - Next appointment with none booked: "None booked" and Book on one line (Book another only when one is booked).
+  - A visit without consent: "No consent yet" beside "Add consent ›" (was a lone button in an empty card).
+  - Stocktake history / Past price reviews with none: the heading and "No stocktakes" on one line; the patient day's "None" goes (its
+    head says 0).
+  - Find the Ren: None · Next sit at the right of the row's first line (were a line of their own).
+  - The phone's quiet Scheduled line keeps its name beside + Schedule.
+  - Combine (empty bottles) chips: the herb name only, its grams in the hover words (a chip is 1-2 words).
+  - The Guide's family table subject heads (Build, Skin per family) carry `data-twice-keep` (one per family column).
+- **Known flags left** (not dead space): the patient list's rows and + Schedule under an open patient on the phone (the list sits
+  hidden under the patient page); fold heads that are buttons (Settings' "My days at this clinic ▸", Messages' "All 8", Find the Ren ▾,
+  her terse rule hides its counts); the title bar's button group (the title is on its line).
+- **Left to do (next round):** Messages' Contact row, the band's Medical alert · Paste contact · Call row, Fang Bing Ren's "All signs ·
+  Clear ticks" row, Visit record's Adverse / Referral pair, the dispense sheet's + Add · + Add-on row, Photos' Body / Face (filter chip
+  and group name), Treatment's "Acupuncture" and Ren's "Ren" said in the head and again below, Stats' "Profit report" line, the
+  dispense label's hollow block.
+- Checks: sandbox, made-up patients; app-sweep at 1240 + phone, then tap / style / space on 7 pages at 360: empty.
