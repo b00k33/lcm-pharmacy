@@ -23094,7 +23094,7 @@ mocks/day-1day-mock-2026-12-06.png; my defaults: the next day, places At home ·
 - Checked in the test copy with made-up to-dos at 1440: 1 day, the column following the Day page, back to 3 days (today
   again), Place groups, Add under Out, the switch remembered; audit lines the same as the unchanged views.
 
-## Day page head: cycle day, birthday and fasting chips that open their pages (2026-12-06) — NOT LIVE (laptop Day page)
+## Day page head: cycle day, birthday and fasting chips that open their pages (2026-12-06) — LIVE 20261206-224900
 Her 2026-12-06 "color cycle day and fasting (based on fasting progress) and allow me to go straight to these pages via the chips
 ... bear in mind the space saving factor", "cycle chip, keep it to one color", "add birthday chip too", then "build it" (mock:
 mocks/day-chips-colour-mock-2026-12-06.png).
