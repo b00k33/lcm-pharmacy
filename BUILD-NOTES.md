@@ -22912,3 +22912,15 @@ typed complaint that names a shoulder, with its R chip). Cause: `phPmList` read 
 - **Tested** (sandbox, made-up patient, 1220): typed "Right shoulder pain" + a lower back ache with an L chip → Pain page lists Right
   shoulder and Left lower back with their muscles; Complaints still shows one row each, also after How long was typed on the Pain
   page. NOT tested: her records; a file whose map was already saved (it keeps its saved map, nothing added); the phone.
+
+## Medical history: groups stack as full-width bands again (2026-12-06) — NOT LIVE
+
+Her words on Exam › History: "see the problem?" (the groups side by side in one row, words broken by the letter, a group's head
+covered by its own buttons, one tall narrow column).
+
+- Cause: `.ph-hx-body.ph-hx-cols` is `display: flex` from 900px, and the bands' rule sets `.ph-hx-col { display: contents }`, so every
+  group became a side-by-side flex item (7 in a row on a fertility file). It showed on every file, not only musculoskeletal ones.
+- Fix (one CSS rule beside the bands' rules): `.ph-pres-panel .ph-hx-card .ph-hx-body.ph-hx-cols { display: block }`. Each group is a
+  full-width numbered band, four answers a row (two on the phone), as the bands were designed.
+- **Tested** (sandbox, made-up patient, 1220 + 360): seven bands stacked, no broken words, no sideways scroll, no new audit lines.
+  NOT tested: her records; the pop-up history card outside a patient's file (not under `.ph-pres-panel`, untouched).
