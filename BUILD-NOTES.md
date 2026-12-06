@@ -22882,3 +22882,15 @@ Her synth22 12/5 item 8 ("new-prescription page odd"; whole page in the medical 
 - **Checks** (sandbox, made-up data): tap, style (with offFonts), title bar, voice, space and twice empty at 1220 and 360 for the Dashboard
   at CBD, Acupreg, Lotus and All, the bench (1220; its "single herbs aren't in the inventory" line is the sandbox's made-up recipe) and
   Patients. A bottle tapped on then off; a day tapped opens the sheet on that date.
+
+## Complaints: no lone Energy row (2026-12-06) — NOT LIVE
+
+Her words on the Complaints chart: "that energy row doesnt really belong there", "its not a complaint"; her pick: **Only when it is a
+complaint**.
+
+- `phCxTblHtml`: the table no longer appends `enRow()` after Watching for a patient without an energy complaint. The older rows
+  layout drops its `phEnergyLineHtml` fallback too, the side panel no longer opens on "en" by default and "Next" never leads to it.
+- A fatigue / energy complaint (`s.energy`) keeps its Energy row (am · pm · ev) exactly as before. Saved energy days (`rec.energy`)
+  are untouched and still read by the pattern lines.
+- **Tested** (sandbox, 1220): no Energy row without the complaint; adding a Fatigue complaint brings its row. NOT tested: her
+  records; the phone list; a first visit's steps table.
