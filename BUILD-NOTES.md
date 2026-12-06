@@ -23014,3 +23014,21 @@ then "build it" (mock: mocks/day-personal-split-mock-2026-12-06.png).
   note ends in "…" (the whole note in its hover); no note = the half stays empty. A clinic Break row is unchanged.
 - The notes half is her own words (`data-voice-skip`). Checked in the test copy with made-up events at 1440 / 1220: audit lines
   the same as the unchanged app.
+
+
+## The day page's To do: due days + pharmacy links (her 2026-12-06 "i want these to do's linked to due date and pharmacy e.g. pharmacy to order, or to make herbs etc"; mock "LCM To do + Pharmacy", her pick "a and b") — NOT LIVE (laptop Appointments)
+- **B, the pharmacy fills Business** (`phBkTdJobs`): each herb on the order list (`h.order && !h.ordered`, due today, its supplier
+  under it), each formula to make (`phRmJobs` "mk", due the day before the pickup that needs it), each bag to hand over (`phRmJobs`
+  "sp", "Pickup" / "Post" + the patient, its formulas or "n herbs" under it, due its pickup day). The words open the place (order
+  list, the weighing bench via `phOneMake`, the Dashboard on that bag); the tick does the step: Ordered (Undo), the bench, Dispensed
+  (`phOneDispensed`, Undo). Nothing is stored for these rows: they are the pharmacy's own lists.
+- **A, a typed to-do links itself** (`phBkTdDetect`): "order / make / pickup" + a herb or formula name (pinyin or stored name, longest
+  match) stores `lk {k, h}` on the to-do and puts it in Business; an order also puts the herb on the order list. Its chip
+  (Order › / Make › / Pickup ›) opens the place; ticking a linked order marks the herb ordered; once the pharmacy has done the job the
+  to-do ticks itself. A Business to-do typed before this build links by its words for the chip only (never ticks itself). A job
+  with a linked to-do is not listed twice.
+- **Due days**: every typed to-do has a Due chip (a row of Today and the next 7 days, None); the Add box has one too. Late = red.
+  Rows sort by due day, no day last. Uses the to-do's existing `day` field.
+- Checks: sandbox, made-up data: typed order (linked, on the list, due day kept), tick = ordered + done, auto order row tick,
+  typed make (Business, chip opens the bench), pickup tick = Dispensed, due chip saves, an older typed to-do gets its chip and stays
+  open; app-sweep at 1360: two older lines only (Restock's "3 ordered" twice with this data, the Patterns table head at this width).
