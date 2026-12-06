@@ -22994,3 +22994,14 @@ covered by its own buttons, one tall narrow column).
 - `phMeDrwPaint` repaints the third in place (`phBkTdPaint`, the box she is typing in kept), so a tick or an add anywhere shows here.
 - Checks: sandbox, made-up to-dos: add (Enter, focus stays, lands in its group), tick (gone, done stored), drag Personal -> Business
   (stored, redrawn); app-sweep at 1240. The day page is laptop only (over 900px), so the phone is unchanged.
+
+## Patients: the patient list alone on a computer (2026-12-06) — NOT LIVE
+Her 2026-12-06 "reduce empty space, reduce redundant features, minimise chips, make language more terse", "make it consistent
+with the app", "dont need dispense on this page. just patient profile list" (mock: mocks/patients-page-mock-v3-2026-12-06.png).
+- Computer (ph-pl-mode) only: Scheduled dispenses band and the calendar button hidden (dispensing lives on the Dashboard);
+  filter bar All · Not seen · No history (no Today / Drafts; a saved Today / Drafts pick falls back to All); search box says
+  "Search"; "Patient list" head gone (Select stays; the phone keeps its head).
+- Table `.ph-plt4`: one list, no group rows, Patient · Age · Last · Next (next booking, today onward, from the appointments);
+  dates "4 Dec" (another year: "4 Dec 25"); empty cells blank; rows 32px; "+N more" shows the rest. Recent puts never-dispensed last.
+- Phone unchanged. Checked in the test copy with made-up patients at 1220 and 360: audits clean (the one 360 line, Me head, is
+  also on the unchanged app); search, Not seen and All work.

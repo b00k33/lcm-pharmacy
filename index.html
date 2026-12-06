@@ -38344,6 +38344,12 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage#pharmacyPage .ph-plt table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 var(--fs-13) var(--font-body); color: var(--ph-ink); }
   #pharmacyPage .ph-plt col.c-nm { width: 46%; } #pharmacyPage .ph-plt col.c-age { width: 12%; } #pharmacyPage .ph-plt col.c-last { width: 14%; }
   #pharmacyPage .ph-plt col.c-bk { width: 16%; } #pharmacyPage .ph-plt col.c-g { width: 12%; }
+  /* her 2026-12-06 "just patient profile list": the computer's Patients page is the list alone (dispensing lives on the Dashboard) */
+  #pharmacyPage#pharmacyPage #phPresWrap.ph-pl-mode #schedWidget { display: none !important; }
+  #pharmacyPage .ph-plt4 col.c-nm { width: auto; } #pharmacyPage .ph-plt4 col.c-age { width: 72px; } #pharmacyPage .ph-plt4 col.c-last, #pharmacyPage .ph-plt4 col.c-nx { width: 96px; }
+  #pharmacyPage#pharmacyPage .ph-plt4 th { height: 28px; padding: 0 10px; }
+  #pharmacyPage#pharmacyPage .ph-plt4 td { height: 32px; padding: 0 10px; }
+  #pharmacyPage#pharmacyPage #phPresWrap.ph-pl-mode .ph-pl-schedbtn { display: none !important; }
   #pharmacyPage#pharmacyPage .ph-plt th { height: 32px; padding: 0 14px; background: var(--ph-herb-tint); text-align: left; font: 700 var(--fs-10-5) var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ph-herb); white-space: nowrap; }
   #pharmacyPage#pharmacyPage .ph-plt td { height: 40px; padding: 0 14px; border-top: 1px solid var(--ph-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; font-variant-numeric: tabular-nums; }
   #pharmacyPage#pharmacyPage .ph-plt :is(th, td).r { text-align: right; }
@@ -96174,7 +96180,7 @@ or changing anything in Cliniko.
                  single-select filter chips below it (renderPresList owns
                  #presFilters -- counts need the all/lastDisp locals, computed there). -->
             <div class="ph-pl-controls">
-              <input type="search" id="presSearch" placeholder="Search — name, formula, condition, sign…" autocomplete="off" autofocus aria-label="Search a patient by name, formula, condition, or a sign or symptom">
+              <input type="search" id="presSearch" placeholder="Search" autocomplete="off" autofocus aria-label="Search a patient by name, formula, condition, or a sign or symptom">
               <select class="ph-tl-select ph-pl-sort" id="presSortSel" aria-label="Sort patients"></select>
               <button type="button" class="ph-load-btn ph-pl-schedbtn" data-sched-new="1" title="Schedule a dispense" aria-label="Schedule a dispense" hidden><svg class="icn" aria-hidden="true"><use href="#i-cal"/></svg></button>
             </div>
@@ -96386,7 +96392,7 @@ or changing anything in Cliniko.
     } });
   }
   function phPlSelBarHtml() {
-    if (!phPlSelOn) return `<div class="ph-pl-selbar"><h2 class="sb-h">Patient list</h2><button type="button" class="ph-pl-selbtn" data-pl-sel="1">Select</button></div>`;   // the list's own head, as the Scheduled band's
+    if (!phPlSelOn) return `<div class="ph-pl-selbar">${window.innerWidth <= 900 ? `<h2 class="sb-h">Patient list</h2>` : ""}<button type="button" class="ph-pl-selbtn" data-pl-sel="1">Select</button></div>`;   // the list's own head, as the Scheduled band's
     const n = phPlSel.size;
     if (phPlSelAsk && n) return `<div class="ph-pl-selbar ask"><span>Delete ${n} patient${n === 1 ? "" : "s"}? Their notes and scores go; photos stay.</span><button type="button" class="ph-pl-selbtn" data-pl-selask="0">Keep</button><button type="button" class="ph-pl-selbtn del" data-pl-selgo="1">Delete</button></div>`;
     return `<div class="ph-pl-selbar on"><span>${n ? `${n} picked` : "Tick who to delete"}</span><button type="button" class="ph-pl-selbtn del" data-pl-selask="1"${n ? "" : ` aria-disabled="true"`}>Delete${n ? " " + n : ""}</button><button type="button" class="ph-pl-selbtn" data-pl-sel="0">Cancel</button></div>`;
@@ -96481,8 +96487,10 @@ or changing anything in Cliniko.
       if (plSrch && plSrch.parentElement === plCtl && plSrch.nextElementSibling !== filtersEl) plSrch.after(filtersEl);
       filtersEl.hidden = false;
       filtersEl.className = "ph-pl-fbar ph-tng2-seg";
-      const short = { all: "All", today: "Today", drafts: "Drafts", notSeen: "Not seen 6+ mo", noHist: "No history" };
-      filtersEl.innerHTML = CHIP_DEFS.map(c => ({ ...c, n: patients.filter(p => CHIP_PREDS[c.k](p.current)).length }))
+      // her 2026-12-06 "dont need dispense on this page. just patient profile list": no Today / Drafts filter on a computer
+      if (presFilterChip === "today" || presFilterChip === "drafts") presFilterChip = "all";
+      const short = { all: "All", notSeen: "Not seen", noHist: "No history" };
+      filtersEl.innerHTML = CHIP_DEFS.filter(c => short[c.k]).map(c => ({ ...c, n: patients.filter(p => CHIP_PREDS[c.k](p.current)).length }))
         .filter(c => c.k === "all" || c.n > 0 || presFilterChip === c.k)
         .map(c => `<button type="button" class="ph-ltr-qual${presFilterChip === c.k ? " on" : ""}" data-pres-filter="${c.k}" aria-pressed="${presFilterChip === c.k}">${short[c.k]}<i>${c.n}</i></button>`)
         .join("");
@@ -96694,11 +96702,15 @@ or changing anything in Cliniko.
     // (mocks/patient-list-simple-mock-2026-11-19.html): a computer lists everyone in ONE table, Patient · Age · Last · Booked ·
     // Grams, Booked today / Dispensed today / Drafts / Older its group rows; no buttons on a row (the whole row opens her, as the
     // 💊 and ✎ did), no herb line, no chips (No history is a filter); Select still ticks rows to delete
+    // each patient's next booking (today onward), and a date as "4 Dec" (this year) or "4 Dec 25"
+    const plNext = new Map();
+    phApptList().forEach(a => { if (!a || !a.date || a.date < todayKey || !a.patient) return; const k = phPatientKey(a.patient), cur = plNext.get(k); if (!cur || a.date < cur) plNext.set(k, a.date); });
+    const phPlDay = ms => { const d = new Date(ms); return `${d.getDate()} ${MON_SHORT[d.getMonth()]}${d.getFullYear() === TODAY.getFullYear() ? "" : " " + String(d.getFullYear()).slice(2)}`; };
     const plTableHtml = () => {
       const fullDate = ms => (d => `${d.getDate()} ${MON_SHORT[d.getMonth()]} ${d.getFullYear()}`)(new Date(ms));
       const tr = p => {
         const t = p.current, k = phPatientKey(t.name), nm = phTitle(t.name);
-        const ms = lastMs(t), stale = isStale(t), times = bookedTimes(k);
+        const ms = lastMs(t), stale = isStale(t), nx = plNext.get(k);
         const rec = phPatientPeek(presPatientFor(t) || t.name || ""), age = rec ? phAgeOf(rec.dob) : null;
         const ageS = age != null ? `${age}${rec.sex ? esc(rec.sex) : ""}` : "";
         const canDel = phPlCanDel(k, plDispKeys), picked = phPlSelOn && phPlSel.has(k);
@@ -96706,11 +96718,10 @@ or changing anything in Cliniko.
         const sx = sxHits.get(t.id);
         return `<tr class="r ph-pl-row${phPlSelOn ? (canDel ? " sel" : " sel nodel") : ""}${picked ? " picked" : ""}" data-pl-key="${esc(k)}" data-pres-row-open="${t.id}" data-pres-open="${t.id}" role="button" tabindex="0" aria-label="Open ${esc(nm)}">`
           + `<td class="nm">${tick}<b>${esc(nm)}</b></td>`
-          + `<td>${ageS || `<span class="no">—</span>`}</td>`
-          + `<td><span class="when${stale ? " stale" : ""}${ms ? "" : " no"}" title="${ms ? esc(fullDate(ms)) + (stale ? " · not seen 6+ months" : "") : "Never dispensed"}">${ms ? phRelShort(ms) : "never"}</span></td>`
-          + `<td class="r">${esc(times.join(" · "))}</td>`
-          + `<td class="r">${t.totalGrams ? phFmtG(t.totalGrams) : `<span class="no">—</span>`}</td></tr>`
-          + (sx ? `<tr class="sx"><td colspan="5">${phPtSxHtml(sx)}</td></tr>` : "");
+          + `<td>${ageS}</td>`
+          + `<td>${ms ? `<span class="when${stale ? " stale" : ""}" title="${esc(fullDate(ms))}">${phPlDay(ms)}</span>` : ""}</td>`
+          + `<td>${nx ? phPlDay(parseKey(nx).getTime()) : ""}</td></tr>`
+          + (sx ? `<tr class="sx"><td colspan="4">${phPtSxHtml(sx)}</td></tr>` : "");
       };
       const grp = (key, label, list) => {
         if (!list.length) return "";
@@ -96721,9 +96732,11 @@ or changing anything in Cliniko.
           + shownRows.map(tr).join("")
           + (!folded && list.length > cap ? `<tr class="more"><td colspan="5"><button type="button" class="ph-plt-more" data-ph-pl-more="${key}">Show ${list.length - cap} more</button></td></tr>` : "");
       };
-      return `<div class="ph-plt"><table><colgroup><col class="c-nm"><col class="c-age"><col class="c-last"><col class="c-bk"><col class="c-g"></colgroup>
-        <thead><tr><th>Patient</th><th>Age</th><th>Last</th><th class="r">Booked</th><th class="r">Grams</th></tr></thead>
-        <tbody>${grp("booked", "Booked today", bBooked)}${grp("today", "Dispensed today", bToday)}${grp("drafts", "Drafts", bDrafts)}${grp("older", "Older", bOlder)}</tbody></table></div>`;
+      // her 2026-12-06 pick (mocks/patients-page-mock-v3-2026-12-06.png): one list, no group rows; Recent puts the never-dispensed last
+      const cap = phPlExpanded.has("all") ? rows.length : PH_PAGE_SIZE;
+      return `<div class="ph-plt ph-plt4"><table><colgroup><col class="c-nm"><col class="c-age"><col class="c-last"><col class="c-nx"></colgroup>
+        <thead><tr><th>Patient</th><th>Age</th><th>Last</th><th>Next</th></tr></thead>
+        <tbody>${rows.slice(0, cap).map(tr).join("")}${rows.length > cap ? `<tr class="more"><td colspan="4"><button type="button" class="ph-plt-more" data-ph-pl-more="all">+${rows.length - cap} more</button></td></tr>` : ""}</tbody></table></div>`;
     };
     const chipLabel = (CHIP_DEFS.find(c => c.k === presFilterChip) || CHIP_DEFS[0]).label;
     const sortLabel = presSort.key === "name" ? "name" : presSort.key === "grams" ? "total" : "recent";
