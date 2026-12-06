@@ -22772,7 +22772,7 @@ The Dashboard shelves' bottles printed their names at 8.5px (off the scale) on a
 - Checks (sandbox, made-up data): audits empty at 1220 at CBD, Acupreg, Lotus and All (with a jar's strip open); no cell overflows; the
   phone (360) shows no shelf.
 
-## Website code: laptop-only pages left out of the website copy (her 2026-12-06 "Do the 3% cut") — NOT LIVE
+## Website code: laptop-only pages left out of the website copy (her 2026-12-06 "Do the 3% cut") — LIVE 20261206-143600
 
 Her words: "Yes, phone code only", then after the measurement (about 3% of the code is laptop-only) "Do the 3% cut".
 
@@ -22793,3 +22793,5 @@ Her words: "Yes, phone code only", then after the measurement (about 3% of the c
   and untick, Add appointments, Settings sections. Page text identical to the uncut copy on 11 pages. NOT tested: the real
   Actions build (first run on the next publish: check its log line "web-trim: ... % off" and that the site serves
   `function renderPhGuidePage() { return ""; }`); her signed-in data.
+- **First real build (Actions run 47604214877):** "web-trim: 15317373 -> 14881457 bytes (2.8% off); 27 laptop pages answer \"\", 364
+  laptop-only names left out", the same numbers as the sandbox run; the live site serves the stub and boots with no console errors.
