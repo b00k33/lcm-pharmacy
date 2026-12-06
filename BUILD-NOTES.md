@@ -23161,3 +23161,8 @@ Her 2026-12-07 "i want to be able to access side panel from dashboard page" (For
   own layout).
 - Checked in the test copy with made-up data at 1375: panel, ×, Jar, Recipe; tap, style, voice, space and twice audits empty.
   Laptop-only page.
+
+## Cycle page month: the cycle day on every day (2026-12-07) — NOT LIVE
+Her 2026-12-07 "i need to see cycle day numbers" (on the Cycle page's month). The month said its cycle day on Day 1 and today only
+(synth22 12/3 item 22), and today's dropped it while today was the open day. Now every day of the month shows "CD n" under the
+date ("Day 1" on a period's first day), today included. Checked in the test copy with a made-up patient at 1440.
