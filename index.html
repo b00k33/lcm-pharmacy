@@ -141460,7 +141460,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // { pid, pm, list, hide: Set of typed row keys the map replaces, mainIdx: the pain that carries Main (-1 = the typed main stays) }
   function phCxPainState(name, rec, items) {
     const info = phCxPainInfo(name, rec); if (!info) return null;
-    const hide = new Set(); items.forEach(it => { if (phCxPainDup(it, info.list)) hide.add(it.key); });
+    const own = info.list.filter(p => !phPmCcLive(rec, p)), hide = new Set(); items.forEach(it => { if (phCxPainDup(it, own)) hide.add(it.key); });
     let mainIdx = -1;
     if (hide.has("main") && info.list.length) { mainIdx = info.list.findIndex(p => p.main); if (mainIdx < 0) mainIdx = 0; }
     // chiefStar: the chief complaint is Main (no c.mainOff); with no pain starred, the pain that carries the chief shows Main by it
@@ -141469,7 +141469,8 @@ Difficult to sweat|no_sweat_tend:r`;
   // the pains as rows: one per pain-map entry, scores from the pain store (every Musculoskeletal visit), notes from the Compass
   function phCxPainItems(rec, st) {
     const R = PH_PAIN_REGIONS.REGIONS, visits = phMskView(rec), days = phCxDays(rec);
-    return st.list.filter(p => R[p.r]).map((p, idx) => {
+    return st.list.map((p, idx) => {
+      if (!R[p.r] || phPmCcLive(rec, p)) return null;
       const k = p.r + "|" + p.s, key = "p:" + k, reg = R[p.r];
       const hist = visits.map(v => {
         const P = v.pains && v.pains[k], n = P && P.now; if (n == null) return null;
@@ -141479,7 +141480,7 @@ Difficult to sweat|no_sweat_tend:r`;
       }).filter(Boolean);
       const star = !!p.main || (idx === st.mainIdx && st.chiefStar && !st.list.some(q => q.main));   // ★ Main, any number (her pick 2026-10-27)
       return { key, id: k, text: phPmSideName(reg, p.s), since: p.since || "", fam: "pain", main: idx === st.mainIdx, star, pain: { idx, p, reg, pid: st.pid }, hist };
-    });
+    }).filter(Boolean);
   }
   const phCxPainAutoGoal = text => phCcGoalFor(text + " pain", true) || ("Reduce " + String(text).toLowerCase() + " pain");
   function phCxPainGoal(name, s, mainItem) {
@@ -164869,11 +164870,34 @@ Difficult to sweat|no_sweat_tend:r`;
     if (list.some(p => p.r === r && p.s === s)) return;
     list.push({ r, s, c: 0 });
   }
+  // her 2026-12-06 "why isnt his pain page connected to his complaints page": a pain or ache typed on Complaints names its body area too
+  // (its R / L chip is the side when the words give none); past-history complaints stay out. Each such area carries cc = the
+  // complaint's key, so the Complaints table keeps the typed row and never draws the same pain twice (phPmCcLive).
+  function phPmFromComplaints(name) {
+    const rec = phPatientPeek(name) || {}, c = rec.complaint || {}, tr = rec.ccTrack || {}, side = tr.side || {}, past = tr.past || {}, out = [];
+    [["main", c.mainText || ""]].concat((c.secondary || []).map(x => ["s:" + x.id, (x && x.text) || ""])).forEach(([key, text]) => {
+      if (!text || past[key] || !(PH_PM_PAIN_WORDS.test(text) || PH_CX_ACHE.test(text))) return;
+      PH_PAIN_REGIONS.parse(text).items.forEach(it => {
+        const sd = String(side[key] || "").toLowerCase(), n = out.length;
+        phPmPush(out, it.region, it.sideStated ? it.side : sd === "r" ? "R" : sd === "l" ? "L" : it.side);
+        if (out.length > n) out[n].cc = key;
+      });
+    });
+    return out;
+  }
+  // is this area still spoken for by a typed complaint (the complaint is there and not past history)
+  function phPmCcLive(rec, p) {
+    if (!p || !p.cc) return false;
+    const c = (rec && rec.complaint) || {}, past = ((rec && rec.ccTrack) || {}).past || {};
+    if (past[p.cc]) return false;
+    return p.cc === "main" ? !!c.mainText : (c.secondary || []).some(x => x && "s:" + x.id === p.cc);
+  }
   // the pains to draw: her saved list, else what the complaint names
   function phPmList(name, plan) {
     if (Array.isArray(plan.painMap)) return plan.painMap.filter(p => p && PH_PAIN_REGIONS.REGIONS[p.r]);
-    const t = phPmComplaint(name, plan);
-    return PH_PM_PAIN_WORDS.test(t) ? phPmFromText(t) : [];
+    const t = phPmComplaint(name, plan), out = PH_PM_PAIN_WORDS.test(t) ? phPmFromText(t) : [];
+    phPmFromComplaints(name).forEach(p => { if (!out.some(q => q.r === p.r && q.s === p.s)) out.push(p); });
+    return out;
   }
   const phPmUid = (planId, view) => `pm-${String(planId).replace(/[^\w-]/g, "")}-${view}`;
   function phPmHlDefs(uid) {
@@ -165685,7 +165709,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // or they'd be silently dropped on the very next write (a documented past trap on this function).
     // causes (2026-10-17, pain -> cause link) must survive it too, same reason. sincePrec (2026-10-18,
     // "08/2026 or just 2026") the same, once more.
-    const list = phPmList(name, plan).map(p => ({ r: p.r, s: p.s, c: p.c || 0, ...(p.d ? { d: p.d } : {}), ...(p.since ? { since: p.since } : {}), ...(p.since && p.sincePrec && p.sincePrec !== "d" ? { sincePrec: p.sincePrec } : {}), ...(Array.isArray(p.f) && p.f.length ? { f: p.f.slice() } : {}), ...(p.dx ? { dx: p.dx } : {}), ...(p.goal ? { goal: p.goal } : {}), ...(p.tgt ? { tgt: p.tgt } : {}), ...(p.main ? { main: true } : {}), ...(p.mk ? { mk: 1 } : {}), ...(Array.isArray(p.causes) && p.causes.length ? { causes: p.causes.slice() } : {}) }));
+    const list = phPmList(name, plan).map(p => ({ r: p.r, s: p.s, c: p.c || 0, ...(p.d ? { d: p.d } : {}), ...(p.since ? { since: p.since } : {}), ...(p.since && p.sincePrec && p.sincePrec !== "d" ? { sincePrec: p.sincePrec } : {}), ...(Array.isArray(p.f) && p.f.length ? { f: p.f.slice() } : {}), ...(p.dx ? { dx: p.dx } : {}), ...(p.goal ? { goal: p.goal } : {}), ...(p.tgt ? { tgt: p.tgt } : {}), ...(p.main ? { main: true } : {}), ...(p.mk ? { mk: 1 } : {}), ...(p.cc ? { cc: p.cc } : {}), ...(Array.isArray(p.causes) && p.causes.length ? { causes: p.causes.slice() } : {}) }));
     fn(list);
     if (String(planId).startsWith("pt:")) phPatientRec(name).painSites = list;
     else { plan.painMap = list; phPatientRec(name); }

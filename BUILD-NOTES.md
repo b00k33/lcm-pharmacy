@@ -22894,3 +22894,21 @@ complaint**.
   are untouched and still read by the pattern lines.
 - **Tested** (sandbox, 1220): no Energy row without the complaint; adding a Fatigue complaint brings its row. NOT tested: her
   records; the phone list; a first visit's steps table.
+
+## Pain page reads the typed complaints (2026-12-06) — NOT LIVE
+
+Her words on a musculoskeletal file: "why isnt his pain page connected to his complaints page?" (Exam › Pain said "No pain" under a
+typed complaint that names a shoulder, with its R chip). Cause: `phPmList` read the saved map, else only the plan's own brief; never
+`rec.complaint`.
+
+- **`phPmFromComplaints(name)`**: the main typed complaint and each secondary one that reads as a pain or ache (`PH_PM_PAIN_WORDS` or
+  `PH_CX_ACHE`) is parsed with `PH_PAIN_REGIONS.parse`; the side is the words' own, else the row's R / L chip (`ccTrack.side`), else
+  both. Past-history complaints (`ccTrack.past`) stay out. `phPmList` adds these while no map is saved yet; each carries
+  `cc: <complaint key>` and `phPmWrite` keeps it on a re-save.
+- **Complaints table**: an area whose complaint is still there (`phPmCcLive`) is that complaint's own row: `phCxPainItems` skips it
+  (indexes kept) and `phCxPainState` does not hide the typed row for it. So one row a complaint, as before.
+- **Exam › Pain**: the Patient line, the small map, the area chips and the muscles to palpate now follow the typed complaint.
+- **Not joined yet**: the /10 and How long typed on the Pain page are kept in the pain store, the Complaints row keeps its own.
+- **Tested** (sandbox, made-up patient, 1220): typed "Right shoulder pain" + a lower back ache with an L chip → Pain page lists Right
+  shoulder and Left lower back with their muscles; Complaints still shows one row each, also after How long was typed on the Pain
+  page. NOT tested: her records; a file whose map was already saved (it keeps its saved map, nothing added); the phone.
