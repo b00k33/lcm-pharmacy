@@ -23199,3 +23199,8 @@ Her 2026-12-07 "i want this stocked at acupreg and want to see stock from cbd lo
   phase out makes that clinic's low 0. CBD's phase-out no longer zeroes the other clinics' low lines (each clinic its own, 12/7).
   The "g" after each box moved to the Stock (g) title. A phone shows each clinic in two lines: name + status, then the three numbers
   under small labels. Checked in the test copy at 1364 and 360.
+- 2026-12-07, her "sometimes i dont stock a formula but its not because im stopping it. its beause i only make as needed": a fourth
+  status, As needed, in the Stock at table (each clinic), the form's own status box and the status pill menu. CBD stores h.asNeeded
+  (h.stopped stays false; phSetStatus sets or clears it), Acupreg / Lotus store "asneeded" in h.stAC / h.stPP. An As needed jar is a
+  live jar (pill "As needed", counts for stocktake, compare and makes) but never Low, Out, To order, Formula refill or the Dashboard's
+  To make count; its row in the table has no low tint; an empty one is never auto-stopped by Low at 0. Checked at 1364 and 360.
