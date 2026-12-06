@@ -23179,3 +23179,11 @@ Her 2026-12-07 "i want this stocked at acupreg and want to see stock from cbd lo
   unchanged). Adding a new herb keeps the one In stock box.
 - Checked in the test copy with made-up data: + Keep then Save (Acupreg not weighed), grams in all three, opened from the Acupreg
   view; the row adds no audit lines (the form's older lines unchanged). Laptop-only.
+- 2026-12-07, her "view all 3 stocks supply locations in table format with stock and minimal stock and overstock numbers", her pick
+  "Each clinic its own" (it replaces her 2026-11-24 "one shared low line"): Stock at is a table, a row a clinic (CBD · Acupreg ·
+  Lotus), columns Stock · Low at · Overstock (the form's own Low at / Overstock boxes are hidden while editing; CBD's row stands in
+  for them). Each clinic keeps its own lines: CBD h.low / h.overstockAt, Acupreg h.lowAC / h.overAC, Lotus h.lowPP / h.overPP.
+  `phShelfLow`: a clinic's own low, else CBD's, else 50 g (an empty clinic box shows that number in grey). Inventory's clinic Low
+  cells and To order's clinic Low box now set that clinic's own line (they used to set the one shared h.low and clear the others).
+  A stock under its low reads red, over its overstock gold. Acupreg / Lotus overstock numbers show in this table only (the
+  Overstocked list is CBD's). Checked in the test copy at 1440 and 360; audits add no lines.
