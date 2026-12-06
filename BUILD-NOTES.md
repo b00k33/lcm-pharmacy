@@ -22995,7 +22995,7 @@ covered by its own buttons, one tall narrow column).
 - Checks: sandbox, made-up to-dos: add (Enter, focus stays, lands in its group), tick (gone, done stored), drag Personal -> Business
   (stored, redrawn); app-sweep at 1240. The day page is laptop only (over 900px), so the phone is unchanged.
 
-## Patients: the patient list alone on a computer (2026-12-06) — NOT LIVE
+## Patients: the patient list alone on a computer (2026-12-06) — LIVE 20261206-205500
 Her 2026-12-06 "reduce empty space, reduce redundant features, minimise chips, make language more terse", "make it consistent
 with the app", "dont need dispense on this page. just patient profile list" (mock: mocks/patients-page-mock-v3-2026-12-06.png).
 - Computer (ph-pl-mode) only: Scheduled dispenses band and the calendar button hidden (dispensing lives on the Dashboard);
