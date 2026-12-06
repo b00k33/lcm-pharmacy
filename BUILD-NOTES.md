@@ -22744,7 +22744,7 @@ the epigastrium and the lower place took the colour).
 - Audits at 375 / 360 / 1220: empty on the parts changed. Still flagged, and there before: the Pickups row sentence (voice) and the
   patient list's name link / round buttons (style).
 
-## Treat: sides on points and therapies, formula joined to Herbs, usual advice list (2026-12-06) — NOT LIVE
+## Treat: sides on points and therapies, formula joined to Herbs, usual advice list (2026-12-06) — LIVE 20261206-123600
 
 Her synth22 12/5 item 8 (side R / L / both for points + therapies; a formula typed on Treat must connect to Herbs; a "commonly
 advised" pick list), mock shown 12/6, her "yes".
