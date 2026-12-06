@@ -996,6 +996,12 @@ read its section there in full. When a build changes a part, rewrite that part's
   presets, trips, money, journal, health, Numbers & Stars, dishes, shopping, exercise plans). Only the laptop copy takes them out of
   the row, after writing them on the laptop and keeping the row in IndexedDB `lcm-me-backup`; the website sends the row's own back
   untouched. Her Back up file carries them (`me`). Never add a cloud write of those parts.
+  **The website's code is cut too (her 2026-12-06 "Do the 3% cut"):** the Pages build runs `.github/scripts/web-trim.mjs` after
+  strip-comments: each name in its `CUT` list (laptop-only page entries) answers "" on the website and code only those pages name
+  is left out (about 3%; the phone pages use the rest). The repo and the laptop copy keep everything. A new laptop-only page may add
+  its entry to `CUT` only after reading every caller: never a function a patient's file, Today, Pickups, Refill, To order, Settings
+  or Habits also calls (phTcClick, phGdfClick, phCxClick serve a patient's Similar cases). If the trim stops, the site goes out
+  uncut with a warning in the Actions run. Never build global names at run time (`window[x]`, `eval`): the trim stops on them.
 - **Push live only when she says "push live"**, each time, for that change
   (the 4pm daily auto-deploy was removed 2026-10-05). Commit freely on
   `session-a`; a push is her call.

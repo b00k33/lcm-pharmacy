@@ -22771,3 +22771,25 @@ The Dashboard shelves' bottles printed their names at 8.5px (off the scale) on a
 - The rows grow for it: `--rh` 106 → 130px, a clinic's 140 → 170px; `.rmd-b` keeps its 62px (`flex: none`).
 - Checks (sandbox, made-up data): audits empty at 1220 at CBD, Acupreg, Lotus and All (with a jar's strip open); no cell overflows; the
   phone (360) shows no shelf.
+
+## Website code: laptop-only pages left out of the website copy (her 2026-12-06 "Do the 3% cut") — NOT LIVE
+
+Her words: "Yes, phone code only", then after the measurement (about 3% of the code is laptop-only) "Do the 3% cut".
+
+- **New build step** `.github/scripts/web-trim.mjs`, run by pages.yml after strip-comments on `_site/index.html` only. The repo's
+  index.html and the laptop copy (lcm-local) keep every page.
+- **How:** acorn parses the main script; the 27 names in `CUT` keep their name and `return ""` (15 laptop tabs, Inventory's page /
+  table / flags, the Guide's Sources taps, her own record's pages except Habits). Every other top-level function / const is kept
+  if its name appears anywhere in what is kept (code, strings, markup, CSS); a statement that runs something always stays.
+- **Stops (site goes out uncut, warning in the run) if:** the script or the result does not parse, a left-out name is still named,
+  a `CUT` name is missing or not a plain function, or globals are reached by a run-time name (`window[x]`, `self[x]`, `eval`).
+- **Not cut, after reading their callers:** phTcClick, phTcGridClick, phGdfClick (a patient's Similar cases uses the Guide's case
+  view), phCxClick (the patient's case panel). Small pieces under 3 KB left alone.
+- **Measured** on session-a 606e72a6 through the same two steps (terser comment strip, then the trim, run in the browser):
+  15,317,373 -> 14,881,457 characters (2.8% off), 364 names left out.
+- **Tested** (sandbox, the cut copy with `lcm-site-test` = phone, made-up patients): 375 and 1220 wide, every website page
+  (Today, Patients, Photos, Pickups, Refill, To order, Settings, Habits) and a patient's file (Details, Consent, Ren, Medicines,
+  IVF, Tests, Log, Diet, Exam, Diagnosis, Similar cases, Treat): no errors; the laptop tabs open Today; menu, Day grid, habit tick
+  and untick, Add appointments, Settings sections. Page text identical to the uncut copy on 11 pages. NOT tested: the real
+  Actions build (first run on the next publish: check its log line "web-trim: ... % off" and that the site serves
+  `function renderPhGuidePage() { return ""; }`); her signed-in data.
