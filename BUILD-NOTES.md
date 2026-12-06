@@ -22839,3 +22839,14 @@ the main goal of the design and the language of the whole app"; "do i need a inv
   Acupreg, Lotus and All, on the To order page, and at 360 at CBD, Lotus and All; on the bench only the existing "single herbs aren't in
   the inventory" line (the made-up recipe's names). Jar -> bench; Cancel -> Dashboard; Tick all -> Make -> +200 g, back on the Dashboard;
   Dispensed -> bag gone, Undo -> back; 250 g + adds to `n250`.
+
+## New prescription form: one chart card (2026-12-06) — NOT LIVE
+
+Her synth22 12/5 item 8 ("new-prescription page odd"; whole page in the medical charting theme), mock shown 12/6, her "yes".
+
+- **`renderPresEditForm`** (the prescription / recipe form, not the New patient form): its three parts sit in one card `.ph-rxc`
+  (680px, centred; full width on the phone) under the Treat chart's numbered bands: 1 Patient (Recipe for a formula) · 2 Herbs ·
+  3 Notes; Delete / Save in the card foot. The inner "Ingredients" header is hidden (the band says Herbs). Fields, ids and handlers
+  are unchanged.
+- **Tested** (sandbox, made-up patient, 1220 + 360): paints, herbs add, fits. NOT tested: saving on her records; a formula recipe's
+  form; Delete's confirm zone inside the card.
