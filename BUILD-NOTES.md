@@ -23208,3 +23208,6 @@ Her 2026-12-07 "i want this stocked at acupreg and want to see stock from cbd lo
   pickup" because phRmMakes counted every booked pickup against CBD's jar, a Lotus pickup included. Now one helper, phSchedShelf
   (the prescription's clinic, else that day's booking, else the weekday), and To make counts only CBD's pickups and postage (the
   Dashboard's pickup rows already did). Undo a plan: tap the jar or its To make row, then Not now (or Undo on the toast).
+- 2026-12-07, her "can i just drag it off the table?": a make chip dragged out of the pickup cabinet and dropped anywhere but a day
+  is taken off the plan (phOneMkSet(id, null), toast with Undo). A make a booked CBD bag needs (no h.mkOn) stays and says
+  "is needed for a booked bag". Dropping on another day still moves it there. Checked in the test copy.

@@ -80019,15 +80019,20 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     if ((el = T.closest("[data-one-mkday]"))) { e.stopPropagation(); const [id, day] = el.dataset.oneMkday.split("|"); phOneMkSet(id, day); return; }
     if ((el = T.closest("[data-one-make-now]"))) { e.stopPropagation(); phOneMkPick = null; phOneMake(el.dataset.oneMakeNow); }
   }, true);
-  let phOneMkDrag = null;
-  document.addEventListener("dragstart", e => { const el = e.target.closest && e.target.closest("#phDashboardWrap [data-one-make], #phDashboardWrap [data-one-mkdrag]"); phOneMkDrag = el ? (el.dataset.oneMake || el.dataset.oneMkdrag) : null; if (el) e.dataTransfer.effectAllowed = "move"; });
-  document.addEventListener("dragover", e => { if (phOneMkDrag && e.target.closest && e.target.closest("#phDashboardWrap .rmd-cub")) e.preventDefault(); });
+  // her 2026-12-07 "can i just drag it off the table?": a make chip dragged out of the cabinet (dropped anywhere but a day) is taken off the plan, with Undo
+  let phOneMkDrag = null, phOneMkOff = false;
+  document.addEventListener("dragstart", e => { const el = e.target.closest && e.target.closest("#phDashboardWrap [data-one-make], #phDashboardWrap [data-one-mkdrag]"); phOneMkDrag = el ? (el.dataset.oneMake || el.dataset.oneMkdrag) : null; phOneMkOff = !!(el && el.dataset.oneMkdrag); if (el) e.dataTransfer.effectAllowed = "move"; });
+  document.addEventListener("dragover", e => { if (phOneMkDrag && (phOneMkOff || (e.target.closest && e.target.closest("#phDashboardWrap .rmd-cub")))) e.preventDefault(); });
   document.addEventListener("drop", e => {
-    const cub = phOneMkDrag && e.target.closest && e.target.closest("#phDashboardWrap .rmd-cub"); if (!cub) return;
-    e.preventDefault(); const i = [...cub.parentElement.children].indexOf(cub), d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + Math.max(0, i)), id = phOneMkDrag; phOneMkDrag = null;
-    phOneMkSet(id, keyOf(d));
+    if (!phOneMkDrag) return;
+    const cub = e.target.closest && e.target.closest("#phDashboardWrap .rmd-cub"), id = phOneMkDrag, off = phOneMkOff; phOneMkDrag = null; phOneMkOff = false;
+    if (cub) { e.preventDefault(); const i = [...cub.parentElement.children].indexOf(cub), d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + Math.max(0, i)); phOneMkSet(id, keyOf(d)); return; }
+    if (!off) return;
+    e.preventDefault(); const h = PHARMACY.herbs.find(x => x.id === id); if (!h) return;
+    if (h.mkOn) { phOneMkSet(id, null); return; }
+    presSavedToast(`${esc(phRfcTitle(phPinyinName(h)))} is needed for a booked bag`, 2600);   // a booked CBD pickup or postage needs more than the jar holds: it stays until the jar is made
   });
-  document.addEventListener("dragend", () => { phOneMkDrag = null; });
+  document.addEventListener("dragend", () => { phOneMkDrag = null; phOneMkOff = false; });
   function phOneBack() { if (!phRfcOneFrom) return false; phRfcOneFrom = false; PHARMACY.activeTab = "dashboard"; renderPharmacy(); return true; }
   // Dispensed: given at the visit already (her 2026-12-06 "dispensed in their previous appointment"): schedMarkDispensedManual's mark, no stock moved
   function phOneDispensed(id) {
