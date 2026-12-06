@@ -3186,7 +3186,7 @@
   #pharmacyPage .ph-herbform .ph-hf-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
   #pharmacyPage .ph-herbform .ph-hf-tbl th, #pharmacyPage .ph-herbform .ph-hf-tbl td { padding: 4px 6px 4px 0; text-align: left; vertical-align: middle; }
   #pharmacyPage .ph-herbform .ph-hf-tbl thead th { font: 700 var(--fs-10-5)/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ph-soft); }
-  #pharmacyPage .ph-herbform .ph-hf-tbl thead th:first-child { width: 92px; }
+  #pharmacyPage .ph-herbform .ph-hf-tbl thead th:first-child { width: 84px; }
   #pharmacyPage .ph-herbform .ph-hf-tbl tbody th { font: 600 var(--fs-13)/1.2 var(--font-body); color: var(--ph-ink); white-space: nowrap; }
   #pharmacyPage .ph-herbform .ph-hf-tbl tbody th i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
   #pharmacyPage .ph-herbform .ph-hf-tbl tbody tr + tr > * { border-top: 1px solid var(--ph-line); }
@@ -3197,6 +3197,21 @@
   #pharmacyPage .ph-herbform .ph-hf-tbl tr.over td:nth-child(2) input { color: var(--ph-gold-deep); }
   #pharmacyPage .ph-herbform .ph-hf-keep { height: 32px; min-height: 0; margin: 0; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); color: var(--ph-ink); font: 600 var(--fs-13)/1 var(--font-body); cursor: pointer; }
   #pharmacyPage .ph-herbform .ph-hf-keep:hover { background: var(--ph-herb-tint); }
+  #pharmacyPage .ph-herbform .ph-hf-tbl select { width: 100%; min-width: 0; height: 32px; box-sizing: border-box; font: 600 var(--fs-13) var(--font-body); }
+  #pharmacyPage .ph-herbform .ph-hf-tbl thead th:nth-child(5) { width: 25%; }
+  /* a phone: each clinic in two lines, its name and status, then Stock · Low at · Overstock each under its own small label */
+  @media (max-width: 640px) {
+    #pharmacyPage .ph-herbform .ph-hf-tbl, #pharmacyPage .ph-herbform .ph-hf-tbl tbody { display: block; }
+    #pharmacyPage .ph-herbform .ph-hf-tbl thead { display: none; }
+    #pharmacyPage .ph-herbform .ph-hf-tbl tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 0; }
+    #pharmacyPage .ph-herbform .ph-hf-tbl tr > * { padding: 0; border-top: 0 !important; }
+    #pharmacyPage .ph-herbform .ph-hf-tbl tbody tr + tr { border-top: 1px solid var(--ph-line); }
+    #pharmacyPage .ph-herbform .ph-hf-tbl tbody th { grid-row: 1; grid-column: 1; align-self: center; }
+    #pharmacyPage .ph-herbform .ph-hf-tbl td:nth-child(5) { grid-row: 1; grid-column: 2 / 4; }
+    #pharmacyPage .ph-herbform .ph-hf-tbl td:nth-child(2), #pharmacyPage .ph-herbform .ph-hf-tbl td:nth-child(3), #pharmacyPage .ph-herbform .ph-hf-tbl td:nth-child(4) { grid-row: 2; }
+    #pharmacyPage .ph-herbform .ph-hf-tbl td[data-l]::before { content: attr(data-l); display: block; margin-bottom: 3px; font: 700 var(--fs-11)/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ph-soft); }
+    #pharmacyPage .ph-herbform .ph-hf-tbl td:empty { display: none; }
+  }
 
   #pharmacyPage .ph-herbform .field label span { color: var(--faint); }
   #pharmacyPage .ph-herbform .field input,
@@ -47810,7 +47825,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   function phLogShelf(e) { return e.shelf || ((e.deducted || []).find(d => d && d.shelf) || {}).shelf || ((e.products || []).find(p => p && p.shelf) || {}).shelf || "cbd"; }   // Black Pearl pills carry their clinic on the product line
   const phLogOn = (e, c) => e.kind === "move" ? e.from === c || e.to === c : phLogShelf(e) === c;   // a move between shelves is in both clinics' history
   const phLogOfClinic = () => { const c = phClinicNow(); return c === "all" ? PHARMACY.log : PHARMACY.log.filter(e => phLogOn(e, c)); };
-  const phShelfLowList = s => phShelfHerbs(s).filter(h => !h.stopped && !phShelfUnw(h, s) && +h[PH_SHELVES[s].f] <= phShelfLow(h, s)).sort(phByName);
+  const phShelfLowList = s => phShelfHerbs(s).filter(h => phStOn(h, s) === "current" && !phShelfUnw(h, s) && +h[PH_SHELVES[s].f] <= phShelfLow(h, s)).sort(phByName);
   // her 2026-11-24 "i cant add herbs to order for acupreg": a clinic's To order = what is low at its shelf + the herbs she added to it by hand (h.ordS[s] = the day it was added;
   // Arrived clears it), a herb that is not kept there yet included (its arrival puts the grams on that shelf)
   // ONE To order display at every clinic (her 2026-11-25 "use one display for all locations ... use cbd as the standard", pick B of
@@ -47893,7 +47908,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     if (msg) presSavedToast(msg);
     renderPharmacy();   // the page and the top bar's To order count
   }, true);
-  const phShelfOrderList = s => { const low = phShelfLowList(s), ids = new Set(low.map(h => h.id)); return [...low, ...(PHARMACY.herbs || []).filter(h => !h.stopped && h.ordS && h.ordS[s] && !ids.has(h.id))].sort(phByName); };
+  const phShelfOrderList = s => { const low = phShelfLowList(s), ids = new Set(low.map(h => h.id)); return [...low, ...(PHARMACY.herbs || []).filter(h => phStOn(h, s) === "current" && h.ordS && h.ordS[s] && !ids.has(h.id))].sort(phByName); };
   const phOsShelfSide = () => { const cn = phClinicNow(); return cn === "ac" || cn === "pp" ? cn : phOsbSide === "acupreg" ? "ac" : phOsbSide === "lotus" ? "pp" : ""; };
   let phMkCtx = "";   // the clinic a refill batch is being made for, while its stock check runs
   const phMkShelf = () => { const c = phClinicNow(); return c === "all" ? "" : c; };
@@ -47917,7 +47932,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   const phShelfOf = h => presDispShelf();
   const phShelfQty = h => { const s = presDispShelf(); return s === "cbd" ? h.qty : phShelfUnw(h, s) ? null : phHasShelf(h, s) ? +h[PH_SHELVES[s].f] : 0; };   // Not weighed = unknown (no shortfall check)
   // a herb's low line, the same at every clinic (h.low); with none set Acupreg and Lotus use 50 g, CBD none
-  const phShelfLow = (h, s) => h.phaseOut ? 0 : s === "pp" ? (+h.lowPP > 0 ? +h.lowPP : +h.low > 0 ? +h.low : PH_PP_LOW) : s === "ac" ? (+h.lowAC > 0 ? +h.lowAC : +h.low > 0 ? +h.low : PH_AC_LOW) : (h.low != null && h.low > 0) ? +h.low : null;   // her 2026-12-07 pick "Each clinic its own": a clinic's own low line (lowAC / lowPP), else CBD's (h.low), else 50 g   // ONE low line per herb for every clinic (her 2026-11-24 "one shared low line"): the herb's own h.low; lowAC / lowPP are only the older per-clinic numbers, read while h.low is empty, never written now
+  const phShelfLow = (h, s) => phStOn(h, s) === "phaseout" ? 0 : s === "pp" ? (+h.lowPP > 0 ? +h.lowPP : +h.low > 0 ? +h.low : PH_PP_LOW) : s === "ac" ? (+h.lowAC > 0 ? +h.lowAC : +h.low > 0 ? +h.low : PH_AC_LOW) : (h.low != null && h.low > 0) ? +h.low : null;   // her 2026-12-07 pick "Each clinic its own": a clinic's own low line (lowAC / lowPP), else CBD's (h.low), else 50 g   // ONE low line per herb for every clinic (her 2026-11-24 "one shared low line"): the herb's own h.low; lowAC / lowPP are only the older per-clinic numbers, read while h.low is empty, never written now
   function phShelfSet(h, s, v, sessionId) {   // one clinic shelf set to the grams she typed (weighed); a moved number is a count in that clinic's Stock movements
     const f = PH_SHELVES[s].f, kept = phHasShelf(h, s), unw = phShelfUnw(h, s), was = kept ? +h[f] : 0;
     h[f] = v; phShelfWeighed(h, s); phAfterQtyChange(h);
@@ -47930,6 +47945,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // Acupreg h.lowAC / h.overAC, Lotus h.lowPP / h.overPP; an empty clinic low follows CBD's (its grey number), else 50 g.
   const PH_HF_CLINS = ["cbd", "ac", "pp"];
   const PH_SHELF_LOWF = { cbd: "low", ac: "lowAC", pp: "lowPP" }, PH_SHELF_OVERF = { cbd: "overstockAt", ac: "overAC", pp: "overPP" };
+  // her 2026-12-07 "include stock status for each location": Acupreg h.stAC, Lotus h.stPP ("stopped" | "phaseout", none = current); CBD keeps h.stopped / h.phaseOut
+  const PH_SHELF_STF = { ac: "stAC", pp: "stPP" };
+  const phStOn = (h, s) => !h ? "current" : s === "ac" || s === "pp" ? (h[PH_SHELF_STF[s]] || "current") : h.stopped ? (h.phaseOut ? "phaseout" : "stopped") : "current";
   const phShelfOver = (h, s) => { const v = h && h[PH_SHELF_OVERF[s]]; return v != null && +v > 0 ? +v : null; };
   let phHfKeep = new Set(), phHfHerb = null, phHfCur = "cbd";
   function phHfClinRow(h, s) {
@@ -47938,30 +47956,34 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const lowOwn = h[PH_SHELF_LOWF[s]], lowVal = lowOwn != null && +lowOwn > 0 ? +lowOwn : "", lowPh = s === "cbd" ? "none" : String(+h.low > 0 ? +h.low : s === "ac" ? PH_AC_LOW : PH_PP_LOW);
     const ov = phShelfOver(h, s), q = kept && !unw && v != null ? +v : null, lo = phShelfLow(h, s);
     const tone = q == null ? "" : lo != null && q <= lo ? " low" : ov != null && q > ov ? " over" : "";
-    const num = (k, value, ph, lbl, own) => `<td><span class="bx"><input type="number" min="0" step="any" data-hf-${k}="${s}"${own ? ` data-hf-own="1"` : ""} value="${esc(String(value))}" placeholder="${ph}" aria-label="${nm} ${lbl} (g)" autocomplete="off"><em>g</em></span></td>`;
-    const stock = kept ? num("clin", val, s === "cbd" ? "not tracked" : "not weighed", "stock", s === phHfCur) : `<td><button type="button" class="ph-hf-keep" data-hf-keep="${s}" aria-label="Keep at ${nm}">+ Keep</button></td>`;
-    return `<tr class="${tone.trim()}"><th scope="row"><i style="background:${phShelfColour(s)}"></i>${nm}</th>${stock}${kept ? num("low", lowVal, lowPh, "low at") + num("over", ov == null ? "" : ov, "auto", "overstock at") : `<td></td><td></td>`}</tr>`;
+    const num = (k, value, ph, lbl, own) => `<td data-l="${k === "clin" ? "Stock (g)" : k === "low" ? "Low at" : "Overstock"}"><span class="bx"><input type="number" min="0" step="any" data-hf-${k}="${s}"${own ? ` data-hf-own="1"` : ""} value="${esc(String(value))}" placeholder="${ph}" aria-label="${nm} ${lbl} (g)" autocomplete="off"></span></td>`;
+    const stock = kept ? num("clin", val, s === "cbd" ? "not tracked" : "not weighed", "stock", s === phHfCur) : `<td data-l="Stock (g)"><button type="button" class="ph-hf-keep" data-hf-keep="${s}" aria-label="Keep at ${nm}">+ Keep</button></td>`;
+    return `<tr class="${tone.trim()}"><th scope="row"><i style="background:${phShelfColour(s)}"></i>${nm}</th>${stock}${kept ? num("low", lowVal, lowPh, "low at") + num("over", ov == null ? "" : ov, "auto", "overstock at") + phHfStCell(h, s, nm) : `<td></td><td></td><td></td>`}</tr>`;
+  }
+  function phHfStCell(h, s, nm) {
+    const st = phStOn(h, s);
+    return `<td><select data-hf-st="${s}" aria-label="${nm} stock status">${[["current", "Current"], ["stopped", "Stopping"], ["phaseout", "Phase out"]].map(([v, l]) => `<option value="${v}"${st === v ? " selected" : ""}>${l}</option>`).join("")}</select></td>`;
   }
   function phHfClinPaint(h, cur) {
-    const wrap = document.getElementById("phHerbClinWrap"), box = document.getElementById("phHerbClins"), hide = ["phHerbQty", "phHerbLow", "phHerbOverstockAt"].map(id => document.getElementById(id)).filter(Boolean);
+    const wrap = document.getElementById("phHerbClinWrap"), box = document.getElementById("phHerbClins"), hide = ["phHerbQty", "phHerbLow", "phHerbOverstockAt", "phHerbStatus"].map(id => document.getElementById(id)).filter(Boolean);
     if (!wrap || !box) return;
     if (!h) { phHfHerb = null; phHfKeep = new Set(); wrap.hidden = true; box.innerHTML = ""; hide.forEach(n => { n.closest(".field").hidden = false; }); return; }
     if (phHfHerb !== h.id) phHfKeep = new Set();
     phHfHerb = h.id; phHfCur = cur && PH_SHELVES[cur] ? cur : "cbd";
     wrap.hidden = false; hide.forEach(n => { n.closest(".field").hidden = true; });
-    box.innerHTML = `<table class="ph-hf-tbl"><thead><tr><th></th><th scope="col">Stock</th><th scope="col">Low at</th><th scope="col">Overstock</th></tr></thead><tbody>${PH_HF_CLINS.map(s => phHfClinRow(h, s)).join("")}</tbody></table>`;
+    box.innerHTML = `<table class="ph-hf-tbl"><thead><tr><th></th><th scope="col">Stock (g)</th><th scope="col">Low at</th><th scope="col">Overstock</th><th scope="col">Status</th></tr></thead><tbody>${PH_HF_CLINS.map(s => phHfClinRow(h, s)).join("")}</tbody></table>`;
   }
   // the CBD row's Low at / Overstock and the opened clinic's Stock stand in for the form's own boxes (its save reads those)
   document.addEventListener("input", e => {
-    const t = e.target; if (!t || !t.matches || !t.matches("#phHerbClins input")) return;
-    const id = t.matches("[data-hf-own]") ? "phHerbQty" : t.matches('[data-hf-low="cbd"]') ? "phHerbLow" : t.matches('[data-hf-over="cbd"]') ? "phHerbOverstockAt" : "";
+    const t = e.target; if (!t || !t.matches || !t.matches("#phHerbClins input, #phHerbClins select")) return;
+    const id = t.matches("[data-hf-own]") ? "phHerbQty" : t.matches('[data-hf-low="cbd"]') ? "phHerbLow" : t.matches('[data-hf-over="cbd"]') ? "phHerbOverstockAt" : t.matches('[data-hf-st="cbd"]') ? "phHerbStatus" : "";
     const n = id && document.getElementById(id); if (n) n.value = t.value;
   });
   document.addEventListener("click", e => {
     const b = e.target instanceof Element ? e.target.closest("#phHerbClins [data-hf-keep]") : null; if (!b) return;
     e.preventDefault(); const h = PHARMACY.herbs.find(x => x.id === phHfHerb); if (!h) return;
     const s = b.dataset.hfKeep; phHfKeep.add(s);
-    const keepV = [...document.querySelectorAll("#phHerbClins input")].map(n => [n.getAttribute("data-hf-clin") ? "clin" : n.getAttribute("data-hf-low") ? "low" : "over", n.dataset.hfClin || n.dataset.hfLow || n.dataset.hfOver, n.value]);
+    const keepV = [...document.querySelectorAll("#phHerbClins input, #phHerbClins select")].map(n => [n.getAttribute("data-hf-clin") ? "clin" : n.getAttribute("data-hf-low") ? "low" : n.getAttribute("data-hf-st") ? "st" : "over", n.dataset.hfClin || n.dataset.hfLow || n.dataset.hfSt || n.dataset.hfOver, n.value]);
     phHfClinPaint(h, phHfCur);
     keepV.forEach(([k, c, v]) => { const n = document.querySelector(`#phHerbClins [data-hf-${k}="${c}"]`); if (n) n.value = v; });
     const n = document.querySelector(`#phHerbClins [data-hf-clin="${s}"]`); if (n) n.focus();
@@ -47983,6 +48005,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         const n = document.querySelector(`#phHerbClins [data-hf-${k}="${s}"]`); if (!n) return;
         const v = parseFloat(n.value); if (n.value.trim() !== "" && isFinite(v) && v > 0) h[f] = Math.floor(v); else delete h[f];
       });
+      const st = document.querySelector(`#phHerbClins [data-hf-st="${s}"]`);   // that clinic's own status; its grams are left as they are
+      if (st) { if (st.value === "stopped" || st.value === "phaseout") h[PH_SHELF_STF[s]] = st.value; else delete h[PH_SHELF_STF[s]]; }
     });
   }, true);
   // grams back onto (or, negative, off) a shelf: a dispense's undo / roll-back puts them where they came from

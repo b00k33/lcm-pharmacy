@@ -23192,3 +23192,10 @@ Her 2026-12-07 "i want this stocked at acupreg and want to see stock from cbd lo
   Make row moved from under the shelves to the top of the formula panel: Make, one joined bar of the week (Today, then the weekday's
   letter and the date, 32px), Not now, Make now. While the panel is open the page makes room for it (padding the panel's width) and the
   right column goes under the cabinet, so nothing is covered. Checked at 1364: audits empty; a day tap schedules and closes.
+- 2026-12-07, her "include stock status for each location": the Stock at table has a Status column (Current · Stopping · Phase out)
+  for each clinic; the form's own Stock status box is hidden while editing (CBD's row stands in for it, so CBD keeps h.stopped /
+  h.phaseOut and its write-off / sell-down rules). Acupreg h.stAC, Lotus h.stPP ("stopped" | "phaseout", none = current): a clinic
+  stopping or phasing out leaves that clinic's grams as they are, and the herb is off that clinic's low and order lists (`phStOn`);
+  phase out makes that clinic's low 0. CBD's phase-out no longer zeroes the other clinics' low lines (each clinic its own, 12/7).
+  The "g" after each box moved to the Stock (g) title. A phone shows each clinic in two lines: name + status, then the three numbers
+  under small labels. Checked in the test copy at 1364 and 360.
