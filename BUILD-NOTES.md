@@ -22924,3 +22924,15 @@ covered by its own buttons, one tall narrow column).
   full-width numbered band, four answers a row (two on the phone), as the bands were designed.
 - **Tested** (sandbox, made-up patient, 1220 + 360): seven bands stacked, no broken words, no sideways scroll, no new audit lines.
   NOT tested: her records; the pop-up history card outside a patient's file (not under `.ph-pres-panel`, untouched).
+
+## Find the Ren: Abdomen tab (her 2026-12-06 "include abdomen - alot of fang bing ren signs come from abdominal viewing") — NOT LIVE
+- `PH_RQ_LOOK` gains ["Abdominal", "Abdomen"]: Find the Ren's tabs run Energy · Build · Face · Skin / Lips · Eyes · Muscles · Abdomen /
+  Tongue. Its row is the Ren's own abdominal signs in `PH_RQ_SUBGROUPS.Abdominal` (Tone · Fullness · Pain · Other; Medium tone, Firm
+  wall and Soft below the navel now placed in Tone / Other, were a loose group of sentences). Chips 1-2 words in Symptom Capitals
+  (`PH_RQ_SHORT`: Weak Wall, Medium, Firm Wall, Flat, Tender, … Navel Enlarged, Soft Below, Navel Pulsing, Hot, Foul Gas); the full sign
+  stays the hover words. A tap ticks the sign Yes like any look row (the rest of the row a looked-at No, taken back with its Yes);
+  several Yes work (Navel Enlarged + Bloating). Not wired to the Abdomen chart (`phAbd*`, its own page): the Tongue tab writes its chart,
+  this tab answers the Ren signs only.
+- Patients toolbar's Schedule icon: 6px corners (was a circle; `.ph-pl-mode` rule won).
+- Checks (sandbox, made-up patients, 1220 + 360): audits show only lines the Build tab shows too (the card head's and foot's button
+  rows, "Ren" twice on the phone), none new.
