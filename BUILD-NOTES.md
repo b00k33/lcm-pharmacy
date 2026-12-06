@@ -22883,7 +22883,7 @@ Her synth22 12/5 item 8 ("new-prescription page odd"; whole page in the medical 
   at CBD, Acupreg, Lotus and All, the bench (1220; its "single herbs aren't in the inventory" line is the sandbox's made-up recipe) and
   Patients. A bottle tapped on then off; a day tapped opens the sheet on that date.
 
-## Complaints: no lone Energy row (2026-12-06) — NOT LIVE
+## Complaints: no lone Energy row (2026-12-06) — LIVE 20261206-171600
 
 Her words on the Complaints chart: "that energy row doesnt really belong there", "its not a complaint"; her pick: **Only when it is a
 complaint**.
@@ -22895,7 +22895,7 @@ complaint**.
 - **Tested** (sandbox, 1220): no Energy row without the complaint; adding a Fatigue complaint brings its row. NOT tested: her
   records; the phone list; a first visit's steps table.
 
-## Pain page reads the typed complaints (2026-12-06) — NOT LIVE
+## Pain page reads the typed complaints (2026-12-06) — LIVE 20261206-171600
 
 Her words on a musculoskeletal file: "why isnt his pain page connected to his complaints page?" (Exam › Pain said "No pain" under a
 typed complaint that names a shoulder, with its R chip). Cause: `phPmList` read the saved map, else only the plan's own brief; never
@@ -22913,7 +22913,7 @@ typed complaint that names a shoulder, with its R chip). Cause: `phPmList` read 
   shoulder and Left lower back with their muscles; Complaints still shows one row each, also after How long was typed on the Pain
   page. NOT tested: her records; a file whose map was already saved (it keeps its saved map, nothing added); the phone.
 
-## Medical history: groups stack as full-width bands again (2026-12-06) — NOT LIVE
+## Medical history: groups stack as full-width bands again (2026-12-06) — LIVE 20261206-171600
 
 Her words on Exam › History: "see the problem?" (the groups side by side in one row, words broken by the letter, a group's head
 covered by its own buttons, one tall narrow column).
