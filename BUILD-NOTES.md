@@ -22796,7 +22796,7 @@ Her words: "Yes, phone code only", then after the measurement (about 3% of the c
 - **First real build (Actions run 47604214877):** "web-trim: 15317373 -> 14881457 bytes (2.8% off); 27 laptop pages answer \"\", 364
   laptop-only names left out", the same numbers as the sandbox run; the live site serves the stub and boots with no console errors.
 
-## Schedule popup: charting card that names the formula (2026-12-06) — NOT LIVE
+## Schedule popup: charting card that names the formula (2026-12-06) — LIVE 20261206-153600
 
 Her synth22 12/5 items 8 + 9 ("a scheduled pickup does not say which formula"; popup in the medical charting theme), mock shown
 12/6, her "yes".
@@ -22840,7 +22840,7 @@ the main goal of the design and the language of the whole app"; "do i need a inv
   the inventory" line (the made-up recipe's names). Jar -> bench; Cancel -> Dashboard; Tick all -> Make -> +200 g, back on the Dashboard;
   Dispensed -> bag gone, Undo -> back; 250 g + adds to `n250`.
 
-## New prescription form: one chart card (2026-12-06) — NOT LIVE
+## New prescription form: one chart card (2026-12-06) — LIVE 20261206-153600
 
 Her synth22 12/5 item 8 ("new-prescription page odd"; whole page in the medical charting theme), mock shown 12/6, her "yes".
 
