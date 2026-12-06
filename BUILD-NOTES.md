@@ -22982,3 +22982,15 @@ covered by its own buttons, one tall narrow column).
   + Schedule on one row; the Details name button (the name's editor) carries `data-twice-keep`.
 - **Checks:** sandbox, made-up patient; app-sweep at 1240 and 360: **0 left on 71 pages** at both widths. Run it after every build;
   a new line is a new finding.
+
+## The day page: To do in the last third (her 2026-12-06 "mock a version where the scheduled block is 2/3, the last 1/3 is my to do list, organised between personal and business"; mock "LCM Day + To do", her pick "i want it vertical") — NOT LIVE (laptop Appointments)
+- The day page (`phBkDayHtml`, the open book's left page) puts the day's rows in the left 2/3 (`.ph-bk-sched`) and her to-dos in
+  the right 1/3 (`.ph-bk-td`, `phBkTdHtml`): **Personal** over **Business**, each a cap head with its count, the drawer's own to-do
+  rows (`phMeTodoRowHtml`: tick = done with Undo, the words open the to-do), late days red, today's day not repeated, an Add box per
+  group (Enter adds to that group). Only where her Me things are hers (`phMeOk()`); otherwise the page is as before.
+- A to-do's group is a new field `g` on her to-do (`"b"` = Business; none = Personal, so every to-do she has starts under
+  Personal). Dragging a row onto the other group moves it (`phMeSave`, merged entry by entry like every to-do change).
+- **Sundays** (her 2026-12-06 "on sundays, the to do list can take up 1/2 of that page"): the day and To do share the page half and half (`.ph-bk-sp.sun`).
+- `phMeDrwPaint` repaints the third in place (`phBkTdPaint`, the box she is typing in kept), so a tick or an add anywhere shows here.
+- Checks: sandbox, made-up to-dos: add (Enter, focus stays, lands in its group), tick (gone, done stored), drag Personal -> Business
+  (stored, redrawn); app-sweep at 1240. The day page is laptop only (over 900px), so the phone is unchanged.
