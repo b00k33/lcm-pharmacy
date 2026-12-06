@@ -23032,3 +23032,18 @@ then "build it" (mock: mocks/day-personal-split-mock-2026-12-06.png).
 - Checks: sandbox, made-up data: typed order (linked, on the list, due day kept), tick = ordered + done, auto order row tick,
   typed make (Business, chip opens the bench), pickup tick = Dispensed, due chip saves, an older typed to-do gets its chip and stays
   open; app-sweep at 1360: two older lines only (Restock's "3 ordered" twice with this data, the Patterns table head at this width).
+
+## Day page: Fasting button, fast row, cycle day; a note on one day of a routine (2026-12-06) — NOT LIVE (laptop Day page)
+Her 2026-12-06 "add a fasting button and connect my fasting with it" (mock: mocks/day-fasting-mock-2026-12-06.png), "add cycle day
+too. then build", and "how do i add notes for my personal appointments?".
+- Day head (`phBkFastBtnHtml`): "Start fast", or the running fast as ring + h:mm + "of 16 h" + Stop: her one fasting clock
+  (`data-fast-host` + `data-fast-start` / `data-fast-stop` → phFastStart / phFastStop, Undo as before; the ring and time tick
+  through `data-fast-mini` / `data-fast-hm`). Shown while her own record is set (phFastOn).
+- The cycle-day chip ("CD 14") now shows on whichever day the Day page is on (`phC22CdHtml(k, true)`), not only on today.
+- Her fasts on the day they start: one green row like her own events, "Fasting · h:mm | Goal 7:48 am" while it runs, "Fast · h:mm |
+  4:00 pm → 8:00 am" once ended; its time column ends at the fast's end; the hours after it keep their own rows.
+- Me editor: on "This day" of a routine the Note box shows too; it saves on that day only (`ex[day].n`), the routine's note stays
+  for the other days (`phMeDayItems` reads the day's note first).
+- Not built from the mock: the planned fast row before a fast starts, and "Had 3:48" on the last meal.
+- Checked in the test copy with made-up data at 1440: start, stop, the row, CD chip, a one-day note; audit lines the same as the
+  unchanged app.
