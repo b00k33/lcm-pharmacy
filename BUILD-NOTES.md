@@ -23081,7 +23081,7 @@ Her words: "these orders BXHPT etc are not accurate. they are formulas made in h
   for a bought herb, Make for in-house formulas, gone after a batch; no errors. Not changed: the order flag itself (the To order
   page lists what it listed before). Laptop-only page: no push live needed.
 
-## Appointments: "1 day" beside the Day page; to-dos by Type or Place (2026-12-06) — NOT LIVE (laptop Appointments)
+## Appointments: "1 day" beside the Day page; to-dos by Type or Place (2026-12-06) — LIVE 20261206-214300
 Her 2026-12-06 "give option to view the page on right as a 1 day column taking up 1/3 of page and that extends the day page with
 to dos", "give option to organise to dos based on location e.g. to dos at home", then "build it" (mock:
 mocks/day-1day-mock-2026-12-06.png; my defaults: the next day, places At home · At clinic · Out).
