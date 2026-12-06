@@ -22962,3 +22962,12 @@ covered by its own buttons, one tall narrow column).
   and group name), Treatment's "Acupuncture" and Ren's "Ren" said in the head and again below, Stats' "Profit report" line, the
   dispense label's hollow block.
 - Checks: sandbox, made-up patients; app-sweep at 1240 + phone, then tap / style / space on 7 pages at 360: empty.
+
+## One look, every page: round 2 (her 2026-12-06 "Yes" to the sweep's leftovers) — NOT LIVE
+- The Ren page: the Ren column's head line ("Ren", its lead family hidden on patient pages) goes where the chart head already says Ren.
+- Photos: a kind heading (Body, Face) over its kinds carries `data-twice-keep` (a heading, not the fact twice).
+- **Judged, left as they are** (each a bar of the controls themselves, no words of their own to share a line with; adding words would
+  add clutter against the terse rule): the band's Medical alert · Paste contact · Call (beside sex), the message's Messages · Copy ·
+  Mail, Fang Bing Ren's All signs · Clear ticks, the dispense sheet's + Add · + Add-on, the dispense label's block. Visit record's
+  Adverse / Referral pair is already one line; Stats' Profit report wraps only on the phone (its tabs need the width); Treatment's
+  "Acupuncture" is the chart head and the treatment table's own row.
