@@ -79380,8 +79380,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       const prog = schedPrepProgress(x), due = schedDueDate(x) || "", empty = !prog.items.length;
       const gram = prog.items.reduce((a, i) => a + (i.grams || 0), 0), when = [due ? schedDateStr(due) : "", x.method === "pickup" ? (x.pickupTime || "") : ""].filter(Boolean).join(" ");
       // a pickup's clinic is the one its Dispense will use: the prescription's own pick, else that day's booking, else the weekday
-      const bk = x.method === "pickup" && due && t ? phApptList().find(a => a && a.date === due && a.service !== "Break" && phPatientKey(a.patient || a.name) === phPatientKey(presPatientFor(t) || t.name)) : null;
-      const psh = x.method === "pickup" && due ? (t && t.shelf && PH_SHELVES[t.shelf] ? t.shelf : bk ? phPlaceShelf(phApptPlaceOf(bk)) : phDayShelf(due)) : "";
+      const psh = phSchedShelf(x, t, due);
       if (!psh || psh === "cbd") prog.items.forEach(i => { const nm = i.herb || i.name, h = nm ? findHerbByName(nm) : null; if (h && phIsFormula(h) && !h.stopped && (+h.qty || 0) < (+i.grams || 0) && !need.has(h.id)) need.set(h.id, { h, d: due }); });   // CBD's jar: CBD's pickups and postage
       rows.push({ key: "sp:" + x.id, d: due || "9990", o: 0, sid: x.id, sh: psh, title: `${x.method === "pickup" ? "Pickup" : "Postage"}${when ? " " + when : ""} · ${pat}`,
         sub: (psh && phClinicNow() === "all" ? PH_SHELVES[psh].name + " · " : "") + (empty ? "No herbs yet" : `${prog.items.length} herb${prog.items.length === 1 ? "" : "s"} · ${phFmtG(gram)} g`),
@@ -79585,11 +79584,21 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   const PH_RM_BRUSH = `<svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 30L34 20" stroke="#A9783F" stroke-width="5" stroke-linecap="round"/><path d="M33 13l16-5 8 12-16 6z" fill="#6E4A2A"/><path d="M48 7l10 14M45 9l10 14M51 6l9 13" stroke="#D9C39B" stroke-width="2"/></svg>`;
   const PH_RM_BIN = `<svg width="50" height="66" viewBox="0 0 50 66" aria-hidden="true"><path d="M8 16h34l-3 46H11z" fill="#5E6461"/><path d="M8 16h34l-1 6H9z" fill="#4A504D"/><rect x="5" y="9" width="40" height="8" rx="4" fill="#737A77"/><rect x="20" y="5" width="10" height="5" rx="2" fill="#737A77"/><path d="M14 22v36M25 22v36M36 22v36" stroke="#6E7572" stroke-width="1.5"/><rect x="18" y="60" width="14" height="4" rx="2" fill="#3E4441"/></svg>`;
   const PH_RM_RING = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>`;
+  // a pickup's clinic is the one its Dispense will use: the prescription's own pick, else that day's booking, else the weekday ("" = postage)
+  function phSchedShelf(x, t, due) {
+    if (x.method !== "pickup" || !due) return "";
+    if (t && t.shelf && PH_SHELVES[t.shelf]) return t.shelf;
+    const bk = t ? phApptList().find(a => a && a.date === due && a.service !== "Break" && phPatientKey(a.patient || a.name) === phPatientKey(presPatientFor(t) || t.name)) : null;
+    return bk ? phPlaceShelf(phApptPlaceOf(bk)) : phDayShelf(due);
+  }
   // the formulas waiting to be made: her Make-before list, as Do next works it out (a scheduled dispense short of a jar, then an empty jar made here)
+  // her 2026-12-07 "how to undo planning to make a formula": only CBD's pickups and postage need CBD's jar -- a Lotus or Acupreg pickup is
+  // weighed from that clinic's shelf, so it never puts CBD's jar on To make (it came back after Not now)
   function phRmMakes() {
     const need = new Map();
     (PRESC.scheduled || []).filter(x => !x.dispensedAt).forEach(x => {
-      const prog = schedPrepProgress(x), due = schedDueDate(x) || "";
+      const prog = schedPrepProgress(x), due = schedDueDate(x) || "", t = PRESC.items.find(p => p.id === x.prescriptionId), psh = phSchedShelf(x, t, due);
+      if (psh && psh !== "cbd") return;
       prog.items.forEach(i => { const nm = i.herb || i.name, h = nm ? findHerbByName(nm) : null; if (h && phIsFormula(h) && !h.stopped && (+h.qty || 0) < (+i.grams || 0) && !need.has(h.id)) need.set(h.id, { h, d: due }); });
     });
     (PHARMACY.herbs || []).filter(h => h.mkOn && !h.stopped && !need.has(h.id)).forEach(h => need.set(h.id, { h, d: h.mkOn }));   // her 2026-12-06: a low jar is made only when she schedules it

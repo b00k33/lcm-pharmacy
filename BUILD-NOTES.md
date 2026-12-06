@@ -23204,3 +23204,7 @@ Her 2026-12-07 "i want this stocked at acupreg and want to see stock from cbd lo
   (h.stopped stays false; phSetStatus sets or clears it), Acupreg / Lotus store "asneeded" in h.stAC / h.stPP. An As needed jar is a
   live jar (pill "As needed", counts for stocktake, compare and makes) but never Low, Out, To order, Formula refill or the Dashboard's
   To make count; its row in the table has no low tint; an empty one is never auto-stopped by Low at 0. Checked at 1364 and 360.
+- 2026-12-07, her "how to undo planning to make a formula": Not now cleared a jar's plan, but To make put it straight back as "For a
+  pickup" because phRmMakes counted every booked pickup against CBD's jar, a Lotus pickup included. Now one helper, phSchedShelf
+  (the prescription's clinic, else that day's booking, else the weekday), and To make counts only CBD's pickups and postage (the
+  Dashboard's pickup rows already did). Undo a plan: tap the jar or its To make row, then Not now (or Undo on the toast).
