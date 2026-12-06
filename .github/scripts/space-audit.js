@@ -47,13 +47,19 @@
   // a calendar's own day cells and blocks (and every cell of a 7-column day grid): content, whole, never "empty"; nothing inside one is measured
   const DAY = "[data-cycle-day], [data-day], [data-date], [data-day-key], .ph-cal-day, .ph-cp-day, .ph-appt-block, .ph-apptcal-daylabel, .ph-hr-blk, .ph-tp-sq, [role=gridcell]";
   // her word on each line left in `off` (kind + a regex on the element label); empty = nothing excused
-  const KEEP = [];
+  // her 2026-12-06 pick "Finish the audit" (after the sweep's table): each a bar of the controls themselves, no words of their own to
+  // share a line with (the band's Medical alert, Paste contact, Call; the message's Messages, Copy, Mail; Fang Bing Ren's All signs,
+  // Clear ticks; the title bar's button group; the side bar's clinic switch; a page title that is its own switch; the Bloods Guide links when they wrap on a phone), the dispense sheet's + Add row and label block, and Visit
+  // record's Adverse / Referral pair (already one line)
+  const KEEP = [{ kind: "btnRow", re: /ph-bnd-tools|ph-mc-acts|ph-fbc-sec|ph-tbm-bar|#lcmSwitch|ph-shell-titlebar|span.g.iron/ }, { kind: "uneven", re: /ph-sheet-herbs/ }, { kind: "hollow", re: /ph-label-block/ }, { kind: "loneRows", re: /ph-vr-two/ }];
   const CONTROL = "input:not([type=hidden]), select, textarea, button, [role=button], summary, img, svg, canvas, video, progress, meter";
   const cs = el => W.getComputedStyle(el);
   const label = el => (el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "")).slice(0, 70);
   const clip = s => (s || "").replace(/\s+/g, " ").trim().slice(0, 40);
   // shown: drawn, and not inside a closed fold (Chrome lays out a closed <details>' content without painting it: checkVisibility says so)
-  const shown = el => { const s = cs(el), r = el.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && parseFloat(s.opacity) > 0.05 && r.width > 0 && r.height > 0 && (!el.checkVisibility || el.checkVisibility()); };
+  const shown = el => { const s = cs(el), r = el.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && parseFloat(s.opacity) > 0.05 && r.width > 0 && r.height > 0 && (!el.checkVisibility || el.checkVisibility()) && !covered(el); };
+  // covered: an open page drawn over it (the patient list under an open patient on a phone): three points across its middle all land on something else
+  function covered(el) { const r = el.getBoundingClientRect(), y = r.top + r.height / 2; if (y < 0 || y > W.innerHeight) return false; const xs = [r.left + 4, r.left + r.width / 2, r.right - 4].filter(x => x >= 0 && x <= W.innerWidth); if (!xs.length) return false; return xs.every(x => { const t = D.elementFromPoint(x, y); return t && !el.contains(t) && !t.contains(el); }); }
   const clear = c => !c || /rgba\(0, 0, 0, 0\)|transparent/.test(c);
   const boxed = (el, s) => {
     if (!clear(s.backgroundColor)) { const p = el.parentElement && effBg(el.parentElement); if (p !== s.backgroundColor) return true; }
@@ -154,10 +160,12 @@
         const isPick = c => c.matches(".on, [aria-pressed], [aria-selected], [role=tab], [role=radio]") || !!c.closest("[role=tablist], [role=radiogroup]");
         // a bar of 2+ parts that open under it (each button shows its state, aria-expanded) is a category bar, like tabs: not loose actions
         const partsBar = ctl.length >= 2 && ctl.every(c => c.hasAttribute("aria-expanded"));
+        // a fold's head (her 2026-12-06 pick "Finish the audit"): its one button opens the part under it (aria-expanded), an Undo beside it at most: a heading
+        const foldHead = ctl.length >= 1 && ctl[0].hasAttribute("aria-expanded") && ctl.slice(1).every(c => /^Undo$/.test((c.innerText || "").trim()));
         const kidsOf = p => [...p.children].flatMap(s => cs(s).display === "contents" ? kidsOf(s) : [s]);   // a display:contents box lays its children out as the parent's own
         const beside = e => { const q = e.getBoundingClientRect(), p = e.parentElement; if (!p) return false; return kidsOf(p).some(s => { if (s === e || s.contains(e) || !shown(s)) return false; const b = s.getBoundingClientRect(); return Math.min(b.bottom, q.bottom) - Math.max(b.top, q.top) > Math.min(b.height, q.height) / 2 && (!!(s.innerText || "").trim() || s.matches("input, select, textarea") || !!s.querySelector("input, select, textarea")); }); };
         const onWordLine = e => { for (let x = e; x && x !== root; x = x.parentElement) { if (beside(x)) return true; const p = x.parentElement; if (!p || p.getBoundingClientRect().height > 48) return false; } return false; };
-        if (ctl.length && !partsBar && ownW.length <= ctlW.length && !ctl.some(isPick) && !el.querySelector("select, input, textarea") && !onWordLine(el)) { checked++; add("btnRow", el, ctl.length + " button" + (ctl.length === 1 ? "" : "s") + ", no words on the line"); }
+        if (ctl.length && !partsBar && !foldHead && ownW.length <= ctlW.length && !ctl.some(isPick) && !el.querySelector("select, input, textarea") && !onWordLine(el)) { checked++; add("btnRow", el, ctl.length + " button" + (ctl.length === 1 ? "" : "s") + ", no words on the line"); }
       }
       if (!phone && r.width >= 300 && r.height <= 32 && !el.matches("h1, h2, h3, h4, h5, h6, legend, [role=heading]") && !el.querySelector(CONTROL)) {
         const t = (el.innerText || "").trim(); if (!t || /\n/.test(t) || (t.match(/\S+/g) || []).length > 3) return;

@@ -22937,7 +22937,7 @@ covered by its own buttons, one tall narrow column).
 - Checks (sandbox, made-up patients, 1220 + 360): audits show only lines the Build tab shows too (the card head's and foot's button
   rows, "Ren" twice on the phone), none new.
 
-## One look, every page: the whole-app sweep (her 2026-12-06 "audit the app to check for consistencies via app rules for ui" + "make the pages consistent with being in the same app, and consistent in space saving compact designs no dead space") — NOT LIVE
+## One look, every page: the whole-app sweep (her 2026-12-06 "audit the app to check for consistencies via app rules for ui" + "make the pages consistent with being in the same app, and consistent in space saving compact designs no dead space") — LIVE 20261206-175100
 - Ran `app-sweep.js` (every sidebar page + every patient page, 3 kinds of visit) at 1240 and on the phone: 25 + 60 lines before.
 - **Fixed** (one CSS block "ONE LOOK, EVERY PAGE" + three words):
   - An icon alone is a 32px box with 6px corners everywhere (Appointments ‹ ›, the day's ‹, the title bar's back, the Guide's page
@@ -22963,7 +22963,7 @@ covered by its own buttons, one tall narrow column).
   dispense label's hollow block.
 - Checks: sandbox, made-up patients; app-sweep at 1240 + phone, then tap / style / space on 7 pages at 360: empty.
 
-## One look, every page: round 2 (her 2026-12-06 "Yes" to the sweep's leftovers) — NOT LIVE
+## One look, every page: round 2 (her 2026-12-06 "Yes" to the sweep's leftovers) — LIVE 20261206-192100
 - The Ren page: the Ren column's head line ("Ren", its lead family hidden on patient pages) goes where the chart head already says Ren.
 - Photos: a kind heading (Body, Face) over its kinds carries `data-twice-keep` (a heading, not the fact twice).
 - **Judged, left as they are** (each a bar of the controls themselves, no words of their own to share a line with; adding words would
@@ -22971,3 +22971,14 @@ covered by its own buttons, one tall narrow column).
   Mail, Fang Bing Ren's All signs · Clear ticks, the dispense sheet's + Add · + Add-on, the dispense label's block. Visit record's
   Adverse / Referral pair is already one line; Stats' Profit report wraps only on the phone (its tabs need the width); Treatment's
   "Acupuncture" is the chart head and the treatment table's own row.
+
+## One look, every page: round 3, the checks taught (her 2026-12-06 "Finish the audit") — NOT LIVE
+- **space-audit.js and twice-audit.js skip what is not on screen:** an element whose middle is covered at three points by another
+  element (the patient list under an open patient page, a closed menu's items) is not counted.
+- **space-audit.js:** a fold head (a button with `aria-expanded`, alone or with Undo) is a heading, not a lone button row. Its KEEP
+  list (the bars of controls judged in round 2, plus the page title that is its own switch and the Bloods Guide links that wrap on a
+  phone) holds the judged rows, so they stay judged. twice-audit.js keeps "Acupuncture" (the chart head and the treatment row).
+- **App:** on the phone the part-group caps are 11.5px (the phone scale has no 10.5); the quiet Scheduled line keeps its name and
+  + Schedule on one row; the Details name button (the name's editor) carries `data-twice-keep`.
+- **Checks:** sandbox, made-up patient; app-sweep at 1240 and 360: **0 left on 71 pages** at both widths. Run it after every build;
+  a new line is a new finding.

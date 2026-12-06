@@ -27,7 +27,8 @@
   const NAV = "#phSidebar, .ph-sb, .ph-flow-rail, #presPartBar, .ph-rail-bar, nav, [role=navigation], [role=tablist], .ph-stps, .ph-place-bar";   // .ph-rail-bar = the phone's "group · page ▾" + ‹ ›
   const SKIP = "script, style, noscript, template, svg, textarea, input, option, [hidden], [contenteditable], [data-twice-keep], [data-voice-skip], .ph-voice-skip, th, thead, [role=columnheader], .ph-lbl2";
   // her word on each line left in `off`: { re: /^the fact$/i, why: "her word, date" }; empty = nothing excused
-  const KEEP = [];
+  // her 2026-12-06 pick "Finish the audit": Treatment's chart head names the treatment and its table's row names it again (the row is data)
+  const KEEP = [{ re: /^acupuncture$/ }];
   const CHIP = "button, summary, [role=button], a[href], select";
   const PICKED = ".on, .sel, .picked, .active, [aria-pressed=true], [aria-selected=true], [aria-checked=true]";
   const OPTION = "[aria-pressed], [aria-selected], [aria-checked], [role=option], [role=radio], [role=tab], [role=menuitemradio]";
@@ -39,7 +40,9 @@
   const MEASURE = /^[~≈<>]?\d+(?:[.,]\d+)?\s?(?:%|mm|cm|kg|g|ml|mg|bpm|°c|°|h|hr|hrs|min|mins|s|wk|wks|mo|mos|yr|yrs|y|d|days?|weeks?|months?|years?|x)?$/;
   const STATE = /^(?:on|sel|selected|picked|active|open|today|fut|past|me|spill|fol|lut|ovu|per|cur|current|done|yes|no|y|n|empty|first|last|odd|even|lead|quiet|wn|ph|hot|cold|warm|unasked|nudge|off|is-.*|has-.*)$/;
   const cs = el => W.getComputedStyle(el);
-  const shown = el => { const r = el.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return false; if (el.checkVisibility) return el.checkVisibility({ opacityProperty: true, visibilityProperty: true }); const s = cs(el); return s.display !== "none" && s.visibility !== "hidden" && +s.opacity !== 0 && !el.closest("details:not([open]) > :not(summary)"); };
+  const shown = el => { const r = el.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return false; if (covered(el)) return false; if (el.checkVisibility) return el.checkVisibility({ opacityProperty: true, visibilityProperty: true }); const s = cs(el); return s.display !== "none" && s.visibility !== "hidden" && +s.opacity !== 0 && !el.closest("details:not([open]) > :not(summary)"); };
+  // covered: an open page drawn over it (the patient list under an open patient on a phone): three points across its middle all land on something else
+  function covered(el) { const r = el.getBoundingClientRect(), y = r.top + r.height / 2; if (y < 0 || y > W.innerHeight) return false; const xs = [r.left + 4, r.left + r.width / 2, r.right - 4].filter(x => x >= 0 && x <= W.innerWidth); if (!xs.length) return false; return xs.every(x => { const t = W.document.elementFromPoint(x, y); return t && !el.contains(t) && !t.contains(el); }); }
   const lab = el => el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "");
   const norm = s => s.toLowerCase().replace(/[▾▴▸◂▲▼►◄›‹»«★☆✓✔✕✖×＋+→←↑↓⋯⋮…"“”‘’()\[\]{}!?¿¡#*_~`^=<>]/g, " ").replace(/\s+/g, " ").replace(/^[\s.,:;·•|–—-]+|[\s.,:;·•|–—-]+$/g, "").trim();
   const dull = t => t.length < 3 || !/[a-z]/.test(t) || STOP.has(t) || DATE.test(t) || MEASURE.test(t) || /^\d+\s*(?:of|to|x|\/|-|–)\s*\d+\b/.test(t);   // "0 of 8", "3 to 5": counts, not facts
