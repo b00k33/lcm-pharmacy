@@ -22810,3 +22810,32 @@ Her synth22 12/5 items 8 + 9 ("a scheduled pickup does not say which formula"; p
 - The general form (pickups page, patient picked first) is unchanged.
 - **Tested** (sandbox, made-up patient, 1220 + 360): both methods paint and fit. NOT tested: saving a schedule from the new card on
   her records; saved addresses in the Post view; the list view with a real schedule.
+
+## The Dashboard in one place (her 2026-12-06 synth22 "go", mock "Dashboard One Place") — NOT LIVE (touches phone pages: waits for her "push live")
+Her asks: "multiple things are in multiple places ... start with one"; call it Dashboard, a section for formula refills, a section for to
+order; "How I make formulas is I need the recipe" (no Made ✓); "i like this animation for whenever i need to make prescription or refill
+a formula" (the weighing bench); "i want the bottle visuals to be consistent"; empty bottles (140 g / 250 g) shown; "Short and sweet is
+the main goal of the design and the language of the whole app"; "do i need a inventory and dashboard tab on the side when i have it on top?".
+- **Dashboard from 641px (`phDashOneHtml`, replaces `phDashRoomHtml` in `renderPhDashboardPage`):** Refills (`phOneRefills`: her jars,
+  `phOneIsJar` = a formula made here or planned for a refill, drawn by `phFJarSvg` with the powder at its level, red line and red figure
+  when empty, 7 days or less, or under its line; the ones to make first), Pickups (`phRmCabHtml` + `phRmSlipHtml`, plus **Dispensed** =
+  `schedMarkDispensedManual`, no stock moved, Undo), Empty bottles (`phOneEmpties`: `emptyBt[s].n` = 140 g (a dispense still takes one of
+  these), new `emptyBt[s].n250` = 250 g; the red dot when both together are at or under her low line), To order (`phOneOrders`: each
+  supplier's herbs as its own bottle via the bench's `phBtSvg`, "×N" for full bottles behind the open one; CBD: Ordered per supplier
+  (`data-ph-dn-order`); a clinic: Order per herb (`data-clin-dash-order`); Black Pearl boxes after; "List" opens the To order page).
+  The filters, search, plan strip, work line, room bench, phones and clipboard are no longer drawn there (their code stays).
+- **The weighing bench alone:** a jar's tap (`phOneMake`) opens `phRfcMkOpen` on Formula refill with `phRfcOneFrom`; `#phRfc.ph-one-bench`
+  and `#phRefillWrap.ph-one-on` hide the list, tabs, search, bulk bar, old workbench top and the made footer. Header: ‹ Dashboard · name ·
+  × (batches) · grams | Cancel · **Make** (lit once every herb is weighed; the old footer "Finish · add N g" moved here). Expand and
+  Not now are gone. Cancel and Make bring her back to the Dashboard (`phOneBack`), the made note as the toast.
+- **Names and tabs:** the place bar on a computer shows Dashboard · Inventory · Stocktake (`PH_PLACES.stock.wide` keeps Formula refill and
+  To order as pages, lit as Dashboard); the website's "Pickups" name is now "Dashboard"; the side tabs are Appointments · Patients ·
+  Herbs & stock (Herbs & stock opens the Dashboard: on the website it pointed at Inventory, which the website does not carry, so it did
+  nothing). The phone (640 and under) keeps its page chips.
+- **One font:** the top's page and clinic labels are Inter 600 (were Georgia).
+- **Words:** Add to order / Order now -> Order; Mark ordered -> Ordered; Edit prescription -> Prescription; Make refill -> Make. On the
+  phone a pickup row in Do next keeps Prepare (or Resume) beside its words (its Prepare panel has Patient and Prescription).
+- **Checks (sandbox, made-up data, one made-up recipe):** tap, style, title bar, voice, space and twice audits empty at 1220 at CBD,
+  Acupreg, Lotus and All, on the To order page, and at 360 at CBD, Lotus and All; on the bench only the existing "single herbs aren't in
+  the inventory" line (the made-up recipe's names). Jar -> bench; Cancel -> Dashboard; Tick all -> Make -> +200 g, back on the Dashboard;
+  Dispensed -> bag gone, Undo -> back; 250 g + adds to `n250`.
