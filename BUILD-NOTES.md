@@ -22859,3 +22859,26 @@ Her synth22 12/5 item 8 ("new-prescription page odd"; whole page in the medical 
   its day. ✕, the backdrop, Cancel and Escape close it (`schedCloseForm`).
 - Checks (sandbox, made-up data): audits empty at 1220 at CBD, Acupreg, Lotus and All (the cabinet head 44px, "+ Plan" before the count);
   a made-up patient's pickup on Thu 10 lands in Thu 10's cubby.
+
+## One App Look (her 2026-12-06 synth22 "go": "These pages need to look like it came from the same app") — NOT LIVE
+- **One font.** Every word is Inter: the cabinet's day names, the ℞ marks, the place bar's More, the plan board, the refill ×, the
+  dispensing ℞ head, End of day's prompt, the sign-in title and the Jingshen bottle's print were Georgia / monospace. The letter papers
+  (`.ph-infoltr-paper`, `.ph-tp-cpl`) keep their printed face: they are a picture of the printed page. `style-audit.js` now reports
+  `offFonts` (any word not in Inter, outside the Guide's reading room and those papers); a build is done only when it is empty.
+- **Dashboard** fills the window (`--ph-sheet-w: none`). ONE "Shelves" card (`phOneShelves`): her refill jars, then each supplier's low
+  bottles, then Black Pearl boxes, on the same planks; a small sign cell starts each group (Refills · n to make; supplier · n low; CBD's
+  supplier sign holds Ordered). "No supplier" instead of "your supplier". At All the shelf shows every clinic's low herbs (a clinic dot
+  on the tag). A tap on a bottle puts it on, or takes it off, that clinic's order list (`data-one-ol`: CBD `h.order`, a clinic
+  `h.ordS[sc]`; a box `data-pill-ord` add / remove); its tag then shows a green ring and "On list". No Order button per bottle. The head:
+  "n on list" and "Order list" (the To order page). Formula names in Normal Capitals (`phRfcTitle`) on tags and the slip.
+- **Empty bottles**: the supplier bottle's size, white with the Koda green lid, no label (`phOneEmptyBt`); no "None".
+- **Cabinet**: a tap on a day (not on a bag) opens the Plan sheet with that day's pickup date filled in (`schedFormDraft.pickupDate`).
+- **Bench** (a jar from the Dashboard): × and grams are the same white 32px box; bottles bigger (shelf 146px); the short herbs are one red
+  line "Short: Da Zao 120 g · …" and one Order (was a pink pill each + "Order short"); the title bar no longer repeats "n herbs short".
+- **Patients**: Scheduled dispenses is a chart band, Day · Patient (formula under, when it differs) · Hand-over · Step. One step bar per
+  dispense (`schedStepBarHtml`): Scheduled (or Prep n/m) → Dispensed → Picked up / Mailed → Invoiced; done steps green with ✓, the next
+  one is the tap (the old checkpoint buttons' own `data-*`), later ones quiet; Prepare and × stay. The schedule sheet's table uses the
+  same rows (its header changed to match). The patient list's head line reads "Patient list" beside Select; fold and bin buttons 6px.
+- **Checks** (sandbox, made-up data): tap, style (with offFonts), title bar, voice, space and twice empty at 1220 and 360 for the Dashboard
+  at CBD, Acupreg, Lotus and All, the bench (1220; its "single herbs aren't in the inventory" line is the sandbox's made-up recipe) and
+  Patients. A bottle tapped on then off; a day tapped opens the sheet on that date.

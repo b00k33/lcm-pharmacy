@@ -19,6 +19,8 @@
    - SIDE LINES (her 2026-11-03): no coloured line down one side of anything; a dot or a tint instead.
    - THREE WEIGHTS (her 2026-11-18 pick "Three"): 400 text · 600 names, chips, buttons · 700 titles, big numbers, capital labels.
      Any other weight is listed in offWeights.
+     offFonts: a word in any font but Inter (her 2026-12-06 "you keep doing inconsistent fonts"; the Guide's reading room is its own).
+
    - ONE CHIP LOOK (her 2026-11-18 "consistent chip boxes and fonts"; chip words "Semi-bold"): a chip, button, dropdown or box is
      white with a 1px line, 6px corners (tap-audit.js measures sizes and corners), its words 600 (a typed value 400); picked or the
      main action = the solid page colour (--ph-herb, the Case colour on a Case page). chipLooks lists a line over 1px, a solid fill in
@@ -43,7 +45,7 @@
    - LOOSE CHIPS (her synth22 2026-12-04 "Add both"): looseChips lists a row of one category's picks (2+ chips, each a choice: on,
      aria-pressed, aria-selected, a tab or a radio, and nothing else in the row) drawn as separate boxes with air between them. One
      category = one joined bar (CLAUDE.md "Chip rows for one category join into a bar").
-   A build is done when offSizes, offWeights, chipLooks, chipShape, sideLines, rowAlign and looseChips are empty (or each line left is on purpose, with her word). */
+   A build is done when offSizes, offWeights, offFonts, chipLooks, chipShape, sideLines, rowAlign and looseChips are empty (or each line left is on purpose, with her word). */
 (function (W) {
   const D = W.document;
   const SCALE_PC = [20, 18, 13, 11.5, 10.5], SCALE_PH = [16, 13, 11.5, 11];
@@ -193,7 +195,7 @@
     const root = typeof opts.root === "string" ? D.querySelector(opts.root) : (opts.root || D.getElementById("pharmacyPage") || D.body);
     if (!root) return { error: "no root" };
     const phone = W.innerWidth <= 640, scale = phone ? SCALE_PH : SCALE_PC, allow = (opts.palette === "app" ? ["neutral", "teal", "red", "gold"] : ["neutral", "teal", "red"]).concat(D.body.classList.contains("ph-apoth") ? ["gold", "other:90", "other:140", "other:150"] : []).concat(D.body.classList.contains("ph-orch") ? ["gold", "other:90", "other:100", "other:140", "other:150"] : []);   // her 2026-11-26 apothecary (Herbs & stock only): walnut, brass and parchment (gold), moss and its tint; the Orchard health pages: cream and sun (gold), leaf greens
-    const cs = el => W.getComputedStyle(el), sizes = {}, offS = new Map(), offC = new Map(), side = new Map(), offW = new Map(), chipL = new Map(), looks = new Set();
+    const cs = el => W.getComputedStyle(el), sizes = {}, offS = new Map(), offF = new Map(), offC = new Map(), side = new Map(), offW = new Map(), chipL = new Map(), looks = new Set();
     const WEIGHTS = ["400", "600", "700"];
     // the Guide's Reading room (her 2026-11-25 pick, CLAUDE.md THE LOOK "the room's colours are data marks"): the walnut room, the parchment sheet, the brass plates,
     // the walnut planks and the leather day files with their cream labels; ROOM_TEXT = the words printed on those (a file's day and number, its label, an empty day, the shelf's line on the wall); .gf-stack .tab = a chapter page's tab and .gf-ch its page head; .gf-pol / .gf-pc = the Key sign Polaroids, their paper board, paper and photo (her 2026-11-25 pick B Pinned, a picture of real things); .ph-ks-sd i = a sign's Ren / Bing dot in its book's cloth colour (her 2026-11-25 chapters)
@@ -218,6 +220,8 @@
         sizes[px] = (sizes[px] || 0) + 1;
         if (!scale.some(v => Math.abs(v - px) < 0.06)) note(offS, px + "px", el);
         if (!WEIGHTS.includes(st.fontWeight)) note(offW, "weight " + st.fontWeight, el);
+        // one font (her 2026-12-06 "you keep doing inconsistent fonts"): every word in Inter; the Guide's reading room and the letter papers (a picture of the printed page) keep their printed faces
+        const fam = String(st.fontFamily || "").split(",")[0].replace(/["']/g, "").trim().toLowerCase(); if (fam !== "inter" && !el.closest(ROOM + ", .ph-infoltr-paper, .ph-tp-cpl")) note(offF, "font " + fam, el);
         const f = family(rgb(st.color)); if (f && !allow.includes(f) && !el.closest(ROOM_TEXT) && !el.closest(BRAND_TEXT)) note(offC, "text " + f, el);
       }
       const bg = family(rgb(st.backgroundColor)); if (bg && !allow.includes(bg) && !el.matches(DATA_MARK)) note(offC, "fill " + bg, el);
@@ -280,6 +284,6 @@
       }
     });
     const out = m => [...m.values()].sort((a, b) => b.n - a.n);
-    return { mode: (phone ? "phone " : "desktop ") + W.innerWidth, scale, texts, sizes, offSizes: out(offS), offWeights: out(offW), chipLooks: out(chipL), chipShape: chipShapeList(root), looks: looks.size, offColours: out(offC), sideLines: out(side), rowAlign: out(rowA), looseChips: looseChipsList(root) };
+    return { mode: (phone ? "phone " : "desktop ") + W.innerWidth, scale, texts, sizes, offSizes: out(offS), offWeights: out(offW), offFonts: out(offF), chipLooks: out(chipL), chipShape: chipShapeList(root), looks: looks.size, offColours: out(offC), sideLines: out(side), rowAlign: out(rowA), looseChips: looseChipsList(root) };
   };
 })(window);
