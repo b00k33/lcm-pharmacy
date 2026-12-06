@@ -23128,3 +23128,21 @@ everything else".
 - Checked in the test copy with made-up data: tap / drag scheduling, Make now, Undo, To make card, Meals fasting + eating states,
   Stop, Continue; tap, style, voice, space and twice audits empty at 1240 and 360 on the Dashboard (day row open and shut) and
   on Meals & fasting. Laptop-only pages: no push live needed.
+
+## Sweep of her own pages: Week, Fitness, Habits, Meals & fasting, Your fasts (2026-12-07)
+After synth22 #2 the whole-app sweep (with her profile set) still listed 21 lines on her own pages at 1240 and 7 at 360; her
+standing rule "audit = apply", her "continue".
+- Circles → 32px boxes with 6px corners: the week ‹ › and menu + (`.ph-hab-cir`), the rail's Search / Photo (`.ph-rail-id .ci`),
+  the meal photo button (`.ph-mph-cam`, 1px line), the Meals day ‹ › on a phone (`.ph-diet-wk button`).
+- Week: a day's note box says "Note" (the day is on its row); no "No to-dos" line (the band's 0 says it).
+- Fitness: the Today band drops the date (the banner has it): "Today · Rest day"; the "Fitness" heading is not drawn when there
+  is no count; the week grid's first column is "Activity" (was "Plan", the tab's own word).
+- Your fasts: "‹ Meals" shares its line with the page's name; Stop / Start / Continue sit on the Started line (a phone keeps the
+  label beside); the clock 20px (the scale's top size; was 38); day letters 10.5px (11 on a phone); the Aim boxes 32px tall; the
+  chart key's running fast says "Ongoing" (History's row says Now); `.ph-meal-back` 1px line, weight 600.
+- space-audit.js: a heading that opens its page (`.ph-me-h4go`) is a door, like `.ph-pres-stage-next`; the Habits calendar
+  (`.ph-hr-cal`) is a calendar (nothing inside measured); an icon button's aria-label no longer counts as words on the line
+  (it hid a row's own label: Snacks +, the Appointments head on a phone). These only remove false lines.
+- Left: the Day head's fasting chip (`.ph-fast-bar.done`, 7 PA Lotus's, told); "uneven" on Your fasts goes with 12+ fasts on
+  file (the test copy had 2); the chart's own colours (period, luteal, the running bar) are the chart's, not chips.
+- Checked in the test copy with made-up data: app-sweep at 1240 and 360, Stop / Start / Continue. Laptop-only pages.

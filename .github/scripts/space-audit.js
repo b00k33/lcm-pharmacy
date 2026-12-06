@@ -134,7 +134,7 @@
       }
     });
     // 4. rows: lone short rows that could share one line, and labels sitting above their values
-    const isRow = el => { const s = cs(el); if (!/^(block|flex|grid|flow-root)$/.test(s.display) || el.matches("tr, td, th, li, option, .ph-sl-r, .ph-hr-cal .any, " + CONTROL)) return null; const r = el.getBoundingClientRect(); return r; };
+    const isRow = el => { const s = cs(el); if (!/^(block|flex|grid|flow-root)$/.test(s.display) || el.matches("tr, td, th, li, option, .ph-sl-r, .ph-hr-cal > *, .ph-hr-cal .any, " + CONTROL)) return null; const r = el.getBoundingClientRect(); return r; };
     const fill = el => { const r = el.getBoundingClientRect(), c = C.get(el) || []; const h = merge(c.map(x => [Math.max(r.left, x[2]), Math.min(r.right, x[3])]).filter(x => x[1] > x[0])); return h.reduce((a, x) => a + x[1] - x[0], 0) / r.width; };
     const seenRow = new Set();
     // rows of one ruled chart (her synth22 2026-12-04, the Exam pages' chart look: the name beside each row): a label column down the
@@ -154,9 +154,9 @@
       // a row holding only buttons (her synth22 2026-12-04 "Add both"): a short row whose only content is action buttons (no words of its
       // own, none beside it on its line, and no picks: a category bar of picks is content) takes a line the buttons do not need; they
       // belong in the band or the head line beside the words they act on. The page's own next-page door (.ph-pres-stage-next) and the navigation are not checked.
-      if (r.height >= 14 && r.height <= 48 && !el.closest(".ph-pres-stage-next, #phSidebar, .ph-sb, .ph-flow-rail, #presPartBar, .ph-rail-bar, nav, [role=navigation], [role=tablist], .ph-stps, .ph-place-bar")) {
-        const ctl = [...el.querySelectorAll("button, [role=button]")].filter(shown);
-        const ownW = (el.innerText || "").replace(/\s+/g, ""), ctlW = ctl.map(c => c.innerText || c.getAttribute("aria-label") || "").join("").replace(/\s+/g, "");
+      if (r.height >= 14 && r.height <= 48 && !el.closest(".ph-pres-stage-next, .ph-me-h4go, .ph-hr-cal, #phSidebar, .ph-sb, .ph-flow-rail, #presPartBar, .ph-rail-bar, nav, [role=navigation], [role=tablist], .ph-stps, .ph-place-bar")) {
+        const ctl = [...el.querySelectorAll("button, [role=button]")].filter(shown).filter(c => !c.closest(".ph-me-h4go"));   // a heading that opens its page is a door, not a loose action (2026-12-07)
+        const ownW = (el.innerText || "").replace(/\s+/g, ""), ctlW = ctl.map(c => c.innerText || "").join("").replace(/\s+/g, "");
         const isPick = c => c.matches(".on, [aria-pressed], [aria-selected], [role=tab], [role=radio]") || !!c.closest("[role=tablist], [role=radiogroup]");
         // a bar of 2+ parts that open under it (each button shows its state, aria-expanded) is a category bar, like tabs: not loose actions
         const partsBar = ctl.length >= 2 && ctl.every(c => c.hasAttribute("aria-expanded"));
