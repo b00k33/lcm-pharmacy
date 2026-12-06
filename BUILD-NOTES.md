@@ -23106,3 +23106,25 @@ mocks/day-chips-colour-mock-2026-12-06.png).
 - Space: no ring, "/ 16 h", the head's gap 6px and it may wrap; "0 patients" is left out on a day with none.
 - Checked in the test copy with made-up data at 1440 (the 7-day book): one line, each chip opens its page, Stop; audit lines only
   the week grid's own birthday chip (there before).
+
+## synth22: Refills made on her schedule; Day notes wrap; Meals & fasting (2026-12-06)
+Her 2026-12-06 synth22 ("i dont always need to make all the low formulas. i want the option to schedule the formulas instead of
+it being automatic", "wrap text", "name it meals and fasting", "improve the fasting part, i cant easily start stop see when it
+started when it ends"); plan mock mocks/lcm-synth22-dashboard-meals-2026-12-06.html; her picks "2 a and b", "7a", then "go for
+everything else".
+- **Make by schedule.** A low jar is no longer a Make job by itself. Herb `mkOn` ("YYYY-MM-DD") = the day she will make it.
+  Dashboard: tap a low jar → a day row (Today + 7 days, Not now, Make now; `phOneMkRow`, `phOneMkSet` with Undo); or drag the
+  jar onto a cabinet day (`.rmd-cub`). The jar shows its day tag (`.one-mkd`); a "To make" card lists scheduled jars + jars a
+  pickup needs (`phOneToMake`); each cabinet day shows its jars to make as dashed chips (`phRmCabMk`, long names as initials,
+  full name on hover). `phRmMakes` = pickup needs + scheduled; the to-do Make rows say "Scheduled" or "For a pickup". A batch
+  made clears `mkOn`. The sign reads "n low". In-house items on the order list no longer become Make rows (made when scheduled).
+- **Day page.** Notes wrap (`.ph-bk-me2 > .x > i` white-space normal). A running fast reads "start → end". A fast stopped in
+  under 5 minutes is not a row.
+- **Meals & fasting.** Tab and banner renamed. Today's fasting is a bar above the macros (`phMplFastBarHtml`): big h:mm fasted,
+  X to go, a start → end bar with a now line, the start time (tap to edit) and the end time with the goal select; Stop. When
+  eating: since when, the last fast's start/end + hours, Start / Continue. Re-paints each minute unless she is typing. Meal "+"
+  buttons show on row hover (laptop). "Day to be decided" → "No day yet". Not added: a Fast column in the week table (the
+  Dinner "Fast" chip stays); the joined top bar (it broke the corner rule).
+- Checked in the test copy with made-up data: tap / drag scheduling, Make now, Undo, To make card, Meals fasting + eating states,
+  Stop, Continue; tap, style, voice, space and twice audits empty at 1240 and 360 on the Dashboard (day row open and shut) and
+  on Meals & fasting. Laptop-only pages: no push live needed.
