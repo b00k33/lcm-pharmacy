@@ -23169,3 +23169,13 @@ date ("Day 1" on a period's first day), today included. Checked in the test copy
 - 2026-12-07, her "this should be side bar not on page": the formula panel is a side bar (a drawer down the window's right edge,
   full height, beside the Appointments / Patients / Herbs & stock tabs), over the page: nothing on the Dashboard moves or narrows
   (squeezing the page cut the cabinet's names and To make rows). × or the jar again closes it. Audits empty at 1440.
+
+## The herb form: Stock at CBD · Acupreg · Lotus (2026-12-07)
+Her 2026-12-07 "i want this stocked at acupreg and want to see stock from cbd lotus and acupreg etc." (Edit herb from the Dashboard).
+- Editing a herb, the single In stock box becomes a Stock at row: CBD · Acupreg · Lotus, each clinic's grams in its own box with its
+  colour dot (`phHfClinPaint`, `#phHerbClins`). A clinic that does not keep it shows + Keep: tapped, its box opens (not weighed);
+  saved blank = kept there, not weighed yet (h.qtyAC / qtyPP 0 + Unw), saved with grams = that clinic's count (`phShelfSet`, a count
+  in its Stock movements; CBD's typed grams log as a jar count). The clinic the form opened on is still the form's own box (its save
+  unchanged). Adding a new herb keeps the one In stock box.
+- Checked in the test copy with made-up data: + Keep then Save (Acupreg not weighed), grams in all three, opened from the Acupreg
+  view; the row adds no audit lines (the form's older lines unchanged). Laptop-only.

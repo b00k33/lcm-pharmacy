@@ -3182,6 +3182,17 @@
   #pharmacyPage .ph-seg-opt:hover:not(.on) { background: var(--bg); color: var(--clinic-deep); }
   #pharmacyPage .ph-seg-opt.on { background: var(--clinic-deep); color: #fff; }
   #pharmacyPage .ph-herbform .field label { color: var(--muted); }
+  /* the herb form's Stock at row (her 2026-12-07): CBD · Acupreg · Lotus side by side */
+  #pharmacyPage .ph-herbform .ph-hf-clins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #pharmacyPage .ph-herbform .ph-hf-cl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  #pharmacyPage .ph-herbform .ph-hf-cl .nm { display: flex; align-items: center; gap: 6px; font: 600 var(--fs-11-5)/1.2 var(--font-body); color: var(--ph-ink); }
+  #pharmacyPage .ph-herbform .ph-hf-cl .nm i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  #pharmacyPage .ph-herbform .ph-hf-cl .bx { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  #pharmacyPage .ph-herbform .ph-hf-cl .bx input { flex: 1 1 auto; min-width: 0; }
+  #pharmacyPage .ph-herbform .ph-hf-cl .bx em { font: 600 var(--fs-13) var(--font-body); font-style: normal; color: var(--ph-soft); }
+  #pharmacyPage .ph-herbform .ph-hf-keep { height: 32px; min-height: 0; margin: 0; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); color: var(--ph-ink); font: 600 var(--fs-13)/1 var(--font-body); cursor: pointer; align-self: flex-start; }
+  #pharmacyPage .ph-herbform .ph-hf-keep:hover { background: var(--ph-herb-tint); }
+
   #pharmacyPage .ph-herbform .field label span { color: var(--faint); }
   #pharmacyPage .ph-herbform .field input,
   #pharmacyPage .ph-herbform .field select,
@@ -44119,6 +44130,10 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
                 <label for="phHerbQty">In stock (g)</label>
                 <input type="number" id="phHerbQty" step="any" placeholder="not tracked" autocomplete="off">
               </div>
+              <div class="field full ph-hf-clin" id="phHerbClinWrap" hidden>
+                <label>Stock at</label>
+                <div class="ph-hf-clins" id="phHerbClins"></div>
+              </div>
               <div class="field">
                 <label for="phHerbLow" title="Reorder point">Low at (g)</label>
                 <input type="number" id="phHerbLow" min="0" step="any" placeholder="" autocomplete="off">
@@ -47889,6 +47904,53 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     h[f] = v; phShelfWeighed(h, s); phAfterQtyChange(h);
     return kept && !unw && was === v ? null : phJarCountLog(h, was, v, sessionId, s, unw ? { unw: 1 } : kept ? null : { fresh: 1 });
   }
+  // her 2026-12-07 ("i want this stocked at acupreg and want to see stock from cbd lotus and acupreg etc."): the herb's form shows each
+  // clinic's grams side by side, CBD · Acupreg · Lotus. A clinic that does not keep it shows + Keep (on its shelf, not weighed yet); a typed
+  // number sets that clinic's grams (a count, as a clinic count does). The clinic the form opened on is the form's own In stock box.
+  const PH_HF_CLINS = ["cbd", "ac", "pp"];
+  let phHfKeep = new Set(), phHfHerb = null, phHfCur = "cbd";
+  function phHfClinCell(h, s) {
+    const nm = PH_SHELVES[s].name, kept = s === "cbd" || phHasShelf(h, s) || phHfKeep.has(s), unw = phHfKeep.has(s) || phShelfUnw(h, s);
+    const v = s === "cbd" ? h.qty : h[PH_SHELVES[s].f], val = !kept || unw || v == null ? "" : v;
+    const box = kept
+      ? `<span class="bx"><input type="number" step="any" data-hf-clin="${s}"${s === phHfCur ? ` data-hf-own="1"` : ""} value="${esc(String(val))}" placeholder="${s === "cbd" ? "not tracked" : "not weighed"}" aria-label="${nm} stock (g)" autocomplete="off"><em>g</em></span>`
+      : `<button type="button" class="ph-hf-keep" data-hf-keep="${s}" aria-label="Keep at ${nm}">+ Keep</button>`;
+    return `<div class="ph-hf-cl"><span class="nm"><i style="background:${phShelfColour(s)}"></i>${nm}</span>${box}</div>`;
+  }
+  function phHfClinPaint(h, cur) {
+    const wrap = document.getElementById("phHerbClinWrap"), box = document.getElementById("phHerbClins"), own = document.getElementById("phHerbQty");
+    if (!wrap || !box) return;
+    if (!h) { phHfHerb = null; phHfKeep = new Set(); wrap.hidden = true; box.innerHTML = ""; if (own) own.closest(".field").hidden = false; return; }
+    if (phHfHerb !== h.id) phHfKeep = new Set();
+    phHfHerb = h.id; phHfCur = cur && PH_SHELVES[cur] ? cur : "cbd";
+    wrap.hidden = false; if (own) own.closest(".field").hidden = true;
+    box.innerHTML = PH_HF_CLINS.map(s => phHfClinCell(h, s)).join("");
+  }
+  document.addEventListener("input", e => {
+    const t = e.target; if (!t || !t.matches || !t.matches("#phHerbClins [data-hf-own]")) return;
+    const own = document.getElementById("phHerbQty"); if (own) own.value = t.value;
+  });
+  document.addEventListener("click", e => {
+    const b = e.target instanceof Element ? e.target.closest("#phHerbClins [data-hf-keep]") : null; if (!b) return;
+    e.preventDefault(); const h = PHARMACY.herbs.find(x => x.id === phHfHerb); if (!h) return;
+    const s = b.dataset.hfKeep; phHfKeep.add(s);
+    const own = document.getElementById("phHerbQty"), v = own ? own.value : "";
+    phHfClinPaint(h, phHfCur); if (own) own.value = v;
+    const n = document.querySelector(`#phHerbClins [data-hf-clin="${s}"]`); if (n) n.focus();
+  });
+  // Save: the other clinics' boxes first (capture runs before the form's own save, which then saves everything)
+  document.addEventListener("submit", e => {
+    if (!e.target || e.target.id !== "phHerbForm" || !phHfHerb) return;
+    const h = PHARMACY.herbs.find(x => x.id === phHfHerb); if (!h) return;
+    document.querySelectorAll("#phHerbClins [data-hf-clin]").forEach(n => {
+      const s = n.dataset.hfClin, raw = n.value.trim(), v = parseFloat(raw), own = n.hasAttribute("data-hf-own");
+      if (own && raw !== "") return;   // the form's own box: its save sets it
+      if (raw !== "" && isFinite(v)) {
+        if (s === "cbd") { const q0 = h.qty; if (q0 !== v) { h.qty = v; phJarCountLog(h, q0, v); phAfterQtyChange(h); } }
+        else phShelfSet(h, s, v);
+      } else if (s !== "cbd" && phHfKeep.has(s) && !phHasShelf(h, s)) { const f = PH_SHELVES[s].f; h[f] = 0; h[f + "Unw"] = 1; }
+    });
+  }, true);
   // grams back onto (or, negative, off) a shelf: a dispense's undo / roll-back puts them where they came from
   function phShelfAdd(h, grams, shelf) {
     const f = PH_SHELVES[shelf] ? PH_SHELVES[shelf].f : "qty";
@@ -90460,6 +90522,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         else { el.value = h.qty == null ? "" : h.qty; el.placeholder = "not tracked"; }
         if (lab) lab.textContent = s ? `${PH_SHELVES[s].name} stock (g)` : "In stock (g)";
       }
+      phHfClinPaint(h, phHerbFormShelf);   // her 2026-12-07: every clinic's grams side by side
       document.getElementById("phHerbLow").value = h.low == null ? "" : h.low;
       document.getElementById("phHerbOverstockAt").value = h.overstockAt == null ? "" : h.overstockAt;
       document.getElementById("phHerbStatus").value = h.stopped ? (h.phaseOut ? "phaseout" : "stopped") : "current";
@@ -90509,7 +90572,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       document.getElementById("phHerbAddBtn").hidden = false;
       phHerbForm.reset();
       renderPhHerbSupplierRows([]);
-      phHerbEditId = null; phHerbKindTouched = false;
+      phHerbEditId = null; phHerbKindTouched = false; phHfClinPaint(null);
       document.getElementById("phHerbSubmitBtn").textContent = "Add herb";
       document.querySelector("#phHerbFormTitle .t").textContent = "Add a herb";
       document.getElementById("phHerbLabelBtn").hidden = true;
