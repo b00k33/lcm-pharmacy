@@ -40525,6 +40525,10 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-row > .rmd-cab .rmd-cabh > .one-plan + span:last-child { margin-left: 0; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-row > .rmd-cab .rmd-cubs { flex: 1; grid-auto-rows: 1fr; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  /* the formula panel on the Dashboard (2026-12-07): Formula refill's own panel, a card in the right column */
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-pane { position: static; max-height: none; overflow: visible; border: 1px solid var(--ph-line); border-radius: 10px; background: var(--ph-white); }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-pane .hd .x { border-radius: 6px; }
+
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-side > .rmd-slip { margin: 0; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-ebg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 4px 10px 0; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-ebs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; min-height: 48px; border-bottom: 5px solid #B07C46; }
@@ -79794,7 +79798,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   function phDashOneHtml(sc) {
     phOneJarN = 0;
     const p = phOnePickups(sc), ld = phLdDay();
-    return `<div class="ph-one" id="phRoom">${phBtDefs()}${ld ? `<div class="one-ld">${phLdHeadHtml(ld, "disp")}</div>` : ""}${phOneShelves(sc)}<div class="one-row">${p.cab}<div class="one-side">${p.slip}${phOneToMake()}${phOneEmpties(sc)}</div></div>${p.prep}</div>`;
+    return `<div class="ph-one" id="phRoom">${phBtDefs()}${ld ? `<div class="one-ld">${phLdHeadHtml(ld, "disp")}</div>` : ""}${phOneShelves(sc)}<div class="one-row">${p.cab}<div class="one-side">${phOnePane()}${p.slip}${phOneToMake()}${phOneEmpties(sc)}</div></div>${p.prep}</div>`;
   }
   // the schedule form over the Dashboard (the form is schedFormHtml, the patient page's own; only this sheet is the Dashboard's)
   let phOneSched = false;
@@ -79833,6 +79837,24 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     for (let i = 0; i <= 7; i++) { const d = new Date(TODAY); d.setDate(d.getDate() + i); const k = keyOf(d); out.push(`<button type="button" class="ph-dash-pc${h.mkOn === k ? " on" : ""}" data-twice-keep data-one-mkday="${esc(h.id)}|${k}" aria-pressed="${h.mkOn === k}">${esc(phMeDayShort(k))}</button>`); }
     return `<div class="one-mkrow"><b>Make ${esc(phRfcTitle(phPinyinName(h)))}</b>${out.join("")}${h.mkOn ? `<button type="button" class="ph-dash-pc" data-one-mkday="${esc(h.id)}|">Not now</button>` : ""}<button type="button" class="ph-dash-pc go" data-one-make-now="${esc(h.id)}">Make now</button></div>`;
   }
+  // her 2026-12-07 ("i want to be able to access side panel from dashboard page"): a jar picked on the shelves (or a To make name)
+  // opens Formula refill's formula panel (1 Use · 2 Who's on it · 3 Treating · 4 Batch) at the top of the right column; × closes it
+  function phOnePane() {
+    const h = phOneMkPick && PHARMACY.herbs.find(x => x.id === phOneMkPick); if (!h) return "";
+    let html = ""; try { html = phRfcFactsHtml(h.id); } catch (e) { html = ""; }
+    return html ? `<aside class="ph-rfc-side one-pane" aria-label="Formula">${html}</aside>` : "";
+  }
+  document.addEventListener("click", e => {
+    const T = e.target instanceof Element ? e.target : null;
+    if (!T || !T.closest("#phDashboardWrap .one-pane")) return;
+    if (T.closest("[data-rfc-side-close]")) { e.stopPropagation(); phOneMkPick = null; renderPhDashboardPage(); return; }
+    // Recipe: its editor lives on Formula refill, so it opens there, with the same panel beside it
+    if (T.closest("[data-pres-open]")) {
+      e.stopPropagation(); e.preventDefault(); const id = phOneMkPick; phOneMkPick = null;
+      PHARMACY.activeTab = "refill"; renderPharmacy(); phRfcSideOpen("facts", id);
+      setTimeout(() => { const b = document.querySelector("#phRfcSide [data-pres-open]"); if (b) b.click(); }, 300);
+    }
+  }, true);
   function phOneMkSet(id, day) {
     const h = PHARMACY.herbs.find(x => x.id === id); if (!h) return;
     const was = h.mkOn;

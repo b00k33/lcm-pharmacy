@@ -23151,3 +23151,13 @@ standing rule "audit = apply", her "continue".
 The app sweep at 1240 flagged `.ph-fast-bar.done` ("11.4 h": 33.8px tall, 0 corners, text 16) as a chip. It is the fast drawn on the
 calendar: a 4px bar as tall as the fast's hours (a picture of its time, tap = her Fasting page), so it gets `data-keep-size` and the
 size checks skip it. Nothing else changes.
+
+## Dashboard: a jar opens its formula panel (2026-12-07)
+Her 2026-12-07 "i want to be able to access side panel from dashboard page" (Formula refill's formula panel).
+- A jar tapped on the shelves (or a To make name) now also opens Formula refill's own panel (1 Use · 2 Who's on it ·
+  3 Treating · 4 Batch, `phRfcFactsHtml`) at the top of the Dashboard's right column (`phOnePane`, `.one-pane`); the day row
+  under the shelves stays. × or a second tap on the jar closes both. Jar opens the jar's form in place; Recipe goes to Formula
+  refill with the same panel open and the recipe open (its editor lives there). Computer width only (a phone's Dashboard is its
+  own layout).
+- Checked in the test copy with made-up data at 1375: panel, ×, Jar, Recipe; tap, style, voice, space and twice audits empty.
+  Laptop-only page.
