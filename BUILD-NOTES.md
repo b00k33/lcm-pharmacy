@@ -23479,3 +23479,5 @@ Mock: `mocks/bujo-todo-week-card-mock-2026-12-07.png` (html beside it).
 - Her "how do i indicate their herbs are ready and tick when they pick it up?" + "make the system clearer", pick both (mocks/lcm-pickup-ready-2026-12-07.html). phPkJobs: pickups weighed from 7 Dec on (dispensedAt) stay in their day box as Ready (green ✓) until "✓ Picked up" (schedConfirmPickedUp); picked up today stays crossed out with Undo (data-one-unpk). The card shows the three steps (phPkSteps); a pickup with no herbs leads with Add herbs (its prescription); "Dispensed" reads "Given at visit". Bags: dashed = no herbs, plain = to prepare; jars to make are gold. Phone Dashboard: day tabs 13px, sign / tag text 11px (audits).
 
 - Follow-up: the ✓ Picked up button in --ph-win and the jars to make in gold (both had been outranked by older Dashboard rules).
+
+- Her "make te green on this page less neon": the Dashboard sets --ph-win to #2E8B57 (the app-wide win green stays elsewhere).
