@@ -23524,3 +23524,9 @@ the side strip's fasting ring and meals belong in the journal column. Mock = `mo
 - **Chapter tabs:** the page keeps 44 px on the right (was 30) so the tabs stand off the book.
 - Tested in the sandbox at 1220 and 360: tap, style, voice, titlebar, space audits empty (titlebar at 1220 has no
   title bar on screen). Fasting mini opens the panel. Not tested on her real data.
+
+## 2026-12-07 · My day synth22 #2, step 1: GATE ZERO sweep on the six My day pages (first pass)
+Plan + mock: `mocks/myday-synth22b-mock-2026-12-07.png`. Five audits run at 1220 and 360 on Week, Meals, Fasting, Fitness (Plan, Exercises, Health, Progress), Habits & routines.
+- Fixed: the journal's index tabs are the one chip box (32px, 6px corners; were 40px, 0/8/8/0); "+ Plan a session" is "+ Session"; a Week to-do's words are 600 (a button).
+- After, at 1220: Week, Meals, Fasting empty. Left for the step that rebuilds the page: Habits `div.sec` lone rows (step 4), Exercises `div.xtabs` lone rows (step 6), Progress `div.sh.gsh` lone rows, Health 5 purple fills.
+- Left at 360 (phone pages, not yet fixed): Week timeline dots (2 off-colour fills, 8 rowAlign), `#phMineBand` and `h4.ph-me-h4go` one-button lines, Meals `SNACKS +` line, Habits `div.a.au` lines, two routine names over two words (her own names).
