@@ -23367,3 +23367,24 @@ Her synth22 (mocks/clinic-hours-tint-mock-2026-12-07.png, "keep subtle", "yes go
 - Her pick: a bullet-journal side column, first in the Today spread and the week rail: month mini calendar, a Habits x-grid (rows = days of this week, columns = habits, today's cells are tick buttons), and a This week checklist (`d.wtd`, a PH_HUB_MAPS map; add with Enter, tick, × with Undo).
 - No time habits: `d.hab[id]` with `nt:1` (ticked by day in `dn`, started at `at`); listed by phHabList with `nt`, ticked via phHabTick, added / removed in the 1-day habit card's No time row.
 - `.ph-pt-hab` border moved to an inset outline so the phone habit strip stays 32 high.
+
+## Day page To do: a clinic's to-dos on that clinic's day (2026-12-07)
+Her 2026-12-07 "some of my to do are clinic exclusive e.g. bring herbs to lotus etc - organise. show me options"; three mocks
+(a group each clinic · only on its clinic day · a clinic chip on the row), her pick **B "Its day only"**. Place view of the Day page's To do.
+- **A to-do's clinic** (`phTdClOf`): her own `t.cl` (cbd · ac · pp), else its words (CBD / Sydney Acupuncture / George St · Acupreg ·
+  Lotus / Potts Point / Macleay), else none; `cl: "-"` = she dragged it off a clinic, so its words no longer place it.
+- **Its day** = the day she picked, else that clinic's next day (`phClinNext`), worked out on read and never stored, so a clinic job
+  waits for its day and is never "late". The clinic of a day is the clinic wash's own table (`PH_CLIN_DOW`: CBD Mon Tue Thu, Acupreg
+  Fri, Lotus Sat; none on a NSW public holiday, `PH_NSW_HOLS`), read by `phClinOn`.
+- **On the Day page** (`phBkTdHtml`, Place): the clinic it is today leads, with its head, its to-dos and its Add (a to-do typed there is
+  that clinic's: `phBkTdAdd` with `k:<clinic>`); then At home · At clinic (to-dos with no clinic, and the pharmacy's jobs) · **Other
+  clinics**: one line a clinic that has to-dos (`.ph-bk-tdf`: its dot, its name, next day · how many, ›), a tap opens its rows and its
+  Add in place (`phBkTdClOpen`, view state); it opens by itself while one of its to-dos is due today or late; · Out. Dropping a
+  to-do on a clinic's line makes it that clinic's; dropping it on At home, At clinic or Out takes it off its clinic.
+- Type view (Personal · Business) is unchanged; a to-do added in a clinic's box is Business.
+- To-dos are laptop-only data and the phone has no Day page To do, so this build needs no push live.
+- **Tested** (test copy, made-up to-dos): Monday (CBD day) reads CBD 1 · At home 2 · At clinic 0 · Other clinics (Acupreg Fri 11 · 1,
+  Lotus Sat 12 · 2) · Out 1; "Bring herbs to Lotus" and "Lotus keys" went to Lotus by their words; Lotus opened, "Towels" typed in its
+  box saved as `cl: "pp"`, Sat 12; with TODAY moved to Saturday, Lotus leads with its three due Today and CBD Mon 14 / Acupreg Fri 18
+  fold. Audits on `.ph-bk-td` at 1440 (7 days and 1 day), shut and open: tap, voice, space empty; style lists the Acupreg sage dot
+  (`offColours`), the app's disclosed location colour. The phone draws no Day page To do (checked at 360).

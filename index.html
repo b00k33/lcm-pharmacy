@@ -41689,6 +41689,13 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage .ph-bk-td h3 i.b, #pharmacyPage .ph-bk-td h3 i.c { background: var(--ph-herb); }
   #pharmacyPage .ph-bk-td h3 i.h { background: var(--ph-gold); }
   #pharmacyPage .ph-bk-td h3 i.o { background: var(--ph-soft); }
+  /* her 2026-12-07 pick B: another clinic's to-dos are one line (the clinic's dot, its name, next day · how many, ›) that opens in place */
+  #pharmacyPage .ph-bk-td .ph-bk-tdf { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; margin: 2px 0; padding: 0 10px; border: 1px solid var(--ph-line); border-radius: 6px; background: #fff; font: 600 var(--fs-13)/1 var(--font-body); color: var(--ph-ink); text-align: left; cursor: pointer; }
+  #pharmacyPage .ph-bk-td .ph-bk-tdf > i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+  #pharmacyPage .ph-bk-td .ph-bk-tdf > span { margin-left: auto; font-weight: 400; color: var(--ph-soft); }
+  #pharmacyPage .ph-bk-td .ph-bk-tdf > .icn { flex: none; width: 14px; height: 14px; color: var(--ph-soft); }
+  #pharmacyPage .ph-bk-td .ph-bk-tdf[aria-expanded="true"] > .icn { transform: rotate(90deg); }
+  #pharmacyPage .ph-bk-td .ph-bk-tdg .ph-bk-tdg.cl { margin-bottom: 4px; }
   #pharmacyPage#pharmacyPage .ph-bk-td .ph-bk-tdby { align-self: flex-start; }
   /* 1 day: the day page two thirds, the one day column a third; schedule and to-dos side by side, the to-do groups in two columns */
   #pharmacyPage#pharmacyPage .ph-apptpage.ph-bk-spread.ph-bk-one { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
@@ -77163,6 +77170,15 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   }
   // a to-do's place: her pick, else Business (and the pharmacy's own jobs) at the clinic, Personal at home
   const phBkTdPl = t => t.pl === "h" || t.pl === "c" || t.pl === "o" ? t.pl : t.g === "b" || t.lk ? "c" : "h";
+  // her 2026-12-07 "some of my to do are clinic exclusive e.g. bring herbs to lotus etc - organise", pick B "Its day only": a to-do
+  // belongs to a clinic (t.cl = cbd | ac | pp, else its words name one; "-" = she took it off), its day is that clinic's next day unless
+  // she picked one, and on the Day page the clinic it is today leads; the others fold to one line each (next day · how many).
+  // The clinic of a day is the wash's own table (PH_CLIN_DOW, no clinic on a public holiday).
+  const PH_TD_CL = [["cbd", /\b(cbd|sydney acupuncture|george st)\b/i], ["ac", /\bacupreg\b/i], ["pp", /\b(lotus|potts point|macleay)\b/i]];
+  const phTdClOf = t => !t || t.cl === "-" ? "" : PH_CLIN_ZN[t.cl] && t.cl !== "oc" ? t.cl : (PH_TD_CL.find(([, re]) => re.test(t.t || "")) || [""])[0];
+  const phClinOn = k => { if (!k || PH_NSW_HOLS.has(k)) return ""; const d = parseKey(k); return d && !isNaN(d) ? PH_CLIN_DOW[d.getDay()] || "" : ""; };
+  function phClinNext(c, from) { const d = parseKey(from); for (let i = 0; i < 70; i++) { const k = keyOf(d); if (phClinOn(k) === c) return k; d.setDate(d.getDate() + 1); } return ""; }
+  const phBkTdClOpen = new Set();   // the other clinics whose line she opened (view state)
   let phBkTdBy = null;
   const phBkTdByGet = () => { if (phBkTdBy === null) { try { phBkTdBy = localStorage.getItem("lcm-bk-td-by") === "place" ? "place" : "type"; } catch (e) { phBkTdBy = "type"; } } return phBkTdBy; };
   document.addEventListener("click", e => {
@@ -77178,28 +77194,38 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const LK = new Map(mine.map(t => [t.id, t.lk || (t.g === "b" ? phBkTdDetect(t.t) : null)]));   // a to-do typed before the links (her "order wen dan tang") links by its words; only a stored link ticks itself
     const linked = new Set([...LK.values()].filter(Boolean).map(l => l.k + ":" + l.h));
     const auto = jobs.filter(j => !(j.h && linked.has(j.k + ":" + j.h.id)));
+    const clOf = phTdClOf, todayCl = phClinOn(tk), dayOf = t => phMeTdDay(t) || (clOf(t) ? phClinNext(clOf(t), tk) : "");   // a clinic's to-do waits for its next day
     const typed = t => {
-      const day = phMeTdDay(t), late = day && day < tk, lk = LK.get(t.id), go = lk ? (lk.k === "order" ? "o:" : lk.k === "make" ? "m:" : "h:") + lk.h : "";
+      const own = phMeTdDay(t), day = dayOf(t), late = own && own < tk, lk = LK.get(t.id), go = lk ? (lk.k === "order" ? "o:" : lk.k === "make" ? "m:" : "h:") + lk.h : "";
       return `<div class="ph-me-row${late ? " late" : ""}" draggable="true" data-bk-td="${esc(t.id)}"><button type="button" class="ph-me-tick" data-ph-me-td="${esc(t.id)}" title="Done" aria-label="Done: ${esc(t.t)}"></button><button type="button" class="ph-me-txt" data-ph-me-edit="${esc("td:" + t.id)}">${esc(t.t)}</button>${lk ? phBkTdChip(lk.k, go) : ""}${phBkTdDayChip(day, t.id)}</div>${phBkTdDue === t.id ? phBkTdDaysHtml(t.id, day) : ""}`;
     };
     const job = j => `<div class="ph-me-row ph-bk-job${j.d && j.d < tk ? " late" : ""}"><button type="button" class="ph-me-tick" data-bk-ph-tick="${esc(j.id)}" title="${j.k === "order" ? "Ordered" : j.k === "make" ? "Make" : "Dispensed"}" aria-label="${PH_BKTD_K[j.k]}: ${esc(j.t)}"></button><button type="button" class="ph-me-txt" data-bk-ph-go="${esc(j.id)}" title="Open ${PH_BKTD_K[j.k]}">${j.lab || PH_BKTD_K[j.k]} ${esc(j.t)}<small>${[j.d ? `<b data-twice-keep${j.d < tk ? ' class="late"' : ""}>${esc(phMeDayShort(j.d))}</b>` : "", esc(j.sub || "")].filter(Boolean).join(" · ")}</small></button></div>`;
-    const grp = (g, name) => {
+    const grp = (g, name, cl, bare) => {
       const byPl = g === "h" || g === "c" || g === "o";
-      const ts = mine.filter(t => byPl ? phBkTdPl(t) === g : (t.g === "b") === (g === "b"));
-      const rows = ts.map(t => ({ d: phMeTdDay(t) || "9999", h: typed(t) })).concat(g === "b" || g === "c" ? auto.map(j => ({ d: j.d || "9999", h: job(j) })) : []);
+      const ts = mine.filter(t => cl ? clOf(t) === cl : byPl ? !clOf(t) && phBkTdPl(t) === g : (t.g === "b") === (g === "b"));
+      const rows = ts.map(t => ({ d: dayOf(t) || "9999", h: typed(t) })).concat(g === "b" || g === "c" ? auto.map(j => ({ d: j.d || "9999", h: job(j) })) : []);
       rows.sort((a, z) => a.d.localeCompare(z.d));
-      const nk = "new:" + g, nd = phBkTdNewDay[g] || "";
-      return `<div class="ph-bk-tdg" data-bk-tdg="${g}"><h3><i class="${g}"></i>${name}<span>${rows.length}</span></h3>${rows.map(r => r.h).join("")}<div class="ph-bk-tdadd"><label class="ph-me-fld"><input type="text" class="field-bare" data-bk-td-new="${g}" placeholder="Add" aria-label="New ${name.toLowerCase()} to-do" autocomplete="off" enterkeyhint="done"></label>${phBkTdDayChip(nd, nk)}</div>${phBkTdDue === nk ? phBkTdDaysHtml(nk, nd) : ""}</div>`;
+      const nk = "new:" + g, nd = phBkTdNewDay[g] || "", dot = cl ? `<i style="background:${phShelfColour(cl)}"></i>` : `<i class="${g}"></i>`;
+      return `<div class="ph-bk-tdg${cl ? " cl" : ""}" data-bk-tdg="${g}">${bare ? "" : `<h3>${dot}${name}<span>${rows.length}</span></h3>`}${rows.map(r => r.h).join("")}<div class="ph-bk-tdadd"><label class="ph-me-fld"><input type="text" class="field-bare" data-bk-td-new="${g}" placeholder="Add" aria-label="New ${esc((name || PH_CLIN_ZN[cl][1]).toLowerCase())} to-do" autocomplete="off" enterkeyhint="done"></label>${phBkTdDayChip(nd, nk)}</div>${phBkTdDue === nk ? phBkTdDaysHtml(nk, nd) : ""}</div>`;
     };
+    // the clinic it is today leads (its head and Add even when empty); every other clinic with to-dos is one line (its next day · how many)
+    // that opens in place, and opens by itself while one of its to-dos is due today or late
+    const todayG = todayCl ? grp("k:" + todayCl, PH_CLIN_ZN[todayCl][1], todayCl) : "";
+    const others = ["cbd", "ac", "pp"].filter(c => c !== todayCl).map(c => ({ c, ts: mine.filter(t => clOf(t) === c) })).filter(o => o.ts.length);
+    const oth = others.length ? `<div class="ph-bk-tdg ph-bk-tdcls"><h3><i class="c"></i>Other clinics<span>${others.reduce((s, o) => s + o.ts.length, 0)}</span></h3>${others.map(o => {
+      const open = phBkTdClOpen.has(o.c) || o.ts.some(t => { const d = dayOf(t); return d && d <= tk; });
+      return `<button type="button" class="ph-bk-tdf" data-bk-td-cl="${o.c}" data-bk-tdg="k:${o.c}" aria-expanded="${open}"><i style="background:${phShelfColour(o.c)}"></i>${esc(PH_CLIN_ZN[o.c][1])}<span>${esc(phMeDayShort(phClinNext(o.c, tk)))} · ${o.ts.length}</span><svg class=icn aria-hidden=true><use href=#i-chev-r></use></svg></button>${open ? grp("k:" + o.c, "", o.c, true) : ""}`;
+    }).join("")}</div>` : "";
     const by = phBkTdByGet(), bar = `<div class="ph-tng2-seg ph-bk-tdby" role="group" aria-label="Group to-dos">${[["type", "Type"], ["place", "Place"]].map(([k, l]) => `<button type="button" class="ph-ltr-qual${by === k ? " on" : ""}" data-bk-td-by="${k}" aria-pressed="${by === k}">${l}</button>`).join("")}</div>`;
-    return bar + (by === "place" ? grp("h", "At home") + grp("c", "At clinic") + grp("o", "Out") : grp("p", "Personal") + grp("b", "Business"));
+    return bar + (by === "place" ? todayG + grp("h", "At home") + grp("c", "At clinic") + oth + grp("o", "Out") : grp("p", "Personal") + grp("b", "Business"));
   }
   // a typed to-do: its group, the day picked for it, and its pharmacy link (an order goes on the order list too)
   function phBkTdAdd(text, g) {
     const t = String(text || "").trim(); if (!t) return;
     const lk = phBkTdDetect(t), id = uid(), day = phBkTdNewDay[g] || "";
     if (lk && lk.k === "order") { const h = PHARMACY.herbs.find(x => x.id === lk.h); if (h && (!h.order || h.ordered)) { h.order = true; h.orderOn = keyOf(TODAY); delete h.ordered; delete h.orderedDate; delete h.orderSnoozedUntil; delete h.snoozedUntil; savePharmacy(); } }
-    if (!phMeSave((d, now) => { d.todos[id] = Object.assign({ id, t: t.slice(0, 300), at: now, up: now }, g === "b" || g === "c" || lk ? { g: "b" } : {}, g === "h" || g === "c" || g === "o" ? { pl: g } : {}, day ? { day } : {}, lk ? { lk } : {}); })) return;
+    const cl = /^k:/.test(g) ? g.slice(2) : "";   // typed in a clinic's own box: that clinic's
+    if (!phMeSave((d, now) => { d.todos[id] = Object.assign({ id, t: t.slice(0, 300), at: now, up: now }, g === "b" || g === "c" || cl || lk ? { g: "b" } : {}, cl ? { pl: "c", cl } : g === "h" || g === "c" || g === "o" ? { pl: g } : {}, day ? { day } : {}, lk ? { lk } : {}); })) return;
     delete phBkTdNewDay[g]; if (phBkTdDue === "new:" + g) phBkTdDue = null;
     const inp = document.activeElement; if (inp && inp.dataset && inp.dataset.bkTdNew) inp.value = "";
     phMeDrwPaint();
@@ -77228,6 +77254,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     let el;
     if ((el = T.closest("[data-bk-ph-go]"))) { e.stopPropagation(); phBkPhGo(el.dataset.bkPhGo); return; }
     if ((el = T.closest("[data-bk-ph-tick]"))) { e.stopPropagation(); phBkPhTick(el.dataset.bkPhTick); return; }
+    if ((el = T.closest("[data-bk-td-cl]"))) { e.stopPropagation(); const c = el.dataset.bkTdCl; if (phBkTdClOpen.has(c)) phBkTdClOpen.delete(c); else phBkTdClOpen.add(c); phBkTdPaint(); return; }
     if ((el = T.closest("[data-bk-td-due]"))) { e.stopPropagation(); phBkTdDue = phBkTdDue === el.dataset.bkTdDue ? null : el.dataset.bkTdDue; phBkTdPaint(); return; }
     if ((el = T.closest("[data-bk-td-day]"))) {
       e.stopPropagation(); const [key, day] = el.dataset.bkTdDay.split("|"); phBkTdDue = null;
@@ -77251,7 +77278,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const gEl = phBkTdDrag && e.target.closest && e.target.closest("#pharmacyPage .ph-bk-td [data-bk-tdg]"); if (!gEl) return;
     e.preventDefault(); const id = phBkTdDrag, g = gEl.dataset.bkTdg; phBkTdDrag = null;
     const t = phMeD().todos[id]; if (!t) return;
-    if (g === "h" || g === "c" || g === "o") { if (phBkTdPl(t) !== g && phMeSave((d, now) => { if (d.todos[id]) { d.todos[id].pl = g; d.todos[id].up = now; } })) phMeDrwPaint(); return; }
+    if (/^k:/.test(g)) { const c = g.slice(2); if (phTdClOf(t) !== c && phMeSave((d, now) => { if (d.todos[id]) Object.assign(d.todos[id], { cl: c, pl: "c", g: "b", up: now }); })) phMeDrwPaint(); return; }   // onto a clinic: that clinic's
+    if (g === "h" || g === "c" || g === "o") { if ((phBkTdPl(t) !== g || phTdClOf(t)) && phMeSave((d, now) => { if (d.todos[id]) { d.todos[id].pl = g; if (phTdClOf(d.todos[id])) d.todos[id].cl = "-"; d.todos[id].up = now; } })) phMeDrwPaint(); return; }   // off a clinic, even one its words name
     if ((t.g === "b") === (g === "b")) return;
     if (phMeSave((d, now) => { if (d.todos[id]) { if (g === "b") d.todos[id].g = "b"; else delete d.todos[id].g; d.todos[id].up = now; } })) phMeDrwPaint();
   });
