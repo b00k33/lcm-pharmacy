@@ -23362,3 +23362,8 @@ Her synth22 (mocks/clinic-hours-tint-mock-2026-12-07.png, "keep subtle", "yes go
 - On the Day page, free time splits where a wash starts or ends.
 - Audit: the Acupreg sage dot is listed in offColours on purpose (the app's disclosed location colour, like PH_ACUPREG_COLOUR).
   The washes carry data-keep-size / data-space-keep / data-twice-keep. Nothing else is new at 1440 or 360 compared with the base.
+
+## 2026-12-07 · Habits journal column (week + day views)
+- Her pick: a bullet-journal side column, first in the Today spread and the week rail: month mini calendar, a Habits x-grid (rows = days of this week, columns = habits, today's cells are tick buttons), and a This week checklist (`d.wtd`, a PH_HUB_MAPS map; add with Enter, tick, × with Undo).
+- No time habits: `d.hab[id]` with `nt:1` (ticked by day in `dn`, started at `at`); listed by phHabList with `nt`, ticked via phHabTick, added / removed in the 1-day habit card's No time row.
+- `.ph-pt-hab` border moved to an inset outline so the phone habit strip stays 32 high.
