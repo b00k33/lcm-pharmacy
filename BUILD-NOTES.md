@@ -23432,3 +23432,6 @@ The Fasting sheet showed two goals: the habit's own "Goal 24 days in a row" and,
 - **Checked** in the sandbox: goal 3 a week with Aim 3-5, 4 after Aim 4-5; the sheet shows Fasting Goal hours, Aim, days, I am; no
   errors. Laptop-only page (Habits on the website reads the same code: the website's Habits shows the same goal). Not checked: her
   signed-in data.
+
+## 2026-12-07 · Today bar: one row (her pick B)
+- Her "improve this, reduce redudnant features, make it cohesive", pick B (mocks/lcm-today-bar-cohesive-2026-12-07.html). On a computer's Today spread the toolbar carries the day: phBkTbHtml (‹ Mon 7 › + CD / clinic / birthday chips + the fast button, inside a .ph-bk-day so their handlers hold); the day page drops its own head row; ‹ › move both pages; the view's Today button brings the day back. Days are 1 · 3 · 7; Show lost Day / 3 / 5 / 6 days.
