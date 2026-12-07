@@ -23388,3 +23388,6 @@ Her 2026-12-07 "some of my to do are clinic exclusive e.g. bring herbs to lotus 
   box saved as `cl: "pp"`, Sat 12; with TODAY moved to Saturday, Lotus leads with its three due Today and CBD Mon 14 / Acupreg Fri 18
   fold. Audits on `.ph-bk-td` at 1440 (7 days and 1 day), shut and open: tap, voice, space empty; style lists the Acupreg sage dot
   (`offColours`), the app's disclosed location colour. The phone draws no Day page To do (checked at 360).
+
+## 2026-12-07 · Habits journal column: Week view only
+- Her word: not in the Today view, only the Week view (`n === 7` in the rail); the dotted journal paper runs the full height of the column; the Habits section has its own "+ Habit" field for habits with no time.
