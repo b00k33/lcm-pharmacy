@@ -23413,3 +23413,6 @@ Her ask: "give it a notebook theme by moving the tabs to the side like the patie
 - Audit: the index tabs show in chipShape (h 40, corners 0/8/8/0), on purpose (the profile's tab shape, her pick). Nothing else is new on Week, Habits or My valley compared with the base.
 
 - Fit fix (same day): inside the notebook, Habits › Arrange drops its own 32px margins and its Name column is 6 squares (192px), so the table fits the narrower page; the notebook page's padding is 32px all round, so its content starts on a grid line.
+
+## 2026-12-07 · Habits: a fast ticks the day it ends
+- Her "tick fasting for me when i recorded a 16hr fast" + pick "The day it ends": phHabIx keys a finished fast by its end (`f.e`), a running fast by today. Habits page, Week journal column and votes all read phHabIx.
