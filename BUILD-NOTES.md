@@ -23395,7 +23395,7 @@ Her 2026-12-07 "some of my to do are clinic exclusive e.g. bring herbs to lotus 
 ## 2026-12-07 · Journal column: pencil dots
 - Her "make dots more pencil paper subtle": small soft graphite dots (ink at 24%, 0.75px) on the Week journal column; the not-planned habit cells lose their own dot.
 
-## Habits › Arrange: a Hobonichi page (2026-12-07) — NOT LIVE
+## Habits › Arrange: a Hobonichi page (2026-12-07) — LIVE 20261207-171400
 Her Hobonichi bullet-journal asks, then "build it" (mocks/habits-hobonichi-v6-mock-2026-12-07.png). Wide screens only (container phhr 900px and up); the phone keeps its rows.
 - Paper: quiet cream with a faint 32px grid. Each row is one square, and every column is a whole number of squares (32 · 288 · 128 · 96 · 96 · 224 · 160 · 32). A teal ribbon sits at the top right.
 - Each row starts with a sign: □ habit · ○ routine · ✓ ticks itself · → travel. "Ticks itself" is said once, by its heading.
@@ -23404,7 +23404,7 @@ Her Hobonichi bullet-journal asks, then "build it" (mocks/habits-hobonichi-v6-mo
 - Text is pencil grey (#4A4C4E, soft #86847E) with a faint graphite edge. Headings, signs and picks use the page's accent (var(--ph-herb)).
 - Audits: Kind and day squares carry data-keep-size (square cells and 11.5 words are her grid pick); the head row carries data-space-keep. Nothing new at 1440 or 360 compared with the base, and two fewer lines.
 
-## My day: a notebook (2026-12-07) — NOT LIVE
+## My day: a notebook (2026-12-07) — LIVE 20261207-171400
 Her ask: "give it a notebook theme by moving the tabs to the side like the patient profile", then "build it" (mocks/myday-notebook-tabs-mock-2026-12-07.png). CSS only, from 1180px, on her My day pages (the tab set holding Week: Week · Meals & fasting · Fitness · Habits & routines · My valley).
 - Tabs: numbered index tabs down the right edge, in the patient profile's side-tab shape (150 x 40, open tab 158 in the page colour).
 - Page: quiet paper with a faint 32px grid (Habits › Arrange's), a soft spine and dashed stitching at the left, and pencil-grey words (the page's --ph-ink set to graphite #4A4C4E with a faint edge).
