@@ -23363,12 +23363,12 @@ Her synth22 (mocks/clinic-hours-tint-mock-2026-12-07.png, "keep subtle", "yes go
 - Audit: the Acupreg sage dot is listed in offColours on purpose (the app's disclosed location colour, like PH_ACUPREG_COLOUR).
   The washes carry data-keep-size / data-space-keep / data-twice-keep. Nothing else is new at 1440 or 360 compared with the base.
 
-## 2026-12-07 · Habits journal column (week + day views)
+## 2026-12-07 · Habits journal column (week + day views) — LIVE 20261207-162600
 - Her pick: a bullet-journal side column, first in the Today spread and the week rail: month mini calendar, a Habits x-grid (rows = days of this week, columns = habits, today's cells are tick buttons), and a This week checklist (`d.wtd`, a PH_HUB_MAPS map; add with Enter, tick, × with Undo).
 - No time habits: `d.hab[id]` with `nt:1` (ticked by day in `dn`, started at `at`); listed by phHabList with `nt`, ticked via phHabTick, added / removed in the 1-day habit card's No time row.
 - `.ph-pt-hab` border moved to an inset outline so the phone habit strip stays 32 high.
 
-## Day page To do: a clinic's to-dos on that clinic's day (2026-12-07)
+## Day page To do: a clinic's to-dos on that clinic's day (2026-12-07) — LIVE 20261207-162600
 Her 2026-12-07 "some of my to do are clinic exclusive e.g. bring herbs to lotus etc - organise. show me options"; three mocks
 (a group each clinic · only on its clinic day · a clinic chip on the row), her pick **B "Its day only"**. Place view of the Day page's To do.
 - **A to-do's clinic** (`phTdClOf`): her own `t.cl` (cbd · ac · pp), else its words (CBD / Sydney Acupuncture / George St · Acupreg ·
@@ -23389,5 +23389,5 @@ Her 2026-12-07 "some of my to do are clinic exclusive e.g. bring herbs to lotus 
   fold. Audits on `.ph-bk-td` at 1440 (7 days and 1 day), shut and open: tap, voice, space empty; style lists the Acupreg sage dot
   (`offColours`), the app's disclosed location colour. The phone draws no Day page To do (checked at 360).
 
-## 2026-12-07 · Habits journal column: Week view only
+## 2026-12-07 · Habits journal column: Week view only — LIVE 20261207-162600
 - Her word: not in the Today view, only the Week view (`n === 7` in the rail); the dotted journal paper runs the full height of the column; the Habits section has its own "+ Habit" field for habits with no time.
