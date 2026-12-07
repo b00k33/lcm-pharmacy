@@ -23548,3 +23548,12 @@ Audits run inside My day › Week (the Work calendar as a lens, 3a9eecac) found 
 - Today box minis carry `aria-expanded` (they open the panel, like the rail buttons they replace), so the space audit
   no longer reads them as a bare button row.
 - Five audits empty at 1220 (Work › Week and My day › Week, with a cycle chip and date-row chips put in to test) and 360.
+
+## 2026-12-07 · My day synth22 #2, step 2b: Meals and Fitness › Plan are lenses on the one calendar
+Her words: "a duplicate of the calendar with the view of the appointments sort of minimized so that I can just focus on the meal appointments ... add notes of what I'm going to eat, and it will just show across the app"; "my calendar is the master planner ... have that segment synced precisely into another page".
+- Meals (a computer, the first view; her pick "Calendar replaces Table"; the button says Calendar): `#phLensSlot data-lens="meals"` in place of `phMplWtHtml`. Fitness › Plan: `data-lens="fit"` in place of the band and `phFitFaceHtml`. Grid, Photos and Try stay under More; a phone keeps its pages.
+- `phC22LifeHtml`: a block says what it is (`ml` a meal, `fit` a workout by `phHubKind`). CSS on `#phAppointmentsWrap[data-lens]` fades every other block to .28 and gives the lens's own a teal line. A lens's own blocks are never folded to "said once".
+- What she will eat: the meal's own plan (`x.mn`, typed words are `own:`) shows under its name in place of the time (`.mn`, `has-mn`) on every page that shows the calendar. The write door is the meal card's Add food or drink, as before.
+- In the Meals lens the plan band keeps Plan n/7; its own Today ‹ › are hidden (the calendar turns its weeks).
+- Tested in the sandbox at 1220: both lenses mount, 9 meal blocks full and the rest faded, 4 workout blocks on Plan, a typed meal shows on its block and Plan counts it, the meal card opens. Drag not tested by hand.
+- Audits at 1220 on Meals and Plan: one part left, the calendar's earlier / later fold button (26px, 700), 7 PA CBD's. At 360: Meals keeps its `SNACKS +` line (named in step 1), Plan empty.
