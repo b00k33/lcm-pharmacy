@@ -23348,3 +23348,17 @@ from complaints page".
   pain dots (`offColours`), data marks (THE LOOK: "a dot"). The rest of Exam › Pain's space lines (Next: Diagnosis, "Or write it",
   the Palpate rows) are in parts this build did not touch. Not tested on her real records (her laptop copy runs the build after
   the gold Update).
+
+## Calendar: clinic hours, travel and sleep as a faint wash (2026-12-07) — NOT LIVE
+Her synth22 (mocks/clinic-hours-tint-mock-2026-12-07.png, "keep subtle", "yes go"):
+- Each clinic's hours are a faint wash of its own colour on the Day page and behind a day's column in the week (computer and phone).
+  The defaults are her words: CBD Mon Tue Thu 9-6 · Acupreg Fri 12-7:30, with on call 8-12 a paler wash · Lotus Sat 9-2.
+- She can change the hours under Hub › Money › Prices › Hours. They're typed as "9-6"; a later hour that reads under the first counts as pm.
+- Day page head: a chip with the clinic and its hours, e.g. "Lotus 9–2" (no page to open, so it's not a button).
+- The wash's top line gives the clinic and its address (CBD 428 George St, Lotus 133 Macleay St, Potts Point) and on call; there's no line when it would only repeat the chip.
+- Travel ("travel", "commute", "to / from work") that starts or ends within an hour of a clinic's hours joins that clinic's wash.
+- NSW public holidays for 2026 and 2027 (nsw.gov.au, including the extra Anzac Mondays): no clinic or travel wash.
+- Sleep, 10pm-6am, has its own faint blue-grey wash every night, holidays too.
+- On the Day page, free time splits where a wash starts or ends.
+- Audit: the Acupreg sage dot is listed in offColours on purpose (the app's disclosed location colour, like PH_ACUPREG_COLOUR).
+  The washes carry data-keep-size / data-space-keep / data-twice-keep. Nothing else is new at 1440 or 360 compared with the base.
