@@ -23540,3 +23540,11 @@ Her words: "I want the calendar to be a mirror of the work calendar ... drag and
 - My look-alike `phWkCalHtml` / `phWkCalFootHtml` and its CSS are removed (GATE ZERO 3: never a second renderer).
 - Tested in the sandbox at 1220: the lens mounts, a block opens its card, Edit › Delete (This day) repaints at once, Work gets the calendar back with her own view, a My day repaint remounts it, head and day columns share x. Drag was not tested by hand.
 - Audits at 1220 on Week: 5 lines, all inside the Work calendar's own parts (`.ph-c22-cd` 18px, two 26px fold buttons, one 700 word, `.ph-hab-today` button row), passed to 7 PA CBD. At 360 the phone page is unchanged (the table; lines as named in step 1).
+
+## Week book: GATE ZERO sweep in the My day lens (2026-12-07)
+Audits run inside My day › Week (the Work calendar as a lens, 3a9eecac) found my parts off the one chip box:
+- `.ph-c22-cd` (cycle day in the day head): 32 px, 13 px 600 (was 18 px, 11 px), bottom 11 px.
+- `.ph-c22-fd .ph-c22-rt` / `.ph-c22-more` (date-row routine and +n chips): 32 px, 13 px, 600, corners 6 (was 26 px, 12 px, 700, round).
+- Today box minis carry `aria-expanded` (they open the panel, like the rail buttons they replace), so the space audit
+  no longer reads them as a bare button row.
+- Five audits empty at 1220 (Work › Week and My day › Week, with a cycle chip and date-row chips put in to test) and 360.
