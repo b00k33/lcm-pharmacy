@@ -23473,3 +23473,6 @@ Mock: `mocks/bujo-todo-week-card-mock-2026-12-07.png` (html beside it).
 - Work week (`phC22LifeHtml`): `phAmRtOnce(x, it)` gives `ph-am-once` to a routine (same name, start and end) already drawn on an earlier day. Its name and time hide (`.ph-am-once .tm`), and its band turns `#EEF2F4`. Herb doses (`x.hb`) and meals (`phAmMealOnce`) are left out.
 - Open patient card (`#phSidebar .ph-sb-op`): the circle, Book and the two icons are pale-teal squares (rgba white .16). White now marks only the step she is on.
 - Audits at 1220 (Day page with to-dos): no new lines; the base has 4 more (the repeated routine names). At 360: one titlebar line, also in the base.
+
+## 2026-12-07 · Pickups: Herbs -> Ready -> Picked up (her pick "both")
+- Her "how do i indicate their herbs are ready and tick when they pick it up?" + "make the system clearer", pick both (mocks/lcm-pickup-ready-2026-12-07.html). phPkJobs: pickups weighed from 7 Dec on (dispensedAt) stay in their day box as Ready (green ✓) until "✓ Picked up" (schedConfirmPickedUp); picked up today stays crossed out with Undo (data-one-unpk). The card shows the three steps (phPkSteps); a pickup with no herbs leads with Add herbs (its prescription); "Dispensed" reads "Given at visit". Bags: dashed = no herbs, plain = to prepare; jars to make are gold. Phone Dashboard: day tabs 13px, sign / tag text 11px (audits).
