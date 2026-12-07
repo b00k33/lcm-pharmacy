@@ -23587,7 +23587,7 @@ Her 2026-12-07 "find a way to allow me to stop having to remind you to tidy up t
 - The calendar lens fills its page (2026-12-08, her screenshots of Week and Meals on a wide screen, half the page empty): `#phPresWrap .ph-widget` caps a patient page's cards at 680px and caught the calendar's card inside `#phLensSlot`; `#pharmacyPage #phPresWrap #phLensSlot .ph-widget { max-width: none; }`. At 1220 the page is ~720px so it never showed there: check lenses at 1680 too. Audits empty at 1680 on Week, Meals, Fitness › Plan.
 - LIVE 20261208-083300 (her "push", "Yes, publish all"): the habits grid (`phHrRc`), Fasting v2 (`phFastLogOpen`), the lens width fix, with the Today box and Design audit riders (d531c76b, 2f29e5bd).
 
-## 2026-12-08: Steps typed straight into the journal column's Habits grid (her "add the steps count for the days ... directly here")
+## 2026-12-08: Steps typed straight into the journal column's Habits grid (her "add the steps count for the days ... directly here") — LIVE 20261208-084300
 - In `phHabSideHtml`, a Steps box for a day up to today is a button (`data-hab-stp="<day>"`). Tap: one field opens under the grid ("Steps Tue 8", number, `data-hab-stp-in`); Enter or leaving the field saves, Escape closes.
 - It saves through `phStpSet` into `d.stp`, the one steps store the Steps auto-habit, Fitness and Garmin paste use. Clearing the field removes the day.
 - The box shows thousands (8,214 → "8", full count on hover), green at her steps goal and grey below it, like the Fasting row. Future days stay plain boxes. State: `phHabStpEd`.
