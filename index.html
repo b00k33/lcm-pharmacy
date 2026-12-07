@@ -26578,6 +26578,7 @@
   #phSidebar .ph-sb-op .steps .done i { background: #fff; color: var(--ph-herb-deep, #0B3B4B); }
   #phSidebar .ph-sb-op .steps button.on { background: #fff; color: var(--ph-herb-deep, #0B3B4B); }
   #phSidebar .ph-sb-op .steps .on i { background: var(--ph-herb, #165C74); color: #fff; }
+  #phSidebar .ph-sb-op .steps i .icn { width: 11px; height: 11px; }   /* her own record's places carry their rail icons, not numbers */
   #phSidebar .ph-sb-op .steps button:disabled { opacity: .55; cursor: default; }
   .ph-sidebar.finding .ph-sb-op { display: none; }
   @media (min-width: 901px) {
@@ -41836,11 +41837,12 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
    bar (its Back, Find a page, the Open patient card with Book appt., search and the camera, Narrower under the places) in place of the patient's
    rail; the name with age and sex is on the spine only, the visit number in the chart head only, the kind of visit, the herbs answer and the
    file's flags in the chart head; File is a binder tab after the four steps; the teapot stands under the tabs from 1180px. The phone and
-   641-900px keep the rail. Her own record keeps its rail. */
+   641-900px keep the rail. Her own record too since 2026-12-07 ("keep these design consistent, same app. i like the left one more"):
+   from 901px her white rail gives way to the side bar, with a Me card under the Me tab (phSbOpenPaint), same look as Open patient. */
 @media (min-width: 901px) {
-  #pharmacyPage #presPanel.ph-pres-full:has(#presFlowRail[data-tabs]) { left: 248px; }
-  body:has(#phSidebar.collapsed) #pharmacyPage #presPanel.ph-pres-full:has(#presFlowRail[data-tabs]) { left: 70px; }
-  #pharmacyPage#pharmacyPage #presPanel.ph-pres-full .ph-flow > #presFlowRail[data-tabs] { display: none; }
+  #pharmacyPage #presPanel.ph-pres-full:has(#presFlowRail:is([data-tabs], [data-me])) { left: 248px; }
+  body:has(#phSidebar.collapsed) #pharmacyPage #presPanel.ph-pres-full:has(#presFlowRail:is([data-tabs], [data-me])) { left: 70px; }
+  #pharmacyPage#pharmacyPage #presPanel.ph-pres-full .ph-flow > #presFlowRail:is([data-tabs], [data-me]) { display: none; }
 }
 @media (min-width: 641px) {
   #pharmacyPage#pharmacyPage#pharmacyPage #presFlowRail[data-tabs] .ph-flow-step[data-nav-step="file"] { display: none; }
@@ -55493,13 +55495,14 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   let phSbOpenMem;
   function phSbOpenGet() { if (phSbOpenMem === undefined) { try { phSbOpenMem = JSON.parse(localStorage.getItem(PH_SB_OPEN_KEY) || "null"); } catch (e) { phSbOpenMem = null; } } return phSbOpenMem; }
   function phSbOpenSet(v) { phSbOpenMem = v; try { if (v) localStorage.setItem(PH_SB_OPEN_KEY, JSON.stringify(v)); else localStorage.removeItem(PH_SB_OPEN_KEY); } catch (e) { /* kept for this visit only */ } phSbOpenPaint(); }
-  // the patient's rail calls this each time it is drawn (never her own record): the steps and the lit page as they stand
+  // the rail calls this each time it is drawn: the steps and the lit page as they stand. Her own record too (her 2026-12-07 "keep these
+  // design consistent, same app. i like the left one more"): its four places (My day, Check myself, Life, My file) with their icons
   function phSbOpenNote(t, nm) {
     if (PHARMACY.activeTab !== "prescriptions" || !t || presIsFormula(t) || !PRESC.items.some(x => x.id === t.id)) return;
-    const was = phSbOpenGet(), on = nm.steps.find(s => s.on), part = on && on.parts.find(p => p.on);
-    const steps = nm.steps.filter(s => !s.nf && !s.rv).map(s => ({ n: s.n, label: s.label, done: !!s.done, on: !!s.on, go: s.go && !s.go.locked ? s.go.attr : "" }));   // ★ Review stays on the sheet's tabs
+    const was = phSbOpenGet(), on = nm.steps.find(s => s.on), part = on && on.parts.find(p => p.on), me = !!nm.me;
+    const steps = nm.steps.filter(s => me || (!s.nf && !s.rv)).map(s => ({ n: s.n, ic: me ? s.ic || "patient" : undefined, label: s.label, done: !me && !!s.done, on: !!s.on, go: s.go && !s.go.locked ? s.go.attr : "" }));   // ★ Review stays on the sheet's tabs
     const at = part ? part.attr : on && on.go ? on.go.attr : was && was.id === t.id ? was.at : "";
-    const v = { id: t.id, d: keyOf(new Date()), at, steps };
+    const v = { id: t.id, d: keyOf(new Date()), at, steps, me: me ? 1 : undefined };
     if (JSON.stringify(was) === JSON.stringify(v)) phSbOpenPaint(); else phSbOpenSet(v);
   }
   function phSbOpenRead() {
@@ -55507,6 +55510,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const t = PRESC.items.find(x => x.id === v.id);
     return t && !presIsFormula(t) ? { v, t } : null;
   }
+  const phSbOpenIcn = id => { try { return presRailIcn(id); } catch (e) { return ""; } };   // the rail's icons (defined further down)
   function phSbOpenPaint() {
     const places = document.querySelector("#phSidebar .ph-sb-places"); if (!places) return;
     let el = document.getElementById("phSbOpen");
@@ -55522,11 +55526,14 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const sbPhotos = phRenPhotosFor(sbKey); if (sbPhotos == null) phRenLoadPhotosFor(sbKey);
     const sbPic = phPfAvatarPhotoFor(sbPhotos || []);
     // her 2026-11-28 tidy ("keep it on all pages"): the file's Book appt., search and camera, as the rail had them
-    const ac = `<div class="ac"><button type="button" class="bo" data-sbo="book" title="Book an appointment"><svg class="icn" aria-hidden="true"><use href="#i-plus"/></svg><span>Book appt.</span></button><button type="button" class="ci" data-sbo="ps" title="Search this profile ( / )" aria-label="Search this profile"><svg class="icn" aria-hidden="true"><use href="#i-search"/></svg></button><button type="button" class="ci" data-sbo="cap" title="Photo" aria-label="Take a photo"><svg class="icn" aria-hidden="true"><use href="#i-camera"/></svg></button></div>`;
-    const html = `<div class="hd"><span>Open patient</span><button type="button" class="x" data-sbo="x" title="Remove" aria-label="Remove ${esc(name)} from this column"><svg class="icn" aria-hidden="true"><use href="#i-x"/></svg></button></div>`
+    const ac = `<div class="ac">${o.v.me ? "" : `<button type="button" class="bo" data-sbo="book" title="Book an appointment"><svg class="icn" aria-hidden="true"><use href="#i-plus"/></svg><span>Book appt.</span></button>`}<button type="button" class="ci" data-sbo="ps" title="Search this profile ( / )" aria-label="Search this profile"><svg class="icn" aria-hidden="true"><use href="#i-search"/></svg></button><button type="button" class="ci" data-sbo="cap" title="Photo" aria-label="Take a photo"><svg class="icn" aria-hidden="true"><use href="#i-camera"/></svg></button></div>`;
+    const html = `<div class="hd"><span>${o.v.me ? "Me" : "Open patient"}</span><button type="button" class="x" data-sbo="x" title="Remove" aria-label="Remove ${esc(name)} from this column"><svg class="icn" aria-hidden="true"><use href="#i-x"/></svg></button></div>`
       + `<button type="button" class="who" data-sbo="open" data-keep-size="1" title="${esc(name)}"><span class="av" aria-hidden="true">${sbPic ? `<img src="${sbPic.objectUrl}" alt="">` : esc(ini)}</span><span class="ol" aria-hidden="true">Open file</span><span class="n"><b>${esc(name)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span><svg class="icn go" aria-hidden="true"><use href="#i-chev-r"/></svg></button>`
-      + (o.v.steps.length ? `<div class="steps">${o.v.steps.map((s, i) => `<button type="button" class="${s.on ? "on" : s.done ? "done" : ""}" data-sbo="${i}" data-keep-size="1"${s.go ? "" : " disabled"}><i aria-hidden="true">${s.done && !s.on ? "✓" : esc(String(s.n))}</i>${esc(s.label)}</button>`).join("")}</div>` : "") + ac;
-    if (!el) { const today = places.querySelector('[data-ph-place="today"]'); if (!today) return; el = document.createElement("div"); el.id = "phSbOpen"; el.className = "ph-sb-op"; today.after(el); }
+      + (o.v.steps.length ? `<div class="steps">${o.v.steps.map((s, i) => `<button type="button" class="${s.on ? "on" : s.done ? "done" : ""}" data-sbo="${i}" data-keep-size="1"${s.go ? "" : " disabled"}><i aria-hidden="true">${s.ic ? phSbOpenIcn(s.ic) : s.done && !s.on ? "✓" : esc(String(s.n))}</i>${esc(s.label)}</button>`).join("")}</div>` : "") + ac;
+    const anchor = o.v.me ? document.getElementById("phNavMe") : places.querySelector('[data-ph-place="today"]'); if (!anchor) return;   // her own record's card sits under the Me tab
+    if (!el) { el = document.createElement("div"); el.id = "phSbOpen"; el.className = "ph-sb-op"; }
+    if (el.previousElementSibling !== anchor) anchor.after(el);
+    el.style.order = getComputedStyle(anchor).order;   // the places are ordered by CSS (Work, Me, Guide): the card keeps its tab's place
     if (el._html !== html) { el._html = html; el.innerHTML = html; phSbNavFit(); }
   }
   // a tap: back to the page she was on (i = null), or to a step. The file's own way in (no save: only the open page moves)
@@ -123696,7 +123703,7 @@ Difficult to sweat|no_sweat_tend:r`;
       const vkHtml = isMe ? "" : phVkChipHtml(f) + (f.first ? "" : phHbsChipHtml(presPatientFor(t) || t.name || ""));
       const nm = isMe ? presNavBuildMe(t, f, nextUp) : presNavBuild(t, f, nextUp);
       presNavCur = nm;
-      if (!isMe) phSbOpenNote(t, nm);
+      phSbOpenNote(t, nm);
       presFlowLast.done = nm.steps.filter(s => s.done).map(s => "n:" + s.id);
       const rowHtml = s => {
         const anim = s.done && same && prevDoneAll.length > 0 && !prevDoneAll.includes("n:" + s.id);

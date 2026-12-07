@@ -23481,3 +23481,8 @@ Mock: `mocks/bujo-todo-week-card-mock-2026-12-07.png` (html beside it).
 - Follow-up: the ✓ Picked up button in --ph-win and the jars to make in gold (both had been outranked by older Dashboard rules).
 
 - Her "make te green on this page less neon": the Dashboard sets --ph-win to #2E8B57 (the app-wide win green stays elsewhere).
+
+## 2026-12-07 · Her own record uses the side bar's card (her "keep these design consistent, same app. i like the left one more")
+- At 901px and wider her own record's white rail (`#presFlowRail[data-me]`) hides and the page starts at the side bar, as a patient's does. The rail's places go to the side bar card instead: `phSbOpenNote` now runs for her record too (`me: 1`), and `phSbOpenPaint` draws the card under the Me tab (`#phNavMe`, the card takes the tab's CSS `order`), headed "Me", with the four places (My day, Check myself, Life, My file) as icon steps (`presRailIcn`, no numbers or ticks), then search and camera. No Book appt. on her card (her rail never had it).
+- A patient's card is unchanged (Open patient, under Work). Under 900px her rail shows as before. Narrow side bar: her circle under Me.
+- Tested in the sandbox at 1220 (her record + a second patient, step taps, narrow side bar) and 360. Tap, style, space and voice audits empty on the card and side bar at 1220. No console errors.
