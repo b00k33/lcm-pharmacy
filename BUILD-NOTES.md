@@ -23391,3 +23391,6 @@ Her 2026-12-07 "some of my to do are clinic exclusive e.g. bring herbs to lotus 
 
 ## 2026-12-07 · Habits journal column: Week view only — LIVE 20261207-162600
 - Her word: not in the Today view, only the Week view (`n === 7` in the rail); the dotted journal paper runs the full height of the column; the Habits section has its own "+ Habit" field for habits with no time.
+
+## 2026-12-07 · Journal column: pencil dots
+- Her "make dots more pencil paper subtle": small soft graphite dots (ink at 24%, 0.75px) on the Week journal column; the not-planned habit cells lose their own dot.
