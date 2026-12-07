@@ -23322,3 +23322,6 @@ shelf above", pick "A" + "build it" (mocks/lcm-dashboard-two-halves-2026-12-07.h
   column (`phOnePhoneHtml`, replacing the plain table and list): the shelves scroll sideways, then the cabinet one day at a time
   (Today … Sun tabs with counts; that day's bags and dashed "Make" jars as rows). A bag opens its slip full screen (Prepare there),
   a jar the Make bench; "‹ Cabinet" goes back (`phOnePhDay`, `phOnePhJob`).
+- 2026-12-07, her "yes" (the two Low counts differed): the Order list's Low leaves out her own formula jars (`phOneIsJar`: made, never
+  bought), so Low matches the Dashboard's "low" count at CBD, Acupreg and Lotus. At All the Order list's Low is CBD's (each clinic
+  has its own tab), so the two still differ there.
