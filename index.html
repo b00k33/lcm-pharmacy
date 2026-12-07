@@ -33198,9 +33198,12 @@
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .bt.next .w { color: var(--ph-ink); font-weight: 600; }
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .bt.short .w { color: var(--ph-zero); font-weight: 700; }
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .bt .sc { display: block; width: max-content; margin: 2px auto 0; padding: 3px 6px; border-radius: 5px; background: var(--ph-zero); color: #fff; font: 600 10.5px/1 var(--font-body); font-style: normal; letter-spacing: .02em; }
-  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow td.lf .sh { color: var(--ph-zero); font-weight: 700; }
-  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow td.lf .nk { color: var(--ph-soft); }
-  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow td.lf .lo::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--ph-zero); vertical-align: 1px; }
+  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow tbody tr.short.short td { background: var(--ph-zero-tint); }
+  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow tbody tr.short td:first-child span { color: var(--ph-zero); font-weight: 600; }
+  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow td.sh { color: var(--ph-zero); font-weight: 700; }
+  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow td .nk { color: var(--ph-soft); }
+  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow td.af.lo { color: var(--ph-zero); }
+  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow td.af.lo::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--ph-zero); vertical-align: 1px; }
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .xn { position: absolute; top: 0; right: 2px; font: 700 10.5px/16px Inter, sans-serif; font-style: normal; color: var(--ph-soft); }
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .ok { display: none; position: absolute; top: 0; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--ph-herb); color: #fff; font: 700 10.5px/16px Inter, sans-serif; font-style: normal; text-align: center; }
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .bt.done .ok { display: block; }
@@ -189671,23 +189674,26 @@ Dosage: {dosage}
   // row under the bench reads the same code/target/weighed facts the bottles already show in picture, so the
   // chart and the illustration never disagree. Additive only -- reads the same on/w/M.done presBnFillPaint
   // already has, writes nothing new, and is never called from phRfcMkHtml (Refill's own Make bench).
-  // Left = what the shelf keeps after this bag, Treat's own LEFT words: "short 20" in red, a red dot at or under the low line
-  function presBnLeft(h, g, s) {
-    if (!h) return "";
-    if (s !== "cbd" && !phHasShelf(h, s)) return `<span class="sh">Not at ${PH_SHELVES[s].name}</span>`;
-    if (phShelfUnw(h, s)) return `<span class="nk">Not weighed</span>`;
-    if (s === "cbd" && h.qty == null) return `<span class="nk">Untracked</span>`;
+  // Have = the grams on the dispensing clinic's shelf; After = what this bag leaves (red below 0, a red dot at or under the low line).
+  // Two cells; a herb with no count says why across both. Returns [cells, short].
+  function presBnHave(h, g, s) {
+    const one = t => [`<td class="r hv" colspan="2">${t}</td>`, false];
+    if (!h) return one("");
+    if (s !== "cbd" && !phHasShelf(h, s)) return [`<td class="r hv sh" colspan="2">Not at ${PH_SHELVES[s].name}</td>`, true];
+    if (phShelfUnw(h, s)) return one(`<span class="nk">Not weighed</span>`);
+    if (s === "cbd" && h.qty == null) return one(`<span class="nk">Untracked</span>`);
     const q = Number(phMkQ(h, s)) || 0, a = phRound2(q - g), lo = phShelfLow(h, s);
-    return a < 0 ? `<span class="sh" title="${phFmtG(q)} g on the shelf">short ${phFmtG(-a)}</span>` : `<span class="${lo != null && a <= lo ? "lo" : ""}" title="${phFmtG(q)} g on the shelf">${phFmtG(a)}</span>`;
+    return [`<td class="r hv${a < 0 ? " sh" : ""}">${phFmtG(q)}</td><td class="r af${a < 0 ? " sh" : lo != null && a <= lo ? " lo" : ""}">${a < 0 ? "−" + phFmtG(-a) : phFmtG(a)}</td>`, a < 0];
   }
   function presBnFlowHtml(on, w, M) {
     const sh = presDispShelf();
     const ni = on.findIndex((_, i) => !M.done.has(i));
     const rows = on.map((x, i) => {
       const nm = x.h ? phPinyinName(x.h) : x.name, code = x.h ? phHerbCode(x.h) : "", dn = M.done.has(i);
-      return `<tr class="${dn ? "done" : ""}${i === ni ? " next" : ""}"><td>${code ? `<b class="c">${esc(code)}</b>` : ""}<span>${esc(nm)}</span></td><td class="r">${phFmtG(w[i])} g</td><td class="r lf">${presBnLeft(x.h, w[i], sh)}</td><td class="r"><span class="tick" aria-hidden="true">${dn ? "✓" : ""}</span></td></tr>`;
+      const [hv, shrt] = presBnHave(x.h, w[i], sh);
+      return `<tr class="${dn ? "done" : ""}${i === ni ? " next" : ""}${shrt ? " short" : ""}"><td>${code ? `<b class="c">${esc(code)}</b>` : ""}<span>${esc(nm)}</span></td><td class="r">${phFmtG(w[i])}</td>${hv}<td class="r"><span class="tick" aria-hidden="true">${dn ? "✓" : ""}</span></td></tr>`;
     });
-    const tbl = rs => `<table class="ph-bn-flow"><thead><tr><th>Herb</th><th class="r">Target</th><th class="r">Left</th><th class="r">Weighed</th></tr></thead><tbody>${rs}</tbody></table>`;
+    const tbl = rs => `<table class="ph-bn-flow"><thead><tr><th>Herb</th><th class="r">Need</th><th class="r">Have</th><th class="r">After</th><th class="r">Weighed</th></tr></thead><tbody>${rs}</tbody></table>`;
     // past six, two halves side by side like the herb table above (her 2026-12-03 "reorganise the spacing"): one long list ran the full
     // width of the bench with an empty middle; the second head hides where the bench is too narrow for two (CSS .ph-bn-flows)
     if (rows.length <= 6) return tbl(rows.join(""));

@@ -23281,3 +23281,7 @@ organise my habits/routines. improve the display". Her picks: 6:00 am, 9:00 pm, 
 - Audits on a test copy: Day page all empty at 1440; Habits page tap / style / voice empty at 1440 and 356, space empty at
   356. At 1440 space-audit lists three lines in parts this build did not touch (the time-group heads, `labelAbove`; the day
   head row, `loneRows`; the auto Steps row, `btnRow`).
+- 2026-12-07, her "its not clear" then "i need to be able to see, how much of the herbs i need for formula, how much is in
+  inventory", her pick "C": the table reads Herb · Need · Have · After · Weighed (`presBnHave`). Have = the clinic's shelf; After
+  = what this bag leaves, "−20" in red when short (the whole row tinted red, the herb's name red), a red dot at or under the low
+  line. The Left column is gone; the bottles keep their Short chip.
