@@ -23307,3 +23307,14 @@ rules", her pick "A - build it" (mocks/lcm-one-herb-panel-2026-12-07.html). Repl
 - Stock at: Stock · Low at · Order per clinic (`phHfOrdCell`): + Order / On list ✓ / Ordered <day>, acting at once (the grams
   still save with Save); low stock red as before. Overstock and Status sit behind "Overstock and status ▾" (`phHfMore`).
 - Clinical reference stays open (her 2026-08-19 safety rule); Kind and Cost unchanged.
+
+## Dashboard in two halves: cabinet left, bench right, low stock above (2026-12-07)
+Her "divide this page into 2, the cabinet on left, when i make herbs the mixing shelf and scale etc on right, and low inventory on
+shelf above", pick "A" + "build it" (mocks/lcm-dashboard-two-halves-2026-12-07.html).
+- Shelves across the top (refills, supplier bottles, Black Pearl), Empty bottles now one line at its foot.
+- Below, two equal halves (`.one-halves`; one column under 1000px): the pickup cabinet, and the bench (`#phOneBench`).
+- The bench shows the current bag's slip (its Prepare opens the prepare panel there), or the Make bench when a jar is picked
+  (a dashed jar in the cabinet, a jar's Make now): Formula refill's own bench (`phRfcMkHtml`), driven here like its pop-out
+  window (`phOneBenchOpen`, `phOneBenchPaint`); Make lands back on the Dashboard; Cancel or a bag in the cabinet closes it.
+- The To make list is gone (the cabinet's dashed jars are the same list).
+- Not yet: the phone's own Dashboard (the 360 mock: one cabinet day at a time, the bench full screen).
