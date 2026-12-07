@@ -23504,3 +23504,23 @@ Mock: `mocks/week-flap-mock-2026-12-07.png` (html beside it). Her words: "redesi
 
 ## 2026-12-07 · Journal column: fasting hours
 - Her ask: the Week journal column's Fasting column shows the hours (a fast on the day it ends; today's running fast so far): 16 h+ green (--ph-win), 14-16 yellow (--ph-gold), under 14 grey. Title = the hours to one decimal.
+
+## Week as one book (her "build it", 2026-12-07)
+**Her ask:** the Week page should look like one book with the tabs off the edge; Add, Today/Week/List and search
+quieter; birthdays a distinct colour; the lines from the date row through the birthday row to the grid straight;
+the side strip's fasting ring and meals belong in the journal column. Mock = `mocks/lcm-week-book-2026-12-07.html`.
+- **One book:** `.ph-apptpage.rail:has(> .ph-hab-side)` takes the Today spread's paper (`ph-bk-spread` look):
+  one frame, journal page left, calendar right, a soft gutter shadow (`::after` on both pages). The Today side
+  rail is not drawn in Week (`c22 && n === 7` in the layout line; `phApsPaint` paints it empty when `.ph-hab-side`
+  is on the page; the Show menu's "Show the Today side" is left out in Week).
+- **Today box:** `phHabTodayHtml()` in the journal column (after the month): Fasting and Meals mini buttons, the
+  same `data-ph-tb="fast"` / `"meal"` taps as the rail (they open the same panel), then today's meals with times.
+  `phApsRailTick` keeps the fasting ring's hours current.
+- **Straight columns:** the hours' scrollbar took 10 px the date row did not, so columns drifted up to 10 px by
+  Sunday. The head, trip and birthday rows now keep the same gutter (`scrollbar-gutter: stable`); measured equal.
+- **Quiet bar** (every calendar view, one look): Today · Week · List as words, the open one underlined in teal;
+  Show and search borderless; Add a 32 px tint "+" square.
+- **Birthdays:** rose chip (`--ph-bday`, #C2507A), the only rose on the calendar.
+- **Chapter tabs:** the page keeps 44 px on the right (was 30) so the tabs stand off the book.
+- Tested in the sandbox at 1220 and 360: tap, style, voice, titlebar, space audits empty (titlebar at 1220 has no
+  title bar on screen). Fasting mini opens the panel. Not tested on her real data.
