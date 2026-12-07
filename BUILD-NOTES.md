@@ -23420,7 +23420,7 @@ Her ask: "give it a notebook theme by moving the tabs to the side like the patie
 ## 2026-12-07 · My file in the patient binder (her pick B)
 - Her "i want my medical profil to be same style as patient profile", pick B (mocks/lcm-my-file-like-patient-2026-12-07.html): presChartOn returns her My file step, so it gets the binder sheet, the head bar and the spine; the step carries `groups` (My file | Records, the patient L2 ids) so the part bar shows the two named rows. No clinic colour class (presBndClinic is "" for her), so the binder keeps her own colour; the head has no Visit / Date for her.
 
-## Habits: Fasting's goal is the fasting clock's Aim (her 2026-12-07)
+## Habits: Fasting's goal is the fasting clock's Aim (her 2026-12-07) — LIVE 20261207-172900
 
 Her words: "i want the fasting goal/tracking to be linked to the fasting clock that i use" (the clock: LCM's Start fast, her pick).
 The Fasting sheet showed two goals: the habit's own "Goal 24 days in a row" and, under it, the clock's goal hours and Aim (3-5 a week).
