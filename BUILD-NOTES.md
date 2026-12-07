@@ -23285,3 +23285,12 @@ organise my habits/routines. improve the display". Her picks: 6:00 am, 9:00 pm, 
   inventory", her pick "C": the table reads Herb · Need · Have · After · Weighed (`presBnHave`). Have = the clinic's shelf; After
   = what this bag leaves, "−20" in red when short (the whole row tinted red, the herb's name red), a red dot at or under the low
   line. The Left column is gone; the bottles keep their Short chip.
+
+## Dashboard shelves: every bottle says its order step (2026-12-07)
+Her "im so confused what do i order where is my order list when did i order whats happening, make it easier", her pick "both a
+and b" (mocks/lcm-order-flow-2026-12-07.html), Dashboard + Order list. Step 1, B on the Dashboard:
+- Each supplier bottle and Black Pearl box carries its step (`phOneStep`): Low (red tint), On list 7 Dec (teal outline), Ordered
+  3 Dec (solid teal). Herbs on the list or ordered stay on the shelf until they arrive (before, ordered ones left it).
+- The Shelves head shows the three counts ("5 low", "1 on list", "1 ordered"); each opens the Order list at that step
+  (`data-one-osb` sets phOsbSide). Supplier signs show a plain count.
+- Step 2 (next): the Order list page as four lanes, Low → On list → Ordered → Arrived (mock A).
