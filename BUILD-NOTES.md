@@ -23261,3 +23261,23 @@ Her "show herbs are short. indicate inventory amount too" (Fill and dispense, be
   The shelf is the dispensing clinic's (`presDispShelf`); the stock on the shelf is in the hover title.
 - A bottle the shelf cannot cover shows its grams in red with a "Short" chip, on every bench (was the Make bench only); the old
   small dot before its grams is gone.
+
+## My day › Habits: her herbs as two dose rows, on the Day page too (2026-12-07)
+Her 2026-12-07: herbs twice a day, first thing in the morning and at night; "help me see this in my calendar view and
+organise my habits/routines. improve the display". Her picks: 6:00 am, 9:00 pm, and the times saved for her (Herbs page,
+`phHbTimeSet`, the one write door for dose times).
+- Habits & routines › Week (`phHrWeekHtml`): each dose of each herb row (`phHbRows`) is its own row in its time group,
+  "Herbs" (the formula's name when there are two or more), a leaf before the name, the dose time in the gutter. A dose with
+  no time sits first in Morning (dose 1) or last in Evening (the last dose). The old single "Herbs · n of m" Anytime row (the
+  auto `doses` habit) is dropped while herb rows exist.
+- Its boxes read the dose record (`phHbDoseDay`, `phHbTaken`): today's box takes the dose through the same handler as the
+  Herbs page (`data-ph-hb-tk`, Undo in the one toast) with the time taken under it; past days are ticked or empty; days to
+  come are still. The name opens the Herbs page (`data-ph-hb-open`). `phHbRepaint` now repaints the Habits page too.
+- The Week footer's Votes chip sits by the week's numbers (no lone chip at the far right); the duplicate "My valley →"
+  button under the grid is hidden (the head row's picture already opens it).
+- Day page (`phBkDayHtml`): each timed dose is a line "Herbs | the formula" at its time, beside her own blocks.
+- Checked: Habits Week, Herbs page, the Day page, the Appointments week (doses as blocks, unchanged; a 6:00 dose sits in
+  the folded early hours, as before).
+- Audits on a test copy: Day page all empty at 1440; Habits page tap / style / voice empty at 1440 and 356, space empty at
+  356. At 1440 space-audit lists three lines in parts this build did not touch (the time-group heads, `labelAbove`; the day
+  head row, `loneRows`; the auto Steps row, `btnRow`).

@@ -6342,7 +6342,10 @@
   #pharmacyPage .ph-hr-g .pz .p { display: flex; align-items: center; gap: 8px; padding-left: 8px; font: 600 var(--fs-13)/1.2 var(--font-body); color: var(--ph-soft); }
   #pharmacyPage .ph-hr-ft { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; padding: 0 2px; font: 400 var(--fs-11-5)/1.3 var(--font-body); color: var(--ph-soft); }
   #pharmacyPage .ph-hr-ft b { font-weight: 700; color: var(--ph-ink); font-variant-numeric: tabular-nums; }
-  #pharmacyPage .ph-hr-ft .ph-hub-chip { margin-left: auto; }
+  #pharmacyPage .ph-hr-ft .ph-hub-chip { margin-left: 0; }   /* the Votes chip sits by the week's numbers, not alone at the far edge (her 2026-12-07 "improve the display") */
+  #pharmacyPage .ph-assess-panel:has(> .ph-hab.ph-hr) > .ph-pres-stage-next[data-flow-prof] { display: none; }   /* My valley is the head row's picture: the page says it once */
+  #pharmacyPage .ph-hr-cal.trk .any.hb .anm { display: inline-flex; align-items: center; gap: 6px; }
+  #pharmacyPage .ph-hr-cal.trk .any.hb .anm .icn { flex: none; width: 14px; height: 14px; color: var(--ph-herb); }
   /* the calendar (her 2026-12-02 ask, replacing the Week table above): day columns, a time axis, Anytime above
      it. Record's blocks are the real .ph-hr-c tick + its under-text, just floated at their time; Draft's are a
      small name+time chip into the real Arrange sheet. Appointments reuse the real .ph-appt-block look. */
@@ -67374,6 +67377,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     phHubIx = null;   // the Week table reads her doses (its Herbs column folds until one; her pick 2026-10-29)
     try { phDietRefresh(); } catch (e) { /* her Diet page is not on screen (a meal card lists the doses riding on it) */ }
     if (document.querySelector("#pharmacyPage [data-hb-host]") && !presAssessTabRefresh()) renderPresPanel();
+    try { if (document.querySelector("#pharmacyPage .ph-hab.ph-hr")) phHubRepaint(); } catch (e) { /* Habits & routines draws each dose as its own row (her 2026-12-07): its boxes repaint with the dose */ }
     try { presFlowRailRefresh(); } catch (e) { /* the rail repaints on the next render */ }
     phHbRing = "";
     if (!phHbPopKey) return;
@@ -72213,7 +72217,25 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const bands = Object.fromEntries(keys.map(k => [k, bandOf(k)]));
     const usual = ms => { const c = new Map(); ms.filter(m => m != null && m >= 0).forEach(m => c.set(m, (c.get(m) || 0) + 1)); let b = null, n = 0; c.forEach((v, m) => { if (v > n || (v === n && m < b)) { b = m; n = v; } }); return b; };
     const rows = [];
+    // her herbs (her 2026-12-07 "i wanna take herbs twice a day preferably first thing in morning and night time. help me see this in
+    // my calendar view"): each dose is its own row at its time (her Herbs page's times), so a morning dose sits in Morning and a night
+    // dose in Evening; an untimed first dose leads Morning and an untimed last dose closes Evening. Today's box takes the dose (the
+    // Herbs page's own tap, data-ph-hb-tk, with Undo); a past day shows how it went; a day to come is the small mark. The one
+    // "Herbs · n of m" Anytime row (the doses habit) gives way to these rows; its votes still count
+    const HB = phHbRows(), hbNow = keyOf(new Date());
+    HB.forEach(r => { for (let i = 0; i < r.n; i++) {
+      const tm = phC22Min(r.times[i]), m = tm != null ? tm : i === 0 ? -1 : r.n > 1 && i === r.n - 1 ? 1439 : null;
+      const cells = keys.map(k => {
+        if (!phHbDoseDay(r, k)) return "";
+        const got = phHbTaken(k, r.sid, i), tip = `${r.name} · ${phHbLbl(r, i)} · ${phHubDl(k)} · ${got ? "taken" : k > hbNow ? "to come" : k === hbNow ? "today" : "missed"}`;
+        if (k > hbNow) return phHrC("", k, "next", tip, "", { still: 1 });
+        if (k === hbNow) return `<button type="button" class="ph-hr-c" data-s="${got ? "done" : phHbDue(r, k, i) ? "due" : "open"}" data-ph-hb-tk="${esc(phHbKey(k, r.sid, i))}" aria-pressed="${!!got}" title="${esc(tip)}" aria-label="${esc(tip)}">${got ? phHabCk() : ""}</button>${got ? phHrUnder(phHrAtMs(Date.parse(got.at))) : ""}`;
+        return phHrC("", k, got ? "done" : "open", tip, got ? phHabCk() : "", { still: 1 });
+      });
+      rows.push({ hb: 1, nm: HB.length > 1 ? r.name : "Herbs", m, tm, cells });
+    } });
     L.forEach(h => {
+      if (h.au === "doses" && HB.length) return;
       const x = items[h.id], cells = keys.map(k => phHrMovedOff(x, k, keys) ? "" : phHrHabDay(h, k, tk, from, phHabWarn(h)));
       const g = phHrTg(h), any = g === "any" || g === "au";
       rows.push({ id: h.id, nm: h.t, m: any ? null : usual(keys.map(k => habMin(h, k))), cells });
@@ -72229,7 +72251,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const parts = ["Morning", "Afternoon", "Evening", "Anytime"];
     const live = rows.filter(r => r.cells.some(Boolean)).sort((a, b) => part(a.m) - part(b.m) || (a.m == null ? 0 : a.m) - (b.m == null ? 0 : b.m) || String(a.nm).localeCompare(String(b.nm)));
     const head = `<div class="hd"><span class="gut"></span>${keys.map(k => { const d = parseKey(k), b = bands[k]; return `<span class="dy${k === tk ? " td" : ""}">${DOW_SHORT[d.getDay()]}<b>${d.getDate()}</b>${b ? `<em title="${esc(b.tip)}">${esc(b.nm)}<span> · ${b.n}</span></em>` : ""}</span>`; }).join("")}</div>`;
-    const row = r => { const nm = phHrNoEmo(r.nm); return `<div class="any"><span class="gut"><button type="button" class="anm" data-hr-open="${esc(r.id)}" data-keep-size="1" data-voice-skip="1" title="${esc(nm)}">${esc(nm)}</button>${r.m == null ? "" : `<small>${esc(phMeRtHm(r.m) + phMeRtAp(r.m))}</small>`}</span>${r.cells.map((c, i) => `<span class="cell${keys[i] === tk ? " td" : ""}">${c}</span>`).join("")}</div>`; };
+    const row = r => { const nm = phHrNoEmo(r.nm), t = r.hb ? r.tm : r.m; return `<div class="any${r.hb ? " hb" : ""}"><span class="gut"><button type="button" class="anm" ${r.hb ? `data-ph-hb-open="1" title="${esc(nm)} · Herbs page"` : `data-hr-open="${esc(r.id)}" title="${esc(nm)}"`} data-keep-size="1" data-voice-skip="1">${r.hb ? "<svg class=icn aria-hidden=true><use href=#i-leaf></use></svg>" : ""}${esc(nm)}</button>${t == null ? "" : `<small>${esc(phMeRtHm(t) + phMeRtAp(t))}</small>`}</span>${r.cells.map((c, i) => `<span class="cell${keys[i] === tk ? " td" : ""}">${c}</span>`).join("")}</div>`; };
     const body = parts.map((p, pi) => { const G = live.filter(r => part(r.m) === pi); return G.length ? `<div class="grp">${p}</div>${G.map(row).join("")}` : ""; }).join("");
     return `<div class="ph-hr-cal trk">${head}${body}</div>
       ${L.length ? phHrFootHtml(L, keys, tk, from) : ""}${phHabVtOpen && L.length ? phHabVotesHtml(L, Object.fromEntries(PH_HAB_G.map(([g]) => [g, L.filter(h => h.g === g).reduce((s, h) => s + phHabVotes(h), 0)]))) : ""}`;
@@ -76828,7 +76850,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const isVis = a => a.patient && a.service !== "Break";
     const vis = phApptFor(k).filter(isVis).map(a => { const s = toMin(a.time); return { a, s, e: s + phApptMins(a) }; }).filter(o => o.s != null);
     const away = phApptFor(k).filter(a => a.service === "Break").map(a => { const s = toMin(a.time); return { t: "Break", s, e: s + phApptMins(a) }; }).filter(o => o.s != null)
-      .concat(phC22On() ? phC22ItemsFor(k, true).filter(it => it.s != null && !it.x.hb).map(it => ({ t: phBkTitle(it.x), n: String(it.x.x || "").trim(), s: it.s, e: it.el != null ? 1440 : it.e })) : []);
+      .concat(phC22On() ? phC22ItemsFor(k, true).filter(it => it.s != null).map(it => it.x.hb ? { t: "Herbs", n: phBkTitle(it.x), s: it.s, e: it.s + PH_HB_LEN } : ({ t: phBkTitle(it.x), n: String(it.x.x || "").trim(), s: it.s, e: it.el != null ? 1440 : it.e })) : []);   // her herb doses too (her 2026-12-07 "help me see this in my calendar view"): "Herbs | the formula" at each dose time
     const fasts = phFastOn() ? phFastAll().filter(f => keyOf(new Date(f.s)) === k && (!f.e || Date.parse(f.e) - Date.parse(f.s) >= 5 * 60000)).map(f => {   // her 2026-12-06: a fast started and stopped by mistake (under 5 minutes) is not a row
       const sd = new Date(f.s), s = sd.getHours() * 60 + sd.getMinutes(), endMs = f.e ? Date.parse(f.e) : Date.parse(f.s) + phFastGoal(f) * PH_FAST_H, ed = new Date(endMs);
       return { fast: f, s, e: s + 30, endMin: ed.getHours() * 60 + ed.getMinutes(), endMs };   // drawn as one row; the hours after it keep their own rows
