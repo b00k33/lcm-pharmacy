@@ -23560,3 +23560,10 @@ Her words: "a duplicate of the calendar with the view of the appointments sort o
 - (2026-12-07, after the Meals / Fitness Plan lenses 76780801) the earlier / later hours button `.ph-apptcal-wdm button`
   ("⌃ 8" / "⌄ 18") is on the one chip box too: 32 px, 13 px, 600 (was 26 px, 12 px, 700). Audits empty at 1220 on Work,
   Week and Meals with the button shown.
+
+## 2026-12-07 · My day synth22 #2, step 3: journal titles on the My day pages; Plan is the book's last index tab
+Her words: "I'm very disappointed with the heading sections. They're extremely bland and boring ... design a title that is relevant to the theme of the journal" (pick A), and on the Plan tab: "the tabs of week, meals, fasting is supposed to look like it's part of the book ... that looks inconsistent".
+- `phJtHtml(k, name, sub)` (`.ph-jt`): a 32px pencil sketch (`PH_JT_IC`: week, meals, fast, fit, hab; strokes in `--ph-soft` and `--ph-herb`), the name in `--fs-20` / 700 ink, a hand-drawn teal underline, then small words. It replaces the 10.5px capital label on Week and Meals, and is new on Fasting, Fitness (in `.fhd`, before the tabs) and Habits & routines (in `.ph-hr-hd`). Routines is that same page.
+- On the paper: the title is 32px tall, one square of the page's 32px grid (top 1px off the line), the underline on the square's line. Measured on all five pages.
+- `phWkPlanTabHtml()` puts Plan in `#presPartBar` after My day's pages: the same `.ph-ltr-qual` part, its circle the open to-dos (`data-n`), teal while the plan is folded out (`aria-expanded`, kept by `phWkPlanTabSync`). From another My day page it opens Week with the plan out. The flap's own vertical teal tab and paper edge are removed.
+- Audits at 1220: Week, Meals, Fasting, Fitness empty; Habits keeps its Routines lone rows (step 4). At 360: no new line; the phone lines named in step 1 stand.
