@@ -23442,3 +23442,6 @@ The Fasting sheet showed two goals: the habit's own "Goal 24 days in a row" and,
 - Meals (was "Meals & fasting"): today's full fast bar is one chip, phMplFastChipHtml ("Fasting 0:54 / 16 h ›", or "Fasting last 10.1 h ›"), on the Today line; a tap opens Fasting. It refreshes each minute.
 - Notebook CSS (from 1180px): Week's filled boxes are pencil lines, the rows 32px with the day on one line, the Note a lined box; Meals' and Fasting's cards and tiles see-through with teal head lines.
 - Not live yet.
+
+## 2026-12-07 · Dashboard lag
+- Her "improve page reduce lag". Measured on the test copy (1024 wide): page draw 150 ms -> 70 ms; the cabinet 111 ms -> 10 ms (phRmCabHtml worked out every job once a day box, 15x a draw; now once, phRmCabMk takes the list); a tap on a cabinet name 127 ms -> 25 ms (the cabinet and the bench repaint in place, not the whole page). Looks unchanged.

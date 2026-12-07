@@ -80221,7 +80221,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // Every clinic's cabinet holds all three clinics' pickups (her 2026-12-05 "cabinet view show all 3 locations worth of pikcups"): a bag
   // carries its clinic's colour dot, and its clinic's name in its hover
   function phRmCabHtml(jobs, curId, phone) {
-    const sp = phRmJobs("").filter(j => j.k === "sp"), t0 = keyOf(TODAY), days = [];
+    const all = phRmJobs(""), sp = all.filter(j => j.k === "sp"), mkJ = all.filter(j => j.k === "mk"), t0 = keyOf(TODAY), days = [];   // every job once a draw (was once a day box)
     for (let i = 0; i < 14; i++) { const d = parseKey(t0); d.setDate(d.getDate() + i); days.push(keyOf(d)); }
     const by = new Map(), later = [], due = j => (j.s && schedDueDate(j.s)) || "";
     sp.forEach(j => { const d = due(j), k = d && d < t0 ? t0 : d; if (k && k <= days[13]) { if (!by.has(k)) by.set(k, []); by.get(k).push(j); } else later.push(j); });
@@ -80237,7 +80237,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const head = `<div class="rmd-cabh"><span class="rmd-rx" aria-hidden="true">℞</span><b>Pickup cabinet</b><span>${sp.length ? sp.length + " to dispense" : "None due"}</span></div>`;
     const lat = later.length ? `<div class="rmd-later"><b>Later</b>${later.map(j => bag(j, true)).join("")}</div>` : "";
     if (phone) return sp.length ? `<div class="rmd-cab ph">${head}${days.filter(k => by.has(k)).map(k => `<div class="rmd-cday${k === t0 ? " today" : ""}"><b>${k === t0 ? "Today" : esc(dl(k, { weekday: "short", day: "numeric" }))}</b><div class="rmd-cbags">${by.get(k).map(j => bag(j, false)).join("")}</div></div>`).join("")}${lat}</div>${(o => o && o.s ? `<div class="rmd-prep">${schedPrepPanelHtml(o.s)}</div>` : "")(sp.find(j => j.id === curId))}` : "";
-    return `<div class="rmd-cab">${head}<div class="rmd-cubs">${days.map(k => { const b = by.get(k) || []; return `<div class="rmd-cub${k === t0 ? " today" : ""}${b.length ? " has" : ""}"><div class="rmd-cubh"><b>${k === t0 ? "Today" : esc(dl(k, { weekday: "short" }))}</b><small>${parseKey(k).getDate()}</small></div><div class="rmd-cbags">${b.map(j => bag(j, false)).join("")}${phRmCabMk(k)}</div></div>`; }).join("")}</div>${lat}</div>`;
+    return `<div class="rmd-cab">${head}<div class="rmd-cubs">${days.map(k => { const b = by.get(k) || []; return `<div class="rmd-cub${k === t0 ? " today" : ""}${b.length ? " has" : ""}"><div class="rmd-cubh"><b>${k === t0 ? "Today" : esc(dl(k, { weekday: "short" }))}</b><small>${parseKey(k).getDate()}</small></div><div class="rmd-cbags">${b.map(j => bag(j, false)).join("")}${phRmCabMk(k, mkJ)}</div></div>`; }).join("")}</div>${lat}</div>`;
   }
   function phDashRoomHtml(sc) {
     const js = sc ? phRmJobs("").filter(j => j.k === "sp") : phRmJobs(sc);   // a clinic: every clinic's pickups (the cabinet holds all three), no formulas to make
@@ -80556,8 +80556,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   }
   // a cabinet day's jars to make (dashed), beside its bags; a long name as its initials, her own short form ("BXHPT"), the full name on hover
   const phOneAbbr = n => n.length <= 10 ? n : n.replace(/\([^)]*\)/g, " ").trim().split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).join("") || n;
-  function phRmCabMk(k) {
-    return phRmJobs("").filter(j => j.k === "mk" && phOneMkDay(j) === k).map(j => `<button type="button" class="rmd-cmk" data-twice-keep draggable="true" data-one-mkdrag="${esc(j.h.id)}" data-one-make-now="${esc(j.h.id)}" title="Make ${esc(phRfcTitle(phPinyinName(j.h)))}${j.sch ? "" : " · for a pickup"}">${esc(phOneAbbr(phRfcTitle(phPinyinName(j.h))))}</button>`).join("");
+  function phRmCabMk(k, mkJ) {
+    return (mkJ || phRmJobs("").filter(j => j.k === "mk")).filter(j => phOneMkDay(j) === k).map(j => `<button type="button" class="rmd-cmk" data-twice-keep draggable="true" data-one-mkdrag="${esc(j.h.id)}" data-one-make-now="${esc(j.h.id)}" title="Make ${esc(phRfcTitle(phPinyinName(j.h)))}${j.sch ? "" : " · for a pickup"}">${esc(phOneAbbr(phRfcTitle(phPinyinName(j.h))))}</button>`).join("");
   }
   document.addEventListener("click", e => {
     const T = e.target instanceof Element ? e.target : null; if (!T || !T.closest("#pharmacyPage")) return;
@@ -80597,7 +80597,10 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   });
   document.addEventListener("click", e => {
     const T = e.target instanceof Element ? e.target : null, el = T && T.closest("#phRoom [data-ph-rm-job]");
-    if (el) { phRmJob = el.dataset.phRmJob; phRmJobShift = true; renderPhDashboardPage(); }
+    if (el) { phRmJob = el.dataset.phRmJob; phRmJobShift = true;
+      const bench = document.getElementById("phOneBench"), cab = document.querySelector("#phRoom .rmd-cab");   // the cabinet and the bench repaint in place (was the whole page)
+      if (bench && cab) { const p = phOnePickups(phClinicSolo()); cab.outerHTML = p.cab; bench.innerHTML = phOneBenchHtml() || p.prep || p.slip; phRmJobShift = false; return; }
+      renderPhDashboardPage(); }
   });
   // ---- LOTUS OPEN AND CLOSE: THE ROOM (her 2026-11-28 "Yes, send it", Game 33) ----
   // On the Lotus Dashboard, on a day either routine falls: Open · Dispensary · Close up. Open until its jobs are done or Close up's start;
