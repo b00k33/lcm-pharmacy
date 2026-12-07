@@ -23394,3 +23394,12 @@ Her 2026-12-07 "some of my to do are clinic exclusive e.g. bring herbs to lotus 
 
 ## 2026-12-07 · Journal column: pencil dots
 - Her "make dots more pencil paper subtle": small soft graphite dots (ink at 24%, 0.75px) on the Week journal column; the not-planned habit cells lose their own dot.
+
+## Habits › Arrange: a Hobonichi page (2026-12-07) — NOT LIVE
+Her Hobonichi bullet-journal asks, then "build it" (mocks/habits-hobonichi-v6-mock-2026-12-07.png). Wide screens only (container phhr 900px and up); the phone keeps its rows.
+- Paper: quiet cream with a faint 32px grid. Each row is one square, and every column is a whole number of squares (32 · 288 · 128 · 96 · 96 · 224 · 160 · 32). A teal ribbon sits at the top right.
+- Each row starts with a sign: □ habit · ○ routine · ✓ ticks itself · → travel. "Ticks itself" is said once, by its heading.
+- Habit / Routine are two squares each; the picked one is the pale accent pair. Days are one square each, with a 24px accent circle on the days it runs.
+- The boxes (name, start, end, group) read as plain words until she points at the row; then each box fills its cell line to line. ⋯ shows on that row too. The time box's clock shows while typing.
+- Text is pencil grey (#4A4C4E, soft #86847E) with a faint graphite edge. Headings, signs and picks use the page's accent (var(--ph-herb)).
+- Audits: Kind and day squares carry data-keep-size (square cells and 11.5 words are her grid pick); the head row carries data-space-keep. Nothing new at 1440 or 360 compared with the base, and two fewer lines.
