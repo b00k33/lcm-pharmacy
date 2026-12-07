@@ -23486,3 +23486,12 @@ Mock: `mocks/bujo-todo-week-card-mock-2026-12-07.png` (html beside it).
 - At 901px and wider her own record's white rail (`#presFlowRail[data-me]`) hides and the page starts at the side bar, as a patient's does. The rail's places go to the side bar card instead: `phSbOpenNote` now runs for her record too (`me: 1`), and `phSbOpenPaint` draws the card under the Me tab (`#phNavMe`, the card takes the tab's CSS `order`), headed "Me", with the four places (My day, Check myself, Life, My file) as icon steps (`presRailIcn`, no numbers or ticks), then search and camera. No Book appt. on her card (her rail never had it).
 - A patient's card is unchanged (Open patient, under Work). Under 900px her rail shows as before. Narrow side bar: her circle under Me.
 - Tested in the sandbox at 1220 (her record + a second patient, step taps, narrow side bar) and 360. Tap, style, space and voice audits empty on the card and side bar at 1220. No console errors.
+
+## 2026-12-07 · Week: the calendar has the page, the plan is an attached page (her pick A, "build it")
+Mock: `mocks/week-flap-mock-2026-12-07.png` (html beside it). Her words: "redesign this so the calendar takes up the most space and the to do is discrete, like a slide out panel (make the book feel like it has additional attached pages)".
+- phHubWeekHtml: `FL` (a computer, no More columns) leaves `phHubTodoHtml(W)` out of the page; `phWkFlapHtml(W)` draws it on the attached page instead.
+- Closed, the page shows a paper edge (`.ph-wk-flapedge`) and a teal tab on the book's right edge (`.ph-wk-flaptab`, `data-wk-flap="1"`, Plan plus the open to-do count). Open, `.ph-wk-flap` (340px, dotted, `max-height: 100vh - 140px`, scrolls) folds out over the week's right side, with a sticky head (Plan · the week · ×).
+- `phWkFlapOn` lasts for this visit only. + To-do opens it and focuses the new field; the tab or × folds it away (and ends adding).
+- In the flap the to-dos are one column; a day head is said once (`data-space-keep`); bullets are • and a done one is a green ×. The tick handlers are the same.
+- Phone and More columns: unchanged (the plan stays on the page).
+- Audits at 1220 (closed and open): no new lines; the base has one more.
