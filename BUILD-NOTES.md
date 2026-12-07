@@ -23495,3 +23495,5 @@ Mock: `mocks/week-flap-mock-2026-12-07.png` (html beside it). Her words: "redesi
 - In the flap the to-dos are one column; a day head is said once (`data-space-keep`); bullets are • and a done one is a green ×. The tick handlers are the same.
 - Phone and More columns: unchanged (the plan stays on the page).
 - Audits at 1220 (closed and open): no new lines; the base has one more.
+
+- Her "i dispensed this earlier and its ready. how to show that in dashboard": phPkAutoLink (run by phOnePickups) links a pickup to its prescription's dispense when that came after the booking (the same guard schedConfirmDispensed uses), so it is Ready by itself; the card button reads "Already dispensed" (schedMarkDispensedManual; toast "✓ Ready").

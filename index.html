@@ -80658,12 +80658,22 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     }).join("");
     return { n: rows.filter(x => x.low).length, cells };
   }
+  function phPkAutoLink() {
+    let n = 0; const used = new Set((PRESC.scheduled || []).map(x => x.dispenseLogId).filter(Boolean));
+    (PRESC.scheduled || []).forEach(s => {
+      if (s.method !== "pickup" || s.dispensedAt) return;
+      const t = PRESC.items.find(x => x.id === s.prescriptionId);
+      if (t && t.lastDispenseLogId && !used.has(t.lastDispenseLogId) && t.lastDispensedAt > (s.createdAt || 0)) { s.dispensedAt = t.lastDispensedAt; s.dispenseLogId = t.lastDispenseLogId; used.add(t.lastDispenseLogId); n++; }
+    });
+    if (n) savePresc();
+  }
   function phOnePickups(sc) {
+    phPkAutoLink();
     const js = phRmJobs("").filter(j => j.k === "sp").concat(phPkJobs());
     if (phRmJob && !js.some(j => j.id === phRmJob)) phRmJob = null;
     const cur = js.find(j => j.id === phRmJob) || js.find(j => !sc || !j.r.sh || j.r.sh === sc) || js[0];
     let slip = cur ? phRmSlipHtml(cur) : `<div class="rm-recipe rmd-slip one-none"><b>Nothing to dispense</b></div>`;
-    if (cur && cur.s && !cur.s.dispensedAt) slip = slip.replace(`<div class="rmd-sb">`, `<div class="rmd-sb"><button type="button" class="ph-dash-pc" data-one-disp="${cur.s.id}" title="Given at the visit: no stock moved">Given at visit</button>`);
+    if (cur && cur.s && !cur.s.dispensedAt) slip = slip.replace(`<div class="rmd-sb">`, `<div class="rmd-sb"><button type="button" class="ph-dash-pc" data-one-disp="${cur.s.id}" title="Dispensed already (at a visit or on its prescription): no stock moved again">Already dispensed</button>`);
     const open = (PRESC.scheduled || []).find(x => x.id === schedPrepOpenId && !x.dispensedAt && js.some(j => j.id === "sp:" + x.id));
     slip = slip.replace(/<li><i>([^<]*)<\/i>/g, (m, t) => `<li><i>${/[a-z]/.test(t) ? t : phRfcTitle(t)}</i>`);   // a formula's name in Normal Capitals, as everywhere
     return { cab: phRmCabHtml(null, cur && cur.id, false).replace(`</b><span>`, `</b><button type="button" class="ph-dash-pc one-plan" data-one-sched="1">+ Plan</button><span>`), slip: slip.replace(`<b>${esc(cur ? phRmSplit(cur.r)[1] : "")}</b>`, m => m.replace("<b>", "<b data-twice-keep>")), prep: open ? `<div class="rmd-prep">${schedPrepPanelHtml(open)}</div>` : "" };
@@ -80937,7 +80947,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const was = JSON.stringify({ a: s.dispensedAt || null, l: s.dispenseLogId || null, m: s.dispensedManual, p: s.prep });
     schedMarkDispensedManual(id);
     phFlash = ""; renderPharmacy();
-    presSavedToast("✓ Dispensed", { undo: () => { const w = JSON.parse(was); s.dispensedAt = w.a; s.dispenseLogId = w.l; if (w.m) s.dispensedManual = w.m; else delete s.dispensedManual; if (w.p === undefined) delete s.prep; else s.prep = w.p; savePresc(); renderPharmacy(); } });
+    presSavedToast("✓ Ready", { undo: () => { const w = JSON.parse(was); s.dispensedAt = w.a; s.dispenseLogId = w.l; if (w.m) s.dispensedManual = w.m; else delete s.dispensedManual; if (w.p === undefined) delete s.prep; else s.prep = w.p; savePresc(); renderPharmacy(); } });
   }
   document.addEventListener("click", e => {
     const T = e.target instanceof Element ? e.target : null; if (!T || !T.closest(".ph-one")) return;
