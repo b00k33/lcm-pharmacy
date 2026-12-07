@@ -23452,3 +23452,10 @@ The Fasting sheet showed two goals: the habit's own "Goal 24 days in a row" and,
 - The side column on her record is the journal's cover: white, a teal spine, My day · Check myself · Life · My file as tabs (the open one teal).
 - No beige anywhere: paper #FFF, grid #F1F4F5, lines #DCE1E4 / #CFD5D8 / #E6EAEC (also Habits › Arrange and the Meals fast chip).
 - Not live yet. Steps 2 (Week + master calendar) and 3 (Fasting B, 24-hour clock) follow.
+
+## 2026-12-07 · Week holds the master calendar: step 2 of her synth22
+- Her words: "show the master calendar too. it should be in both work and personal"; popup "Yes, calendar replaces them" (the day table, the open-day timeline and the habits card).
+- phWkCalHtml(W): on a computer (over 900px, More columns off) My day › Week draws the week from the Work calendar's own parts: the clinic tint (phZoneWkHtml), the patients (phApptCalDayBlocks / phApptCalBlockHtml), her events and routines (phC22DayLayout / phC22LifeHtml), her herb doses (phHbMarkHtml, the same data-ph-hb-tk tick), the fast (phFastBarHtml), a now line; 6 am to 11 pm, 32px an hour. The Work calendar's scale globals are saved and put back around it.
+- phWkCalFootHtml(W): under each day its habits as dots (done · short · to do · red on the second miss) and its steps box; today's note under them (phHubJnHtml, its timeline and habits card hidden).
+- The day table stays for More columns and for a phone. Not tested: herb dose marks with real dose rows (the sandbox has none; the same renderer and tick as the Work calendar).
+- Not live yet.
