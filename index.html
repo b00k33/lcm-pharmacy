@@ -43531,6 +43531,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage .ph-hab-xg.rw td.on i { border-color: var(--rc); background: var(--rc); }
 #pharmacyPage .ph-hab-xg.rw td.hf i { border-color: var(--rc); background: linear-gradient(90deg, var(--rc) 50%, transparent 50%); }
 #pharmacyPage .ph-hab-xg.rw td.np i { visibility: hidden; }
+#pharmacyPage#pharmacyPage .ph-hab-xg.rw td.fh button { font: 600 var(--fs-13)/1 var(--font-body); color: inherit; }
+#pharmacyPage .ph-hab-stped { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 4px 0 6px; font: 600 var(--fs-13)/1 var(--font-body); color: var(--ph-ink); }
+#pharmacyPage#pharmacyPage .ph-hab-stped input { width: 96px; height: 32px; min-height: 0; margin: 0; padding: 0 8px; box-sizing: border-box; border: 1px solid var(--ph-line); border-radius: 6px; background: #fff; font: 400 var(--fs-13)/1 var(--font-body); color: var(--ph-ink); text-align: right; font-variant-numeric: tabular-nums; }
 #pharmacyPage#pharmacyPage .ph-hab-xg.rw td button { display: grid; place-items: center; border: 0; border-radius: 6px; background: none; }
 #pharmacyPage#pharmacyPage .ph-hab-xg.rw td:not(.on):not(.hf) button i { border-color: var(--rc); }
 #pharmacyPage .ph-hab-xg td button { width: 100%; height: 32px; min-height: 0; margin: 0; padding: 0; border: 1px dashed var(--ph-herb); border-radius: 6px; background: var(--ph-white, #fff); color: var(--ph-herb); font: 600 var(--fs-13)/1 var(--font-body); cursor: pointer; }
@@ -72322,7 +72325,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   }
   // her habits, by group, then her routines by time, then the ones that tick themselves (kept until her things change):
   // [{id (its d.hab key), g, t, c, s (minutes | null), ml (a meal: Had it ticks it), au, tick (one tap ticks it), two, aft, wh}]
-  let phHabMemo = null;
+  let phHabMemo = null, phHabStpEd = "";   // the day whose steps she is typing in the journal column's Habits grid
   function phHabList() {
     if (!phHubOn()) return [];
     const S = phMeS(), tk = phHabTk();
@@ -73602,14 +73605,17 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const L = phHabList().filter(h => h.tick || h.au), sh = h => esc(String(h.t).replace(/\s*[·|(].*$/, "").slice(0, 14));
     const fh = new Map();
     try { phFastDone().forEach(f => { const k = keyOf(new Date(f.e)), v = (Date.parse(f.e) - Date.parse(f.s)) / PH_FAST_H; if (v > (fh.get(k) || 0)) fh.set(k, v); }); const fa = phFastActive(); if (fa) { const v = (Date.now() - Date.parse(fa.s)) / PH_FAST_H; if (v > (fh.get(tk) || 0)) fh.set(tk, v); } } catch (e) { /* no fasting yet */ }
-    const cell = (h, k) => { if (h.au === "fast" && fh.has(k)) { const v = fh.get(k); return `<td class="fh ${v >= 16 ? "fg" : v >= 14 ? "fy" : "fn"}${k === tk ? " td" : ""}" title="${v.toFixed(1)} h fast">${Math.floor(v)}</td>`; }
+    const sg = phStpGoal(), DW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const cell = (h, k) => { if (h.au === "steps" && k <= tk) { const n = phStpOf(k), d = parseKey(k), lb = `${DW[d.getDay()]} ${d.getDate()}`;
+        return `<td class="${n != null ? `fh ${n >= sg ? "fg" : "fn"}` : ""}${k === tk ? " td" : ""}"><button type="button" data-hab-stp="${k}" aria-expanded="${phHabStpEd === k}" aria-label="Steps ${lb}${n != null ? `: ${phStpFmt(n)}` : ""}" title="${n != null ? `${phStpFmt(n)} steps` : "Add steps"}">${n != null ? Math.floor(n / 1000) : "<i></i>"}</button></td>`; }
+      if (h.au === "fast" && fh.has(k)) { const v = fh.get(k); return `<td class="fh ${v >= 16 ? "fg" : v >= 14 ? "fy" : "fn"}${k === tk ? " td" : ""}" title="${v.toFixed(1)} h fast">${Math.floor(v)}</td>`; }
       const st = phHabSt(h, k), x = "<i></i>", sc = st === 2 ? " on" : st === 1 ? " hf" : "";
       if (k === tk && h.tick && st !== -1) return `<td class="td${sc}"><button type="button" data-hab-tk="${esc(h.id)}" data-hab-v="1" aria-pressed="${st > 0}" aria-label="${esc(h.t)}: done today">${x}</button></td>`;
       return `<td class="${k === tk ? "td" : ""}${st === -1 ? " np" : ""}${sc}">${x}</td>`; };
     const grid = L.length ? `<table class="ph-hab-xg rw"><thead><tr><th></th>${wk.map((k, i) => `<th class="${k === tk ? "td" : ""}">${DL[i]}</th>`).join("")}</tr></thead><tbody>${L.map(h => `<tr style="--rc:${phHrRc(h.id, h)}"><th title="${esc(h.t)}">${sh(h)}</th>${wk.map(k => cell(h, k)).join("")}</tr>`).join("")}</tbody></table>` : "";
     const W = phMeD().wtd || {}, mk = wk[0], tw = Object.values(W).filter(x => x && !x.del && (x.wk === mk || (!x.dn && x.wk < mk))).sort((a, b) => (a.at || 0) - (b.at || 0));
     const list = tw.map(x => `<div class="ph-hab-tw${x.dn ? " dn" : ""}"><button type="button" class="tk" data-wtd-tk="${esc(x.id)}" aria-pressed="${!!x.dn}" aria-label="${esc(x.t)}: done">${x.dn ? phHabCk() : ""}</button><span>${esc(x.t)}</span><button type="button" class="x" data-wtd-x="${esc(x.id)}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join("");
-    return `<aside class="ph-hab-side" id="phHabSide"><section><h4>${esc(t.toLocaleDateString("en-AU", { month: "long" }))}</h4><div class="ph-hab-mcal">${mcal}</div></section>${phHabTodayHtml()}<section><h4>Habits</h4>${grid}<input type="text" class="ph-hab-ntin" data-hab-nt-add="1" placeholder="+ Habit" aria-label="Add a habit with no time" maxlength="40" autocomplete="off"></section><section><h4>This week</h4>${list}<input type="text" class="ph-hab-ntin" data-wtd-add="1" placeholder="+ Add" aria-label="Add a to-do for this week" maxlength="80" autocomplete="off"></section></aside>`;
+    return `<aside class="ph-hab-side" id="phHabSide"><section><h4>${esc(t.toLocaleDateString("en-AU", { month: "long" }))}</h4><div class="ph-hab-mcal">${mcal}</div></section>${phHabTodayHtml()}<section><h4>Habits</h4>${grid}${phHabStpEd && phHabStpEd <= tk ? (() => { const d = parseKey(phHabStpEd), n = phStpOf(phHabStpEd); return `<label class="ph-hab-stped"><span>Steps ${DW[d.getDay()]} ${d.getDate()}</span><input type="number" inputmode="numeric" min="0" max="200000" data-hab-stp-in="${phHabStpEd}" value="${n != null ? n : ""}" placeholder="0" aria-label="Steps ${DW[d.getDay()]} ${d.getDate()}" enterkeyhint="done"></label>`; })() : ""}<input type="text" class="ph-hab-ntin" data-hab-nt-add="1" placeholder="+ Habit" aria-label="Add a habit with no time" maxlength="40" autocomplete="off"></section><section><h4>This week</h4>${list}<input type="text" class="ph-hab-ntin" data-wtd-add="1" placeholder="+ Add" aria-label="Add a to-do for this week" maxlength="80" autocomplete="off"></section></aside>`;
   }
   // the Week book's Today box (her 2026-12-07): the fasting ring and the meals, the same buttons as the Today side's rail (phApsRailHtml)
   function phHabTodayHtml() {
@@ -73648,6 +73654,17 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     if ((el = T.closest("[data-wtd-x]"))) { const id = el.dataset.wtdX, x0 = (phMeD().wtd || {})[id]; phHubWrite((d, now) => { const M = d.wtd || (d.wtd = {}); if (M[id]) M[id] = Object.assign({}, M[id], { del: now, up: now }); }); phHabSidePaint(); if (x0) presSavedToast(`${esc(x0.t)} removed`, { undo: () => { phHubWrite((d, now) => { const M = d.wtd || (d.wtd = {}); M[id] = Object.assign({}, x0, { up: now }); delete M[id].del; }); phHabSidePaint(); } }); return; }
     if ((el = T.closest("[data-hab-ntx]"))) { const id = el.dataset.habNtx, x0 = (phMeD().hab || {})[id]; phHubWrite((d, now) => { const M = d.hab || (d.hab = {}); if (M[id]) M[id] = Object.assign({}, M[id], { del: now, up: now }); }); phHabMemo = null; phHabSidePaint(); if (x0) presSavedToast(`${esc(x0.t)} removed`, { undo: () => { phHubWrite((d, now) => { const M = d.hab || (d.hab = {}); M[id] = Object.assign({}, x0, { up: now }); delete M[id].del; }); phHabMemo = null; phHabSidePaint(); } }); }
   });
+  const phHabStpSave = el => { const k = el.dataset.habStpIn; phHabStpEd = ""; phStpSet(k, el.value); phHabSidePaint(); };
+  document.addEventListener("click", e => {
+    const b = e.target instanceof Element ? e.target.closest("#pharmacyPage [data-hab-stp]") : null; if (!b) return;
+    const k = b.dataset.habStp; phHabStpEd = phHabStpEd === k ? "" : k; phHabSidePaint();
+    const i = document.querySelector("#pharmacyPage [data-hab-stp-in]"); if (i) { i.focus(); i.select(); }
+  });
+  document.addEventListener("keydown", e => {
+    const t = e.target; if (!t || !t.matches || !t.matches("#pharmacyPage [data-hab-stp-in]")) return;
+    if (e.key === "Enter") { e.preventDefault(); phHabStpSave(t); } else if (e.key === "Escape") { phHabStpEd = ""; phHabSidePaint(); }
+  });
+  document.addEventListener("focusout", e => { const t = e.target; if (t && t.matches && t.matches("#pharmacyPage [data-hab-stp-in]") && t.isConnected && phHabStpEd) phHabStpSave(t); });
   // ---- a circle in the corner of today's block of a habit on the calendar (pick 5 D): one tap ticks it ----
   function phHabCalTk(dayKey, x) {
     if (!x.me || dayKey !== phHabTk()) return "";
