@@ -23243,3 +23243,13 @@ Her synth22 items 3, 5, 6: "make the jar larger" (her pick: the biggest bottle, 
 - Buttons in one row: Tick all · Order · Print label · Cancel · Make. Weighed is alone under the stage; on a phone it stays
   pinned at the bottom of the scrolling pane.
 - The missing-herbs warning reads "3 not stocked" (voice audit).
+
+## Dashboard shelves: a bottle opens the side bar, with + Order and Edit (2026-12-07)
+Her synth22 item 4: "how can i select the herb and have it bring the sidebar", "on this page i want to easily add herb to order
+or edit herb details" (mocks/lcm-bench-shelf-synth22-2026-12-07.html, C).
+- A supplier's bottle on the shelves (or a Black Pearl box) opens the side bar (`phOneHbPane`, state `phOneHb`): stock and Low at
+  for each clinic (the herb form's dots; "Not kept", "Not weighed", "As needed"), the tapped clinic's row tinted.
+- + Order puts it on that clinic's order list and then reads "On list ✓" (a tap takes it off). Before, a tap on the bottle
+  did this straight away; now she sees the stock first.
+- Edit opens the herb form in place (`data-ph-dash-herb-edit`); for a Black Pearl box, its own sheet.
+- A jar and a bottle never share the side bar: picking one closes the other; × closes it.
