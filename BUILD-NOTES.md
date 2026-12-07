@@ -23349,7 +23349,7 @@ from complaints page".
   the Palpate rows) are in parts this build did not touch. Not tested on her real records (her laptop copy runs the build after
   the gold Update).
 
-## Calendar: clinic hours, travel and sleep as a faint wash (2026-12-07) — NOT LIVE
+## Calendar: clinic hours, travel and sleep as a faint wash (2026-12-07) — LIVE 20261207-155800
 Her synth22 (mocks/clinic-hours-tint-mock-2026-12-07.png, "keep subtle", "yes go"):
 - Each clinic's hours are a faint wash of its own colour on the Day page and behind a day's column in the week (computer and phone).
   The defaults are her words: CBD Mon Tue Thu 9-6 · Acupreg Fri 12-7:30, with on call 8-12 a paler wash · Lotus Sat 9-2.
