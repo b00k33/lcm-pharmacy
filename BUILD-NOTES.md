@@ -23230,3 +23230,16 @@ Her "improve the visual" + "build it" (mocks/complaints-visual-mock-2026-12-07.p
 - Sx on the other rows is a plain word; ★ Main keeps its chip.
 - Medical history added today is capitalised like her symptoms.
 - The Today cell no longer spills into How long (Freq box 56px, /10 chip 6px sides, gap 4px).
+
+## Make bench: her glass jar, short herbs, less to read (2026-12-07)
+Her synth22 items 3, 5, 6: "make the jar larger" (her pick: the biggest bottle, a cylindrical glass jar up to 450 g, mock B),
+"improve visual, reduce redundant info", "how do i see herbs that are low in stock/insufficient for formula?"
+(mocks/lcm-bench-shelf-synth22-2026-12-07.html).
+- Making a formula (Dashboard → Make), the vessel on the scale is her glass jar (`phBenchGlassSvg`): steel funnel, the jar's own
+  grams as the bottom layer, each herb a layer scaled to 450 g. The Dispense bench keeps its bag.
+- Stage: jar up to 300px wide (210px on a phone), "60 → 260 g · Jar" beside it; the next-herb line is read aloud only.
+- A herb with too little stock (`phRefillCanMake(...).shorts`) shows its grams in red with a "Short" chip; low but enough
+  shows a gold dot. The Order button shows a red count of the short herbs.
+- Buttons in one row: Tick all · Order · Print label · Cancel · Make. Weighed is alone under the stage; on a phone it stays
+  pinned at the bottom of the scrolling pane.
+- The missing-herbs warning reads "3 not stocked" (voice audit).
