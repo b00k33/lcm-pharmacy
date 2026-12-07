@@ -23530,3 +23530,13 @@ Plan + mock: `mocks/myday-synth22b-mock-2026-12-07.png`. Five audits run at 1220
 - Fixed: the journal's index tabs are the one chip box (32px, 6px corners; were 40px, 0/8/8/0); "+ Plan a session" is "+ Session"; a Week to-do's words are 600 (a button).
 - After, at 1220: Week, Meals, Fasting empty. Left for the step that rebuilds the page: Habits `div.sec` lone rows (step 4), Exercises `div.xtabs` lone rows (step 6), Progress `div.sh.gsh` lone rows, Health 5 purple fills.
 - Left at 360 (phone pages, not yet fixed): Week timeline dots (2 off-colour fills, 8 rowAlign), `#phMineBand` and `h4.ph-me-h4go` one-button lines, Meals `SNACKS +` line, Habits `div.a.au` lines, two routine names over two words (her own names).
+
+## 2026-12-07 · My day synth22 #2, step 2a: My day › Week IS the Work calendar (ONE CALENDAR, MANY PAGES)
+Her words: "I want the calendar to be a mirror of the work calendar ... drag and drop appointments ... they sync with each other", and her bug "deleted night and sleep in the week view calendar, and nothing's changed".
+- `phLensSync()` moves the one `#phAppointmentsWrap` element (its handlers, its records) into `#phLensSlot` (`data-lens="week"`) while My day › Week is open on a computer, and back to the Work page after. Nothing is drawn twice, so there is nothing to sync. A MutationObserver on `#pharmacyPage` and the tab switch call it.
+- While it is a lens: the grid view, 7 days, no Today spread. Her own Work view, day count and Today toggle are kept in `phLensKeep` and put back when she leaves.
+- `phApptOn()` (the Work page, or a lens) replaces 15 `PHARMACY.activeTab === / !== "appointments"` checks, so repaint, drag, quick-add and the fast bar work in the lens. That is why her delete showed nothing: `phApptCalRepaintKeep` returned off the Work page. The side bar's Today light and the trip landing still ask for the Work page itself.
+- In the lens the calendar's own shell head is hidden, and the journal column's This week section is hidden (her pick: to-dos on the Plan tab only).
+- My look-alike `phWkCalHtml` / `phWkCalFootHtml` and its CSS are removed (GATE ZERO 3: never a second renderer).
+- Tested in the sandbox at 1220: the lens mounts, a block opens its card, Edit › Delete (This day) repaints at once, Work gets the calendar back with her own view, a My day repaint remounts it, head and day columns share x. Drag was not tested by hand.
+- Audits at 1220 on Week: 5 lines, all inside the Work calendar's own parts (`.ph-c22-cd` 18px, two 26px fold buttons, one 700 word, `.ph-hab-today` button row), passed to 7 PA CBD. At 360 the phone page is unchanged (the table; lines as named in step 1).
