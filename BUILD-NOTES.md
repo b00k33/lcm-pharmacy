@@ -23419,3 +23419,16 @@ Her ask: "give it a notebook theme by moving the tabs to the side like the patie
 
 ## 2026-12-07 · My file in the patient binder (her pick B)
 - Her "i want my medical profil to be same style as patient profile", pick B (mocks/lcm-my-file-like-patient-2026-12-07.html): presChartOn returns her My file step, so it gets the binder sheet, the head bar and the spine; the step carries `groups` (My file | Records, the patient L2 ids) so the part bar shows the two named rows. No clinic colour class (presBndClinic is "" for her), so the binder keeps her own colour; the head has no Visit / Date for her.
+
+## Habits: Fasting's goal is the fasting clock's Aim (her 2026-12-07)
+
+Her words: "i want the fasting goal/tracking to be linked to the fasting clock that i use" (the clock: LCM's Start fast, her pick).
+The Fasting sheet showed two goals: the habit's own "Goal 24 days in a row" and, under it, the clock's goal hours and Aim (3-5 a week).
+
+- **Now:** `phHabGoal` for the Fasting habit (`au: "fast"`) returns the clock's Aim low end (`phFastAim().lo`) and `phHabGoalMode`
+  returns "wk", so its week count, weeks in a row and votes follow the clock's plan. A goal typed here before (`e.goal`) is no
+  longer read for Fasting. The sheet drops its Goal line for Fasting; the clock's Goal hours and Aim are the one goal.
+- **Ticks** were already the clock's: a fast that meets the goal ticks the day it ends (b1e9e355).
+- **Checked** in the sandbox: goal 3 a week with Aim 3-5, 4 after Aim 4-5; the sheet shows Fasting Goal hours, Aim, days, I am; no
+  errors. Laptop-only page (Habits on the website reads the same code: the website's Habits shows the same goal). Not checked: her
+  signed-in data.
