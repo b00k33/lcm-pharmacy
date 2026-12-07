@@ -23294,3 +23294,7 @@ and b" (mocks/lcm-order-flow-2026-12-07.html), Dashboard + Order list. Step 1, B
 - The Shelves head shows the three counts ("5 low", "1 on list", "1 ordered"); each opens the Order list at that step
   (`data-one-osb` sets phOsbSide). Supplier signs show a plain count.
 - Step 2 (next): the Order list page as four lanes, Low → On list → Ordered → Arrived (mock A).
+- Step 2, A on the Order list: the tabs are the steps in order, Low → On list → Ordered → Arrived (then Snoozed and the clinic
+  tabs). To order is split: On list = still to place with the supplier, Ordered = placed and waiting (`osStep`; the same table
+  and buttons). It opens on On list, else Ordered, else Low. A Dashboard count opens its own step (`phOsbNext`, read once on
+  entering the page, which resets the tab).

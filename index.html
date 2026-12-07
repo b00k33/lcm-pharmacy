@@ -40704,6 +40704,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-c.onl .one-tag { box-shadow: 0 0 0 2px var(--ph-green, #2E8452); }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-tag u { display: block; width: max-content; margin: 3px auto 0; padding: 2px 5px; border-radius: 5px; text-decoration: none; font: 600 10.5px/1.2 Inter, sans-serif; border: 1px solid transparent; }
   /* her 2026-12-07 order steps: Low red, On list teal outline, Ordered solid teal */
+  #pharmacyPage#pharmacyPage .ph-ost-tabs [data-ph-osb-side].stp::before { content: "→"; display: inline; position: static; width: auto; height: auto; background: none; margin: 0 6px 0 0; color: inherit; opacity: .6; font-weight: 400; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-tag u.st-low { background: var(--ph-low-tint); color: var(--ph-low-deep); }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-tag u.st-list { background: var(--ph-white, #fff); color: var(--ph-herb); border-color: var(--ph-herb); }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-tag u.st-ordered { background: var(--ph-herb); color: #fff; }
@@ -80000,14 +80001,14 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   function phOneShelves(sc) {
     const r = phOneRefills(sc), o = phOneOrders(sc), sign = (t, n) => `<div class="one-sg"><div class="one-sgb"><b>${t}</b><span>${n}</span></div></div>`;
     // the three steps, each a door to the Order list at that step
-    const c = o.cnt, chip = (k, n, w) => `<button type="button" class="ph-dash-pc one-stc st-${k}" data-ph-tab="restock" data-one-osb="${k === "low" ? "low" : "toorder"}">${n} ${w}</button>`;
+    const c = o.cnt, chip = (k, n, w) => `<button type="button" class="ph-dash-pc one-stc st-${k}" data-ph-tab="restock" data-one-osb="${k === "list" ? "toorder" : k}">${n} ${w}</button>`;
     const chips = o.n ? `<span class="one-stcs">${c.low ? chip("low", c.low, "low") : ""}${c.list ? chip("list", c.list, "on list") : ""}${c.ordered ? chip("ordered", c.ordered, "ordered") : ""}</span>` : r.n ? "" : `<span>All stocked</span>`;
     return `<section class="one-sec one-shv"><div class="one-hd"><h2>Shelves</h2>${chips}<button type="button" class="ph-dash-pc" data-ph-tab="restock" data-one-osb="toorder">Order list</button></div><div class="one-shelf">${r.cells ? sign("Refills", r.n ? r.n + " low" : "Stocked") + r.cells : ""}${o.html}</div></section>`;
   }
   // her 2026-12-07 synth22 item 4 ("how can i select the herb and have it bring the sidebar", "on this page i want to easily add herb to order
   // or edit herb details"; mock C): a bottle on the shelves (a supplier's herb or a Black Pearl box) opens the side bar: its stock at each
   // clinic, + Order (On list ✓, a tap takes it off) and Edit. Order moved here from the bottle, so she sees the stock before ordering.
-  document.addEventListener("click", e => { const el = e.target instanceof Element && e.target.closest("#phDashboardWrap [data-one-osb]"); if (el) phOsbSide = el.dataset.oneOsb; }, true);
+  document.addEventListener("click", e => { const el = e.target instanceof Element && e.target.closest("#phDashboardWrap [data-one-osb]"); if (el) { phOsbNext = el.dataset.oneOsb; if (PHARMACY.activeTab === "restock") phOsbSide = phOsbNext; } }, true);
   let phOneHb = null;   // { k: "h" | "p", id, cl }
   const phOneHbIs = (k, id, cl) => !!phOneHb && phOneHb.k === k && phOneHb.id === id && phOneHb.cl === cl;
   function phOneHbPane() {
@@ -93138,7 +93139,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     phApptUpNextOnTab = tab;
     // coming to To Order from another page: the Needs ordering switch picks
     // its side again (To order, unless that list is empty), nothing pops out
-    if (tab === "restock" && phRestockOnTab !== "restock") { phOsbSide = null; phOsPop = null; phOsSnzOpen = false; phOsMenuPlan = null; phOsbSideScroll = { toorder: 0, low: 0 }; phOsFilter = ""; phOstNeed = 896; }
+    if (tab === "restock" && phRestockOnTab !== "restock") { phOsbSide = phOsbNext; phOsbNext = null; phOsPop = null; phOsSnzOpen = false; phOsMenuPlan = null; phOsbSideScroll = { toorder: 0, low: 0 }; phOsFilter = ""; phOstNeed = 896; }
     phRestockOnTab = tab;
     phTopbarActionSet(tab);
     document.getElementById("phInvWidget").hidden = tab !== "inventory";
@@ -93285,6 +93286,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // whose "Plan the refill" week choices are unfolded; phOsbTabLit = until
   // when the To order tab stays gold after a row flew into it. View state only,
   // reset when she arrives on the page (renderPharmacy's dispatcher).
+  let phOsbNext = null;   // the step a Dashboard count asked for, read once on entering the Order list
   let phOsbSide = null, phOsPop = null, phOsSnzOpen = false, phOsMenuPlan = null, phOsbSideScroll = { toorder: 0, low: 0 }, phOsbTabLit = 0;
   // her Cliniko Products picks (2026-11-02): phOsbSide also takes "arrived" and "snoozed" (four tabs); phOsFilter = the
   // filter box over the table; phOstLitTab = the tab that lights gold after a row flew into it; phOstBodyOnly = a filter
@@ -93993,12 +93995,15 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const plArrRecent = plArrAll.filter(x => (x.st.arr.d || "") >= arrCutKey), plArrOlderN = plArrAll.length - plArrRecent.length;
     // the tab is picked on the first paint (To order, unless that list is empty) and then only her own tap changes it;
     // an emptied Snoozed tab hands over to Running low, where its herbs went
-    if (phOsbSide == null) phOsbSide = listN || !(unflagged.length + plLow.length) ? "toorder" : "low";
+    if (phOsbSide == null) phOsbSide = stillToOrder.length || plList.some(x => !x.st.ordd) ? "toorder" : onTheWay.length || plList.length ? "ordered" : "low";
     if (phOsbSide === "snoozed" && !snoozed.length) phOsbSide = "low";
     { const cs = phClinicSolo(), cn = phClinicNow();
       if (cs && (phOsbSide === "acupreg" || phOsbSide === "lotus" || phOsbSide === "snoozed")) phOsbSide = "toorder";
       else if (cn !== "all" && (phOsbSide === "acupreg" || phOsbSide === "lotus")) phOsbSide = "toorder"; }
-    const side = phOsbSide;
+    // "ordered" draws with To order's own table, only the placed orders; "toorder" only the ones still to place
+    const osStep = phOsbSide === "ordered" ? "ordered" : phOsbSide === "toorder" ? "list" : "";
+    const side = phOsbSide === "ordered" ? "toorder" : phOsbSide;
+    if (osStep) { Object.keys(bySupList).forEach(k => delete bySupList[k]); (osStep === "ordered" ? onTheWay : stillToOrder).slice().sort(phByName).forEach(h => { (bySupList[h.supplier || ""] = bySupList[h.supplier || ""] || []).push(h); }); }
     // the stock cell: the level bar against the low mark, then the grams in the jar now
     const osStk = h => {
       if (h.qty == null) return `<span class="ph-ost-stk">—</span>`;
@@ -94225,7 +94230,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       osRows = shown.map((h, i) => osTbl ? osTr(h, side, cols, i) : osLi(h, side, i)).join("");
     }
     { // Black Pearl boxes after the herbs: To order under their supplier's band, Running low and Arrived under one band
-      const pl = (side === "toorder" ? plList : side === "low" ? plLow : side === "arrived" ? (phOsArrOlderOpen ? plArrAll : plArrRecent) : []).filter(x => !osQ || x.key.includes(osQ));
+      const pl = (side === "toorder" ? plList.filter(x => (osStep === "ordered") === !!x.st.ordd) : side === "low" ? plLow : side === "arrived" ? (phOsArrOlderOpen ? plArrAll : plArrRecent) : []).filter(x => !osQ || x.key.includes(osQ));
       if (pl.length) {
         osAny = true;
         const row = (x, i) => { const st = side === "toorder" ? (x.st.ordd ? "ordered" : "toorder") : side; return osTbl ? plTr(x, st, cols, i) : plLi(x, st, i); };
@@ -94235,15 +94240,15 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     }
     // the tabs: one joined bar, the open one filled, each with its count; a herb that just flew in lights its tab gold
     const litOn = Date.now() < phOsbTabLit ? phOstLitTab : "";
-    const osTabs = [["toorder", "To order", listN], ["low", "Running low", unflagged.length + plLow.length], ["arrived", "Arrived", recentlyArrived.length + plArrAll.length], ["snoozed", "Snoozed", snoozed.length], ["acupreg", "Acupreg", phShelfOrderList("ac").length], ["lotus", "Lotus", phShelfOrderList("pp").length]]
+    const osTabs = [["low", "Low", unflagged.length + plLow.length], ["toorder", "On list", stillToOrder.length + plList.filter(x => !x.st.ordd).length], ["ordered", "Ordered", onTheWay.length + plList.filter(x => x.st.ordd).length], ["arrived", "Arrived", recentlyArrived.length + plArrAll.length], ["snoozed", "Snoozed", snoozed.length], ["acupreg", "Acupreg", phShelfOrderList("ac").length], ["lotus", "Lotus", phShelfOrderList("pp").length]]
       .filter(([k, , n]) => { const cn = phClinicNow();
         if (cn === "ac" || cn === "pp") return k === "toorder" || k === "low" || k === "arrived";
         if (k === "acupreg") return cn === "all" && phShelfCount("ac") > 0;
         if (k === "lotus") return cn === "all" && phShelfCount("pp") > 0;
         return k !== "snoozed" || n; });
-    const osTabsHtml = `<div class="ph-ost-tabs" role="tablist" aria-label="To order">${osTabs.map(([k, l, n]) => `<button type="button" role="tab" class="${side === k ? "on" : ""}${litOn === k ? " lit" : ""}" aria-selected="${side === k}" data-ph-osb-side="${k}">${l}<span class="k" data-ost-n="${k}">${n}</span></button>`).join("")}</div>`;
+    const osTabsHtml = `<div class="ph-ost-tabs" role="tablist" aria-label="To order">${osTabs.map(([k, l, n]) => `<button type="button" role="tab" class="${phOsbSide === k ? "on" : ""}${litOn === k ? " lit" : ""}${k === "toorder" || k === "ordered" || k === "arrived" ? " stp" : ""}" aria-selected="${phOsbSide === k}" data-ph-osb-side="${k}">${l}<span class="k" data-ost-n="${k}">${n}</span></button>`).join("")}</div>`;
     // one fact beside the tabs: how many are ordered / how much of what is low is on the list (the gold bar) / Clear
-    const osMeta = side === "toorder" ? (onTheWay.length ? `<span class="ph-ost-meta">${onTheWay.length} ordered</span>` : "")
+    const osMeta = side === "toorder" ? ""
       : side === "low" ? `<span class="ph-ost-meta" title="${covered} of ${covered + lowOpen} low herbs are on the order list"><span class="ph-os-gbar"><i style="width:${coverPct}%${osGbarFrom != null ? `;--from:${osGbarFrom}%` : ""}"${osGbarFrom != null ? ` class="ease"` : ""}></i></span>${covered} of ${covered + lowOpen} on the list</span>`
       : side === "arrived" ? `<span class="ph-ost-meta">${arrOlder.length + plArrOlderN && !phOsArrOlderOpen ? "last 14 days" : ""}${recentlyArrived.length + plArrAll.length ? `<button type="button" class="ph-ost-chip" data-ph-clear-arrived="1" title="Take every arrived row off the list">Clear</button>` : ""}</span>` : "";
     const osEmpty = osQ ? "No match" : { toorder: "Nothing on the list", low: "Nothing running low", arrived: "Nothing arrived", snoozed: "Nothing snoozed", acupreg: "Nothing running low at Acupreg", lotus: "Nothing running low at Lotus" }[side];
