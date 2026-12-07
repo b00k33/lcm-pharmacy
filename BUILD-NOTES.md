@@ -23465,3 +23465,11 @@ The Fasting sheet showed two goals: the habit's own "Goal 24 days in a row" and,
 - phFastPageHtml's body is two pages (side by side from 1180px): Today = phFastClockHtml (24-hour face, midnight at the top: the fast an arc from its start to its goal, the done part green, the hand at now, sleep 10 pm-6 am shaded, her next breakfast a teal mark) beside Started / Goal / Breakfast → stop by (phFastBfRowHtml); The habit = Votes, Weeks on aim, Avg, Longest, I am (data-hab-idn="cr", the Care group's line), Aim, four weeks of dots (phFastDotsHtml: done · short · now · to come · red on a 2nd missed plan day), the Log (the old History table and its edits).
 - The chart and the 14/30/90 chips are out. PH_ORCH_PAGES keeps only Habits: no hills banner on Meals, Fasting, Fitness.
 - Not live yet.
+
+## 2026-12-07 · Wins in green, the To-do as a bullet journal, a routine said once, the Open patient card in one teal (her "build")
+Mock: `mocks/bujo-todo-week-card-mock-2026-12-07.png` (html beside it).
+- `--ph-win: #1DBF4F` (her "bright vivid green for success wins habits success"). Each success mark (habit dots done, ticks done, Meals goals met, the fast's arc, the Today bar's fast ring, steps) re-points its own `--ph-good` to `--ph-win` in the "WINS IN GREEN" block. `--ph-good` itself stays teal: it is the app's UI teal in ~165 places.
+- To-do (Day page, `phBkTdHtml`): `phBkTdDayed(rows)` says the day once as a `.ph-bk-tdday` subhead. A row under it keeps its day button as the calendar icon (`title="Day"`), and a job loses its `<b data-twice-keep>` day. Each group is a dotted page (a dot every 16px at -8px -8px), its rows 32 / 48px so the bullets sit on dots and the words on dot lines. A to-do shows •, a job ○, a done one a green ×. Ticks work as before.
+- Work week (`phC22LifeHtml`): `phAmRtOnce(x, it)` gives `ph-am-once` to a routine (same name, start and end) already drawn on an earlier day. Its name and time hide (`.ph-am-once .tm`), and its band turns `#EEF2F4`. Herb doses (`x.hb`) and meals (`phAmMealOnce`) are left out.
+- Open patient card (`#phSidebar .ph-sb-op`): the circle, Book and the two icons are pale-teal squares (rgba white .16). White now marks only the step she is on.
+- Audits at 1220 (Day page with to-dos): no new lines; the base has 4 more (the repeated routine names). At 360: one titlebar line, also in the base.
