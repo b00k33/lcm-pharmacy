@@ -23578,3 +23578,8 @@ Her 2026-12-07 "find a way to allow me to stop having to remind you to tidy up t
 - **Audits after, 1220 and 360:** tap, style and voice empty on every page opened. Title bar empty except the Guide's folder tabs (her library tabs: two heights on purpose). Left for the next run, another session was in them tonight: the Week book's Today minis (`.ph-hab-mini`, words on two lines; Work Week, My day Week / Meals / Fitness) and Meals' Fasting head at 360.
 - **Space-audit lines left, each a layout call (hers):** a button alone on its line (Came for's + Pain and Next, Pain's Next, Cycle's Pregnant? / Eggs · Guide / Discard at 360, Home's Import / Rename at 360, People's + Birthday); short rows that could share a line (Summary's title, Herbs' Taking now, Home's Room, Medicines' Taking any?); the paper's 520px minimum on a near-empty Life or My file page (the test record holds nothing).
 - Not exercised: a signed-in account, real records, widths between 641 and 1179, the phone's Today screen beyond its audits.
+## 2026-12-08: My day › Week Today box: meal times read, minis one line, ring draws on the phone
+- A meal's start (x.s) is a clock string ("12:30"), not minutes: `phHabTodayHtml` now reads it with `phCkTime12(x.s)` (it showed "Lunch NaN:NaN", found by 7 PA Lotus).
+- GATE ZERO chip shape: each Today mini is one line (ring, word, its time at the right), one mini a row; word 600 13, time 400 11.5.
+- The ring's own rules (`.ph-tb-rg`) sit in a min-width 901px block, so at 360 the mini's ring was unstyled and "16h" fell under it. The mini now carries the ring rules itself.
+- Audits empty at 1220 and 360 (tap, style incl. chipShape, voice, titlebar, space).
