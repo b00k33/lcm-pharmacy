@@ -33193,7 +33193,11 @@
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .bt.next .pl svg { transform: translateY(-4px); }
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .w { text-align: center; font-variant-numeric: tabular-nums; padding-top: 2px; }
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .bt.next .w { color: var(--ph-ink); font-weight: 600; }
-  #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .bt.short .w::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--ph-low); vertical-align: 1px; }
+  #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .bt.short .w { color: var(--ph-zero); font-weight: 700; }
+  #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .bt .sc { display: block; width: max-content; margin: 2px auto 0; padding: 3px 6px; border-radius: 5px; background: var(--ph-zero); color: #fff; font: 600 10.5px/1 var(--font-body); font-style: normal; letter-spacing: .02em; }
+  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow td.lf .sh { color: var(--ph-zero); font-weight: 700; }
+  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow td.lf .nk { color: var(--ph-soft); }
+  #pharmacyPage .ph-rfc-wg.b2 .ph-bn-flow td.lf .lo::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--ph-zero); vertical-align: 1px; }
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .xn { position: absolute; top: 0; right: 2px; font: 700 10.5px/16px Inter, sans-serif; font-style: normal; color: var(--ph-soft); }
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .ok { display: none; position: absolute; top: 0; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--ph-herb); color: #fff; font: 700 10.5px/16px Inter, sans-serif; font-style: normal; text-align: center; }
   #pharmacyPage .ph-rfc-wg.b2 .ph-bench-shelf .bt.done .ok { display: block; }
@@ -189645,13 +189649,23 @@ Dosage: {dosage}
   // row under the bench reads the same code/target/weighed facts the bottles already show in picture, so the
   // chart and the illustration never disagree. Additive only -- reads the same on/w/M.done presBnFillPaint
   // already has, writes nothing new, and is never called from phRfcMkHtml (Refill's own Make bench).
+  // Left = what the shelf keeps after this bag, Treat's own LEFT words: "short 20" in red, a red dot at or under the low line
+  function presBnLeft(h, g, s) {
+    if (!h) return "";
+    if (s !== "cbd" && !phHasShelf(h, s)) return `<span class="sh">Not at ${PH_SHELVES[s].name}</span>`;
+    if (phShelfUnw(h, s)) return `<span class="nk">Not weighed</span>`;
+    if (s === "cbd" && h.qty == null) return `<span class="nk">Untracked</span>`;
+    const q = Number(phMkQ(h, s)) || 0, a = phRound2(q - g), lo = phShelfLow(h, s);
+    return a < 0 ? `<span class="sh" title="${phFmtG(q)} g on the shelf">short ${phFmtG(-a)}</span>` : `<span class="${lo != null && a <= lo ? "lo" : ""}" title="${phFmtG(q)} g on the shelf">${phFmtG(a)}</span>`;
+  }
   function presBnFlowHtml(on, w, M) {
+    const sh = presDispShelf();
     const ni = on.findIndex((_, i) => !M.done.has(i));
     const rows = on.map((x, i) => {
       const nm = x.h ? phPinyinName(x.h) : x.name, code = x.h ? phHerbCode(x.h) : "", dn = M.done.has(i);
-      return `<tr class="${dn ? "done" : ""}${i === ni ? " next" : ""}"><td>${code ? `<b class="c">${esc(code)}</b>` : ""}<span>${esc(nm)}</span></td><td class="r">${phFmtG(w[i])} g</td><td class="r"><span class="tick" aria-hidden="true">${dn ? "✓" : ""}</span></td></tr>`;
+      return `<tr class="${dn ? "done" : ""}${i === ni ? " next" : ""}"><td>${code ? `<b class="c">${esc(code)}</b>` : ""}<span>${esc(nm)}</span></td><td class="r">${phFmtG(w[i])} g</td><td class="r lf">${presBnLeft(x.h, w[i], sh)}</td><td class="r"><span class="tick" aria-hidden="true">${dn ? "✓" : ""}</span></td></tr>`;
     });
-    const tbl = rs => `<table class="ph-bn-flow"><thead><tr><th>Herb</th><th class="r">Target</th><th class="r">Weighed</th></tr></thead><tbody>${rs}</tbody></table>`;
+    const tbl = rs => `<table class="ph-bn-flow"><thead><tr><th>Herb</th><th class="r">Target</th><th class="r">Left</th><th class="r">Weighed</th></tr></thead><tbody>${rs}</tbody></table>`;
     // past six, two halves side by side like the herb table above (her 2026-12-03 "reorganise the spacing"): one long list ran the full
     // width of the bench with an empty middle; the second head hides where the bench is too narrow for two (CSS .ph-bn-flows)
     if (rows.length <= 6) return tbl(rows.join(""));
@@ -193863,7 +193877,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       const low = x.h ? phShelfLow(x.h, sc) : null, isLow = q != null && low != null && !x.h.phaseOut && q <= low, short = (q != null && q < w[i]) || shortN.has(i);
       // her 2026-11-25 pick "Open bottle + ×N": a 100 g bottle; the open one shows its own grams, the full ones behind it are ×N
       const nB = q != null && q > 0 ? Math.ceil(q / 100) : 0, open = nB > 1 ? q - 100 * (nB - 1) : (q || 0), xn = nB >= 2 ? nB : 0;
-      return `<button type="button" class="bt${dn ? " done" : ""}${i === ni ? " next" : ""}${short ? " short" : ""}${glass && isLow && !short ? " lo" : ""}" data-rfc-weigh="${i}" aria-pressed="${dn}" aria-label="${esc(nm)}, ${phFmtG(w[i])} g${q != null ? `, ${phFmtG(q)} g on the shelf` : ""}${dn ? ", added — tap to undo" : ""}" title="${esc(nm)} · ${phFmtG(w[i])} g${q != null ? ` · ${phFmtG(q)} g on the shelf` : ""}${dn ? " · tap to undo" : ""}"><span class="pl"><svg viewBox="0 0 60 104" aria-hidden="true">${dn && i !== M.pop ? phBtLieSvg(x.h, nm) : ""}<g${dn ? ` class="tip"` : ""}${dn && i !== M.pop ? ` style="display:none"` : ""}>${phBtSvg(x.h, nm, Math.min(1, open / 100), isLow && !glass, phGranuleColour(x.h, x.name))}</g>${dn && i === M.pop ? `<g class="lyin">${phBtLieSvg(x.h, nm)}</g>` : ""}</svg>${xn ? `<i class="xn">×${xn}</i>` : ""}</span><span class="w">${phFmtG(w[i])} g</span>${glass && short && !dn ? `<i class="sc">Short</i>` : ""}</button>`;
+      return `<button type="button" class="bt${dn ? " done" : ""}${i === ni ? " next" : ""}${short ? " short" : ""}${glass && isLow && !short ? " lo" : ""}" data-rfc-weigh="${i}" aria-pressed="${dn}" aria-label="${esc(nm)}, ${phFmtG(w[i])} g${q != null ? `, ${phFmtG(q)} g on the shelf` : ""}${dn ? ", added — tap to undo" : ""}" title="${esc(nm)} · ${phFmtG(w[i])} g${q != null ? ` · ${phFmtG(q)} g on the shelf` : ""}${dn ? " · tap to undo" : ""}"><span class="pl"><svg viewBox="0 0 60 104" aria-hidden="true">${dn && i !== M.pop ? phBtLieSvg(x.h, nm) : ""}<g${dn ? ` class="tip"` : ""}${dn && i !== M.pop ? ` style="display:none"` : ""}>${phBtSvg(x.h, nm, Math.min(1, open / 100), isLow && !glass, phGranuleColour(x.h, x.name))}</g>${dn && i === M.pop ? `<g class="lyin">${phBtLieSvg(x.h, nm)}</g>` : ""}</svg>${xn ? `<i class="xn">×${xn}</i>` : ""}</span><span class="w">${phFmtG(w[i])} g</span>${short && !dn ? `<i class="sc">Short</i>` : ""}</button>`;
     }).join("")}</div>`;
     const nx = ni < 0 ? `<b class="h">All in</b><span class="t">${phFmtG(total)} g</span>` : `<b class="h">${esc(items[ni].h ? phPinyinName(items[ni].h) : items[ni].name)}</b><span class="t">${phFmtG(w[ni])} g</span>`;
     return `<div class="ph-bench${pop ? " dip" : ""}">${shelf}<div class="stg${glass ? " mk" : ""}"><div class="nx${glass ? " ph-visually-hidden" : ""}" aria-live="polite">${nx}</div><svg class="ph-bench-scale" viewBox="${glass ? "-14 -50 288 272" : "0 0 260 222"}" role="img" aria-label="${jar ? "Mixing jar" : "Bottle and funnel"} on the scale, ${phFmtG(bowl)} of ${phFmtG(total)} g">

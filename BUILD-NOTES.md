@@ -23253,3 +23253,11 @@ or edit herb details" (mocks/lcm-bench-shelf-synth22-2026-12-07.html, C).
   did this straight away; now she sees the stock first.
 - Edit opens the herb form in place (`data-ph-dash-herb-edit`); for a Black Pearl box, its own sheet.
 - A jar and a bottle never share the side bar: picking one closes the other; × closes it.
+
+## Dispense bench: Short chips and a Left column (2026-12-07)
+Her "show herbs are short. indicate inventory amount too" (Fill and dispense, beside Treat's LEFT column).
+- The bench table under the scale has a Left column (`presBnLeft`): what the shelf keeps after this bag, Treat's own words:
+  "short 20" in red, a red dot at or under the low line, "Not weighed" / "Untracked" / "Not at Lotus" when there is no count.
+  The shelf is the dispensing clinic's (`presDispShelf`); the stock on the shelf is in the hover title.
+- A bottle the shelf cannot cover shows its grams in red with a "Short" chip, on every bench (was the Make bench only); the old
+  small dot before its grams is gone.
