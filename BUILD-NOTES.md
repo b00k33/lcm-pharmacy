@@ -23318,3 +23318,7 @@ shelf above", pick "A" + "build it" (mocks/lcm-dashboard-two-halves-2026-12-07.h
   window (`phOneBenchOpen`, `phOneBenchPaint`); Make lands back on the Dashboard; Cancel or a bag in the cabinet closes it.
 - The To make list is gone (the cabinet's dashed jars are the same list).
 - Not yet: the phone's own Dashboard (the 360 mock: one cabinet day at a time, the bench full screen).
+- Phone (her "design it for mobile as well" + "ok"; the mock's Phone 360): under 641px the Dashboard is the same room in one
+  column (`phOnePhoneHtml`, replacing the plain table and list): the shelves scroll sideways, then the cabinet one day at a time
+  (Today … Sun tabs with counts; that day's bags and dashed "Make" jars as rows). A bag opens its slip full screen (Prepare there),
+  a jar the Make bench; "‹ Cabinet" goes back (`phOnePhDay`, `phOnePhJob`).

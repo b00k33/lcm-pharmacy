@@ -40604,6 +40604,21 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   /* her 2026-12-07 two halves: the cabinet left, the bench (a slip, its Prepare, or the Make bench) right */
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-row.one-halves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-bench { min-width: 0; }
+  /* the phone (her 2026-12-07 "design it for mobile as well"): one column; the shelf scrolls sideways; one cabinet day at a time */
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-ph { display: flex; flex-direction: column; gap: 10px; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-ph .one-shelf { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 76px; overflow-x: auto; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-ph .one-shv > .one-eb { flex-wrap: wrap; gap: 8px 16px; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-phx { align-self: flex-start; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-phdays { display: flex; border: 1px solid var(--ph-line); border-radius: 6px; overflow: hidden; margin: 0 0 8px; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-phdays button { flex: 1 1 0; min-width: 0; height: 32px; margin: 0; padding: 0 2px; border: 0; border-right: 1px solid var(--ph-line); border-radius: 0; background: var(--ph-white, #fff); color: var(--ph-ink); font: 600 var(--fs-11-5) var(--font-body); display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-phdays button:last-child { border-right: 0; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-phdays button.on { background: var(--ph-herb); color: #fff; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-phdays i { font-style: normal; font-weight: 400; opacity: .8; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-phrows { display: flex; flex-direction: column; gap: 6px; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-phli { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; margin: 0; padding: 6px 10px; box-sizing: border-box; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white, #fff); color: var(--ph-ink); font: 600 var(--fs-13) var(--font-body); text-align: left; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-phli span { margin-left: auto; font: 400 var(--fs-11-5) var(--font-body); color: var(--ph-soft); }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-phli.mk { border-style: dashed; border-color: var(--ph-low); color: var(--ph-low-deep); }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-phnone { margin: 4px 0; color: var(--ph-soft); font: 400 var(--fs-13) var(--font-body); }
   #pharmacyPage#pharmacyPage #phOneBench [data-rfc-mk-close]:not(.acts [data-rfc-mk-close]) { display: none; }   /* "‹ Dashboard": already here; Cancel closes */
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-bench > .rmd-prep { margin: 0; }
   #pharmacyPage#pharmacyPage #phOneBench .ph-ing-warn { font-size: var(--fs-13); }
@@ -80101,6 +80116,33 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const i = [...cub.parentElement.children].indexOf(cub), d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + Math.max(0, i));
     phOneSched = true; schedFormOpen = true; schedFormPresetId = null; schedFormMethod = "pickup"; schedFormDraft = { pickupDate: keyOf(d) }; schedOpenAction = null; schedAddrEditId = null; renderPharmacy();
   });
+  let phOnePhDay = null, phOnePhJob = null;   // the phone's cabinet day, and the bag opened full screen
+  function phOnePhoneHtml(sc) {
+    phOneJarN = 0;
+    const back = `<button type="button" class="ph-dash-pc one-phx" data-one-phx="1">‹ Cabinet</button>`;
+    const bench = phOneBenchHtml();
+    if (bench) return `<div class="ph-one one-ph" id="phRoom">${phBtDefs()}${back}<div class="one-bench" id="phOneBench">${bench}</div></div>`;
+    if (phOnePhJob) { phRmJob = phOnePhJob; const p = phOnePickups(sc); if (p.slip.includes("one-none")) phOnePhJob = null; else return `<div class="ph-one one-ph" id="phRoom">${phBtDefs()}${back}<div class="one-bench">${p.prep || p.slip}</div></div>`; }
+    const t0 = keyOf(TODAY), days = [];
+    for (let i = 0; i < 7; i++) { const d = parseKey(t0); d.setDate(d.getDate() + i); days.push(keyOf(d)); }
+    if (!days.includes(phOnePhDay)) phOnePhDay = t0;
+    const js = phRmJobs(""), dayOf = j => { if (j.k === "mk") return phOneMkDay(j); const d = (j.s && schedDueDate(j.s)) || ""; return d && d < t0 ? t0 : d; };
+    const n = k => js.filter(j => (j.k === "sp" || j.k === "mk") && dayOf(j) === k).length;
+    const tabs = `<div class="one-phdays" role="tablist" aria-label="Day">${days.map(k => { const c = n(k); return `<button type="button" role="tab" class="${k === phOnePhDay ? "on" : ""}" aria-selected="${k === phOnePhDay}" data-one-phday="${k}">${k === t0 ? "Today" : esc(parseKey(k).toLocaleDateString("en-AU", { weekday: "short" }))}${c ? `<i>${c}</i>` : ""}</button>`; }).join("")}</div>`;
+    const rows = js.filter(j => (j.k === "sp" || j.k === "mk") && dayOf(j) === phOnePhDay).map(j => {
+      if (j.k === "mk") return `<button type="button" class="one-phli mk" data-one-make-now="${esc(j.h.id)}"><b>Make ${esc(phRfcTitle(phPinyinName(j.h)))}</b><span>${j.sch ? "Scheduled" : "For a pickup"}</span></button>`;
+      const t2 = phRmSplit(j.r), post = !!(j.s && j.s.method === "postage"), tm = post ? "Post" : (j.s && j.s.pickupTime) || "Pickup";
+      return `<button type="button" class="one-phli" data-one-phjob="${esc(j.id)}"><b>${esc(t2[1] || t2[0])}</b><span>${esc(tm)}${PH_SHELVES[j.r.sh] && phClinicNow() === "all" ? " · " + PH_SHELVES[j.r.sh].name : ""}</span></button>`;
+    }).join("") || `<p class="one-phnone">Nothing</p>`;
+    return `<div class="ph-one one-ph" id="phRoom">${phBtDefs()}${phOneShelves(sc)}<section class="one-sec one-phcab"><div class="one-hd"><h2>Pickup cabinet</h2><button type="button" class="ph-dash-pc one-plan" data-one-sched="1">+ Plan</button></div>${tabs}<div class="one-phrows">${rows}</div></section></div>`;
+  }
+  document.addEventListener("click", e => {
+    const t = e.target instanceof Element ? e.target : null; if (!t || !t.closest("#phDashboardWrap .one-ph")) return;
+    let el;
+    if ((el = t.closest("[data-one-phday]"))) { phOnePhDay = el.dataset.onePhday; renderPhDashboardPage(); return; }
+    if ((el = t.closest("[data-one-phjob]"))) { phOnePhJob = el.dataset.onePhjob; phRmJob = phOnePhJob; renderPhDashboardPage(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-one-phx]")) { phOnePhJob = null; schedPrepOpenId = null; if (phOneMkBench) { phRfcMk = null; phRfcSide = null; phRfcOneFrom = false; phOneMkBench = null; } renderPhDashboardPage(); }
+  });
   function phDashOneHtml(sc) {
     phOneJarN = 0;
     const p = phOnePickups(sc), ld = phLdDay();
@@ -80502,7 +80544,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const wrap = document.getElementById("phDashboardWrap"), sc = phClinicSolo();
     if (!wrap) return;
     const ld = phLdDay(), lv = ld ? phLdView(ld) : "disp";   // Lotus open and close
-    if (!phRmOn()) { if (sc) phClinicPageBody(wrap, lv !== "disp" ? phLdRoomHtml(ld, lv, true) : (ld ? `<div class="ph-lday ph-lday-ph"><div class="ph-lday-head">${phLdHeadHtml(ld, lv)}</div></div>` : "") + phClinicDashHtml(sc)); phLdAfter(wrap); return; }   // the phone keeps the plain table and list
+    if (!phRmOn()) { phClinicPageBody(wrap, lv !== "disp" ? phLdRoomHtml(ld, lv, true) : (ld ? `<div class="ph-lday ph-lday-ph"><div class="ph-lday-head">${phLdHeadHtml(ld, lv)}</div></div>` : "") + phOnePhoneHtml(sc)); phLdAfter(wrap); phOneSchedPaint(wrap); return; }   // the phone: the same room, one column (her 2026-12-07)
     phClinicPageBody(wrap, phDashRelocationLineHtml() + (phDashCount && (phDashCount.sc || "") === sc ? phDashCountHtml() : "") + (lv !== "disp" ? phLdRoomHtml(ld, lv, false) : phDashOneHtml(sc)) + (sc ? "" : phDashStockTaskBottomHtml()));
     phLdAfter(wrap);
     phOneSchedPaint(wrap);
