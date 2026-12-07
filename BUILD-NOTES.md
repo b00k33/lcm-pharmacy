@@ -23498,3 +23498,6 @@ Mock: `mocks/week-flap-mock-2026-12-07.png` (html beside it). Her words: "redesi
 - LIVE 20261207-205500 (her "push", with the Me card and Pickups riders). The website build trims the laptop-only flap; her laptop copy has it.
 
 - Her "i dispensed this earlier and its ready. how to show that in dashboard": phPkAutoLink (run by phOnePickups) links a pickup to its prescription's dispense when that came after the booking (the same guard schedConfirmDispensed uses), so it is Ready by itself; the card button reads "Already dispensed" (schedMarkDispensedManual; toast "✓ Ready").
+
+## 2026-12-07 · CBD days in forest green
+- Her ask: the Sydney Acupuncture days (Mon Tue Thu) washed in CBD's forest green, a little brighter than Acupreg's sage: the zone colour for cbd is #2F7A45 (the binder's CBD green) at 11% (was --ph-green at 7%).
