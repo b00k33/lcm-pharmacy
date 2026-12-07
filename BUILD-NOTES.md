@@ -23557,3 +23557,6 @@ Her words: "a duplicate of the calendar with the view of the appointments sort o
 - In the Meals lens the plan band keeps Plan n/7; its own Today ‹ › are hidden (the calendar turns its weeks).
 - Tested in the sandbox at 1220: both lenses mount, 9 meal blocks full and the rest faded, 4 workout blocks on Plan, a typed meal shows on its block and Plan counts it, the meal card opens. Drag not tested by hand.
 - Audits at 1220 on Meals and Plan: one part left, the calendar's earlier / later fold button (26px, 700), 7 PA CBD's. At 360: Meals keeps its `SNACKS +` line (named in step 1), Plan empty.
+- (2026-12-07, after the Meals / Fitness Plan lenses 76780801) the earlier / later hours button `.ph-apptcal-wdm button`
+  ("⌃ 8" / "⌄ 18") is on the one chip box too: 32 px, 13 px, 600 (was 26 px, 12 px, 700). Audits empty at 1220 on Work,
+  Week and Meals with the button shown.
