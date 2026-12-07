@@ -23501,3 +23501,6 @@ Mock: `mocks/week-flap-mock-2026-12-07.png` (html beside it). Her words: "redesi
 
 ## 2026-12-07 · CBD days in forest green
 - Her ask: the Sydney Acupuncture days (Mon Tue Thu) washed in CBD's forest green, a little brighter than Acupreg's sage: the zone colour for cbd is #2F7A45 (the binder's CBD green) at 11% (was --ph-green at 7%).
+
+## 2026-12-07 · Journal column: fasting hours
+- Her ask: the Week journal column's Fasting column shows the hours (a fast on the day it ends; today's running fast so far): 16 h+ green (--ph-win), 14-16 yellow (--ph-gold), under 14 grey. Title = the hours to one decimal.
