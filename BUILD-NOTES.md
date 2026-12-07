@@ -23212,7 +23212,7 @@ Her 2026-12-07 "i want this stocked at acupreg and want to see stock from cbd lo
   is taken off the plan (phOneMkSet(id, null), toast with Undo). A make a booked CBD bag needs (no h.mkOn) stays and says
   "is needed for a booked bag". Dropping on another day still moves it there. Checked in the test copy.
 
-## Complaints: a cleaner table (2026-12-07) — NOT LIVE
+## Complaints: a cleaner table (2026-12-07) — LIVE 20261207-122800
 Her "improve the visual" + "build it" (mocks/complaints-visual-mock-2026-12-07.png).
 - No "Situational" layer: Watching, each subject (Head, Sleep, Urine, Other) and Medical history are quiet bands at the left, soft capitals, no dark tabs.
 - Today: the last score reads "was 5" (first and last stay in the hover title); the change is an arrow (↑ / ↓), green when better.
