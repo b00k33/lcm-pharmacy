@@ -23445,3 +23445,10 @@ The Fasting sheet showed two goals: the habit's own "Goal 24 days in a row" and,
 
 ## 2026-12-07 · Dashboard lag
 - Her "improve page reduce lag". Measured on the test copy (1024 wide): page draw 150 ms -> 70 ms; the cabinet 111 ms -> 10 ms (phRmCabHtml worked out every job once a day box, 15x a draw; now once, phRmCabMk takes the list); a tap on a cabinet name 127 ms -> 25 ms (the cabinet and the bench repaint in place, not the whole page). Looks unchanged.
+
+## 2026-12-07 · Me, one journal: step 1 of her synth22 (cover, side tabs and white paper on every part of Me)
+- Her words: synth22 "my personal habits pages looks disorganised", "make all these pages visually consistent as they belong to the same notebook", "this is part of my journal. keep to theme of books", My file "side tabs", Check myself "keep to theme", then "Yes, build it"; mid-build "i dont like beige. stick to white pages", "i dont like beige or sand", "keep elements consistent" (mocks/me-journal-synth22-mock-2026-12-07.png).
+- Her record's part bar carries data-me (presPartBarHostHtml); the notebook CSS keys on #presPartBar[data-me], so My day, Check myself, Life and My file all get the white paper, cool-grey grid and numbered side index tabs from 1180px. My file's two sets (My file, Records) are named above their tabs. Bands on her exam and history pages are a teal line, not a tint. Patients' records are unchanged.
+- The side column on her record is the journal's cover: white, a teal spine, My day · Check myself · Life · My file as tabs (the open one teal).
+- No beige anywhere: paper #FFF, grid #F1F4F5, lines #DCE1E4 / #CFD5D8 / #E6EAEC (also Habits › Arrange and the Meals fast chip).
+- Not live yet. Steps 2 (Week + master calendar) and 3 (Fasting B, 24-hour clock) follow.
