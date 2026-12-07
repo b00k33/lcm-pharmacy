@@ -23211,6 +23211,10 @@ Her 2026-12-07 "i want this stocked at acupreg and want to see stock from cbd lo
 - 2026-12-07, her "can i just drag it off the table?": a make chip dragged out of the pickup cabinet and dropped anywhere but a day
   is taken off the plan (phOneMkSet(id, null), toast with Undo). A make a booked CBD bag needs (no h.mkOn) stays and says
   "is needed for a booked bag". Dropping on another day still moves it there. Checked in the test copy.
+- 2026-12-07, her "why cant i search herbal formulas and it has a dropdown?" / "theres an issue with the dropdown" (synth22 item 7): the
+  Herbs search list (#presPickSugg) sat inside the Treat > Herbs card, whose overflow cut it to one half-hidden row over the box.
+  presPickPlace now floats it (position fixed) under the add row, as wide as it, over the box only when there is more room above;
+  it follows the box on scroll and resize. Ready-made, Made from herbs (saved recipes) and Herbs groups all show. Checked in the test copy.
 
 ## Complaints: a cleaner table (2026-12-07) — LIVE 20261207-122800
 Her "improve the visual" + "build it" (mocks/complaints-visual-mock-2026-12-07.png).
