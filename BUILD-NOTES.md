@@ -23262,7 +23262,7 @@ Her "show herbs are short. indicate inventory amount too" (Fill and dispense, be
 - A bottle the shelf cannot cover shows its grams in red with a "Short" chip, on every bench (was the Make bench only); the old
   small dot before its grams is gone.
 
-## My day › Habits: her herbs as two dose rows, on the Day page too (2026-12-07)
+## My day › Habits: her herbs as two dose rows, on the Day page too (2026-12-07) — LIVE 20261207-131800
 Her 2026-12-07: herbs twice a day, first thing in the morning and at night; "help me see this in my calendar view and
 organise my habits/routines. improve the display". Her picks: 6:00 am, 9:00 pm, and the times saved for her (Herbs page,
 `phHbTimeSet`, the one write door for dose times).
