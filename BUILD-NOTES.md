@@ -23459,3 +23459,9 @@ The Fasting sheet showed two goals: the habit's own "Goal 24 days in a row" and,
 - phWkCalFootHtml(W): under each day its habits as dots (done · short · to do · red on the second miss) and its steps box; today's note under them (phHubJnHtml, its timeline and habits card hidden).
 - The day table stays for More columns and for a phone. Not tested: herb dose marks with real dose rows (the sandbox has none; the same renderer and tick as the Work calendar).
 - LIVE 20261207-193700. Herb doses checked on her real record (read-only): 2 a day on all 7 days, today's 2 tickable.
+
+## 2026-12-07 · Fasting, spread B with a 24-hour clock: step 3 of her synth22
+- Her words: "i like b more but i need more visuals. i like the circle visual. i like it to correlate with a proper clock"; popup "24-hour face".
+- phFastPageHtml's body is two pages (side by side from 1180px): Today = phFastClockHtml (24-hour face, midnight at the top: the fast an arc from its start to its goal, the done part green, the hand at now, sleep 10 pm-6 am shaded, her next breakfast a teal mark) beside Started / Goal / Breakfast → stop by (phFastBfRowHtml); The habit = Votes, Weeks on aim, Avg, Longest, I am (data-hab-idn="cr", the Care group's line), Aim, four weeks of dots (phFastDotsHtml: done · short · now · to come · red on a 2nd missed plan day), the Log (the old History table and its edits).
+- The chart and the 14/30/90 chips are out. PH_ORCH_PAGES keeps only Habits: no hills banner on Meals, Fasting, Fitness.
+- Not live yet.
