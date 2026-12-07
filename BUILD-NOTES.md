@@ -23326,7 +23326,7 @@ shelf above", pick "A" + "build it" (mocks/lcm-dashboard-two-halves-2026-12-07.h
   bought), so Low matches the Dashboard's "low" count at CBD, Acupreg and Lotus. At All the Order list's Low is CBD's (each clinic
   has its own tab), so the two still differ there.
 
-## Exam › Pain: the pain diagram reads every pain on Complaints (2026-12-07)
+## Exam › Pain: the pain diagram reads every pain on Complaints (2026-12-07) — LIVE 20261207-155800
 Her 2026-12-07, on Exam › Pain reading "Patient · No pain" for a patient whose Complaints held a pain: "show diagram of pain info
 from complaints page".
 - **Why it said No pain:** the Exam reads the pains off the pain map, else off Complaints (`phPmFromComplaints`), which took a
