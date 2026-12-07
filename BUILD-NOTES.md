@@ -23416,3 +23416,6 @@ Her ask: "give it a notebook theme by moving the tabs to the side like the patie
 
 ## 2026-12-07 · Habits: a fast ticks the day it ends
 - Her "tick fasting for me when i recorded a 16hr fast" + pick "The day it ends": phHabIx keys a finished fast by its end (`f.e`), a running fast by today. Habits page, Week journal column and votes all read phHabIx.
+
+## 2026-12-07 · My file in the patient binder (her pick B)
+- Her "i want my medical profil to be same style as patient profile", pick B (mocks/lcm-my-file-like-patient-2026-12-07.html): presChartOn returns her My file step, so it gets the binder sheet, the head bar and the spine; the step carries `groups` (My file | Records, the patient L2 ids) so the part bar shows the two named rows. No clinic colour class (presBndClinic is "" for her), so the binder keeps her own colour; the head has no Visit / Date for her.

@@ -123060,7 +123060,9 @@ Difficult to sweat|no_sweat_tend:r`;
     const left = f.profSubs.filter(u => u.grp === "file");
     const file = FILE.map(id => left.find(u => u.id === id)).filter(Boolean).concat(left.filter(u => !FILE.includes(u.id)))
       .map(u => prof(u.id, u.id === "medhx" ? "Medical history" : "", { quiet: !u.on && !u.dn && ["supplements", "bloods", "photos", "messages", "apptshist"].includes(u.id) })).filter(Boolean);
-    if (file.length) steps.push({ id: "file", label: "My file", ic: "patient", nf: true, me: true, done: false, parts: file });
+    const REC = ["log", "diet", "photos", "apptshist", "clkvisits", "vrec", "messages"];   // the patient's Records bar (presNavBuild L2)
+    const fileG = [file.filter(p => !REC.includes(p.id)), file.filter(p => REC.includes(p.id))].filter(g => g.length);
+    if (file.length) steps.push({ id: "file", label: "My file", ic: "patient", nf: true, me: true, done: false, parts: [].concat.apply([], fileG), groups: fileG });
     if (phWebOnly()) for (let i = steps.length - 1; i >= 0; i--) { if (steps[i].id !== "day") steps.splice(i, 1); else steps[i].parts = steps[i].parts.filter(p => p.id === "hub-hab"); }   // PHONE-ONLY WEBSITE: her record = Habits & routines
     presNavSettle(t, steps, nextUp);
     return { id: t.id, me: true, steps, rail: steps, fileTop: false, all: [].concat.apply([], steps.map(s => s.parts.map(p => ({ s, p })))) };
@@ -123097,7 +123099,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const lifeG = !!(m.me && s && s.id === "life");
     // her 2026-11-30 "organise this list better": File's two bars were once named here ("Her file ›" and "Records ›", 2026-11-18
     // pick) but drew as one flat list with no caption since -- the same two groups (g1/g2, presNavBuild L1/L2), just unlabelled.
-    const FILE_CAPS = ["Her file", "Records"];
+    const FILE_CAPS = m && m.me ? ["My file", "Records"] : ["Her file", "Records"];
     if (s && s.id !== "today") inner = (lifeG ? [s.parts.filter(p => !p.jr), s.parts.filter(p => p.jr)].filter(g => g.length) : s.groups || [s.parts]).map((g, i) => `<div class="ph-tng2-seg wrap${lifeG ? (g[0].jr ? " lf-g lf-jr" : " lf-g") : ""}"${tabs.length ? ` style="--o:${at >= 0 ? at * 10 + 5 : 95 + i}"` : ""}>${s.id === "file" && s.groups && FILE_CAPS[i] ? `<b class="ph-tng2-cap">${esc(FILE_CAPS[i])}</b>` : ""}<span class="ph-tng2-wr">${g.map(presNavChipHtml).join("")}</span></div>`).join("");
     if (tabs.length) inner += `<div class="ph-stps">${tabs.map(presNavTabHtml).join("")}</div><div class="ph-tea-slot"></div>`;   // the teapot stands here from 1180px (pick 6, presTeaPlace)
     let sig = 0; for (let i = 0; i < inner.length; i++) sig = (sig * 31 + inner.charCodeAt(i)) | 0;
@@ -123381,8 +123383,9 @@ Difficult to sweat|no_sweat_tend:r`;
   // in the File binder as chart sheets: the open step, or null (her own record, File, no patient open)
   function presChartOn() {
     const m = presNavCur;
-    if (!m || m.me || m.id !== presOpenId) return null;
+    if (!m || m.id !== presOpenId) return null;
     const s = m.steps.find(x => x.on);
+    if (m.me) return s && s.id === "file" ? s : null;   // her My file joins the patient's binder (her pick B)
     return s && ["today", "exam", "dx", "treat", "file"].includes(s.id) ? s : null;   // File joins the sheet: title bar + frame (her 2026-12-03 "One sheet" pick A)
   }
   // LIFE AS BINDER + JOURNAL (her 2026-11-28 "i like to organise my life into binders/medical charting/journaling", pick "A · Binder", then
@@ -123486,7 +123489,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const rx = presHeadRxOn(t), w = rx ? presRxWhere(nm) : null;
     const cd = w && w.comp ? `<b class="sep">· </b>Day ${w.comp.day}${w.comp.overdue ? " · late?" : ""}` : "";
     const tip = w ? [w.plan ? phTpTitleShown(nm, w.plan) : "", w.phase ? w.phase.label || "" : "", w.comp ? w.comp.phaseLabel || "" : ""].filter(Boolean).join(" · ") : "";
-    return `<div class="ph-chd ph-vhd"><span class="no">${s.id === "file" ? presRailIcn(s.ic || "patient") : n}</span><span class="tt"><small>Visit chart</small><b>${esc(s.label)}${part ? `<span class="pt"> · ${esc(part)}</span>` : ""}</b></span>${rx ? `<span class="hrx">${presHeadRxHtml(t)}</span>` : ""}${nm && s.id === "dx" && p && p.id === "patterns" ? `<span class="fbct" data-tri-head="1">${phFbrHeadToolsHtml(nm)}</span>` : ""}${kinds || flags ? `<span class="kinds">${flags}${kinds}</span>` : ""}<span class="idb">${nm ? phMonthMarkHtml(nm) : ""}<span${tip ? ` title="${esc(tip)}"` : ""}>${cd ? `<span class="vn"><i>Visit</i> ${seen + (phSeenDays(nm).includes(keyOf(TODAY)) ? 0 : 1)}</span><span class="cd">${cd}</span>` : `<i>Visit</i>${seen + (phSeenDays(nm).includes(keyOf(TODAY)) ? 0 : 1)}`}</span><span class="dt"><i>Date</i>${esc(day)}</span></span></div>`;
+    return `<div class="ph-chd ph-vhd"><span class="no">${s.id === "file" ? presRailIcn(s.ic || "patient") : n}</span><span class="tt"><small>Visit chart</small><b>${esc(s.label)}${part ? `<span class="pt"> · ${esc(part)}</span>` : ""}</b></span>${rx ? `<span class="hrx">${presHeadRxHtml(t)}</span>` : ""}${nm && s.id === "dx" && p && p.id === "patterns" ? `<span class="fbct" data-tri-head="1">${phFbrHeadToolsHtml(nm)}</span>` : ""}${kinds || flags ? `<span class="kinds">${flags}${kinds}</span>` : ""}<span class="idb">${nm && !m.me ? phMonthMarkHtml(nm) : ""}${m.me ? "" : `<span${tip ? ` title="${esc(tip)}"` : ""}>${cd ? `<span class="vn"><i>Visit</i> ${seen + (phSeenDays(nm).includes(keyOf(TODAY)) ? 0 : 1)}</span><span class="cd">${cd}</span>` : `<i>Visit</i>${seen + (phSeenDays(nm).includes(keyOf(TODAY)) ? 0 : 1)}`}</span><span class="dt"><i>Date</i>${esc(day)}</span>`}</span></div>`;
   }
   // "Next: … →" at the foot of a stage follows the flow: Profile → Plan,
   // Plan (a plan open, on its Plan tab) → Treatment, Treatment → Dispense.
