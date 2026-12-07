@@ -23411,3 +23411,5 @@ Her ask: "give it a notebook theme by moving the tabs to the side like the patie
 - The white cards and tables are see-through, so the paper shows. Band heads get a thin accent line instead of a tint.
 - Phones and narrower screens keep the tabs on top.
 - Audit: the index tabs show in chipShape (h 40, corners 0/8/8/0), on purpose (the profile's tab shape, her pick). Nothing else is new on Week, Habits or My valley compared with the base.
+
+- Fit fix (same day): inside the notebook, Habits › Arrange drops its own 32px margins and its Name column is 6 squares (192px), so the table fits the narrower page; the notebook page's padding is 32px all round, so its content starts on a grid line.
