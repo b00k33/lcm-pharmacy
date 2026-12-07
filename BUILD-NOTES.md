@@ -23435,3 +23435,10 @@ The Fasting sheet showed two goals: the habit's own "Goal 24 days in a row" and,
 
 ## 2026-12-07 · Today bar: one row (her pick B)
 - Her "improve this, reduce redudnant features, make it cohesive", pick B (mocks/lcm-today-bar-cohesive-2026-12-07.html). On a computer's Today spread the toolbar carries the day: phBkTbHtml (‹ Mon 7 › + CD / clinic / birthday chips + the fast button, inside a .ph-bk-day so their handlers hold); the day page drops its own head row; ‹ › move both pages; the view's Today button brings the day back. Days are 1 · 3 · 7; Show lost Day / 3 / 5 / 6 days.
+
+## 2026-12-07 · Fasting its own tab, Meals' fast chip, Week / Fasting / Meals on the notebook page (her "build it")
+- Her words: "redesign the fasting page. its too confusing to find it from the meals page. redesign meals page too", "redesign acording to hobonichi bullet journalling style", "build it" (mocks/fasting-meals-redesign-mock-2026-12-07.png, myday-week-notebook-hobonichi-mock-2026-12-07.png).
+- Fasting is a My day tab after Meals (`fasting` in presNavBuildMe's day list, ME_GRP `day`; the old `off` group gone). Its label is Fasting (was Your fasts); its ‹ Meals back row is out. phFastOpen opens it.
+- Meals (was "Meals & fasting"): today's full fast bar is one chip, phMplFastChipHtml ("Fasting 0:54 / 16 h ›", or "Fasting last 10.1 h ›"), on the Today line; a tap opens Fasting. It refreshes each minute.
+- Notebook CSS (from 1180px): Week's filled boxes are pencil lines, the rows 32px with the day on one line, the Note a lined box; Meals' and Fasting's cards and tiles see-through with teal head lines.
+- Not live yet.
