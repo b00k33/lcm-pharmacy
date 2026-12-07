@@ -23325,3 +23325,26 @@ shelf above", pick "A" + "build it" (mocks/lcm-dashboard-two-halves-2026-12-07.h
 - 2026-12-07, her "yes" (the two Low counts differed): the Order list's Low leaves out her own formula jars (`phOneIsJar`: made, never
   bought), so Low matches the Dashboard's "low" count at CBD, Acupreg and Lotus. At All the Order list's Low is CBD's (each clinic
   has its own tab), so the two still differ there.
+
+## Exam › Pain: the pain diagram reads every pain on Complaints (2026-12-07)
+Her 2026-12-07, on Exam › Pain reading "Patient · No pain" for a patient whose Complaints held a pain: "show diagram of pain info
+from complaints page".
+- **Why it said No pain:** the Exam reads the pains off the pain map, else off Complaints (`phPmFromComplaints`), which took a
+  complaint only when its words said pain or ache. Her main complaint was in the Pain group with words that only name the place
+  ("Left forehead"), and her other pains were signs she added on Complaints ("Back: lower, pain", "Hips & thighs: hip pain", each
+  with its R chip), which that read never looked at.
+- **Now** `phPmFromComplaints` also takes (1) the main complaint when its group is Pain (`complaint.main === "pain"`), and (2) each
+  pain sign she added on Complaints (`ccTrack.sxPin`, not Not watching, not past history): its area from its own words (after the
+  group, else the whole label), its side from its R / L chip (`ccTrack.side["x:<sign>"]`). It reads the record only, never
+  `phCxSignList` (that reads the pain map, which reads this: no circle). Each area carries `cc` = its row key, and `phPmCcLive`
+  knows a pinned sign's key, so the Complaints table keeps its own rows and never draws the same pain twice.
+- Each pain worked out from Complaints takes its own pain-map colour (`c` = its place in the list), so a dot on the line finds its
+  area on the drawing (they were all red).
+- **The drawing:** the read-only front + back on the Patient line is 56px a figure (48px on a phone; was 28px, too small to read),
+  and beside it the pains stack one a line.
+- **Tested** (test copy, a made-up patient like hers: Pain group "Left forehead", lower back + hip signs with R): the line reads
+  Left forehead · Right lower back · Right hip with the drawing, a colour each; Complaints keeps its one typed row and draws no extra
+  pain rows (`phCxPainItems` empty). Audits on the line at 1440 and 360: tap, voice, space empty; style lists the blue and amber
+  pain dots (`offColours`), data marks (THE LOOK: "a dot"). The rest of Exam › Pain's space lines (Next: Diagnosis, "Or write it",
+  the Palpate rows) are in parts this build did not touch. Not tested on her real records (her laptop copy runs the build after
+  the gold Update).

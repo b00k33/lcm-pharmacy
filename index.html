@@ -29060,12 +29060,14 @@
   #pharmacyPage .ph-msk .mk2-acct > .mk2-btn { margin-left: auto; }
   #pharmacyPage .ph-msk .mk2-amap { flex: none; display: block; pointer-events: none; }
   #pharmacyPage#pharmacyPage .ph-msk .mk2-amap :is(.ph-pm-stage, .ph-pm-flip) { display: flex; gap: 2px; width: auto; margin: 0; padding: 0; border: 0; background: none; transform: none; }
-  #pharmacyPage#pharmacyPage .ph-msk .mk2-amap .ph-pm-fig { display: block; position: static; width: 28px; max-width: none; margin: 0; transform: none; }
+  #pharmacyPage#pharmacyPage .ph-msk .mk2-amap .ph-pm-fig { display: block; position: static; width: 56px; max-width: none; margin: 0; transform: none; }   /* her 2026-12-07 "show diagram of pain info": big enough to read the areas (was 28px) */
+  #pharmacyPage .ph-msk .mk2-amap + .mk2-acct-b { flex-direction: column; align-items: flex-start; gap: 4px; }   /* beside the drawing the pains stack, one a line */
   #pharmacyPage .ph-msk .mk2-amap .ph-pm-fig svg { display: block; width: 100%; height: auto; }
   #pharmacyPage#pharmacyPage .ph-msk .mk2-amap * { animation: none; transition: none; }
   @media (max-width: 640px) {   /* a phone: the map beside, the pains then Complaints › under each other */
     #pharmacyPage .ph-msk .mk2-acct { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
     #pharmacyPage .ph-msk .mk2-acct > .mk2-amap { grid-row: span 2; }
+    #pharmacyPage#pharmacyPage .ph-msk .mk2-amap .ph-pm-fig { width: 48px; }
     #pharmacyPage .ph-msk .mk2-acct > .mk2-btn { justify-self: start; margin-left: 0; }
   }
   #pharmacyPage .ph-msk .mk2-screen b { color: var(--ph-ink); font-weight: 700; }
@@ -165776,12 +165778,30 @@ Difficult to sweat|no_sweat_tend:r`;
   // complaint's key, so the Complaints table keeps the typed row and never draws the same pain twice (phPmCcLive).
   function phPmFromComplaints(name) {
     const rec = phPatientPeek(name) || {}, c = rec.complaint || {}, tr = rec.ccTrack || {}, side = tr.side || {}, past = tr.past || {}, out = [];
+    const sdOf = (key, it) => { const sd = String(side[key] || "").toLowerCase(); return it.sideStated ? it.side : sd === "r" ? "R" : sd === "l" ? "L" : it.side; };
+    // her 2026-12-07 "show diagram of pain info from complaints page": a main complaint in the Pain group ("Left forehead") names its
+    // area without the word pain, so its group counts as the pain word
     [["main", c.mainText || ""]].concat((c.secondary || []).map(x => ["s:" + x.id, (x && x.text) || ""])).forEach(([key, text]) => {
-      if (!text || past[key] || !(PH_PM_PAIN_WORDS.test(text) || PH_CX_ACHE.test(text))) return;
+      if (!text || past[key] || !(PH_PM_PAIN_WORDS.test(text) || PH_CX_ACHE.test(text) || (key === "main" && c.main === "pain"))) return;
       PH_PAIN_REGIONS.parse(text).items.forEach(it => {
-        const sd = String(side[key] || "").toLowerCase(), n = out.length;
-        phPmPush(out, it.region, it.sideStated ? it.side : sd === "r" ? "R" : sd === "l" ? "L" : it.side);
-        if (out.length > n) out[n].cc = key;
+        const n = out.length;
+        phPmPush(out, it.region, sdOf(key, it));
+        if (out.length > n) Object.assign(out[n], { cc: key, c: n % PH_PM_COLOURS.length });   // a colour each, so a dot finds its area
+      });
+    });
+    // ... and a pain sign she added to Complaints ("Back: lower, pain", "Hips & thighs: hip pain") names its area by its own words
+    // (the words after the group first), its R / L chip the side; Not watching or past history stays out. Read off the record only:
+    // never phCxSignList (it reads the pain map, which reads this).
+    const off = tr.sxOff || {};
+    Object.keys(tr.sxPin || {}).forEach(sk => {
+      const key = "x:" + sk; if (off[sk] || past[key]) return;
+      const lab = String((typeof phSignLabel === "function" && phSignLabel(sk)) || ""), al = PH_BING_ALIAS[sk], words = lab + " " + (Array.isArray(al) ? al.join(" ") : al || "");
+      if (!(PH_PM_PAIN_WORDS.test(words) || PH_CX_ACHE.test(words))) return;
+      const tail = lab.replace(/^[^:]*:\s*/, ""), its = PH_PAIN_REGIONS.parse(tail).items;
+      (its.length ? its : PH_PAIN_REGIONS.parse(lab).items).forEach(it => {
+        const n = out.length;
+        phPmPush(out, it.region, sdOf(key, it));
+        if (out.length > n) Object.assign(out[n], { cc: key, c: n % PH_PM_COLOURS.length });   // a colour each, so a dot finds its area
       });
     });
     return out;
@@ -165791,6 +165811,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!p || !p.cc) return false;
     const c = (rec && rec.complaint) || {}, past = ((rec && rec.ccTrack) || {}).past || {};
     if (past[p.cc]) return false;
+    if (p.cc.indexOf("x:") === 0) { const tr = (rec && rec.ccTrack) || {}, sk = p.cc.slice(2); return !!(tr.sxPin || {})[sk] && !(tr.sxOff || {})[sk]; }   // a pinned pain sign keeps its own row
     return p.cc === "main" ? !!c.mainText : (c.secondary || []).some(x => x && "s:" + x.id === p.cc);
   }
   // the pains to draw: her saved list, else what the complaint names
