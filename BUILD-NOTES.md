@@ -23403,3 +23403,11 @@ Her Hobonichi bullet-journal asks, then "build it" (mocks/habits-hobonichi-v6-mo
 - The boxes (name, start, end, group) read as plain words until she points at the row; then each box fills its cell line to line. ⋯ shows on that row too. The time box's clock shows while typing.
 - Text is pencil grey (#4A4C4E, soft #86847E) with a faint graphite edge. Headings, signs and picks use the page's accent (var(--ph-herb)).
 - Audits: Kind and day squares carry data-keep-size (square cells and 11.5 words are her grid pick); the head row carries data-space-keep. Nothing new at 1440 or 360 compared with the base, and two fewer lines.
+
+## My day: a notebook (2026-12-07) — NOT LIVE
+Her ask: "give it a notebook theme by moving the tabs to the side like the patient profile", then "build it" (mocks/myday-notebook-tabs-mock-2026-12-07.png). CSS only, from 1180px, on her My day pages (the tab set holding Week: Week · Meals & fasting · Fitness · Habits & routines · My valley).
+- Tabs: numbered index tabs down the right edge, in the patient profile's side-tab shape (150 x 40, open tab 158 in the page colour).
+- Page: quiet paper with a faint 32px grid (Habits › Arrange's), a soft spine and dashed stitching at the left, and pencil-grey words (the page's --ph-ink set to graphite #4A4C4E with a faint edge).
+- The white cards and tables are see-through, so the paper shows. Band heads get a thin accent line instead of a tint.
+- Phones and narrower screens keep the tabs on top.
+- Audit: the index tabs show in chipShape (h 40, corners 0/8/8/0), on purpose (the profile's tab shape, her pick). Nothing else is new on Week, Habits or My valley compared with the base.
