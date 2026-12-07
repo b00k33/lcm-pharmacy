@@ -23298,3 +23298,12 @@ and b" (mocks/lcm-order-flow-2026-12-07.html), Dashboard + Order list. Step 1, B
   tabs). To order is split: On list = still to place with the supplier, Ordered = placed and waiting (`osStep`; the same table
   and buttons). It opens on On list, else Ordered, else Low. A Dashboard count opens its own step (`phOsbNext`, read once on
   entering the page, which resets the tab).
+
+## One herb panel: a shelf bottle opens Edit herb, with ordering in it (2026-12-07)
+Her "instead of 2 slide out tabs, this and edit, why dont just use one and improve the edit herb page. keep it to theme and app
+rules", her pick "A - build it" (mocks/lcm-one-herb-panel-2026-12-07.html). Replaces the bottle side bar of earlier today.
+- A supplier bottle on the Dashboard shelves opens Edit herb (`data-ph-herb-edit`); a Black Pearl box opens its own sheet.
+- The title bar names the herb, its supplier (Koda / GMP chips) and code.
+- Stock at: Stock · Low at · Order per clinic (`phHfOrdCell`): + Order / On list ✓ / Ordered <day>, acting at once (the grams
+  still save with Save); low stock red as before. Overstock and Status sit behind "Overstock and status ▾" (`phHfMore`).
+- Clinical reference stays open (her 2026-08-19 safety rule); Kind and Cost unchanged.
