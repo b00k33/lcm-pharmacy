@@ -23602,3 +23602,8 @@ Her 2026-12-07 "find a way to allow me to stop having to remind you to tidy up t
 - The cycle-day chip `.ph-c22-cd` was cut off in the 92px day head of the Week book ("CD 16" needed 53px, had 38): in the day label, right 2px, padding 0 4px, gap 2px, max-width calc(100% - 42px). "CD " is now `<span class="cdw">`; a period day hides it there (drop + "3").
 - Audits empty at 1220 (herb chip and CD 16 / CD 28 / period CD 3 checked) and 360.
 - Phone opening page (2026-12-08, her "for mobile, i want app to open on day grid"; replaces the opening of her 12/5 "Today: one screen" pick): `phPhoneToday` starts false, so a phone (≤640) opens on the calendar, and on a phone the first paint is always the grid and one day (`phApptCalEnsureView`, `phApptCalEnsureDayCount` no longer read the stored List / 3-day pick there). The Today screen is unchanged and one tap away (☰ Work, the brand); its Day grid button returns. Wider screens unchanged. Tested at 360: opens on one day's grid; Work shows Today; Day grid returns.
+
+## 2026-12-08: Phone day grid: two audit slips (found by 7 PA Lotus at 360)
+- `.ph-atb-one .ph-atb-srchbtn` (the phone bar's search) was a circle: 6px corners, the one chip box.
+- A to-do row (`phMeTodoRowHtml`, and the done-today rows in `phApsTodosHtml`) is a tick and its words, both buttons: the space audit read it as "2 buttons, no words on the line". The tick is an on / off switch, so it now says so (`aria-pressed` false / true); no look changes (no CSS keys off it).
+- Audits at 360 and 1220: the search button and injected to-do rows checked clean for space; the to-do rows were not on screen in the sandbox's own data, so Lotus re-runs its seeded phone check.
