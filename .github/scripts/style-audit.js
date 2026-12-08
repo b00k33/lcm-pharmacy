@@ -195,6 +195,8 @@
     const root = typeof opts.root === "string" ? D.querySelector(opts.root) : (opts.root || D.getElementById("pharmacyPage") || D.body);
     if (!root) return { error: "no root" };
     const phone = W.innerWidth <= 640, scale = phone ? SCALE_PH : SCALE_PC, allow = (opts.palette === "app" ? ["neutral", "teal", "red", "gold"] : ["neutral", "teal", "red"]).concat(D.body.classList.contains("ph-apoth") ? ["gold", "other:90", "other:140", "other:150"] : []).concat(D.body.classList.contains("ph-orch") ? ["gold", "other:90", "other:100", "other:140", "other:150"] : []);   // her 2026-11-26 apothecary (Herbs & stock only): walnut, brass and parchment (gold), moss and its tint; the Orchard health pages: cream and sun (gold), leaf greens
+    // her 2026-12-07 STANDING rule: success (habits done, goals met, wins) shows in the vivid win green, --ph-win, and its tints: that hue is allowed
+    { const m = /^#([0-9a-f]{6})$/i.exec(W.getComputedStyle(root).getPropertyValue("--ph-win").trim()); if (m) { const p = [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)), f = family({ r: p[0], g: p[1], b: p[2], a: 1 }); if (f && !allow.includes(f)) allow.push(f); } }
     const cs = el => W.getComputedStyle(el), sizes = {}, offS = new Map(), offF = new Map(), offC = new Map(), side = new Map(), offW = new Map(), chipL = new Map(), looks = new Set();
     const WEIGHTS = ["400", "600", "700"];
     // the Guide's Reading room (her 2026-11-25 pick, CLAUDE.md THE LOOK "the room's colours are data marks"): the walnut room, the parchment sheet, the brass plates,
