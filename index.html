@@ -35570,6 +35570,29 @@ svg.icn { width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.15em; disp
   #pharmacyPage .ph-clin-bar .ph-clin-b.on { background: var(--cl); border-color: var(--cl); color: #fff; }
   #pharmacyPage .ph-clin-bar .ph-clin-b.on .ph-clin-dot { background: #fff; }
   #pharmacyPage .ph-clin-sheet { background: var(--ph-white); border-radius: 12px; overflow-x: auto; width: 100%; box-sizing: border-box; }
+  /* Inventory > All: a stock column per clinic, its low line small beside the number; red at or under it */
+  #pharmacyPage .ph-all-top { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+  #pharmacyPage#pharmacyPage .ph-all-top .ph-ltr-qual { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; font: 600 var(--fs-13) var(--font-body); white-space: nowrap; }
+  #pharmacyPage#pharmacyPage .ph-all-top .ph-ltr-qual i { font-style: normal; font-weight: 400; color: var(--ph-soft); font-variant-numeric: tabular-nums; }
+  #pharmacyPage#pharmacyPage .ph-all-top .ph-ltr-qual.on i { color: #fff; }
+  #pharmacyPage#pharmacyPage .ph-all-tbl td.ph-all-nm { cursor: pointer; }
+  #pharmacyPage#pharmacyPage .ph-all-tbl td.ph-all-c { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #pharmacyPage#pharmacyPage .ph-all-tbl td.ph-all-c small { margin-left: 6px; font: 400 var(--fs-11-5) var(--font-body); color: var(--ph-soft); }
+  #pharmacyPage#pharmacyPage .ph-all-tbl td.ph-all-c.lo { background: var(--ph-zero-tint) !important; color: var(--ph-zero); font-weight: 700; }
+  #pharmacyPage#pharmacyPage .ph-all-tbl td.ph-all-c.lo small { color: var(--ph-zero); }
+  #pharmacyPage#pharmacyPage .ph-all-tbl td.ph-all-c.no { color: var(--ph-faint); }
+  @media (max-width: 640px) {   /* the phone keeps it a table: four columns fit, and the clinics stay side by side */
+    #pharmacyPage#pharmacyPage .ph-all-tbl td.ph-all-c small { display: block; margin: 0; }
+    #pharmacyPage#pharmacyPage#pharmacyPage .ph-all-tbl { display: table !important; width: 100% !important; table-layout: fixed; border-collapse: collapse; }
+    #pharmacyPage#pharmacyPage#pharmacyPage .ph-all-tbl thead { display: table-header-group !important; position: static !important; }
+    #pharmacyPage#pharmacyPage#pharmacyPage .ph-all-tbl tbody { display: table-row-group !important; }
+    #pharmacyPage#pharmacyPage#pharmacyPage .ph-all-tbl tr { display: table-row !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; }
+    #pharmacyPage#pharmacyPage#pharmacyPage .ph-all-tbl :is(th, td) { display: table-cell !important; width: auto !important; height: 40px; padding: 2px 6px !important; border-top: 1px solid var(--ph-line) !important; vertical-align: middle; text-align: right; float: none !important; }
+    #pharmacyPage#pharmacyPage#pharmacyPage .ph-all-tbl :is(th, td):first-child { width: 38% !important; text-align: left; white-space: normal; }
+    #pharmacyPage#pharmacyPage#pharmacyPage .ph-all-tbl td::before, #pharmacyPage#pharmacyPage#pharmacyPage .ph-all-tbl td::after { content: none !important; display: none !important; }
+    #pharmacyPage#pharmacyPage#pharmacyPage .ph-all-tbl th { height: 28px; background: var(--ph-herb-tint) !important; color: var(--ph-herb) !important; font: 700 var(--fs-10-5) var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
+    #pharmacyPage#pharmacyPage#pharmacyPage .ph-all-tbl .ph-code { display: none; }
+  }
   #pharmacyPage .ph-clin-sheet .ph-clin-tbl { width: 100%; table-layout: auto; }
   #pharmacyPage .ph-clin-sheet .ph-clin-tbl input[data-clin-count] { width: 76px; box-sizing: border-box; text-align: right; }
   @media (max-width: 900px) { #pharmacyPage#pharmacyPage .ph-clin-sheet .ph-clin-tbl td.ph-name { min-width: 0; } }
@@ -49600,6 +49623,41 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const inp = host.querySelector("[data-ph-edit]"); if (inp) { inp.focus(); inp.select(); }
     const cnt = document.getElementById("phCount"); if (cnt) cnt.textContent = "";
   }
+  // Inventory > All (her 2026-12-08 picks): one row per herb, CBD / Acupreg / Lotus each in its own column with its own low line.
+  // The three are never added together. A cell is red at or under that clinic's low line; a dash = not kept there.
+  const phInvAll = () => phClinicNow() === "all" && phInvView !== "shelf";
+  let phAllLow = false;
+  function phAllCell(h, s) {   // -> { on, lo, html }
+    const st = phStOn(h, s), kept = phHasShelf(h, s) && st !== "stopped" && !(s === "cbd" && h.qty == null) && !phShelfUnw(h, s);
+    if (!kept) return { on: false, lo: false, html: `<td class="ph-num ph-all-c no" data-label="${PH_SHELVES[s].name}">—</td>` };
+    const q = +phMkQ(h, s) || 0, low = phShelfLow(h, s), lo = st === "current" && q <= low;
+    return { on: true, lo, html: `<td class="ph-num ph-all-c${lo ? " lo" : ""}" data-label="${PH_SHELVES[s].name}">${phFmtG(q)} g${low > 0 ? `<small>low ${phFmtG(low)}</small>` : ""}</td>` };
+  }
+  function phAllRows() {
+    const terms = phSearchTerms();
+    return (PHARMACY.herbs || []).map(h => ({ h, c: ["cbd", "ac", "pp"].map(s => phAllCell(h, s)) })).filter(r => r.c.some(c => c.on) && (!terms.length || terms.some(q => phRowMatchesTerm(r.h, q))))
+      .sort((x, y) => (phIsFormula(y.h) ? 1 : 0) - (phIsFormula(x.h) ? 1 : 0) || phByName(x.h, y.h));
+  }
+  function phAllInvPaint() {
+    const host = document.getElementById("phStock"), w = document.getElementById("phInvWidget"); if (!host) return;
+    if (w) w.classList.add("ph-inv-solo");
+    const all = phAllRows(), lows = all.filter(r => r.c.some(c => c.lo)), list = phAllLow ? lows : all;
+    const fb = (k, l, n) => `<button type="button" class="ph-ltr-qual${phAllLow === k ? " on" : ""}" data-ph-all-low="${k ? 1 : 0}" aria-pressed="${phAllLow === k}">${l}<i>${n}</i></button>`;
+    const rows = list.map((r, i, arr) => (i === 0 || phIsFormula(arr[i - 1].h) !== phIsFormula(r.h) ? `<tr class="ph-inv-grp"><td colspan="4">${phIsFormula(r.h) ? "Formulas" : "Herbs"}</td></tr>` : "")
+      + `<tr data-ph-row="${r.h.id}"><td class="ph-name ph-all-nm" data-ph-herb-edit="${r.h.id}" role="button" tabindex="0" aria-label="Open ${esc(phPinyinName(r.h))}">${phHerbCode(r.h) ? `<span class="ph-code">${esc(phHerbCode(r.h))}</span> ` : ""}<span class="ph-dash-name">${esc(phPinyinName(r.h))}</span></td>${r.c.map(c => c.html).join("")}</tr>`).join("");
+    host.innerHTML = `<div class="ph-clin-sheet ph-all-sheet" style="--cl:var(--ph-ink)"><div class="ph-all-top"><span class="ph-tng2-seg ph-pl-fbar" role="group" aria-label="Show">${fb(false, "All", all.length)}${fb(true, "Low", lows.length)}</span></div>
+      <table class="ph-table ph-clin-tbl ph-all-tbl"><thead><tr><th>Name</th><th class="num">CBD</th><th class="num">Acupreg</th><th class="num">Lotus</th></tr></thead><tbody>${rows || `<tr><td colspan="4" class="ph-ost-empty">${phAllLow ? "Nothing low" : "No stock"}</td></tr>`}</tbody></table></div>`;
+    const cnt = document.getElementById("phCount"); if (cnt) cnt.textContent = "";
+  }
+  function phAllHeadFix() {
+    const head = document.getElementById("invShellHead");
+    if (head) head.innerHTML = phShellHead("Inventory", `${phAllRows().length} herbs & formulas`, "");
+    const fr = document.getElementById("phFlagRow"); if (fr) fr.innerHTML = "";
+  }
+  document.addEventListener("click", e => {
+    const b = e.target instanceof Element ? e.target.closest("#pharmacyPage [data-ph-all-low]") : null; if (!b) return;
+    phAllLow = b.dataset.phAllLow === "1"; phAllInvPaint();
+  });
   function phClinicHeadFix() {
     const s = phClinicSolo(); if (!s) return;
     const f = PH_SHELVES[s].f, nm = PH_SHELVES[s].name, list = phShelfHerbs(s).filter(h => !h.stopped && phStOn(h, s) !== "asneeded" && !phShelfUnw(h, s));
@@ -50830,8 +50888,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     phInvPlace = phClinicNow();
     phInvViewSeg();
     if (phInvView === "shelf") { { const w = document.getElementById("phInvWidget"); if (w) w.classList.toggle("ph-inv-solo", !!phClinicSolo()); } phInvShelfPaint(); return; }
-    { const w = document.getElementById("phInvWidget"); if (w) w.classList.toggle("ph-inv-solo", !!phClinicSolo()); }
+    { const w = document.getElementById("phInvWidget"); if (w) w.classList.toggle("ph-inv-solo", !!phClinicSolo() || phInvAll()); }
     if (phClinicSolo()) { phClinicInvPaint(); return; }
+    if (phInvAll()) { phAllInvPaint(); return; }
     phOriginMigrate();
     if (!PHARMACY.herbs.length) {
       document.getElementById("phStock").innerHTML = `<div class="fam-empty">No herbs yet</div>`;
@@ -51432,6 +51491,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     phInvViewSeg();
     if (phInvView === "shelf") { phInvPlace = phClinicNow(); phInvShelfPaint(); return; }
     if (phClinicSolo()) { phInvPlace = phClinicNow(); phClinicInvPaint(); return; }
+    if (phInvAll()) { phInvPlace = "all"; phAllInvPaint(); return; }
     const tbody = document.querySelector("#phStock tbody");
     if (!tbody) { renderPhStock(); return; }
     const mobileCompact = window.innerWidth <= 900;
@@ -52032,6 +52092,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 
   function renderPhFlags() {
     if (phClinicSolo()) { phClinicHeadFix(); return; }
+    if (phInvAll()) { phAllHeadFix(); return; }
     const zero = phZeroHerbs().filter(phNotSnoozed).sort(phByName), low = phLowHerbs().filter(phNotSnoozed).sort(phByName);
     const stopped = phStoppedHerbs().sort(phByName), phaseout = phPhaseOutHerbs().sort(phByName), snoozed = phSnoozedHerbs().sort(phByName);
     const overstock = phOverstockList();   // threshold nudge + the year-idle "sitting too long" review (her pick 2026-09-07 pm)
