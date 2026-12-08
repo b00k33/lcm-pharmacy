@@ -23638,3 +23638,12 @@ Her 2026-12-07 "find a way to allow me to stop having to remind you to tidy up t
 - On a phone a complaint's Goal wraps whole onto as many lines as it needs, never cut (the earlier "wrap whole, never cut" rule wins over
   the one-line chip check, her word 12/8). tap-audit KEEP gets `.ph-pres-panel .ph-cx .gline .ph-cx-gl` (style-audit's chipShape reads the
   same list); space-audit's btnRow KEEP gets `span.gline`.
+
+## 2026-12-08: Dispense bench: ⋯ (More) under "3 Fill and dispense" works again (her "the button ... doesnt work")
+- Tapping ⋯ re-rendered the panel and the page jumped to its top, so the menu opened off screen below: the toggle now keeps
+  `.ph-flow-body`'s scrollTop.
+- The menu opens upward inside the foot strip, whose `overflow: hidden` (ph-dsp-fit, >= 901px) cut it away: while the menu is open the
+  strip shows overflow and sits above the fill table (z 40).
+- Visit history from that menu opened the drawer at the right column's top, off screen (the bench column does not scroll, the page does):
+  `presDspSet` brings the drawer into view when its top is off screen.
+- Audits on #presPanel at 1440 with the menu open: empty except the herb rows' round × (button.del, an older look).
