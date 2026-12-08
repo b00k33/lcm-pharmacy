@@ -23742,7 +23742,7 @@ grams and READY-MADE / FROM HERBS; Enter (either box) or a tap adds it (`presCom
 - **style-audit.js**: the win green's hue (`--ph-win`) is allowed (her 2026-12-07 STANDING "bright green for success"); it had flagged every done habit box.
 - Tap, style, voice, space and titlebar audits empty on the Week side column at 1220 and on Over time at 1220 and 360 (the side column is computer-only). Herbs cycle, Undo, Escape on a figure box and the rail's To-dos panel checked by hand in the test copy.
 
-## 2026-12-08 · Habits & routines: one green for every habit
+## 2026-12-08 · Habits & routines: one green for every habit — LIVE 20261208-171400
 - Her "make the habits page one colour too" (after the Week column's one green, build 20261208-170300): `phHrRc()` returns `var(--ph-win)` for every row, so Habits › Week, Arrange and the Week column all draw their boxes and day picks in the win green (her 12/7 success rule). The calendar colours she gives a routine stay on the calendar; `PH_HR_GC` went.
 - Arrange's ⋯ buttons: 6px corners, not circles (the style audit's chipShape line).
 - Tap, style, voice, space and titlebar audits empty on Habits › Week at 1220 and 360 and on Arrange at 1220. Left for 7 PA CBD's phone Habits layout: at 360 the space audit calls Arrange's name rows hollow with short names ("Gym": the name button runs the row's width).
