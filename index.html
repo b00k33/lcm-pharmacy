@@ -25820,6 +25820,7 @@
   #pharmacyPage .ph-ren-cmp-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 var(--sp-3) var(--sp-3); font-size: var(--fs-11-5); color: var(--ph-soft); }
   #pharmacyPage .ph-ren-cmp-key { font: inherit; font-size: var(--fs-11); font-weight: 700; border: 1px solid var(--ph-line); border-radius: 6px; padding: 4px 9px; background: var(--ph-white); color: var(--ph-ink); cursor: pointer; min-height: 0; }
   #pharmacyPage .ph-ren-cmp-key.on { background: var(--ph-green-deep); border-color: var(--ph-green-deep); color: var(--ph-cream); }
+  #pharmacyPage#pharmacyPage .ph-ren-cmp-key { height: 32px; padding: 0 12px; font: 600 var(--fs-13)/1 var(--font-body, inherit); }   /* the one chip box (32px, 13px, 600) */
   #pharmacyPage .ph-ren-cmp-ot { display: flex; gap: 10px; padding: var(--sp-3); overflow-x: auto; align-items: flex-start; scrollbar-width: thin; }
   #pharmacyPage .ph-ren-cmp-ot .ot { flex: none; width: 118px; display: flex; flex-direction: column; gap: 4px; font: inherit; font-size: var(--fs-11); text-align: left; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ph-ink); min-height: 0; }
   #pharmacyPage .ph-ren-cmp-ot .ot img { width: 118px; aspect-ratio: 3 / 4; object-fit: contain; background: var(--ph-paper); border-radius: 10px; display: block; border: 2px solid transparent; }
@@ -87537,6 +87538,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       if (cmpMode) { phRenCmpMode = cmpMode.dataset.renCmpMode; renderPhRenCompareModal(); return; }
       const cmpShift = e.target.closest("[data-ren-cmp-shift]");
       if (cmpShift) { phRenCmpShift(+cmpShift.dataset.renCmpShift); return; }
+      if (e.target.closest("[data-ren-cmp-send]")) { phRenCmpSend(); return; }
       if (e.target.closest("[data-ren-cmp-flip]")) { phRenCmpFlip = !phRenCmpFlip; renderPhRenCompareModal(); return; }
       if (e.target.closest("[data-ren-cmp-blink]")) { phRenCmpBlinkOn = !phRenCmpBlinkOn; renderPhRenCompareModal(); return; }
       const cmpOtPick = e.target.closest("[data-ren-cmp-ot-pick]");
@@ -107309,6 +107311,43 @@ or changing anything in Cliniko.
     const facts = phRenCmpFactsFor(patientKey, photo);
     return facts ? `<div class="ph-ren-cmp-facts">${facts.cdChip}${facts.sentence ? `<span class="sent">${facts.sentence}</span>` : ""}</div>` : "";
   }
+  // SEND THE PAIR (her 2026-12-08 "patients ask me to send them their before and after tongue photos via their email. how do i do
+  // that rapidly" -> "build it"): ONE picture of the pair as it stands (older left, newer right), each photo's date under it and NO
+  // name on it (a picture that reaches the wrong address names nobody). A phone: its share sheet, the picture attached (she picks
+  // Mail). A computer: the picture saves, and a draft opens to the patient's email on file (a mailto: draft cannot carry a file, so
+  // she drags it in). Nothing here sends anything: she presses send in her own mail. The photos' marks are not drawn on it
+  async function phRenCmpPairBlob(a, b) {
+    const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+    const [ia, ib] = await Promise.all([load(a.objectUrl), load(b.objectUrl)]);
+    const H = Math.min(1400, Math.max(ia.naturalHeight, ib.naturalHeight)), wa = Math.round(ia.naturalWidth * H / ia.naturalHeight), wb = Math.round(ib.naturalWidth * H / ib.naturalHeight);
+    const P = 32, C = 64, cv = document.createElement("canvas"), g = cv.getContext("2d");
+    cv.width = P * 3 + wa + wb; cv.height = P + H + C;
+    g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+    g.drawImage(ia, P, P, wa, H); g.drawImage(ib, P * 2 + wa, P, wb, H);
+    const cs = getComputedStyle(document.getElementById("pharmacyPage") || document.body);
+    g.fillStyle = (cs.getPropertyValue("--ph-ink") || "").trim() || "#222"; g.font = `600 28px ${cs.fontFamily || "sans-serif"}`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(phFuDateLabel(phRenDateKeyOf(a)), P + wa / 2, P + H + C / 2); g.fillText(phFuDateLabel(phRenDateKeyOf(b)), P * 2 + wa + wb / 2, P + H + C / 2);
+    return new Promise((ok, no) => cv.toBlob(x => x ? ok(x) : no(new Error("no picture")), "image/jpeg", 0.92));
+  }
+  async function phRenCmpSend() {
+    if (!phRenCropState || !phRenCropState.compare) return;
+    const [a, b] = phRenCropState.compare, label = PH_REN_TYPE_LABEL[phRenTypeOf(a)] || "Photo", kind = label.toLowerCase();
+    const pat = (PHARMACY.patients || {})[phRenCropState.patientKey] || {}, email = String(pat.email || "").trim();
+    let blob;
+    try { blob = await phRenCmpPairBlob(a, b); } catch (e) { presSavedToast("Picture not made · try again"); return; }
+    const fn = `${label} ${phRenDateKeyOf(a)} to ${phRenDateKeyOf(b)}.jpg`.replace(/[^\w .-]+/g, "").replace(/\s+/g, " ");
+    const subject = `Your ${kind} photos — ${phCkClinic()}`, text = `Hi,\n\nHere are your ${kind} photos: ${phFuDateLabel(phRenDateKeyOf(a))} (left) and ${phFuDateLabel(phRenDateKeyOf(b))} (right).\n\n${PH_CK_ME}`;
+    if (phMealPhTouch()) {
+      try {
+        const f = new File([blob], fn, { type: "image/jpeg" });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: subject, text }); return; }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const url = URL.createObjectURL(blob), dl = document.createElement("a");
+    dl.href = url; dl.download = fn; document.body.appendChild(dl); dl.click(); dl.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    presSavedToast(email ? "✓ Picture saved · drag it into the draft" : "✓ Picture saved · no email on file");
+    if (email) { const m = document.createElement("a"); m.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`; document.body.appendChild(m); m.click(); m.remove(); }
+  }
   function phRenCmpShift(dir) {
     if (!phRenCropState || !phRenCropState.compare) return;
     const [a, b] = phRenCropState.compare;
@@ -107413,6 +107452,7 @@ or changing anything in Cliniko.
         <div class="ph-ren-cmp-nav">
           <button type="button" class="ph-ren-cmp-key" data-ren-cmp-shift="-1">‹ Earlier visit</button>
           <button type="button" class="ph-ren-cmp-key" data-ren-cmp-shift="1">Later visit ›</button>
+          <button type="button" class="ph-ren-cmp-key" data-ren-cmp-send="1" title="One picture of the pair, to send">Send</button>
         </div>
         ${isTongue ? phRenCmpReviewSecHtml() : ""}`;
     }
