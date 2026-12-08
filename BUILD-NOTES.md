@@ -23703,3 +23703,7 @@ grams and READY-MADE / FROM HERBS; Enter (either box) or a tap adds it (`presCom
   single formula unchanged; no console errors. Audits on the list (`#presPickSugg`) with the combined row and with the error
   line, at 1240 and 360: tap, style, voice and space empty (title bar not touched). Left: voice `sentence` on a recipe's
   opened "view herbs" list (a list of herb names, data, older than this build).
+
+## 2026-12-08 · Diagnosis search: the matching signs open as she types
+- Her "i want to add more symptoms but im confused how or where" (Diagnosis, "gas" typed, "Showing the 5 signs that match", All signs shut): the input handler repainted the sign board only when it was already on screen. When the board's presence changes (first letter typed, box cleared) it now does one in-place `phTriRefresh` and keeps the box's focus and caret. Typing opens the board with the matches; clearing closes it.
+- Behaviour only. Tap, style, voice and space audits are empty at 1220 and 360; the titlebar audit's items on this page are there with or without the search.
