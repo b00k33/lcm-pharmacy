@@ -23633,3 +23633,8 @@ Her 2026-12-07 "find a way to allow me to stop having to remind you to tidy up t
   head, not a lone button on its line.
 - Left for her: the phone Goal button wraps whole (46px, 3 lines) under the earlier rule "a phone: the goal ... wrap whole, never cut";
   the chip-shape check wants one 32px line. Her call which wins.
+
+## 2026-12-08: Her pick "Keep it whole": the phone Goal button may wrap (audit KEEP lists)
+- On a phone a complaint's Goal wraps whole onto as many lines as it needs, never cut (the earlier "wrap whole, never cut" rule wins over
+  the one-line chip check, her word 12/8). tap-audit KEEP gets `.ph-pres-panel .ph-cx .gline .ph-cx-gl` (style-audit's chipShape reads the
+  same list); space-audit's btnRow KEEP gets `span.gline`.

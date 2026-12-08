@@ -19,6 +19,7 @@
   const D = W.document;
   // the agreed exceptions (CLAUDE.md TAPPABLE THINGS "Kept", BUILD-NOTES "Chip audit sweep"): data marks, pictures, rows, cells
   const KEEP = [
+    ".ph-pres-panel .ph-cx .gline .ph-cx-gl",   // her 2026-12-08 pick "Keep it whole": on a phone a complaint's Goal wraps whole onto as many lines as it needs, never cut
     ".ph-flow-body:has(> #presPartBar [data-flow-prof='patient']) > #presPartBar button", ".ph-bnd-name",   // the patient binder (her 2026-11-27 pick "B · Front sheet"): divider tabs on the sheet's top edge (32px, the open one 38px, 8px top corners; a phone keeps plain chips) and the name heading the sheet (a 20px title that taps to rename)
     ".ph-flow-body.ph-chart > #presPartBar button",   // the visit charts (her 2026-11-28 pick "A · Chart form"): steps 1-4 wear File's divider tabs (32px, the open one 38px, 8px top corners; a phone keeps plain chips)
     ".ph-tc-open",   // a visit table's photo (the Tongue page's Photo column): a picture that opens, not a chip (One sheet: photos keep their shape)
