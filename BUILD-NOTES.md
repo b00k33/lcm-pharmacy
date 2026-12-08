@@ -23671,3 +23671,8 @@ line height, 1.5 lower (clear of the supplier's logo); on a lying bottle's lid a
 One function serves every bottle picture (Fill and dispense, the Formula refill bench, the shelf).
 Checked by eye on a made-up sandbox, standing and lying, for Koda, GMP, Jingshen, Evergreen, KPC and a plain bottle. Only the
 bottle drawings changed (no control, page text or layout), so the five audits were not re-run.
+
+## 2026-12-08 · Prescription bench: grams made + the formula her herbs hold (her picks A + A)
+- **Grams:** beside the Grams box a tint chip "~~60~~ → 59 g made" (`presGramsMadeHtml`, `#presGramsMade`), only when the whole-gram rounding changes the total; it follows every keystroke through `renderPresCalc`.
+- **Formula:** the white herb sheet hid the cap row, so the formula line never showed. It now shows as one white line over the herbs, only when her herbs make a formula: a chip per formula (colour dot, classic initials such as WDT, "7 of 8"; her own formulas keep their name; hover names what is missing; a classic opens its Guide card), then "+ 3 extra". Each herb row carries its formula's dot (teal first, gold second, grey extra). `phRxFmlMatch` now returns `rs` (n of N per formula) and `who` (row → formula). Zhi Zi Hou Po Tang joins the pool (`PH_RX_XTRA`). A fact read from her herbs; nothing is written into the prescription.
+- The line is a `td` (a row of chips, not a column name). Five audits empty at 1220 and 360.
