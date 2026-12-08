@@ -40698,9 +40698,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cabh b { font: 700 var(--fs-10-5)/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: #4A3520; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cabh > span:last-child { margin-left: auto; font: 600 var(--fs-11-5)/1 var(--font-body); color: #6B5636; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-rx { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; background: #8E2B2B; color: #FFF6E6; font: 700 13px/1 Inter, sans-serif; }
-  #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cubs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cubs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cub { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid #D9C7A3; border-bottom: 1px solid #D9C7A3; }
-  #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cub:nth-child(7n) { border-right: 0; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cub:nth-child(6n) { border-right: 0; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cub:not(.has) { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(184, 146, 90, .08) 6px 7px); }
   #pharmacyPage#pharmacyPage #phDashboardWrap .rmd-cubh { display: flex; align-items: baseline; gap: 6px; padding: 4px 6px 2px; }
   #pharmacyPage#pharmacyPage #phDashboardWrap :is(.rmd-cubh, .rmd-cday) > b { font: 600 13px/1.2 Inter, sans-serif; color: #3B2A10; }
@@ -81412,9 +81412,10 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     return out.map((j, i) => Object.assign(j, { i })).sort((a, b) => a.d.localeCompare(b.d) || a.i - b.i);
   }
   const PH_PK_FROM = Date.parse("2026-12-07T00:00:00");
-  function phPkJobs() {
-    const tk = keyOf(TODAY);
-    return (PRESC.scheduled || []).filter(x => x.method === "pickup" && x.dispensedAt && x.dispensedAt >= PH_PK_FROM && (!x.pickedUpAt || keyOf(new Date(x.pickedUpAt)) === tk)).map(x => {
+  const phCabMon = () => { const m = parseKey(keyOf(TODAY)); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return keyOf(m); };   // the cabinet's Monday
+  function phPkJobs(from) {
+    const tk = from || keyOf(TODAY);   // from = the cabinet's Monday: a picked-up bag stays in its box until the next Monday
+    return (PRESC.scheduled || []).filter(x => x.method === "pickup" && x.dispensedAt && x.dispensedAt >= PH_PK_FROM && (!x.pickedUpAt || keyOf(new Date(x.pickedUpAt)) >= tk)).map(x => {
       const t = PRESC.items.find(p => p.id === x.prescriptionId), nm = t ? (presPatientFor(t) || t.name) : "", due = schedDueDate(x) || "";
       const when = [due ? schedDateStr(due) : "", x.pickupTime || ""].filter(Boolean).join(" ");
       return { k: "pk", id: "sp:" + x.id, s: x, items: [], gone: !!x.pickedUpAt, d: due || "9998",
@@ -81476,10 +81477,20 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // carries its clinic's colour dot, and its clinic's name in its hover
   function phRmCabHtml(jobs, curId, phone) {
     const all = phRmJobs(""), sp = all.filter(j => j.k === "sp"), mkJ = all.filter(j => j.k === "mk"), t0 = keyOf(TODAY), days = [];   // every job once a draw (was once a day box)
-    for (let i = 0; i < 14; i++) { const d = parseKey(t0); d.setDate(d.getDate() + i); days.push(keyOf(d)); }
+    // MONDAY TO SATURDAY, THIS WEEK AND NEXT (her 2026-12-09 "fix this view to mon - sat - only refresh on monday following week so i can keep track of who has been
+    // dispensed"): the boxes start on this week's Monday and move on only the next Monday; a past day keeps its picked-up bags; a Sunday job sits in the Monday after
+    const mon = parseKey(t0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    for (let i = 0; i < 14; i++) { if (i % 7 === 6) continue; const d = new Date(mon); d.setDate(mon.getDate() + i); days.push(keyOf(d)); }
+    const inCab = new Set(days), lastDay = days[days.length - 1], nextDay = k => { const d = parseKey(k); d.setDate(d.getDate() + 1); return keyOf(d); };
     const by = new Map(), later = [], due = j => (j.s && schedDueDate(j.s)) || "";
-    phPkJobs().forEach(j => sp.push(j));   // weighed pickups stay in their day's box: Ready, then crossed out once picked up
-    sp.forEach(j => { const d = due(j), k = d && d < t0 ? t0 : d; if (k && k <= days[13]) { if (!by.has(k)) by.set(k, []); by.get(k).push(j); } else later.push(j); });
+    phPkJobs(days[0]).forEach(j => sp.push(j));   // weighed pickups stay in their day's box: Ready, then crossed out once picked up
+    sp.forEach(j => {
+      const d = due(j); let k = d;
+      if (j.k === "pk") { if (d && d < days[0]) k = j.gone && j.s.pickedUpAt ? keyOf(new Date(j.s.pickedUpAt)) : t0; }   // weighed: its own day; from an earlier week, the day it was picked up (still waiting: today)
+      else if (d && d < t0) k = t0;   // not weighed and past its day: today, marked late
+      if (k && !inCab.has(k) && k <= lastDay) k = nextDay(k);   // a Sunday
+      if (k && inCab.has(k)) { if (!by.has(k)) by.set(k, []); by.get(k).push(j); } else later.push(j);
+    });
     const dl = (k, o) => parseKey(k).toLocaleDateString("en-AU", o);
     const bag = (j, withDay) => {
       const t2 = phRmSplit(j.r), post = !!(j.s && j.s.method === "postage"), d = due(j), late = !!d && d < t0, nm = t2[1] || t2[0];
@@ -81492,7 +81503,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const head = `<div class="rmd-cabh"><span class="rmd-rx" aria-hidden="true">℞</span><b>Pickup cabinet</b><span>${(n => n ? n + " to dispense" : "None due")(sp.filter(j => j.k !== "pk").length)}</span></div>`;
     const lat = later.length ? `<div class="rmd-later"><b>Later</b>${later.map(j => bag(j, true)).join("")}</div>` : "";
     if (phone) return sp.length ? `<div class="rmd-cab ph">${head}${days.filter(k => by.has(k)).map(k => `<div class="rmd-cday${k === t0 ? " today" : ""}"><b>${k === t0 ? "Today" : esc(dl(k, { weekday: "short", day: "numeric" }))}</b><div class="rmd-cbags">${by.get(k).map(j => bag(j, false)).join("")}</div></div>`).join("")}${lat}</div>${(o => o && o.s ? `<div class="rmd-prep">${schedPrepPanelHtml(o.s)}</div>` : "")(sp.find(j => j.id === curId))}` : "";
-    return `<div class="rmd-cab">${head}<div class="rmd-cubs">${days.map(k => { const b = by.get(k) || []; return `<div class="rmd-cub${k === t0 ? " today" : ""}${b.length ? " has" : ""}"><div class="rmd-cubh"><b>${k === t0 ? "Today" : esc(dl(k, { weekday: "short" }))}</b><small>${parseKey(k).getDate()}</small></div><div class="rmd-cbags">${b.map(j => bag(j, false)).join("")}${phRmCabMk(k, mkJ)}</div></div>`; }).join("")}</div>${lat}</div>`;
+    return `<div class="rmd-cab">${head}<div class="rmd-cubs">${days.map(k => { const b = by.get(k) || []; return `<div class="rmd-cub${k === t0 ? " today" : ""}${b.length ? " has" : ""}" data-cab-day="${k}"><div class="rmd-cubh"><b>${k === t0 ? "Today" : esc(dl(k, { weekday: "short" }))}</b><small>${parseKey(k).getDate()}</small></div><div class="rmd-cbags">${b.map(j => bag(j, false)).join("")}${phRmCabMk(k, mkJ)}</div></div>`; }).join("")}</div>${lat}</div>`;
   }
   function phDashRoomHtml(sc) {
     const js = sc ? phRmJobs("").filter(j => j.k === "sp") : phRmJobs(sc);   // a clinic: every clinic's pickups (the cabinet holds all three), no formulas to make
@@ -81573,7 +81584,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   }
   function phOnePickups(sc) {
     phPkAutoLink();
-    const js = phRmJobs("").filter(j => j.k === "sp").concat(phPkJobs());
+    const js = phRmJobs("").filter(j => j.k === "sp").concat(phPkJobs(phCabMon()));
     if (phRmJob && !js.some(j => j.id === phRmJob)) phRmJob = null;
     const cur = js.find(j => j.id === phRmJob) || js.find(j => !sc || !j.r.sh || j.r.sh === sc) || js[0];
     let slip = cur ? phRmSlipHtml(cur) : `<div class="rm-recipe rmd-slip one-none"><b>Nothing to dispense</b></div>`;
@@ -81675,7 +81686,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // a day in the cabinet: plan a dispense on that day (a bag in it opens its slip, as before)
   document.addEventListener("click", e => {
     const T = e.target instanceof Element ? e.target : null, cub = T && T.closest("#phDashboardWrap .one-row .rmd-cub"); if (!cub || T.closest("button")) return;
-    const i = [...cub.parentElement.children].indexOf(cub), d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + Math.max(0, i));
+    const d = parseKey(cub.dataset.cabDay && cub.dataset.cabDay > keyOf(TODAY) ? cub.dataset.cabDay : keyOf(TODAY));
     phOneSched = true; schedFormOpen = true; schedFormPresetId = null; schedFormMethod = "pickup"; schedFormDraft = { pickupDate: keyOf(d) }; schedOpenAction = null; schedAddrEditId = null; renderPharmacy();
   });
   let phOnePhDay = null, phOnePhJob = null;   // the phone's cabinet day, and the bag opened full screen
@@ -81837,7 +81848,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   document.addEventListener("drop", e => {
     if (!phOneMkDrag) return;
     const cub = e.target.closest && e.target.closest("#phDashboardWrap .rmd-cub"), id = phOneMkDrag, off = phOneMkOff; phOneMkDrag = null; phOneMkOff = false;
-    if (cub) { e.preventDefault(); const i = [...cub.parentElement.children].indexOf(cub), d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + Math.max(0, i)); phOneMkSet(id, keyOf(d)); return; }
+    if (cub) { e.preventDefault(); const d = parseKey(cub.dataset.cabDay && cub.dataset.cabDay > keyOf(TODAY) ? cub.dataset.cabDay : keyOf(TODAY)); phOneMkSet(id, keyOf(d)); return; }
     if (!off) return;
     e.preventDefault(); const h = PHARMACY.herbs.find(x => x.id === id); if (!h) return;
     if (h.mkOn) { phOneMkSet(id, null); return; }
