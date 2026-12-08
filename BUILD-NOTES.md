@@ -23784,6 +23784,12 @@ Her words: the top two rows "can be improved", she almost never uses that sectio
   rail's card read as white cards. The year arrows are the app's chip box (1px line, 6px corners). Work page: "1 patient". `style-audit.js`:
   a Numbers & Stars day cell is a calendar day, not a chip. Left for her picks: white paper or the full night page on a laptop; the Meals
   page's repeats with the calendar side column; the Fasting page's repeats.
+- **Whole-app audit, pass 8: her 4 Journal picks (mock "LCM Journal pages · said once").** Numbers & Stars on a laptop stays on the white
+  journal paper, sky behind ("White paper"). Meals beside the calendar's side column (the laptop's week view): Meals' own Today line drops
+  the fast chip and "Today · date" ("Column only": the column's Today box says the fast, the calendar rings today; the score chips stay; the
+  phone and the day / list views have no column and keep the line); the column's Meals row is hidden on the Meals page ("Hide it here": it
+  opened the page she was on). Fasting ("Clock alone"): nothing under the clock while not fasting, the time fasted only while a fast runs;
+  "Not fasting" is said by the Started row and the goal by its bar. The goal card's close button is the chip box (6px corners).
 
 ## 2026-12-08 · Treat › Herbs: four steps down the page, done steps fold, the page keeps its place — LIVE 20261208-194600
 Her words: "when I scroll to the bottom and I press dispense and log ... it changes the page and it's just so disorganized", "a human being does not follow that type of page sequence". Her picks (mock `mocks/lcm-diagnosis-herbs-flow-synth22-2026-12-08.html`): layout A, one page, a finished step folds to one green line; order Prescription → Weigh → Label → Dispense and log; the bottle and scale picture stays; Undo on the done line.
