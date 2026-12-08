@@ -68535,7 +68535,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   function phHbRow(t, dk, tk) {
     const pred = phFuDayPredicate(t), isDosing = pred.ok ? pred.isDosing : () => true;
     const n = Math.max(1, Math.min(6, Math.round(t.doseT != null ? +t.doseT : phDoseDef().t) || 1));
-    let from = tk, empty = null;
+    // nothing dispensed yet: the days run from this week's Monday (it was "from today", so every earlier day lost its box each
+    // morning and yesterday could never be ticked; her 2026-12-08 "why cant i tick yesterdays herbs?")
+    let from = dk ? tk : phHbWk0(), empty = null;
     if (dk) {
       const d = parseKey(dk);
       for (let i = 0; i < 7 && !isDosing(d); i++) d.setDate(d.getDate() + 1);   // day 1 is the first dose day (phFollowupCalc's own rule)
@@ -68586,7 +68588,12 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     return v;
   }
   const phHbRowOf = sid => phHbRows().find(r => r.sid === sid) || null;
-  const phHbDoseDay = (r, k) => k >= r.from && (!r.empty || k <= r.empty) && r.isDosing(parseKey(k));
+  // this week so far (Monday to today): the days whose doses she can still tick or take back (her 2026-12-08 yes: "make past days tickable")
+  const phHbWk0 = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return keyOf(d); };
+  const phHbEdit = k => k <= keyOf(new Date()) && k >= phHbWk0();
+  const phHbHad = (r, k) => { const d = phMeOk() ? phMeD().hbk || {} : {}; for (let i = 0; i < r.n; i++) { const x = d[phHbKey(k, r.sid, i)]; if (x && !x.del) return true; } return false; };
+  // a dose day: inside the supply, or (nothing dispensed) an earlier day that holds a tick, so what she took stays on show
+  const phHbDoseDay = (r, k) => ((k >= r.from && (!r.empty || k <= r.empty)) || (r.kind === "rx" && !r.dk && k < r.from && phHbHad(r, k))) && r.isDosing(parseKey(k));
   const phHbTaken = (k, sid, i) => { const x = phMeOk() ? (phMeD().hbk || {})[phHbKey(k, sid, i)] : null; return x && !x.del ? x : null; };
   const phHbLbl = (r, i) => r.times[i] ? phCkTime12(r.times[i]) : `Dose ${i + 1}`;
   const phHbLblS = (r, i) => r.times[i] ? phCkTime12(r.times[i]).replace(/\s*[ap]m$/i, "") : String(i + 1);   // the table's tick: "8:00", or "1"
@@ -68675,26 +68682,28 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   const phHbPut = (d, k, v, now) => { d[k] = d[k] || {}; d[k][v.id] = Object.assign({}, v, { up: now }); };
   function phHbTick(key) {
     const p = String(key).split("|"), k = p[0], sid = p[1], i = +p[2], r = phHbRowOf(sid);
-    if (!r || k !== keyOf(new Date()) || !(i >= 0 && i < r.n) || !phHbDoseDay(r, k)) return;
-    const was = phHbTaken(k, sid, i), lbl = `${r.name} · ${phHbLbl(r, i)}`;
+    if (!r || !phHbEdit(k) || !(i >= 0 && i < r.n) || !phHbDoseDay(r, k)) return;
+    const past = k !== keyOf(new Date()), was = phHbTaken(k, sid, i), lbl = `${r.name} · ${phHbLbl(r, i)}${past ? ` · ${DOW_SHORT[parseKey(k).getDay()]}` : ""}`;
     phHbPopKey = was ? "" : key;
     if (was) phHbWrite((d, now) => phHbPut(d, "hbk", Object.assign({}, was, { id: key, del: 1 }), now), `Not taken · ${lbl}`,
       () => phHbWrite((d, now) => phHbPut(d, "hbk", Object.assign({}, was, { id: key }), now)));
     else {
-      const at = new Date().toISOString();
+      // a dose ticked for an earlier day is filed on that day, at its own time (midday when it has none), and marked late
+      let at = new Date().toISOString(), late = 0;
+      if (past) { const d = parseKey(k), m = phC22Min(r.times[i]); d.setHours(0, m != null ? m : 720, 0, 0); at = d.toISOString(); late = 1; }
       phHbRing = Array.from({ length: r.n }, (_, j) => j === i || !!phHbTaken(k, sid, j)).every(Boolean) ? sid : "";
-      phHbWrite((d, now) => phHbPut(d, "hbk", { id: key, at }, now), `✓ Taken · ${lbl}`, () => phHbWrite((d, now) => phHbPut(d, "hbk", { id: key, at, del: 1 }, now)));
+      phHbWrite((d, now) => phHbPut(d, "hbk", late ? { id: key, at, late } : { id: key, at }, now), `✓ Taken · ${lbl}`, () => phHbWrite((d, now) => phHbPut(d, "hbk", { id: key, at, del: 1 }, now)));
     }
   }
   // today's doses all taken back at once (the Week column's Herbs box, every dose taken: one tap, one Undo)
   function phHbClearDay(k) {
-    if (k !== keyOf(new Date())) return;
+    if (!phHbEdit(k)) return;
     const got = [];
     phHbRows().forEach(r => { if (phHbDoseDay(r, k)) for (let i = 0; i < r.n; i++) { const w = phHbTaken(k, r.sid, i); if (w) got.push(Object.assign({}, w, { id: phHbKey(k, r.sid, i) })); } });
     if (!got.length) return;
     phHbPopKey = "";
     const put = del => (d, now) => got.forEach(x => { const y = Object.assign({}, x); delete y.del; delete y.up; if (del) y.del = 1; phHbPut(d, "hbk", y, now); });
-    phHbWrite(put(true), "Not taken · Herbs today", () => phHbWrite(put(false)));
+    phHbWrite(put(true), `Not taken · Herbs ${k === keyOf(new Date()) ? "today" : DOW_SHORT[parseKey(k).getDay()]}`, () => phHbWrite(put(false)));
   }
   // a dose's time (she types it). While the field still has focus the change is kept quietly (no repaint under her
   // typing); leaving the field repaints every place the dose shows
@@ -73681,7 +73690,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         if (!phHbDoseDay(r, k)) return "";
         const got = phHbTaken(k, r.sid, i), tip = `${r.name} · ${phHbLbl(r, i)} · ${phHubDl(k)} · ${got ? "taken" : k > hbNow ? "to come" : k === hbNow ? "today" : "missed"}`;
         if (k > hbNow) return phHrC("", k, "next", tip, "", { still: 1 });
-        if (k === hbNow) return `<button type="button" class="ph-hr-c" data-s="${got ? "done" : phHbDue(r, k, i) ? "due" : "open"}" data-ph-hb-tk="${esc(phHbKey(k, r.sid, i))}" aria-pressed="${!!got}" title="${esc(tip)}" aria-label="${esc(tip)}">${got ? phHabCk() : ""}</button>${got ? phHrUnder(phHrAtMs(Date.parse(got.at))) : ""}`;
+        if (k === hbNow || phHbEdit(k)) return `<button type="button" class="ph-hr-c" data-s="${got ? "done" : phHbDue(r, k, i) ? "due" : "open"}" data-ph-hb-tk="${esc(phHbKey(k, r.sid, i))}" aria-pressed="${!!got}" title="${esc(tip)}" aria-label="${esc(tip)}">${got ? phHabCk() : ""}</button>${got && !got.late ? phHrUnder(phHrAtMs(Date.parse(got.at))) : ""}`;   // this week's earlier days take a tick too
         return phHrC("", k, got ? "done" : "open", tip, got ? phHabCk() : "", { still: 1 });
       });
       rows.push({ hb: 1, nm: HB.length > 1 ? r.name : "Herbs", m, tm, cells });
@@ -74311,9 +74320,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       if (h.au === "fast" && fh.has(k)) { const v = fh.get(k); return `<td class="fh ${v >= 16 ? "fg" : v >= 14 ? "fy" : "fn"}${k === tk ? " td" : ""}" title="${v.toFixed(1)} h fast">${Math.floor(v)}</td>`; }
       // Herbs, today: the box takes her next dose (the Herbs page's own tap, data-ph-hb-tk, with Undo); all taken, a tap clears the day back to
       // empty (data-hab-hb-clr, one Undo: her 2026-12-08 "I can't undo the not taken herbs for the whole day. It's stuck on one or two")
-      if (h.au === "doses" && k === tk && k === keyOf(new Date())) { const D = []; phHbRows().forEach(r => { if (phHbDoseDay(r, k)) for (let i = 0; i < r.n; i++) D.push({ key: phHbKey(k, r.sid, i), got: !!phHbTaken(k, r.sid, i) }); });
+      if (h.au === "doses" && phHbEdit(k)) { const D = []; phHbRows().forEach(r => { if (phHbDoseDay(r, k)) for (let i = 0; i < r.n; i++) D.push({ key: phHbKey(k, r.sid, i), got: !!phHbTaken(k, r.sid, i) }); });
         if (D.length) { const n = D.filter(d => d.got).length, nx = D.find(d => !d.got), lb = `Herbs: ${n} of ${D.length} taken`;
-          return `<td class="td${n === D.length ? " on" : n ? " hf" : ""}"><button type="button" ${nx ? `data-ph-hb-tk="${esc(nx.key)}"` : `data-hab-hb-clr="${k}"`} aria-pressed="${n === D.length}" aria-label="${lb}" title="${lb}"><i></i></button></td>`; } }
+          return `<td class="${k === tk ? "td" : ""}${n === D.length ? " on" : n ? " hf" : ""}"><button type="button" ${nx ? `data-ph-hb-tk="${esc(nx.key)}"` : `data-hab-hb-clr="${k}"`} aria-pressed="${n === D.length}" aria-label="${lb}" title="${lb}"><i></i></button></td>`; } }
       const st = phHabSt(h, k), x = "<i></i>", sc = st === 2 ? " on" : st === 1 ? " hf" : "";
       if (k === tk && h.tick && st !== -1) return `<td class="td${sc}"><button type="button" data-hab-tk="${esc(h.id)}" data-hab-v="1" aria-pressed="${st > 0}" aria-label="${esc(h.t)}: done today">${x}</button></td>`;
       return `<td class="${k === tk ? "td" : ""}${st === -1 ? " np" : ""}${sc}">${x}</td>`; };
