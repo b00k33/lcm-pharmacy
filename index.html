@@ -41662,6 +41662,15 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage .ph-pd-f > .ph-pd-v > .ph-dobw:has(+ [data-pd-age2]) { flex: 1 1 0; width: auto; }
 #pharmacyPage#pharmacyPage .ph-pd-f > .ph-pd-v > .ph-pd-age2 { flex: none; white-space: nowrap; font: 600 var(--fs-13)/1 var(--font-body); color: var(--ph-ink); font-variant-numeric: tabular-nums; }
 
+/* TREAT'S TICKS (her 2026-12-08 "give option to tick acu/herb here"): a small box on the Acupuncture and Herbs tabs */
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-ltr-qual > .ph-nav-tk { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 6px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 4px; font: 700 11px/1 var(--font-body); font-style: normal; vertical-align: -3px; cursor: pointer; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-ltr-qual > .ph-nav-tk.on { background: currentColor; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-ltr-qual > .ph-nav-tk.on::after { content: "\2713"; color: var(--ph-white); }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-ltr-qual.on > .ph-nav-tk.on::after { color: var(--ph-herb); }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-ltr-qual > .ph-nav-tk.on { font-size: 0; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-ltr-qual > .ph-nav-tk.on::after { font-size: 11px; }
+#pharmacyPage#pharmacyPage button.ph-pd-tag.cn-none { height: 32px; margin: 0; padding: 0 12px; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); font-size: var(--fs-13); cursor: pointer; }
+
 /* the visits table's herb cell without its green (her 2026-11-28 "remove the herb colour coding"; it overrides her 2026-10-28 herb-row green
    "green 3"): HERBS in soft capitals, the state in faint words, Formula ▾ a white 32px dropdown, Dispense and Still taking white chips (a pick solid
    teal, THE LOOK); the page's one solid button stays Done · Copy for Cliniko */
@@ -124161,8 +124170,10 @@ Difficult to sweat|no_sweat_tend:r`;
     if (dx.length) steps.push({ id: "dx", label: "Diagnosis", done: !!(patS && patS.done), flags: patS ? patS.flags || 0 : 0, parts: dx });
     // 4 Treat: Acupuncture (not a herbs patient) · Herbs (+ Herbs until a formula) · Care Plan (+ Care Plan until one) · Timeline · Copy for Cliniko
     const tr = [];
-    if (trS) tr.push(P("treatment", trS.label, aGo("treatment"), { on: !!trS.on, done: !!trS.done }));
-    if (dpS) tr.push(dpS.hbAdd ? P("dispense", "+ Herbs", aDp, { title: "Add herbs", add: true, on: !!dpS.on }) : P("dispense", "Herbs", aDp, { on: !!dpS.on, done: !!dpS.done }));
+    const txMe = phFastIsMe(name), txRec = phPatientPeek(name) || {}, txHb = !!dpS && (!dpS.hbAdd || txRec.herbsAdd === true) && phHerbsOn(txRec, phTpShownPlan(name));   // herbsAdd: she ticked Herbs for an acupuncture patient before a formula was started
+    if (trS) tr.push(P("treatment", trS.label, aGo("treatment"), { on: !!trS.on, done: !!trS.done, tk: txMe ? "" : "acu", tkOn: true }));
+    else if (!txMe && phVisitKind(name).k === "herb") tr.push(P("acuoff", "Acupuncture", `data-tx-tk="acu"`, { title: "Add acupuncture", add: true, nodef: true, tk: "acu", tkOn: false }));
+    if (dpS) tr.push(txHb || txMe ? P("dispense", "Herbs", aDp, { on: !!dpS.on, done: !!dpS.done, tk: txMe ? "" : "herb", tkOn: true }) : P("dispense", "Herbs", aDp, { title: "Add herbs", add: true, on: !!dpS.on, tk: "herb", tkOn: false }));
     if (cpS && phTpDoorOn(name)) { const has = !!f.plan || phTpPlans(name).length > 0; tr.push(P("plan", has ? "Care Plan" : "+ Care Plan", aGo("plan"), { title: has ? "Care Plan" : "Start a Care Plan", add: !has, on: !!cpS.on, done: !!cpS.done, nodef: true })); }
     const tlS = f.fertSubs.find(s => s.id === "timeline"); if (tlS) tr.push(P("timeline", "Timeline", aGo("timeline"), { on: !!tlS.on, done: !!tlS.done, nodef: true }));
     if (clS) tr.push(P("cliniko", clS.label, aGo("cliniko"), { on: !!clS.on, done: !!clS.done }));
@@ -124245,7 +124256,30 @@ Difficult to sweat|no_sweat_tend:r`;
     b.type = "button"; b.hidden = true; b.setAttribute("data-" + m[1], m[2]);
     rail.appendChild(b); b.click(); b.remove();
   }
-  const presNavChipHtml = p => `<button type="button" class="ph-ltr-qual${p.on ? " on" : ""}${p.quiet ? " quiet" : ""}${p.jr ? " jr" : ""}${p.add ? " add" : ""}${p.locked ? " locked" : ""}" ${p.attr} role="tab" aria-selected="${p.on ? "true" : "false"}" title="${esc(p.title || p.label)}">${esc(p.label)}${p.done ? `<i class="tk" aria-hidden="true">✓</i>` : ""}${p.next ? `<i class="ph-rail-nx" title="Next up"></i>` : ""}${p.dot ? `<i class="ph-lf-dot" title="Due"></i>` : ""}</button>`;
+  document.addEventListener("click", e => {
+    const el = e.target instanceof Element ? e.target.closest("#pharmacyPage [data-tx-tk]") : null; if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    const k = el.dataset.txTk, bx = el.matches("i") ? el : el.querySelector("i[data-tx-tk]"), was = !!(bx && bx.classList.contains("on"));
+    const t = (PRESC.items || []).find(x => x.id === presOpenId), name = t ? presPatientFor(t) || t.name || "" : "";
+    const rec = name && !phFastIsMe(name) ? phPatientRec(name) : null; if (!rec) return;
+    if (k === "acu") {
+      if (was) rec.visitKind = "herb"; else rec.visitKind = phMskApplies(rec) ? "acumsk" : "acuint";
+    } else {
+      const plan = phTpShownPlan(name);
+      if (plan && typeof plan.herbsOverride === "boolean") plan.herbsOverride = !was;
+      if (was) { rec.herbsEnabled = false; delete rec.herbsAdd; } else { delete rec.herbsEnabled; rec.herbsAdd = true; }
+    }
+    if (savePharmacy() === false) { presSavedToast(PH_PAT_SAVE_FAIL); return; }
+    if (k === "acu" && was && presStage === "treatment") presNavGo(`data-pres-stage="dispense"`); else renderPresPanel();
+    if (k === "herb" && !was && !phVkHasFormula(t, name)) presNavGo(`data-pres-stage="dispense"`);
+    // acupuncture ticked on for a patient who said No to it on the form: the consent for acupuncture alone
+    if (k === "acu" && !was && rec.consent && rec.consent.on && rec.consent.acu !== "yes") phCnsOpen(name, "acu");
+  }, true);
+  document.addEventListener("click", e => {
+    const b = e.target instanceof Element ? e.target.closest("#pharmacyPage [data-cns-only]") : null;
+    if (b && b.dataset.cnsName) phCnsOpen(b.dataset.cnsName, b.dataset.cnsOnly);
+  });
+  const presNavChipHtml = p => `<button type="button" class="ph-ltr-qual${p.on ? " on" : ""}${p.quiet ? " quiet" : ""}${p.jr ? " jr" : ""}${p.add ? " add" : ""}${p.locked ? " locked" : ""}" ${p.attr} role="tab" aria-selected="${p.on ? "true" : "false"}" title="${esc(p.title || p.label)}">${p.tk ? `<i class="ph-nav-tk${p.tkOn ? " on" : ""}" data-tx-tk="${p.tk}" role="checkbox" aria-checked="${p.tkOn ? "true" : "false"}" aria-label="${esc(p.label)} for this patient" title="${p.tkOn ? "Untick: no " + esc(p.label.toLowerCase()) : "Tick: add " + esc(p.label.toLowerCase())}">${p.tkOn ? "✓" : ""}</i>` : ""}${esc(p.label)}${p.done ? `<i class="tk" aria-hidden="true">✓</i>` : ""}${p.next ? `<i class="ph-rail-nx" title="Next up"></i>` : ""}${p.dot ? `<i class="ph-lf-dot" title="Due"></i>` : ""}</button>`;
   // a patient's numbered steps as the chart's top tabs (her 2026-11-28 "move the 1-4 to the chart tabs"; computer only, the CSS hides the
   // rail's copies there): the same data-* attribute as the rail row, so the same handlers open it
   const presNavTabHtml = (s, k) => `<button type="button" class="ph-stp${s.id === "file" || s.nf ? " ftab" : ""}${s.rv ? " rv" : ""}${s.on ? " on" : ""}${s.done ? " done" : ""}${s.locked ? " locked" : ""}" style="--o:${k * 10}" data-nav-step="${s.id}" ${s.go.attr} role="tab" aria-selected="${s.on ? "true" : "false"}"${s.parts.length > 1 ? ` title="${esc(s.parts.map(p => p.label.replace(/^\+ /, "")).join(" · "))}"` : ""}><span class="n" aria-hidden="true">${s.id === "file" ? presRailIcn("patient") : s.nf ? presRailIcn(s.ic || "patient") : s.done ? "✓" : s.n}</span>${esc(s.label)}${s.flags ? `<span class="flag" title="${esc(s.flags + " likely, not yet agreed")}">${s.flags}</span>` : ""}${s.next ? `<i class="ph-rail-nx" title="Next up"></i>` : ""}</button>`;
@@ -125106,7 +125140,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!cn) return name && (phFastIsMe(name) || phPfPastPt(rec, name)) ? "" : `<span class="ph-pd-tag cn-none">No consent</span>`;
     const SH = { acu: "Acupuncture", herb: "Herbs", cup: "Cupping" }, keys = ["acu", "herb", "cup"];
     const no = keys.filter(k => cn[k] === "no").map(k => SH[k]), anyYes = keys.some(k => cn[k] === "yes");
-    return `<button type="button" class="ph-pd-cn${anyYes ? "" : " no"}" data-pd-cn="${esc(name || "")}" title="${esc(phConsentLine(cn))}"><svg class="icn" aria-hidden="true"><use href="#${anyYes ? "i-check" : "i-warn"}"/></svg>Consent ${esc(phShortDate(cn.on))}</button>${no.length ? `<span class="ph-pd-tag cn-none">No ${esc(no.join(", "))}</span>` : ""}`;
+    return `<button type="button" class="ph-pd-cn${anyYes ? "" : " no"}" data-pd-cn="${esc(name || "")}" title="${esc(phConsentLine(cn))}"><svg class="icn" aria-hidden="true"><use href="#${anyYes ? "i-check" : "i-warn"}"/></svg>Consent ${esc(phShortDate(cn.on))}</button>${keys.filter(k => cn[k] === "no").map(k => `<button type="button" class="ph-pd-tag cn-none" data-cns-only="${k}" data-cns-name="${esc(name || "")}" title="Changed mind: sign for ${esc(SH[k].toLowerCase())} alone">No ${esc(SH[k])}</button>`).join("")}`;
   }
   // the words a patient read before signing: the intake form's consent text, version 1 (intake.html consentHtml, CONSENT_V): a new text there needs a new number here (an entry
   // under PH_CONSENT_WORDS), never an edit of the old one. Shown on the Consent page (phCnpPageHtml) under Consent wording.
@@ -125214,7 +125248,7 @@ Difficult to sweat|no_sweat_tend:r`;
   const phCnsTickHtml = (f, words) => `<button type="button" class="ph-cns-tk" role="checkbox" aria-checked="false" data-cns-tick="${f}"><i aria-hidden="true"><svg class="icn"><use href="#i-check"/></svg></i><span>${esc(words)}</span></button>`;
   function phCnsSignHtml() {
     return `<div class="ph-cns-lab">I consent to</div>`
-      + PH_CNS_TX.map(([k, l]) => `<div class="ph-cns-r" data-cns-k="${k}"><span>${l}</span><span class="ph-tng2-seg" role="group" aria-label="${l}"><button type="button" class="ph-ltr-qual" data-cns-v="yes">Yes</button><button type="button" class="ph-ltr-qual" data-cns-v="no">No</button></span></div>`).join("")
+      + PH_CNS_TX.filter(([k]) => !phCns.only || k === phCns.only).map(([k, l]) => `<div class="ph-cns-r" data-cns-k="${k}"><span>${l}</span><span class="ph-tng2-seg" role="group" aria-label="${l}"><button type="button" class="ph-ltr-qual" data-cns-v="yes">Yes</button><button type="button" class="ph-ltr-qual" data-cns-v="no">No</button></span></div>`).join("")
       + phCnsTickHtml("read", PH_CONSENT_WORDS.read[1])
       + `<label class="ph-cns-lab" for="phCnsName">Full name</label>`
       + `<input type="text" id="phCnsName" class="ph-cns-in" autocomplete="off" maxlength="120" value="${esc(phCns.name)}">`
@@ -125223,16 +125257,16 @@ Difficult to sweat|no_sweat_tend:r`;
       + `<div class="ph-cns-sig" id="phCnsSig"><div class="ln"></div><canvas id="phCnsCv" aria-label="Signature"></canvas><span class="ph">Sign here</span></div>`
       + `<div class="ph-cns-ft"><span class="ph-tng2-seg" role="group" aria-label="Signature"><button type="button" class="ph-ltr-qual" data-cns-clear="1">Clear</button><button type="button" class="ph-ltr-qual" data-cns-paste="1" title="Paste a signature picture (Ctrl+V)">Paste</button></span><button type="button" class="ph-cns-go" data-cns-save="1">Sign &amp; save</button></div>`;
   }
-  function phCnsOpen(name) {
+  function phCnsOpen(name, only) {
     if (!name) return;
-    phCns = { name, ans: {}, read: false, guardian: false, strokes: [], pts: 0, pasted: false };
+    phCns = { name, only: PH_CNS_TX.some(([k]) => k === only) ? only : "", ans: {}, read: false, guardian: false, strokes: [], pts: 0, pasted: false };
     let host = document.getElementById("phCnSign");
     if (!host) { host = document.createElement("div"); host.id = "phCnSign"; (document.getElementById("pharmacyPage") || document.body).appendChild(host); }
     host.className = "ph-cns";
     host.setAttribute("role", "dialog"); host.setAttribute("aria-label", "Consent to treatment");
     host.innerHTML = `<button type="button" class="ph-cns-x" data-cns-close="1" aria-label="Close">✕</button>`
       + `<div class="ph-cns-board"><div class="ph-cns-clip" aria-hidden="true"></div><div class="ph-cns-sheet">`
-      + `<div class="ph-cns-hd"><h2>Consent to treatment</h2><span>${esc(name)} · ${phCnsLongDate(phCnsToday())}</span></div>`
+      + `<div class="ph-cns-hd"><h2>${phCns.only ? "Consent · " + PH_CNS_TX.find(([k]) => k === phCns.only)[1] : "Consent to treatment"}</h2><span>${esc(name)} · ${phCnsLongDate(phCnsToday())}</span></div>`
       + `<div class="ph-cns-body"><div class="ph-cns-words" data-voice-skip>${phCnsWordsHtml()}</div><div class="ph-cns-sign">${phCnsSignHtml()}</div></div>`
       + `</div></div>`;
     host.hidden = false; document.documentElement.classList.add("ph-cns-on");
@@ -125247,7 +125281,9 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCnsSave() {
     const host = document.getElementById("phCnSign"); if (!host || !phCns) return;
     const nm = (document.getElementById("phCnsName") || {}).value || "", miss = [];
-    PH_CNS_TX.forEach(([k]) => { if (!phCns.ans[k]) miss.push(host.querySelector(`[data-cns-k="${k}"]`)); });
+    const cnPrev = phCns.only ? (phPatientPeek(phCns.name) || {}).consent || {} : null;   // one treatment signed: the other answers stay as they were
+    if (cnPrev) PH_CNS_TX.forEach(([k]) => { if (k !== phCns.only) phCns.ans[k] = cnPrev[k] || ""; });
+    PH_CNS_TX.forEach(([k]) => { if (!phCns.ans[k] && (!phCns.only || k === phCns.only)) miss.push(host.querySelector(`[data-cns-k="${k}"]`)); });
     if (!phCns.read) miss.push(host.querySelector('[data-cns-tick="read"]'));
     if (!nm.trim()) miss.push(document.getElementById("phCnsName"));
     if (phCnsSigLen() < PH_CNS_SIG_MIN_LEN) miss.push(document.getElementById("phCnsSig"));
