@@ -50,8 +50,9 @@
   // her 2026-12-06 pick "Finish the audit" (after the sweep's table): each a bar of the controls themselves, no words of their own to
   // share a line with (the band's Medical alert, Paste contact, Call; the message's Messages, Copy, Mail; Fang Bing Ren's All signs,
   // Clear ticks; the title bar's button group; the side bar's clinic switch; a page title that is its own switch; the Bloods Guide links when they wrap on a phone), the dispense sheet's + Add row and label block, and Visit
-  // record's Adverse / Referral pair (already one line)
-  const KEEP = [{ kind: "btnRow", re: /ph-bnd-tools|span.gline|ph-mc-acts|ph-fbc-sec|ph-tbm-bar|#lcmSwitch|ph-shell-titlebar|span.g.iron/ }, { kind: "uneven", re: /ph-sheet-herbs/ }, { kind: "hollow", re: /ph-label-block/ }, { kind: "loneRows", re: /ph-vr-two/ }];
+  // record's Adverse / Referral pair (already one line); the File page's "+" chips for its empty optional boxes (her 2026-12-08 pick:
+  // each chip is its box's own name, on the card's one Add line)
+  const KEEP = [{ kind: "btnRow", re: /ph-bnd-tools|ph-pd-adds|span.gline|ph-mc-acts|ph-fbc-sec|ph-tbm-bar|#lcmSwitch|ph-shell-titlebar|span.g.iron/ }, { kind: "uneven", re: /ph-sheet-herbs/ }, { kind: "hollow", re: /ph-label-block/ }, { kind: "loneRows", re: /ph-vr-two/ }];
   const CONTROL = "input:not([type=hidden]), select, textarea, button, [role=button], summary, img, svg, canvas, video, progress, meter";
   const cs = el => W.getComputedStyle(el);
   const label = el => (el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "")).slice(0, 70);
