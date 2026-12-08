@@ -187115,7 +187115,7 @@ Please let me know if you have any questions.`;
     const row = phIntakeDoneRows.find(r => String(r.id) === String(id)), modal = document.getElementById("phIntakeReviewModal");
     if (!row || !modal) return;
     const d = phIntakeComputeDiff(Object.assign({}, row, { patient_name: "\u0001 " + row.id })), sec = (t, a) => (a || []).length ? phIntakeDiffSectionHtml(t, a, []) : "";
-    const body = sec("Consent to treatment", d.consentNew) + sec("Your details", d.demoNew) + sec("Medical history", d.historyNew) + sec("Surgeries", d.surgNew) + sec("Supplements", d.suppNew)
+    const body = sec("Consent to treatment", d.consentNew) + sec("Came in for", d.ccNew) + sec("Your details", d.demoNew) + sec("Medical history", d.historyNew) + sec("Surgeries", d.surgNew) + sec("Supplements", d.suppNew)
       + sec("Cycle & fertility", d.cycleNew) + sec("IVF history", d.ivfNew) + sec("Fang Bing Ren answers", d.fbrNew);
     document.getElementById("phIntakeReviewBackdrop").hidden = false; modal.hidden = false;
     modal.innerHTML = `<div class="ph-hx-card">
@@ -187258,6 +187258,16 @@ Please let me know if you have any questions.`;
       } else if (rec && phSuppOwn(rec).some(o => norm(o.name) === norm(nm) && (!dose || norm(o.dose) === norm(dose)))) return;
       suppNew.push({ key: `supp:${i}`, label: nm, display: `${nm}${dose ? ` — ${dose}` : ""}${id ? ` (turns on ${(phSuppKindById(id) || {}).name || id})` : ""}`, data: { id, name: nm, dose } });
     });
+    // her 2026-12-08 "allow patients to type their health concern in intake form: what they came in for. using their response, update
+    // complaints table": hist.concerns = [words]. One her Complaints does not hold yet is offered; on Apply the first becomes the main
+    // complaint when she has none, the rest join as complaints, each noted as from the form.
+    const ccHave = rec && rec.complaint ? [rec.complaint.mainText].concat((rec.complaint.secondary || []).map(x => x && x.text)).map(norm) : [];
+    const ccNew = [];
+    (Array.isArray(hist.concerns) ? hist.concerns : []).slice(0, 10).forEach((t, i) => {
+      const w = typeof t === "string" ? t.trim().slice(0, 60) : "";
+      if (!w || ccHave.includes(norm(w)) || ccNew.some(x => norm(x.data.text) === norm(w))) return;
+      ccNew.push({ key: `cc:${i}`, label: "Came in for", display: w.charAt(0).toUpperCase() + w.slice(1), data: { text: w.charAt(0).toUpperCase() + w.slice(1) } });
+    });
     // her ask 2026-09-20 (backlog walk-through): the intake form's free-text
     // medication/allergy/supplement note -- always offered as a "new" item,
     // never a conflict (it's prose to append to medicalHistoryNotes, not a
@@ -187353,7 +187363,7 @@ Please let me know if you have any questions.`;
         diffs.forEach(([f, lbl]) => ivfConflicts.push({ key: `ivf${i}:${f}`, matchId: match.id, field: f, label: `Round of ${mLabel} · ${lbl}`, current: f === "when" ? phIvfDateLabel(match[f]) : String(match[f]), value: f === "when" ? phIvfDateLabel(c[f]) : String(c[f]) }));
       });
     }
-    return { rec, demoNew, demoConflicts, historyNew, historyConflicts, cycleNew, cycleConflicts, ivfNew, ivfConflicts, fbrNew, fbrData, suppNew, consentNew, consentData, hasCycle: !!Object.keys(cyc).length };
+    return { rec, demoNew, demoConflicts, historyNew, historyConflicts, cycleNew, cycleConflicts, ivfNew, ivfConflicts, fbrNew, fbrData, suppNew, ccNew, consentNew, consentData, hasCycle: !!Object.keys(cyc).length };
   }
   let phIntakeReviewRow = null, phIntakeReviewDiffData = null, phIntakeReviewChoices = {}, phIntakeReviewBusy = false;
   function phIntakeReviewOpen(id) {
@@ -187395,12 +187405,13 @@ Please let me know if you have any questions.`;
     const row = phIntakeReviewRow, d = phIntakeReviewDiffData;
     const isNewPatient = !d.rec;
     const totalConflicts = d.demoConflicts.length + d.historyConflicts.length + d.cycleConflicts.length + (d.ivfConflicts || []).filter(c => !c.rowChoice).length;
-    const totalNew = d.demoNew.length + d.historyNew.length + d.cycleNew.length + (d.ivfNew || []).length + (d.fbrNew || []).length + (d.suppNew || []).length + (d.consentNew || []).length + (d.surgNew || []).length + (d.visNew || []).length;
+    const totalNew = d.demoNew.length + d.historyNew.length + d.cycleNew.length + (d.ivfNew || []).length + (d.fbrNew || []).length + (d.suppNew || []).length + (d.ccNew || []).length + (d.consentNew || []).length + (d.surgNew || []).length + (d.visNew || []).length;
     const body = `
       <p class="ph-merge-lead">${isNewPatient ? `No existing record for <b>${esc(phTitle(row.patient_name))}</b> — applying creates one.` : `Comparing against <b>${esc(phTitle(row.patient_name))}</b>'s existing record.`}</p>
       ${row.applied_at ? `<p class="ph-merge-note">Updated answers · only what changed</p>` : ""}
       ${totalConflicts ? `<p class="ph-merge-note"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${totalConflicts} field${totalConflicts === 1 ? "" : "s"} already ${totalConflicts === 1 ? "has" : "have"} a different answer on record — pick which to keep for each.</p>` : ""}
       ${(d.consentNew || []).length ? phIntakeDiffSectionHtml("Consent to treatment", d.consentNew, []) : ""}
+      ${(d.ccNew || []).length ? phIntakeDiffSectionHtml("Came in for — onto Complaints", d.ccNew, []) : ""}
       ${phIntakeDiffSectionHtml("Your details", d.demoNew, d.demoConflicts)}
       ${phIntakeDiffSectionHtml("Medical history", d.historyNew, d.historyConflicts)}
       ${(d.surgNew || []).length ? phIntakeDiffSectionHtml("Surgeries", d.surgNew, []) : ""}
@@ -187462,6 +187473,11 @@ Please let me know if you have any questions.`;
         }
         if (n.key.startsWith("other-")) { phHxOtherFromForm(rec, hist.others[+n.key.slice(6)], sentKey, row.src); return; }
         phHxSet(rec, n.key, hist[n.key]);
+      });
+      (d.ccNew || []).forEach(n => {
+        const text = n.data.text, c0 = rec.complaint, mark = `${phProRec(rec).P} form`;
+        if (!c0 || (!c0.main && !String(c0.mainText || "").trim())) { if (phCcSetWords(row.patient_name, text) && rec.complaint && !rec.complaint.note) rec.complaint.note = mark; }
+        else phCcWrite(row.patient_name, c => { if (!Array.isArray(c.secondary)) c.secondary = []; c.secondary.push({ id: uid(), text, since: "", at: sentKey, src: "intake", note: mark }); });
       });
       if ((d.suppNew || []).length) {
         d.suppNew.forEach(n => {
