@@ -974,6 +974,11 @@ round buttons. The phone keeps its chips and Scheduled line.
   `t.ingredients` by itself (kept on the log entry, `entry.addOnDropped`) so the next refill is back to the base formula, and
   `phReverseEntry` restores it on any undo (toast, History, Log delete).
 
+- **Two formulas in one go (2026-12-08, BUILD-NOTES "Script herbs: two formulas, the grams split for her"):** "WDT + ZZHPT"
+  in the herb box (the total in the grams box) adds both, split by their recipe totals (5 : 2; "WDT 2 + ZZHPT 1" sets the
+  parts), each as its ready-made jar when this shelf holds enough, else its recipe's herbs scaled to its share; the list shows
+  the split as one Combined row before she adds (`presComboPlan`, `presPickAddCombo`).
+
 - **The weigh card opens in its own window (2026-11-30, BUILD-NOTES "Formula Refill: the dispensing shelf, expanded to a
   popup window"):** an **"⤢ Expand"** beside "Not now" on the weigh card opens a real, separate window (`phRfcPopOpen`,
   940×920, zoomed larger) she can carry to a second screen while weighing — never a same-page overlay. It mirrors the SAME

@@ -25914,6 +25914,8 @@
   #pharmacyPage .ph-pick-ic { flex: 0 0 auto; font-size: var(--fs-15); line-height: 1.35; }
   #pharmacyPage .ph-pick-main { flex: 1 1 auto; min-width: 0; }
   #pharmacyPage .ph-pick-nm { font-weight: 600; font-size: var(--fs-13); }
+  #pharmacyPage .ph-pick-row[data-pick-combo] .ph-pick-nm { display: block; }
+  #pharmacyPage .ph-pick-row .ph-pick-view { border-width: 1px; font-weight: 600; }   /* THE LOOK's one chip line and weight (style-audit, 2026-12-08) */
   #pharmacyPage .ph-pick-code { font-family: var(--font-body); font-variant-numeric: tabular-nums;
     font-size: var(--fs-11-5); font-weight: 700; letter-spacing: 0.02em;
     color: color-mix(in oklab, var(--margin-rule) 45%, var(--ph-ink)); margin-right: 6px; }
@@ -90392,6 +90394,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         if (presPickViewIds.has(id)) presPickViewIds.delete(id); else presPickViewIds.add(id);
         presPickRenderSugg(); return;
       }
+      if (e.target.closest("[data-pick-combo]")) { presPickAddCombo(); return; }
       const pickJar = e.target.closest("[data-pick-jar]");
       if (pickJar) { presPickAddSingle(pickJar.dataset.pickJar); return; }
       const pickHerb = e.target.closest("[data-pick-herb]");
@@ -92490,6 +92493,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         if (presPickLocked && presPickLocked.text !== e.target.value) presPickLocked = null;
         presPickRenderSugg(); return;
       }
+      // the grams box re-draws a "+" combination's split as she types (her 2026-12-08)
+      if (e.target.id === "presPickGrams") { const p = document.getElementById("presPickHerb"); if (p && presComboParse(p.value)) presPickRenderSugg(); }
       // Schedule-with-Rx step 1 (her ask 2026-08-20 pt.2): same live-suggestions
       // idiom, searching patient names instead of herbs
       if (e.target.id === "schedFormPatient") { schedPatientRenderSugg(); return; }
@@ -188880,6 +188885,8 @@ Please let me know if you have any questions.`;
       presPickAddSingle(id);
       return;
     }
+    // two formulas joined by "+" (her 2026-12-08): the grams split between them (presPickAddCombo)
+    if (presComboParse(pick.value)) { presPickAddCombo(); return; }
     // the typed Add follows the same shelf rule as the list (her 2026-11-27 "there shouldnt be ready made formula wen dan tang in lotus"):
     // on Acupreg / Lotus it resolves only among what that shelf keeps; a name only CBD keeps falls through to a recipe, else the line below
     const shelfOnly = presDispShelf() !== "cbd", keptCands = shelfOnly ? phResolvePickCandidates(pick.value).filter(presPickKept) : null;
@@ -189008,6 +189015,95 @@ Please let me know if you have any questions.`;
     presBandMetaRefresh(t);
     if (document.getElementById("presCalc")) renderPresCalc();   // the label's objective line falls back to this
     phDefer("savePresc", savePresc, 400);
+  }
+  // her 2026-12-08 "when i add 2 formulas like wdt and ZZHPT, calculate it for me": "WDT + ZZHPT" in the herb box (her total in the
+  // grams box) splits the grams by the formulas' own recipe totals (WDT 100 g + ZZHPT 40 g = 5 : 2); "WDT 2 + ZZHPT 1" sets the parts
+  // instead. Each part goes in as its ready-made jar when this shelf holds enough (or the jar is not weighed), else as its recipe's
+  // herbs scaled to its share; a herb both formulas hold is one row (presIngAddMerge). No grams = each recipe at its own grams.
+  function presComboFind(q) {
+    let h = phResolvePick(q);
+    if (h && !presPickKept(h)) h = null;
+    const r = h && !phIsFormula(h) ? null : (presResolvePickRecipe(q) || (h ? phRefillRecipe(h) : null));
+    return { q, h, r: r && refRecipeSum(r) > 0 ? r : null };
+  }
+  function presComboParse(v) {
+    const s = String(v || "");
+    if (s.indexOf("+") < 0) return null;
+    const raw = s.split("+").map(x => x.trim()).filter(Boolean);
+    if (raw.length < 2) return [];
+    return raw.map(p => {
+      const f = presComboFind(p), m = p.match(/^(.*\S)\s+(\d+(?:\.\d+)?)$/);
+      if ((f.h || f.r) || !m) return Object.assign(f, { parts: 0 });
+      return Object.assign(presComboFind(m[1]), { parts: +m[2] });
+    });
+  }
+  function presComboRatio(w) {
+    const n = w.map(x => Math.max(1, Math.round(x * 10))), gcd = (a, b) => b ? gcd(b, a % b) : a, g = n.reduce(gcd);
+    const r = n.map(x => x / g), sum = w.reduce((a, b) => a + b, 0);
+    return r.every(x => x <= 99) ? r.join(" : ") : w.map(x => Math.round(100 * x / sum) + "%").join(" : ");
+  }
+  function presComboPlan(v, grams) {
+    const parts = presComboParse(v);
+    if (!parts) return null;
+    if (!parts.length) return { err: "Second formula after +" };
+    const bad = parts.find(p => !p.h && !p.r);
+    if (bad) { const n = phResolvePickCandidates(bad.q).filter(presPickKept).length; return { err: n > 1 ? `"${bad.q}" matches ${n}` : `"${bad.q}" not found` }; }
+    const tot = p => p.r ? refRecipeSum(p.r) : 0;
+    const hasParts = parts.some(p => p.parts > 0);
+    const w = hasParts ? parts.map(p => p.parts || 1) : parts.every(p => tot(p) > 0) ? parts.map(tot) : parts.map(() => 1);
+    const sumW = w.reduce((a, b) => a + b, 0), own = !grams && !hasParts && parts.every(p => tot(p) > 0);
+    const total = grams || (own ? parts.reduce((a, p) => a + tot(p), 0) : 0);
+    let left = total;
+    parts.forEach((p, i) => {
+      p.g = !total ? 0 : own ? tot(p) : i === parts.length - 1 ? phRound2(left) : phRound2(total * w[i] / sumW);
+      left -= p.g;
+      const sq = p.h ? phShelfQty(p.h) : 0;
+      p.src = p.h && (!p.r || sq == null || +sq >= p.g) ? "jar" : "herbs";
+      p.formula = p.src === "herbs" || phIsFormula(p.h);
+      p.label = p.r && (p.src === "herbs" || !p.h) ? phDispName(p.r.name, true) : phDispName(phPinyinName(p.h), phIsFormula(p.h));
+      p.tag = p.src === "herbs" ? `${p.r.ingredients.length} herbs` : phIsFormula(p.h) ? "jar" : "";
+    });
+    return { parts, total, ratio: presComboRatio(w), needG: !total };
+  }
+  function presComboSuggHtml(q) {
+    const c = presComboPlan(q, Math.max(0, parseFloat((document.getElementById("presPickGrams") || {}).value) || 0));
+    if (!c || (c.err && !c.parts)) return c && c.err !== "Second formula after +" ? `<div class="ph-pick-empty">${esc(c.err)}</div>` : "";
+    return `<div class="ph-pick-h">Combined · ${esc(c.ratio)}</div>
+      <div class="ph-pick-row" data-pick-combo="1" tabindex="0">
+      <span class="ph-pick-ic"><svg class=icn aria-hidden=true><use href=#i-leaf></use></svg></span>
+      <span class="ph-pick-main">${c.parts.map(p => `<span class="ph-pick-nm">${esc(p.label)}${p.tag ? `<span class="ph-pick-badge ${p.src === "herbs" ? "herbs" : "jar"}">${p.src === "herbs" ? "FROM HERBS" : "READY-MADE"}</span>` : ""}<span class="ph-pick-stock">${c.needG ? "" : phFmtG(p.g) + " g"}${p.src === "herbs" ? ` · ${p.tag}` : ""}</span></span>`).join("")}
+      </span></div>`;
+  }
+  function presPickAddCombo() {
+    const pick = document.getElementById("presPickHerb"), gEl = document.getElementById("presPickGrams"), m = document.getElementById("presEditMatch");
+    if (!pick) return;
+    const c = presComboPlan(pick.value, Math.max(0, parseFloat((gEl || {}).value) || 0));
+    if (!c) return;
+    if (c.err || c.needG) {
+      if (m) m.innerHTML = `<span class="ph-ing-warn">${esc(c.err || "Enter grams")}</span>`;
+      if (c.needG && gEl) gEl.focus(); else pick.select();
+      return;
+    }
+    const list = presIngParsed(), addOn = presPickAddOn;
+    const put = (name, grams) => presIngAddMerge(list, addOn ? { name, grams, addOn: true } : { name, grams });
+    c.parts.forEach(p => {
+      if (p.src === "jar") { put(p.h.name, p.g); return; }
+      // scaled to her share; the biggest herb takes the rounding, so the part weighs exactly its share
+      const k = p.g / refRecipeSum(p.r), rows = p.r.ingredients.map(i => ({ name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * k) }));
+      const big = rows.reduce((a, r) => r.grams > a.grams ? r : a, rows[0]);
+      big.grams = phRound2(big.grams + p.g - rows.reduce((a, r) => a + r.grams, 0));
+      rows.forEach(r => put(r.name, r.grams));
+    });
+    presPickAddOn = false;
+    presWriteIngs(list);
+    const names = c.parts.filter(p => p.formula).map(p => p.label);
+    if (names.length) presNameFromPour(names.join(" + "));
+    if (m) m.insertAdjacentHTML("afterbegin",
+      `<div class="ph-ing-ok">⤵ ${esc(c.ratio)} · ${c.parts.map(p => `${esc(p.label)} ${phFmtG(p.g)} g${p.tag ? ` (${p.tag})` : ""}`).join(" + ")}</div>`);
+    pick.value = ""; if (gEl) gEl.value = "";
+    presPickLocked = null;
+    presPickCloseSugg();
+    pick.focus();
   }
   function presPickAddRecipe() {
     const pick = document.getElementById("presPickHerb");
@@ -189427,6 +189523,7 @@ Please let me know if you have any questions.`;
     // the shelves are never mixed (her 2026-11-27 "there shouldnt be ready made formula wen dan tang in lotus"): dispensing for Acupreg or
     // Lotus lists only the ready-mades and herbs that shelf keeps (or keeps not weighed), with that shelf's grams; CBD lists all, as before.
     // "Made from herbs" recipes stay (the shortfall check at dispense reads the shelf). presPickMatches stays whole for the Care Plan pickers.
+    if (presComboParse(q)) return presComboSuggHtml(q);
     const m = presPickMatches(q), sh = presDispShelf(), kept = presPickKept;
     const jars = m.jars.filter(kept), refills = m.refills, herbs = m.herbs.filter(kept);
     const gIn = h => { if (sh === "cbd") return phFmtG(h.qty || 0); const v = phShelfQty(h); return v == null ? null : phFmtG(v || 0); };

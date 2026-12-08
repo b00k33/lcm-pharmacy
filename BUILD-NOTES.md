@@ -23681,3 +23681,25 @@ bottle drawings changed (no control, page text or layout), so the five audits we
 - Her "im unable to add more symptoms": a pick from the Secondary complaint search opened the new row's More info box and date bar right above the search (`phCcActive = key ? id : null` in `phCcSecAddPick`). She typed the next symptom there and it went into the last row's note (that box has its own sign search). A pick now leaves the new row closed, and the cursor stays in Secondary complaint (her 2026-12-01 "add several in one sitting"). Tap a row to open its note and date.
 - Done with words still in the box adds them first (as Enter: the highlighted match, else her own words), then closes. It used to drop them.
 - Behaviour only, no markup or CSS. The audits' remaining items on this card predate it (round ★ / × in the table; long names wrapping at 360).
+
+## 2026-12-08 · Script herbs: two formulas, the grams split for her
+Her ask: "when i add 2 formulas like wdt and ZZHPT, calculate it for me". In the Ingredients editor's herb box she types
+**"WDT + ZZHPT"** (the total in the grams box) and gets ONE **Combined · 5 : 2** row in the list, a line per formula with its
+grams and READY-MADE / FROM HERBS; Enter (either box) or a tap adds it (`presComboParse`, `presComboPlan`,
+`presComboSuggHtml`, `presPickAddCombo`; `data-pick-combo`; the grams box re-draws the row as she types).
+- **The split:** by the formulas' own recipe totals (her WDT 100 g + ZZHPT 40 g = 5 : 2, so 100 g = 71.43 + 28.57).
+  "WDT 2 + ZZHPT 1" sets the parts instead. A formula with no recipe = equal parts (the row says 1 : 1). No grams = each
+  recipe at its own grams (140 g); with parts or a recipe-less formula and no grams it asks "Enter grams".
+- **The source (my call, disclosed):** each formula goes in as its ready-made jar when this shelf holds enough for its share
+  (or the jar is not weighed), else as its recipe's herbs scaled to the share. Her empty WDT jar → WDT's herbs; her ZZHPT
+  jar → one jar line. The biggest herb of a poured recipe takes the rounding, so each part weighs exactly its share.
+- A herb both formulas hold is one row (`presIngAddMerge`); "+ Add-on" works the same; the script's Actual formula fills
+  with "WEN DAN TANG + ZHI ZI HOU PO TANG" only when blank (`presNameFromPour`). "WDT +" alone says "Second formula after +";
+  a name it cannot find says "XYZ" not found (or "matches 2").
+- Same pass (audit = apply): the list's "view herbs" button had a 1.5px line and 700 words (style-audit `chipLooks`); it is
+  now the one chip line and 600.
+- Tested on a sandbox with made-up recipes: jar 75 g (jar used), jar 10 g (both from herbs, Zhi Ke merged 7.14 + 7.14),
+  parts 2 : 1 at 90 g, no grams, unknown name, "WDT +", equal parts with a recipe-less jar, add-on, a single herb and a
+  single formula unchanged; no console errors. Audits on the list (`#presPickSugg`) with the combined row and with the error
+  line, at 1240 and 360: tap, style, voice and space empty (title bar not touched). Left: voice `sentence` on a recipe's
+  opened "view herbs" list (a list of herb names, data, older than this build).
