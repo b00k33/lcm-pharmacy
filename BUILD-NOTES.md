@@ -23790,7 +23790,7 @@ Her words: the top two rows "can be improved", she almost never uses that sectio
   phone and the day / list views have no column and keep the line); the column's Meals row is hidden on the Meals page ("Hide it here": it
   opened the page she was on). Fasting ("Clock alone"): nothing under the clock while not fasting, the time fasted only while a fast runs;
   "Not fasting" is said by the Started row and the goal by its bar. The goal card's close button is the chip box (6px corners).
-- **Inventory › All clinics: the full table is back on a computer, and long pages scroll again (2026-12-09, her "cant scroll this page. i liked
+- **Inventory › All clinics: the full table is back on a computer, and long pages scroll again (2026-12-09; LIVE 20261209-090200, her "cant scroll this page. i liked
   features before where i can edit directly into table and other column views").** (1) Scroll: `body.ph-pres-fullopen` stays on the body after she
   leaves an open patient file by the side bar (the file stays under "Open patient"), and its `overflow: hidden` had locked every long page after
   that. The lock now holds only while the patient layer is on screen (`:not(:has(#phPresWrap[hidden]))`). (2) All clinics above 900px is the full
