@@ -23910,3 +23910,8 @@ offline, nothing lost; she had said no on 2026-11-19). Measured 2026-12-06 on he
   switch (read: `clearLocalData` and `removeItem` drop the note); the controlled Update with a held copy.
 - **Next:** the cutoff is fixed at 2025-01-01, so the room is a one-time gain; a yearly move (rows older than last 1 January) needs
   her word.
+
+## 2026-12-09 · Similar: the case card's left-over lines
+The last open item from the Diagnosis tidy-up (her "continue"). Patient sweep of Similar at 1240 and 360 on a made-up patient.
+- **Fixed:** a case's session notes: Save sits on the Photos line, at its right (`.ph-tc-sp > [data-tc-drop] + .ph-tc-sa`), not on a line of its own. CSS only.
+- **Left, on purpose:** the case's family in the Family picker and its prescription head both read "Chai Ling Tang" (two different facts that happen to match); a sign lit in both columns of the compare table (that is the comparison); "REN2" over its recipe (the case's formula name heading its herbs); the body-picture boxes ("Usual") in the compare cells (pictures); a sign's name wrapping beside its note in a compare cell; a case's own title and sentence (data).
