@@ -23647,3 +23647,14 @@ Her 2026-12-07 "find a way to allow me to stop having to remind you to tidy up t
 - Visit history from that menu opened the drawer at the right column's top, off screen (the bench column does not scroll, the page does):
   `presDspSet` brings the drawer into view when its top is off screen.
 - Audits on #presPanel at 1440 with the menu open: empty except the herb rows' round × (button.del, an older look).
+
+## 2026-12-08 — Script herbs: one row a herb (no doubles)
+Her report (screenshot of a script's herb table): two recipes poured into one script listed the herb they share twice (10 g and
+15 g, two rows). Every add path on the script's herb box now goes through `presIngAddMerge` (`presPickAdd` typed herb,
+`presPickAddSingle` tapped suggestion, `presPickAddRecipe` ⤵ recipe pour, `presPickAddRefillById` refill recipe pour): an
+ingredient already in the list (the same jar by `presResolveLineName`, else the same name) with the same add-on flag adds its
+grams to that row, never a second row. An add-on stays its own row; a formula jar stays its own line beside single herbs.
+Tested on a made-up sandbox: two recipes sharing a herb (10 + 15 = 25 g, one row), a tapped +5 g onto it (30), a typed +3 g onto
+another row, a 2 g add-on kept apart, a ready-made jar kept apart; the template saved the merged list; no console errors. No
+markup or CSS changed (the look is the same), so the five audits were not re-run. A script that already holds a double keeps it
+until she edits it.

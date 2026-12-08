@@ -188895,7 +188895,7 @@ Please let me know if you have any questions.`;
     // it here too so a single-herb add and a recipe-expand add both leave
     // the template in the same, immediately-consistent state.
     const list = presIngParsed();
-    list.push(presPickAddOn ? { name: h.name, grams, addOn: true } : { name: h.name, grams });
+    presIngAddMerge(list, presPickAddOn ? { name: h.name, grams, addOn: true } : { name: h.name, grams });
     presPickAddOn = false;
     presWriteIngs(list);
     // only a FORMULA jar names the script. A plain herb must never do it: 8 of
@@ -188990,7 +188990,7 @@ Please let me know if you have any questions.`;
     const total = r.ingredients.reduce((a, i) => a + (i.grams || 0), 0);
     const ratio = want && total ? want / total : 1;
     const list = presIngParsed(), addOn = presPickAddOn;
-    r.ingredients.forEach(i => list.push(addOn ? { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio), addOn: true } : { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio) }));
+    r.ingredients.forEach(i => presIngAddMerge(list, addOn ? { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio), addOn: true } : { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio) }));
     presPickAddOn = false;
     presWriteIngs(list);
     presNameFromPour(phDispName(r.name, true));
@@ -189003,6 +189003,17 @@ Please let me know if you have any questions.`;
      Herb Name | Qty, grams editable in place, × removes the row. The hidden
      textarea stays the single source of truth (Save still reads it); the
      table is a live view over it, "Edit as a plain list" reveals the raw. ---- */
+  // her report 2026-12-08 (screenshot: two recipes poured into one script, the herb they share listed twice, 10 g and 15 g): an
+  // ingredient already in the list adds its grams to that row, never a second row. Same jar (or same name when a line names no
+  // jar) and the same add-on flag; every add path (a typed herb, a tapped suggestion, a poured recipe, a refill recipe) uses it.
+  function presIngAddMerge(list, row) {
+    const key = n => { const h = presResolveLineName(n); return h ? "id:" + h.id : "nm:" + String(n || "").trim().toLowerCase(); };
+    const k = key(row.name);
+    const hit = list.find(x => !x.addOn === !row.addOn && key(x.name) === k);
+    if (hit) { hit.grams = phRound2((+hit.grams || 0) + (+row.grams || 0)); return list; }
+    list.push(row);
+    return list;
+  }
   function presIngParsed() {
     const ta = document.getElementById("presEditIngs");
     return ta ? ta.value.split("\n").map(parseIngredientLine).filter(Boolean) : [];
@@ -189488,7 +189499,7 @@ Please let me know if you have any questions.`;
     // renderPresCalc() in one place, so this stops being a one-off that has to
     // remember to do all four itself
     const list = presIngParsed();
-    list.push(presPickAddOn ? { name: h.name, grams, addOn: true } : { name: h.name, grams });
+    presIngAddMerge(list, presPickAddOn ? { name: h.name, grams, addOn: true } : { name: h.name, grams });
     presPickAddOn = false;
     presWriteIngs(list);
     if (phIsFormula(h)) presNameFromPour(phDispName(h.name, true));   // see presPickAdd — formula jars only
@@ -189505,7 +189516,7 @@ Please let me know if you have any questions.`;
     const total = r.ingredients.reduce((a, i) => a + (i.grams || 0), 0);
     const ratio = want && total ? want / total : 1;
     const list = presIngParsed(), addOn = presPickAddOn;
-    r.ingredients.forEach(i => list.push(addOn ? { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio), addOn: true } : { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio) }));
+    r.ingredients.forEach(i => presIngAddMerge(list, addOn ? { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio), addOn: true } : { name: i.herb || i.name || "", grams: phRound2((i.grams || 0) * ratio) }));
     presPickAddOn = false;
     presWriteIngs(list);
     presNameFromPour(phDispName(r.name, true));
