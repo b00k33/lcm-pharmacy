@@ -195145,25 +195145,31 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   }
   // a supplier's carton tape (her real-things picks): Koda green, GMP red, Jingshen blue, Evergreen orange, KPC yellow, else kraft
   function phTapeOf(h) { return ({ koda: PH_KODA_GREEN, gmp: "#D3302F", js: "#2F5FA8", evg: "#E8862A", kpc: "#E0C95A" })[phBtKind(h)] || "#A88350"; }
-  // her 2026-12-08 ("the bottle doesnt say zhi gan cao - this is important"): a processing in brackets stays on the bottle, said first
-  // the way the books say it: "Gan Cao (Zhi)" = Zhi Gan Cao, "Ban Xia (Zhi)" = Zhi Ban Xia, "Bai Zhu (Chao)" = Chao Bai Zhu, "Hou Po
-  // (Jiang Zhi)" = Jiang Hou Po, "Rou Cong Rong (Jiu Zhi)" = Jiu Rou Cong Rong. Any other bracket (a second name, a place) still drops.
-  // A processed name may take three lines; past that it falls to its initials like any long name.
+  // her 2026-12-08 ("the bottle doesnt say zhi gan cao - this is important", then "no, Gan Cao (zhi)etc"): a processing in brackets
+  // stays on the bottle as written, on its own line under the name: "Gan Cao (Zhi)" = Gan / Cao / (Zhi), "Bai Zhu (Chao)", "Hou Po
+  // (Jiang Zhi)". Any other bracket (a second name, a place) still drops. The name keeps its two lines (or its initials); the
+  // processing line is drawn smaller when it is wider than a line (never under 6.5).
   const PH_BT_PROC = /^(zhi|chao|jiao|duan|pao|shu|sheng|tan|fa)$/i, PH_BT_PROC_AGENT = /^(jiu|cu|yan|mi|jiang)\s+zhi$/i;
   function phBtLines(name, max) {
-    let pre = "";
+    let proc = "";
     const base = String(name || "").replace(/\(([^)]*)\)/g, (m, inner) => {
-      const t = inner.trim(), a = t.match(PH_BT_PROC_AGENT);
-      if (!pre && PH_BT_PROC.test(t)) pre = t; else if (!pre && a) pre = a[1];
+      const t = inner.trim();
+      if (!proc && (PH_BT_PROC.test(t) || PH_BT_PROC_AGENT.test(t))) proc = t;
       return " ";
     });
-    const words = ((pre ? pre.charAt(0).toUpperCase() + pre.slice(1).toLowerCase() + " " : "") + base).trim().split(/\s+/).filter(Boolean), out = []; let c = "";
+    const words = base.trim().split(/\s+/).filter(Boolean), out = []; let c = "", ls = null;
     const ini = () => [words.map(x => x[0]).join("").toUpperCase()];
-    for (const w of words) { if (w.length > max) return ini(); if (!c) c = w; else if ((c + " " + w).length <= max) c += " " + w; else { out.push(c); c = w; } }
-    if (c) out.push(c);
-    return out.length <= (pre ? 3 : 2) ? out : ini();
+    for (const w of words) { if (w.length > max) { ls = ini(); break; } if (!c) c = w; else if ((c + " " + w).length <= max) c += " " + w; else { out.push(c); c = w; } }
+    if (!ls) { if (c) out.push(c); ls = out.length <= 2 ? out : ini(); }
+    if (proc) ls.push("(" + proc + ")");
+    ls.max = max;
+    return ls;
   }
-  const phBtTx = (ls, cx, cy, lh, st) => { const L = ls.length > 2 ? lh * .88 : lh; return ls.map((t, i) => `<text x="${cx}" y="${(cy - (ls.length - 1) * L / 2 + i * L).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" ${st}>${esc(t)}</text>`).join(""); };
+  const phBtTx = (ls, cx, cy, lh, st) => {
+    const L = ls.length > 2 ? lh * .85 : lh, dy = ls.length > 2 ? 1.5 : 0, mx = ls.max || 6, fs = +((String(st).match(/font-size="([\d.]+)"/) || [])[1]) || 10;
+    return ls.map((t, i) => { const sm = t.charAt(0) === "(" && t.length > mx ? ` style="font-size:${Math.max(6.5, fs * mx / t.length).toFixed(1)}px"` : "";
+      return `<text x="${cx}" y="${(cy + dy - (ls.length - 1) * L / 2 + i * L).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" ${st}${sm}>${esc(t)}</text>`; }).join("");
+  };
   function phBtSvg(h, name, lv, isLow, gc) {
     const k = phBtKind(h), G = PH_KODA_GREEN, B = `font-family="Inter,sans-serif" font-size="10.5" font-weight="700" fill="#1A1A1A"`;
     const sq = k !== "gmp" && k !== "js", body = sq ? PH_BT_SQ : PH_BT_RD, clip = sq ? "phBtSQ" : "phBtRD";
