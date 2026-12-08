@@ -23617,3 +23617,13 @@ Her 2026-12-07 "find a way to allow me to stop having to remind you to tidy up t
 - Every width >= 700px: the How often box is 64px (it cut "Daily" at 56).
 - Every width: More info's last note (`.ph-cx-lastn`) reads at 13 (was 11.5), the cell centred vertically (it sat in the top corner).
 - Audits empty on #presPanel at 1440 and 1220; at 360 three older phone-card lines (ph-cxg "+ Sx", span.gline, button.ph-cx-gl 46px) not from this change.
+
+## 2026-12-08: Complaints: Energy bars from the search; a sign last rated Gone starts on Gone
+- Her "when i search energy i cant find the bar that lets me record energy/10 morning midday and night": a Complaints search for energy,
+  tired, fatigue, exhausted or vitality shows `phEnergyLineHtml` (am · pm · ev, 1-10) at the top of the results (`.alt.en`). Same store and
+  `data-en` taps as Energy & sleep; a tap records and the results stay open.
+- Her "this was rated gone before. why is it still asking if it is better": with nothing picked today, a sign (`sxRow` dv) or a complaint
+  (`rv`) whose last rating was Gone starts on Gone (class `gone`, the hover says "Last visit: Gone"); otherwise Same as before. A tap still changes it.
+- GATE ZERO: the results' Watch button text 13 (was 11.5).
+- Audits empty on #presPanel with "energy" / "tired" searched at 1440 and 1220. At 360 two older phone-card lines remain (div.ph-cxg "+ Sx"
+  alone on its line; button.ph-cx-gl Goal 46px, 3 lines), not from these changes.
