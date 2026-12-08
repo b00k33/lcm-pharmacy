@@ -23807,3 +23807,12 @@ From her "audit whole app to fix redundant info and improve pages" (patient-swee
 - LIVE 20261208-204400 (her "push"): Herbs and dispensing on the phone (fa71d1e7). Another seat's whole-app audit change (48fdeab4, the Diagnosis, Ren and Similar lines) rode along, named to her first, her "Yes, publish both". The served index.html carries both.
 - Phone Herbs page, clinic bar restored (2026-12-08, from the Herbs page seat's keep-list, which arrived after fa71d1e7 was live): `.ph-dose-from > .ph-tng2-seg` (Dispensing for CBD · Acupreg · Lotus) is taken out of the ≤640px words-and-chip rule, so it is one joined bar again; the same two rules now also skip a panel that holds `.ph-bn4`. Label / Text and the printer pick keep the phone look. Not live yet.
 - LIVE 20261208-204700 (her "push"): the clinic bar fix (aa4d5408); only notes commits went with it. The served index.html carries the rule.
+
+## 2026-12-08 · The phone Herbs lines
+From her "fix the phone herbs lines" (the three lines the pages' seat handed over from the patient sweep).
+- **Short herb's line (`span.fixin`):** leads with what is left ("2 g left", or "None left"), then Use it · To order · Substitute. The buttons now sit beside words (space-audit `btnRow`, at 360 and 1220). "Use the N g left" is "Use it".
+- **Family pill on the patient list (`fbrChip`):** ink words with the family's colour as a small round mark (`.ph-pill.fam` + `.ph-fbc-sw`), no coloured fill behind the words (style-audit `fill other:140`).
+- **Herbs page frame:** on the laptop the bench (`.ph-chart-sheet > .ph-pres-body`) draws the left, right and bottom line under the title bar, like the other patient pages. `sheet-audit.js` now takes the bench as the Herbs page and, on the phone, its band as the title bar; frame and capitals are checked there. The card rule is not run inside the bench (the step panels and the label picture are her picks).
+- **Found on the way:** the closed history drawer made the laptop Herbs page scroll sideways (`.ph-pres-col-right` now clips it); the phone's Today and Visit history heads are the capital-label size.
+- **Left:** "+ Insight" alone on a line on the phone Herbs page (space-audit `btnRow`); moving it is her call. Style-audit at 1220 lists the round × on the herb rows (`button.del`), not from this change.
+- Tested in the sandbox on a made-up patient with one short herb: tap, style, voice, title-bar, space and sheet audits on `#presPanel` at 1220 and 360; Substitute opens and closes.
