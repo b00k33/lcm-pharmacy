@@ -23842,3 +23842,4 @@ From her "why cant i tick yesterdays herbs?" and her "yes" to making past days t
 - A dose ticked for an earlier day is filed on that day at its own time (midday when it has none) and marked `late: 1`; the calendar does not print a time under it. The toast names the day ("✓ Taken · … · Mon"), with Undo.
 - Surfaces: the Week column's Habits grid (the Herbs box on Mon to today) and the calendar's Herbs rows. Other today-only dose buttons (Meals card, Today rail, Herbs page) are unchanged.
 - Tested in the sandbox on a made-up record with nothing dispensed: Monday and yesterday tick and show half; last week and tomorrow refused; reload keeps them. Tap, style, voice, space, title-bar audits on `#phHabSide` empty at 1220 (the grid is a laptop part).
+- LIVE 20261209-000300 (her "push"): this week's earlier herb days take a tick (cee22a63). Nothing else rode with it.
