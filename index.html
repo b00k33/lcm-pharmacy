@@ -45768,6 +45768,168 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     };
   })();
   window.__lcmIDB = phIDB;   // the sync layer keeps its per-record merge base here (saveRecs, 2026-11-27)
+  /* ---- Old dispensing history on this device's own larger store (her yes 2026-12-09, Step 2 of the storage relief) ----
+     The dispensing log is the biggest thing in the ~5 MB box every b00k33 app shares. Its rows dated before PH_ARC_BEFORE move
+     into IndexedDB (phIDB key "log-arc:<at>", rows + where each sat), and daybook-pharmacy in localStorage keeps the newer rows
+     plus a short note beside it (localStorage "lcm-log-arc": { at, n, owner, gone }, never daybook-prefixed, so never synced).
+     Nothing reads around it: localStorage.getItem("daybook-pharmacy") answers the whole log again (stored rows + the moved rows in
+     their own places), and setItem leaves out only the moved rows that are word for word the same, so the app, every report,
+     export, merge, Back up file, rolling backup and the cloud sync all see every row, old ones included, and the cloud row is
+     exactly what it was (nothing re-sent, nothing deleted there). A moved row edited later is stored again in full; one deleted
+     on purpose is listed in `gone` (at most 25 a save: more missing at once is a copy that never had them, not her deleting).
+     The move runs once per device by itself: write the copy, read it back, write the note, write the shorter record, then read
+     the whole record back through the join and require it to match the old one character for character, else put the old one
+     back. While the note is there and the copy is not yet read (the first moments of a load, another tab's move) the cloud sync
+     waits (window.__lcmLogArc.held) and no rolling backup is taken; the copy is never deleted. A note from another login is not
+     this data's and is never joined. */
+  const PH_ARC_NOTE = "lcm-log-arc", PH_ARC_IDB = "log-arc:", PH_ARC_BEFORE = "2025-01-01";
+  const phArc = (function () {
+    const SP = Storage.prototype, getB = SP.getItem, setB = SP.setItem, delB = SP.removeItem, PK = "daybook-pharmacy";
+    let mem = null, state = "none", memo = null, loading = null;
+    const isLs = o => { try { return o === window.localStorage; } catch (e) { return false; } };
+    const raw = k => { try { return getB.call(localStorage, k); } catch (e) { return null; } };
+    const owner = () => raw("lcm-data-owner") || "";
+    const rowId = r => r && typeof r === "object" && r.id != null && r.id !== "" ? String(r.id) : null;
+    function noteRaw() { return raw(PH_ARC_NOTE); }
+    function note() { try { const n = JSON.parse(noteRaw()); return n && n.at && n.owner === owner() ? n : null; } catch (e) { return null; } }
+    const ready = n => !!(n && mem && mem.at === n.at);
+    function build(v) {   // the stored copy, made ready to join: id -> its words; anchor id -> the moved rows that sat right before that row
+      const ids = new Map(), groups = new Map();
+      v.rows.forEach((r, i) => { const id = rowId(r); ids.set(id, JSON.stringify(r)); const a = v.anch[i] == null ? "" : String(v.anch[i]); if (!groups.has(a)) groups.set(a, []); groups.get(a).push(i); });
+      return { at: v.at, rows: v.rows, ids, groups };
+    }
+    function join(s, n) {
+      const o = JSON.parse(s);
+      if (!o || typeof o !== "object" || !Array.isArray(o.log)) return s;
+      const gone = new Set(n.gone || []), have = new Map(), out = [], done = new Set();
+      o.log.forEach(r => { const id = rowId(r); if (id != null && mem.ids.has(id) && !have.has(id)) have.set(id, r); });
+      const emit = a => { if (done.has(a)) return; done.add(a); mem.groups.get(a).forEach(i => { const id = rowId(mem.rows[i]); if (have.has(id)) out.push(have.get(id)); else if (!gone.has(id)) out.push(mem.rows[i]); }); };
+      o.log.forEach(r => {
+        const id = rowId(r);
+        if (id != null && have.get(id) === r) return;   // an edited moved row goes back to its own place
+        if (id != null && mem.groups.has(id)) emit(id);
+        out.push(r);
+      });
+      mem.groups.forEach((x, a) => emit(a));   // rows at the end, and any whose next row has gone since
+      o.log = out;
+      return JSON.stringify(o);
+    }
+    function split(v, n) {
+      const o = JSON.parse(v);
+      if (!o || typeof o !== "object" || !Array.isArray(o.log)) return null;
+      const count = new Map();
+      o.log.forEach(r => { const id = rowId(r); if (id != null && mem.ids.has(id)) count.set(id, (count.get(id) || 0) + 1); });
+      o.log = o.log.filter(r => { const id = rowId(r); return !(id != null && count.get(id) === 1 && JSON.stringify(r) === mem.ids.get(id)); });
+      const was = (n.gone || []).filter(id => !count.has(id)), wasSet = new Set(was), fresh = [];
+      mem.ids.forEach((x, id) => { if (!count.has(id) && !wasSet.has(id)) fresh.push(id); });
+      const gone = fresh.length > 25 ? was : was.concat(fresh);
+      return { s: JSON.stringify(o), gone, changed: JSON.stringify(gone) !== JSON.stringify(n.gone || []) };
+    }
+    SP.getItem = function (k) {
+      const s = getB.call(this, k);
+      if (k !== PK || s == null || !isLs(this)) return s;
+      const n = note();
+      if (!ready(n)) return s;
+      const nr = noteRaw();
+      if (memo && memo[0] === s && memo[1] === nr) return memo[2];
+      try { const j = join(s, n); memo = [s, nr, j]; return j; } catch (e) { return s; }
+    };
+    SP.setItem = function (k, v) {
+      if (k === PK && isLs(this)) {
+        const n = note();
+        if (ready(n)) {
+          let sp = null; try { sp = split(String(v), n); } catch (e) { sp = null; }
+          if (sp) {
+            if (sp.changed) setB.call(this, PH_ARC_NOTE, JSON.stringify(Object.assign({}, n, { gone: sp.gone })));
+            setB.call(this, k, sp.s);
+            memo = null;
+            return;
+          }
+        }
+      }
+      return setB.call(this, k, v);
+    };
+    SP.removeItem = function (k) {
+      if (k === PK && isLs(this)) { try { delB.call(this, PH_ARC_NOTE); } catch (e) {} memo = null; }
+      return delB.call(this, k);
+    };
+    // the copy for the note now in force, into memory; then the open record is read again whole (its own storage path)
+    function prime() {
+      const n = note();
+      if (!n) { state = "none"; return Promise.resolve(); }
+      if (ready(n)) { state = "ok"; return Promise.resolve(); }
+      if (loading && loading.at === n.at) return loading.p;
+      state = "wait";
+      const p = (async () => {
+        let v = null;
+        for (let i = 0; i < 3 && !(v && v.rows); i++) { if (i) await new Promise(r => setTimeout(r, 1500)); v = await phIDB.get(PH_ARC_IDB + n.at); }
+        const now = note();
+        if (!now || now.at !== n.at) { loading = null; return prime(); }   // the note changed meanwhile
+        if (v && v.at === n.at && Array.isArray(v.rows) && Array.isArray(v.anch) && v.rows.length === n.n) {
+          mem = build(v); state = "ok"; memo = null;
+          try { window.dispatchEvent(new StorageEvent("storage", { key: PK })); } catch (e) {}
+          try { if (window.__lcmSyncNudge) window.__lcmSyncNudge(); } catch (e) {}
+        } else state = "fail";
+        loading = null;
+      })();
+      loading = { at: n.at, p };
+      return p;
+    }
+    window.addEventListener("storage", e => { if (e.key === PH_ARC_NOTE || e.key === null) prime(); });
+    // the move itself: once per device, only when signed in (or the offline copy), never twice
+    async function move() {
+      if (!phIDB.available || noteRaw() != null || (window.__LCM_SYNC && !owner())) return false;
+      const was = raw(PK);
+      let o; try { o = JSON.parse(was); } catch (e) { return false; }
+      if (!o || typeof o !== "object" || !Array.isArray(o.log)) return false;
+      const L = o.log, count = new Map();
+      L.forEach(r => { const id = rowId(r); if (id != null) count.set(id, (count.get(id) || 0) + 1); });
+      const take = new Array(L.length).fill(false), anchAt = new Array(L.length).fill(null);
+      let next = null, nextOk = true;   // the nearest row after this one that stays
+      for (let i = L.length - 1; i >= 0; i--) {
+        const r = L[i], id = rowId(r), d = r && typeof r.date === "string" ? r.date : "";
+        if (id != null && count.get(id) === 1 && /^\d{4}-\d{2}-\d{2}/.test(d) && d < PH_ARC_BEFORE && nextOk) { take[i] = true; anchAt[i] = next; }
+        else { next = id; nextOk = id != null && count.get(id) === 1; }
+      }
+      const rows = [], anch = [];
+      L.forEach((r, i) => { if (take[i]) { rows.push(r); anch.push(anchAt[i]); } });
+      if (rows.length < 50) return false;
+      const at = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), who = owner();
+      const rec = { at, owner: who, before: PH_ARC_BEFORE, made: new Date().toISOString(), rows, anch };
+      const words = JSON.stringify(rec);
+      if (!(await phIDB.set(PH_ARC_IDB + at, rec))) return false;
+      const back = await phIDB.get(PH_ARC_IDB + at);
+      if (!back || JSON.stringify(back) !== words) return false;   // the copy kept is the copy read back, word for word
+      // from here on, nothing waits: no other code runs between these lines
+      if (raw(PK) !== was || noteRaw() != null || owner() !== who) return false;   // changed while the copy was written: next time
+      const keepMem = mem, n = { at, n: rows.length, owner: who, gone: [] };
+      try {
+        setB.call(localStorage, PH_ARC_NOTE, JSON.stringify(n));   // the note first: a stop between the two writes only leaves rows stored twice
+        mem = build(back); state = "ok"; memo = null;
+        o.log = L.filter((r, i) => !take[i]);
+        setB.call(localStorage, PK, JSON.stringify(o));
+        if (localStorage.getItem(PK) !== was) throw new Error("join");
+      } catch (e) {
+        try { setB.call(localStorage, PK, was); } catch (e2) {}
+        try { delB.call(localStorage, PH_ARC_NOTE); } catch (e2) {}
+        mem = keepMem; state = "none"; memo = null;
+        return false;
+      }
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      return true;
+    }
+    function moveSoon() {
+      prime().then(() => {
+        if (state !== "none") return;
+        setTimeout(() => { move().then(ok => { if (ok) try { phStorageWarnCheck(); } catch (e) {} }, () => {}); }, 4000);
+      });
+    }
+    return { prime, move, moveSoon, raw, held: () => { const n = note(); return !!n && !ready(n); }, failed: () => { const n = note(); return state === "fail" && !!n && !ready(n); } };
+  })();
+  phArc.prime();
+  window.__lcmLogArc = { held: phArc.held, failed: phArc.failed };
+  const phLsRaw = k => phArc.raw(k);   // what is really stored (the storage figures count this, never the joined record)
+  window.addEventListener("load", () => phArc.moveSoon(), { once: true });
   // In-memory mirror of the snapshot history. Kept because the corrupt-read
   // recovery inside loadPharmacy()/loadPresc() runs synchronously during boot,
   // long before an IndexedDB read could answer -- so those two keep working
@@ -45828,7 +45990,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        used += k.length + (localStorage.getItem(k) || "").length;
+        used += k.length + (phLsRaw(k) || "").length;
       }
     } catch (e) { return; }
     // from 90% only (her 2026-11-19: at 75% it was all her real records, nothing to clean, and she declined moving the history out;
@@ -45843,6 +46005,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // only ever back up data that actually parses and has real content -- a
   // backup of empty/broken data would defeat the whole point of a safety net
   function phGoodSnapshotStrings() {
+    if (phArc.held()) return null;   // the old history is not read back yet: this copy would be short of it
     // literal key, not the PRESC_KEY const -- that's declared further down
     // this same script, and early boot migrations already call savePharmacy()
     // (and so phMaybeBackup()) well before that line runs
@@ -108838,7 +109001,7 @@ or changing anything in Cliniko.
   // phRenPhotoDbOpen comment above; they live in IndexedDB.
   function phRenStorageBytes() {
     let n = 0;
-    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || "").length; } } catch (e) {}
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + (phLsRaw(k) || "").length; } } catch (e) {}
     return n;
   }
   function phRenStorageLine() {
@@ -197898,7 +198061,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
         catch (e) { return phShowSaveError("Couldn't remove the leftover data (" + ((e && e.name) || "error") + "). Nothing else was changed."); }
         phRenderLegacyBanner();
         let used = 0;
-        try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); used += k.length + (localStorage.getItem(k) || "").length; } } catch (e) {}
+        try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); used += k.length + (phLsRaw(k) || "").length; } } catch (e) {}
         // PH_QUOTA_CHARS is an ASSUMED 5MB; real browser quotas vary, so an honest
         // reading can exceed it. Cap the display rather than show a nonsense ">100%".
         const pct = Math.min(100, Math.round(used / PH_QUOTA_CHARS * 100));
@@ -198858,7 +199021,10 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   }
   // true only when the local data is tagged AND tagged for the account this
   // tab is signed in as. An untagged copy is "not proven", not "fine".
-  function ownerOk() { return !ownerLock && !!myEmail && dataOwner() === myEmail; }
+  function ownerMine() { return !ownerLock && !!myEmail && dataOwner() === myEmail; }
+  // the old dispensing history on this device (window.__lcmLogArc, 2026-12-09): while its note is there and its copy is not read
+  // yet, the stored record is short of those rows, so nothing is sent, merged or adopted; __lcmSyncNudge runs the sync once it is
+  function ownerOk() { var a = window.__lcmLogArc; return ownerMine() && !(a && a.held()); }
   function ownerLockdown(foreignEmail) {
     if (ownerLock) return;
     ownerLock = true; ready = false;
@@ -200014,6 +200180,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     return out;
   }
   function pullMergePushImpl(pushAfter) {
+    if (window.__lcmLogArc && window.__lcmLogArc.failed()) showSyncNote("Sync is waiting: this device couldn't read its sync notes. Close and reopen LCM.");
     if (!sb || !ready || switching || !ownerOk()) return Promise.resolve(false);
     return fetchForMerge(true).then(function (row) {
       if (switching || !ownerOk()) return false;            // a location switch started mid-fetch (here or in another tab) -- abandon this cycle
@@ -200217,7 +200384,8 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   // truth. Read-only accessor, doesn't touch sb/ready/auth state at all.
   window.__lcmGetClient = function () { return ready ? sb : null; };
   // her own things (lcm_me, ME · HER OWN THINGS LIVE IN LCM) write only while this guard holds, like every other cloud write
-  window.__lcmOwnerOk = function () { return ownerOk(); };
+  window.__lcmOwnerOk = function () { return ownerMine(); };
+  window.__lcmSyncNudge = function () { if (sb && ready && ownerOk()) pullMergePush(true); };
   /* ---- requirement 3: flush a pending save before the tab actually closes
      or backgrounds -- a change made just before that must still reach the
      cloud, so this uses fetch(keepalive:true), which (unlike the normal
@@ -200417,6 +200585,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     ks.push(BASE_KEY);   // the sync merge base is this login's bookkeeping too -- must not survive a switch/sign-out
     var was = recsStored(), wasAt = was && was.__at;   // and its record hashes, wherever they are kept
     ks.push(REC_KEY);
+    ks.push("lcm-log-arc");   // the note on this login's old history (its copy stays in IndexedDB)
     recsMem = null;
     fullMem = null;
     if (window.__lcmIDB) recsQueue = recsQueue.then(function () { return recsSoon(window.__lcmIDB.del(FULL_IDB)); }).catch(function () {});

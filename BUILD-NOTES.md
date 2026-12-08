@@ -23862,3 +23862,51 @@ Every page opened at 1220 and at 360 with a made-up patient and a made-up own re
 - **Audits after, 1220 and 360:** tap, style, voice and title bar empty on every page opened, bar the Guide's folder tabs (two heights on purpose) and data lines (a case's own sentences, message template names, IVF's egg stages).
 - **Left, each a layout call (hers; unchanged from the first run unless marked new):** a button alone on its line (Cycle's Pregnant? and Eggs · Guide at 360, Home's Import / Rename at 360, People's + Birthday, Messages' phone number at 360, new: Meals' "Fasting · Start" head at 360, Pain's muscle menu and test menu at 360); short rows that could share a line (Summary's title, Herbs' Taking now, Home's Room, Medicines' Taking any?, new with folds open: Pain's red-flag ticks, "Or write it" over its box); the paper's 520px minimum on a near-empty Life or My file page; Patterns' sheet half empty on a patient with one clue; new: My day's Week column (`#phHabSide`) ends 456px above the calendar on an empty record. sheet-audit (not one of the five) still names Pain's `.mk2-acct` and `.mk2-area.lit` and Came for's open Ren card (`.ph-tvren.open`) as cards inside the sheet.
 - Not exercised: a signed-in account, real records, widths between 641 and 1179, Photos on a patient (no tab on the made-up chart), the phone's Day grid.
+
+## Old dispensing history on the device (2026-12-09, Step 2 of the storage relief)
+**Her word:** "yes" (2026-12-09, to PA TCM's offer: move dispensing history before 2025 into LCM's larger store on this laptop, still
+offline, nothing lost; she had said no on 2026-11-19). Measured 2026-12-06 on her laptop: 4,391K of about 5,120K, the log 1,788K.
+- **What it does (`phArc`, beside `phIDB`):** once per device, about 4 s after a load, when signed in: the log's rows dated before
+  `PH_ARC_BEFORE` (2025-01-01) go into IndexedDB `lcm-pharmacy` / `log-arc:<at>` with, for each, the id of the row it sat before (so
+  the order comes back exactly); `daybook-pharmacy` keeps the rest; localStorage `lcm-log-arc` = `{ at, n, owner, gone }`. Order of
+  the move: write the copy, read it back word for word, write the note, write the shorter record, read the whole record back through
+  the join and require it to equal the old one character for character, else put the old one back and drop the note. A row with no
+  id or a doubled id, or one sitting just before such a row, stays where it is. No screen, no words.
+- **How every reader still sees every row:** `Storage.prototype.getItem` / `setItem` / `removeItem` are wrapped for that one key on
+  localStorage only (installed before the sync's own `setItem` wrapper, which chains through it). getItem joins (kept in memory while
+  the stored string and the note are unchanged); setItem leaves out moved rows that are exactly the same, keeps an edited one in full,
+  and lists moved rows that are missing in `gone` (at most 25 new in one write: more is a copy that never had them). removeItem drops
+  the note too; `clearLocalData` (location switch, sign-out) drops it; a note with another login's owner is never joined.
+- **Cloud:** the sync reads and writes through getItem / setItem, so the cloud row is the whole log as before: nothing re-sent,
+  nothing deleted there. While the note is there and its copy not yet read, `ownerOk()` is false (`window.__lcmLogArc.held`), so
+  nothing is sent, merged or adopted; `__lcmSyncNudge` runs the sync once it is read. If it cannot be read (3 tries), sync shows the
+  existing "Sync is waiting: this device couldn't read its sync notes. Close and reopen LCM." `__lcmOwnerOk` (her Me row) keeps the
+  plain owner check. No rolling backup is taken while held (`phGoodSnapshotStrings`). The storage figures (the 90% warning, the
+  photo page's line, the leftover-data banner) count what is really stored (`phLsRaw`).
+- **Tested on a scratch copy with made-up data and a pretend cloud** (`cloud-harness.html` in the head of the page: every supabase.co
+  call answered in the page, the row kept in a test key; nothing reached the real cloud). 3,200 made-up rows 2021-01-14 to
+  2026-12-03, 4 made-up patients, with backdated old rows near the top, 2025 rows inside the old run, a row with no id, a doubled id.
+  - Move: 2,671 rows moved; stored record 1,592K -> 349K (LCM's keys 1,592K -> 351K, 1,241K freed); the joined log equals the cloud
+    row row for row, in order; `PHARMACY.log` 3,200. On her laptop's numbers (2,844 + 1,064 dispense/refill rows, 1,788K log; how many
+    are before 2025 was not measured) the room freed is the share of the log dated before 2025: re-measure read-only after she updates.
+  - Old rows seen: the Patients footer "2222 prescriptions dispensed" (the stored rows alone would give 355); a patient's dispense
+    count for a merge (`phMergeStats`) 537 incl. 457 before 2025; a herb's stock history (`phHerbMovements`) back to 2021-01-16; the
+    newest rolling backup and the Back up file's data both hold 3,200.
+  - Edits: a new dispense, an old row's price changed, an old row deleted: stored 531, the cloud got 3,200 with the edit and without
+    the deleted row, `gone` holds its id. A change from "another device" (new row, an old row edited, an old row deleted with its
+    syncDel mark): adopted, stored 533, joined equals cloud. Reload: same. Prescriptions search still narrows (4 -> 1 -> 4).
+  - Older build in another tab (today's session-a page, same storage): it took the cloud's full copy back on its first sync (no
+    push, nothing lost; storage full again for a moment); an edit there reached the cloud with every row; the new tab joined it
+    (3,201) and its next save made the record short again (534).
+  - Copy unreadable (deleted from IndexedDB on purpose): sync waited with the message, the cloud stayed whole, no short rolling
+    backup; an edit made meanwhile was saved; with the copy back, a reload joined it and the edit reached the cloud with every row.
+  - Two new-build tabs opened together: one move, both tabs 3,201.
+  - Save time with the split on the made-up store: about 76 ms.
+- **Audits (Patients list, a patient's Complaints and Treat, 1240 and 360):** tap, style, title bar, voice and space empty, bar two
+  lines that the older build shows the same with the same data (Complaints at 1240: space `btnRow: div.ph-cx-p0`; Treat at 1240: style
+  rowAlign `wraps` on a long made-up formula name). No screen changed. The search self-check's "Dev check" banner showed on BOTH
+  builds: its probe takes the first three letters of the first name and all four made-up names begin "Made Up".
+- **Not exercised:** her real records and real cloud; the phone (website) build, which gets this only with a push live; a location
+  switch (read: `clearLocalData` and `removeItem` drop the note); the controlled Update with a held copy.
+- **Next:** the cutoff is fixed at 2025-01-01, so the room is a one-time gain; a yearly move (rows older than last 1 January) needs
+  her word.

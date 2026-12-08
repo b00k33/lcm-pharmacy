@@ -44,6 +44,14 @@ timeout had fired before the sync's own `<script>` was parsed, so the housekeepi
 (localStorage `lcm-sync-base-recs` is only a short note; `loadRecs` / `saveRecs` / `recsPrime`); if they cannot be read and both
 sides changed, sync waits. A sign's change history keeps the newest 20 lines and today's (`phTriAuditCap`), older ones cut at the
 next sync that sends.
+**Old dispensing history in IndexedDB (2026-12-09, her yes; BUILD-NOTES "Old dispensing history on the device"):** once per device,
+by itself, the log's rows dated before 2025-01-01 move into IndexedDB (`lcm-pharmacy` / `log-arc:<at>`, each row with the row it sat
+before); `daybook-pharmacy` keeps the newer rows and localStorage `lcm-log-arc` is a short note (`phArc`). Reading `daybook-pharmacy`
+through `localStorage.getItem` gives the whole log back in its own order, and `setItem` leaves out only moved rows that are unchanged,
+so every page, report, merge, Back up file, rolling backup and the cloud sync see every row and the cloud row is as before. A moved row
+edited later is stored in full again; one deleted goes in the note's `gone`. Until the copy is read (first moments of a load) the
+sync waits and no rolling backup is taken; if it cannot be read, sync waits with the sync-notes message. Storage figures count what
+is really stored (`phLsRaw`). The note never syncs; a location switch drops it; the copy is never deleted.
 **Download only what changed (2026-11-28, LIVE; BUILD-NOTES "Download only what changed"):** an everyday
 pull asks the cloud for the row's stamp and uses the copy this tab holds while it is unchanged (`fetchIfChanged`,
 `cloudCopy`, memory only), once the tab has seen the stamp move. A new stamp, another login, a 6-hour-old copy, signing in
