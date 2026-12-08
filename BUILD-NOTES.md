@@ -23790,6 +23790,15 @@ Her words: the top two rows "can be improved", she almost never uses that sectio
   phone and the day / list views have no column and keep the line); the column's Meals row is hidden on the Meals page ("Hide it here": it
   opened the page she was on). Fasting ("Clock alone"): nothing under the clock while not fasting, the time fasted only while a fast runs;
   "Not fasting" is said by the Started row and the goal by its bar. The goal card's close button is the chip box (6px corners).
+- **Inventory › All clinics: the full table is back on a computer, and long pages scroll again (2026-12-09, her "cant scroll this page. i liked
+  features before where i can edit directly into table and other column views").** (1) Scroll: `body.ph-pres-fullopen` stays on the body after she
+  leaves an open patient file by the side bar (the file stays under "Open patient"), and its `overflow: hidden` had locked every long page after
+  that. The lock now holds only while the patient layer is on screen (`:not(:has(#phPresWrap[hidden]))`). (2) All clinics above 900px is the full
+  Inventory table again (type in a cell, Columns, sort, Select, the status tiles), with her 12/8 picks inside it (`phAllStockTd`): each clinic's
+  stock box with its own low line under it, both typed in place (qty / qtyAC / qtyPP, low / lowAC / lowPP); the cell is red at or under its line,
+  never the whole row; a dash where it is not kept. The three stock columns stand first after the name unless she has dragged her own order;
+  CBD's lone "Low at" and "Level" columns are off at All (`PH_ALL_OFF`; they stay on CBD's list). The Low tile at All = red at any clinic.
+  900px and under keeps the 12/8 four-column list (`phInvAll`). Tested 1380, 1240 and 360 with made-up stock at three clinics.
 
 ## 2026-12-08 · Treat › Herbs: four steps down the page, done steps fold, the page keeps its place — LIVE 20261208-194600
 Her words: "when I scroll to the bottom and I press dispense and log ... it changes the page and it's just so disorganized", "a human being does not follow that type of page sequence". Her picks (mock `mocks/lcm-diagnosis-herbs-flow-synth22-2026-12-08.html`): layout A, one page, a finished step folds to one green line; order Prescription → Weigh → Label → Dispense and log; the bottle and scale picture stays; Undo on the done line.

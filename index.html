@@ -16135,7 +16135,10 @@
      media block; the Refill workbench's #refPresPanel never gets .ph-pres-full.
      z-index 60 clears the phone drawer (50) and the tab bar (40); the plan
      modal (501), menus and popups still sit above it. */
-  body.ph-pres-fullopen { overflow: hidden; }
+  /* the lock holds only while the patient's layer is on screen. The class stays on the body when she leaves an open file by the side bar
+     (the file stays under "Open patient"; only renderPresPanelCore toggles it), and it had locked every long page after that: Inventory
+     would not scroll (her 2026-12-09 "cant scroll this page") */
+  body.ph-pres-fullopen:not(:has(#phPresWrap[hidden])) { overflow: hidden; }
   #pharmacyPage #presPanel.ph-pres-full {
     position: fixed; inset: 0; z-index: 60; overflow-y: auto; -webkit-overflow-scrolling: touch;
     background: var(--ph-white); margin: 0; padding: env(safe-area-inset-top) 0 0;
@@ -35582,6 +35585,15 @@ svg.icn { width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.15em; disp
   #pharmacyPage#pharmacyPage .ph-all-tbl td.ph-all-c.lo { background: var(--ph-zero-tint) !important; color: var(--ph-zero); font-weight: 700; }
   #pharmacyPage#pharmacyPage .ph-all-tbl td.ph-all-c.lo small { color: var(--ph-zero); }
   #pharmacyPage#pharmacyPage .ph-all-tbl td.ph-all-c.no { color: var(--ph-faint); }
+  /* the same cell in the full table (All clinics on a computer): the stock box, then its low line as quiet small words she can click to type */
+  #pharmacyPage#pharmacyPage#pharmacyPage #phStock .rtn-table td.ph-all-c { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: center; padding-inline: 4px; }
+  #pharmacyPage#pharmacyPage#pharmacyPage #phStock .rtn-table td.ph-all-c button.ph-all-low { display: block; min-width: 0; height: 14px; margin: 2px auto 0; padding: 0 4px; border: 0; background: none; font: 400 var(--fs-11-5)/14px var(--font-body); color: var(--ph-soft); cursor: pointer; }
+  #pharmacyPage#pharmacyPage#pharmacyPage #phStock .rtn-table td.ph-all-c button.ph-all-low:hover { color: var(--ph-ink); text-decoration: underline; }
+  #pharmacyPage#pharmacyPage#pharmacyPage #phStock .rtn-table td.ph-all-c .ph-all-lowin { display: block; width: 48px; margin: 2px auto 0; }
+  #pharmacyPage#pharmacyPage#pharmacyPage #phStock .rtn-table td.ph-all-c .ph-qty-lock:not(.ph-all-low) { border: 1px solid var(--ph-line); background: #fff; padding: 2px 10px; min-width: 48px; text-align: center; }   /* the three clinics' boxes one look (CBD's) */
+  #pharmacyPage#pharmacyPage#pharmacyPage #phStock .rtn-table td.ph-all-c.lo { background: var(--ph-zero-tint); }
+  #pharmacyPage#pharmacyPage#pharmacyPage #phStock .rtn-table td.ph-all-c.lo :is(.ph-qty-lock, button.ph-all-low) { color: var(--ph-zero); }
+  #pharmacyPage#pharmacyPage#pharmacyPage #phStock .rtn-table td.ph-all-c.lo .ph-qty-lock:not(.ph-all-low) { font-weight: 700; border-color: var(--ph-zero); }
   @media (max-width: 640px) {   /* the phone keeps it a table: four columns fit, and the clinics stay side by side */
     #pharmacyPage#pharmacyPage .ph-all-tbl td.ph-all-c small { display: block; margin: 0; }
     #pharmacyPage#pharmacyPage#pharmacyPage .ph-all-tbl { display: table !important; width: 100% !important; table-layout: fixed; border-collapse: collapse; }
@@ -49730,13 +49742,30 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   }
   // Inventory > All (her 2026-12-08 picks): one row per herb, CBD / Acupreg / Lotus each in its own column with its own low line.
   // The three are never added together. A cell is red at or under that clinic's low line; a dash = not kept there.
-  const phInvAll = () => phClinicNow() === "all" && phInvView !== "shelf";
+  // her 2026-12-09 "i liked features before where i can edit directly into table and other column views": on a computer All clinics is the
+  // full table again (type in a cell, Columns, sort, select), with the 12/8 picks inside it (phAllStockTd, the All · Low chips); the four-column
+  // list stays for the phone and a narrow window, where the full table was never a table
+  const phInvAll = () => phClinicNow() === "all" && phInvView !== "shelf" && window.innerWidth <= 900;
   let phAllLow = false;
   function phAllCell(h, s) {   // -> { on, lo, html }
     const st = phStOn(h, s), kept = phHasShelf(h, s) && st !== "stopped" && !(s === "cbd" && h.qty == null) && !phShelfUnw(h, s);
     if (!kept) return { on: false, lo: false, html: `<td class="ph-num ph-all-c no" data-label="${PH_SHELVES[s].name}">—</td>` };
     const q = +phMkQ(h, s) || 0, low = phShelfLow(h, s), lo = st === "current" && q <= low;
     return { on: true, lo, html: `<td class="ph-num ph-all-c${lo ? " lo" : ""}" data-label="${PH_SHELVES[s].name}">${phFmtG(q)} g${low > 0 ? `<small>low ${phFmtG(low)}</small>` : ""}</td>` };
+  }
+  // All clinics in the full table (a computer; her 2026-12-09 word): the same three picks, typed in place. A clinic's cell = its stock and its
+  // own low line, each a locked number she clicks to type; red at or under the line; a dash where it is not kept (a click on it adds it there)
+  const phAllFull = () => phInvPlace === "all" && phClinicNow() === "all";
+  const phAllAnyLow = h => ["cbd", "ac", "pp"].some(s => phAllCell(h, s).lo);
+  function phAllStockTd(h, s, lock) {
+    const f = PH_SHELVES[s].f, nm = PH_SHELVES[s].name, lf = PH_SHELF_LOWF[s];
+    const kept = phHasShelf(h, s) && !(s === "cbd" && h.qty == null) && !phShelfUnw(h, s);
+    if (!kept) return `<td class="ph-num ph-all-c no" data-col="${f}">${lock(f, "—", `${nm} stock of ${esc(h.name)}`)}</td>`;
+    const st = phStOn(h, s), q = +phMkQ(h, s) || 0, low = phShelfLow(h, s), lo = st === "current" && q <= low;
+    const lowBox = phCellEdit && phCellEdit.id === h.id && phCellEdit.field === lf
+      ? `<input type="text" inputmode="decimal" class="ph-qty-input ph-all-lowin" data-ph-edit="${h.id}:${lf}" value="${+h[lf] > 0 ? esc(String(h[lf])) : ""}" placeholder="${low > 0 ? phFmtG(low) : "—"}" aria-label="${nm} low line of ${esc(h.name)}">`
+      : `<button type="button" class="ph-qty-lock ph-all-low" data-ph-unlock="${h.id}:${lf}" title="Click to edit" aria-label="${nm} low line of ${esc(h.name)}: ${low > 0 ? phFmtG(low) + " g" : "none"}">low ${low > 0 ? phFmtG(low) : "—"}</button>`;
+    return `<td class="ph-num ph-all-c${lo ? " lo" : ""}" data-col="${f}">${lock(f, `${phFmtG(q)}g`, `${nm} stock of ${esc(h.name)}`)}${lowBox}</td>`;
   }
   function phAllRows() {
     const terms = phSearchTerms();
@@ -49783,6 +49812,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     // a row she just edited stays put even if the edit knocked it out of the
     // active status filter — so a filtered list stays editable (her ask)
     if (phKeepVisible.has(h.id)) return true;
+    if (phAllFull() && phStatusFilter.size === 1 && phStatusFilter.has("low")) return phAllAnyLow(h);   // her 2026-12-08 pick: Low at All clinics = red at any clinic
     const k = phHerbStatusKey(h);
     if (phStatusFilter.size && ![...phStatusFilter].includes(k)) return false;
     return true;
@@ -51028,7 +51058,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       cart: `<th data-col="cart" data-ph-col-drag="inv:cart"><svg class="icn" aria-label="To order"><use href="#i-cart"/></svg></th>`,
       note: th("note", "Notes"),
     };
-    const invColsOrdered = phColOrder("inv").map(k => invColHtml[k]).join("");
+    const invColsOrdered = phInvColKeys().map(k => invColHtml[k]).join("");
     document.getElementById("phStock").innerHTML = `
       <div class="rtn-table-wrap${phStatusMenuFor ? " ph-menu-room" : ""}"><table class="rtn-table ph-table${hideCls ? " " + hideCls : ""}" data-ph-resize="inv">
         <thead>
@@ -51067,6 +51097,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // her saved order may be stale against these defaults (a column renamed or
   // dropped since) -- keep only keys that still exist, then tack on any
   // default key she's never seen (new column) at the end, in its default spot
+  const PH_ALL_OFF = ["low", "level"];   // All clinics: each clinic's low line sits under its own stock and its cell goes red, so CBD's lone "Low at" and "Level" columns go (they stay on CBD's own list)
+  // All clinics: the three stock columns stand first after the name (her 12/8 mock's order), so they stay on screen on a narrower window; an order she dragged herself is kept as it is
+  const phInvColKeys = () => { const ks = phColOrder("inv").filter(k => !(phAllFull() && PH_ALL_OFF.includes(k))); return phAllFull() && !((PHARMACY.colOrder || {}).inv || []).length ? ["qty", ...ks.filter(k => k !== "qty")] : ks; };
   function phColOrder(table) {
     const defaults = PH_COL_DRAG_DEFAULTS[table];
     const saved = (PHARMACY.colOrder || {})[table];
@@ -51104,7 +51137,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     if (!phColsPopOpen) { pop.innerHTML = ""; return; }
     const reordered = !!(PHARMACY.colOrder && PHARMACY.colOrder.inv && PHARMACY.colOrder.inv.length);
     pop.innerHTML = `
-      ${PH_INV_COL_OPTS.map(([k, label]) => `<label class="ph-status-opt"><input type="checkbox" data-ph-col-opt="${k}" ${hidden.has(k) ? "" : "checked"}> ${label}</label>`).join("")}
+      ${PH_INV_COL_OPTS.filter(([k]) => !(phAllFull() && PH_ALL_OFF.includes(k))).map(([k, label]) => `<label class="ph-status-opt"><input type="checkbox" data-ph-col-opt="${k}" ${hidden.has(k) ? "" : "checked"}> ${label}</label>`).join("")}
       <button type="button" class="ph-load-btn ph-status-clear" data-ph-col-clear="1" ${hidden.size ? "" : "disabled"}>Show all</button>
       <button type="button" class="ph-load-btn ph-status-clear" data-ph-col-order-reset="inv" ${reordered ? "" : "disabled"} title="Put dragged columns back in their default order">↺ Reset order</button>`;
     phPlacePop(btn, pop);
@@ -51645,7 +51678,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     if (stockBox) stockBox.classList.toggle("ph-inv-has-cart", pageRows.some(herbNeedsOrder));
     // STEP 8h: same order every row, computed once -- Code and Name stay
     // pinned first (matching the header), Actions stays pinned last
-    const colOrder = phColOrder("inv");
+    const colOrder = phInvColKeys(), allFull = phAllFull();
     const rcpOf = phRecipeJarMap();   // her 2026-10-31 pick: a formula she makes is priced by its recipe
     // Formulas first, then Herbs, each under its pale label row (her pick B); the sort inside each group is the page's own
     const invCols = (tbody.closest("table") && tbody.closest("table").tHead && tbody.closest("table").tHead.rows[0]) ? tbody.closest("table").tHead.rows[0].cells.length : 8;
@@ -51661,7 +51694,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         k === "stopped" ? "ph-row-stopped" : k === "phaseout" ? "ph-row-phaseout" : "",
         h.usedByHH ? "ph-row-hh" : "",
         phInvSupRowCls(h),
-        k === "zero" || k === "low" || k === "negative" ? "ph-row-short" : "",
+        !allFull && (k === "zero" || k === "low" || k === "negative") ? "ph-row-short" : "",   // All clinics: the clinic's own cell goes red, never the whole row
       ].filter(Boolean).join(" ");
       if (mobileCompact) return phInvCompactRowHtml(h, rowCls);
       // every editable number (and the note) is locked until clicked —
@@ -51736,7 +51769,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         cost: `<td class="ph-num" data-col="cost"><span title="${rl ? `From its recipe: ${esc(rl)}. A herb's price or the recipe changes it.` : `Cost per gram of ${esc(h.name)} — set the Bottle $ to change it`}">${h.cost ? "$" + h.cost : "—"}</span>${rl ? `<span class="ph-sub ph-cost-rcp">recipe</span>` : ""}${priceMore}</td>`,
         costFlag: `<td class="ph-num" data-col="costFlag"><span title="$/g rounded up to the nearest 10c">${h.cost ? "$" + phRound2(phRoundUp10c(h.cost)) : "—"}</span></td>`,
         bottleCost: `<td class="ph-num" data-col="bottleCost">${bottleCell}</td>`,
-        qty: `<td class="ph-num" data-col="qty">${lock("qty", h.qty != null ? phFmtG(+h.qty) + "g" : "—", `Stock of ${esc(h.name)}`)}</td>${phShelfCol("ac") ? phPPCellHtml(h, lock, "ac") : ""}${phPPCol() ? phPPCellHtml(h, lock, "pp") : ""}`,
+        qty: allFull ? phAllStockTd(h, "cbd", lock) + (phShelfCol("ac") ? phAllStockTd(h, "ac", lock) : "") + (phPPCol() ? phAllStockTd(h, "pp", lock) : "")
+          : `<td class="ph-num" data-col="qty">${lock("qty", h.qty != null ? phFmtG(+h.qty) + "g" : "—", `Stock of ${esc(h.name)}`)}</td>${phShelfCol("ac") ? phPPCellHtml(h, lock, "ac") : ""}${phPPCol() ? phPPCellHtml(h, lock, "pp") : ""}`,
         level: `<td data-col="level">${phStockBarPct(h.qty, h.low)}</td>`,
         low: `<td class="ph-num" data-col="low">${lock("low", h.low != null ? phFmtG(+h.low) + "g" : "—", `Reorder point of ${esc(h.name)}`)}</td>`,
         status: `<td class="ph-status-cell" data-col="status">${phStatusPills(h)}${phStatusMenuFor === h.id ? phStatusMenuHtml(h) : ""}</td>`,
@@ -52234,7 +52268,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       invHeadEl.classList.toggle("ph-ds-polish", sheet);
       invHeadEl.innerHTML = phShellHead("Inventory", `${PHARMACY.herbs.length} herbs & formulas`, (s => sheet && (phPPCount() || phShelfCount("ac")) ? s.replace(`<div class="ph-shell-fbar">`, `<div class="ph-shell-fbar">${phPPBarHtml()}`) : s)(phShellStripHtml([
         tile(zero.length, "Zero", "zero", "x", statusOn("zero")),
-        tile(low.length, "Low", "low", "warn", statusOn("low")),
+        tile((phAllFull() ? PHARMACY.herbs.filter(phAllAnyLow).filter(phNotSnoozed) : low).length, "Low", "low", "warn", statusOn("low")),
         tile(phaseout.length, sheet ? "Phasing out" : "Phasing<br>out", "phaseout", "jar-empty", statusOn("phaseout")),
         tile(stopped.length, "Temporarily stopping", "stopped", "pause", statusOn("stopped")),
         tile(snoozed.length, "Snoozed", "snoozed", "clock", phListingOpen === "snoozed"),
