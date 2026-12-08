@@ -23658,3 +23658,15 @@ Tested on a made-up sandbox: two recipes sharing a herb (10 + 15 = 25 g, one row
 another row, a 2 g add-on kept apart, a ready-made jar kept apart; the template saved the merged list; no console errors. No
 markup or CSS changed (the look is the same), so the five audits were not re-run. A script that already holds a double keeps it
 until she edits it.
+
+## 2026-12-08 — Bottles say the processing (Zhi Gan Cao)
+Her report (the Fill and dispense bench, "the bottle doesnt say zhi gan cao - this is important"): `phBtLines` dropped every
+bracket, so a "Gan Cao (Zhi)" bottle read "Gan Cao", the same as raw Gan Cao. A processing in brackets now stays on the bottle,
+said first: (Zhi) → Zhi Gan Cao / Zhi Ban Xia, (Chao) → Chao Bai Zhu, (Jiang Zhi) → Jiang Hou Po, (Jiu Zhi) → Jiu ...
+(`PH_BT_PROC`, `PH_BT_PROC_AGENT`). Any other bracket (a second name such as Hong Zao or Zhi Qiao, a place such as Chuan) still
+drops. A processed name may take three lines (line height .88); a name past that falls to its initials as before (Rou Cong Rong
+(Jiu Zhi) = JRCR). On a lying bottle's lid sticker a three-line name is drawn at .72 (`phBtTxLie`) so it stays on the sticker.
+One function serves every bottle picture (Fill and dispense, the Formula refill bench, the shelf), so all of them say it.
+Checked by eye on a made-up sandbox, standing and lying, for Koda, GMP, Jingshen, Evergreen, KPC and a plain bottle: every
+label stays inside its sticker. Only the bottle drawings changed (no control, page text or layout), so the five audits were not
+re-run.
