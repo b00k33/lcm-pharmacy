@@ -21,7 +21,7 @@
   const KEEP = [
     ".ph-pres-panel .ph-cx .gline .ph-cx-gl",   // her 2026-12-08 pick "Keep it whole": on a phone a complaint's Goal wraps whole onto as many lines as it needs, never cut
     ".ph-fbc .ph-fbr-ccl .ph-fbr-cci",   // her 2026-12-08 pick A (Diagnosis, Came for): a list row, one complaint a line with its whole name, wrapping on a phone
-    ".ph-flow-body:has(> #presPartBar [data-flow-prof='patient']) > #presPartBar button", ".ph-bnd-name",   // the patient binder (her 2026-11-27 pick "B · Front sheet"): divider tabs on the sheet's top edge (32px, the open one 38px, 8px top corners; a phone keeps plain chips) and the name heading the sheet (a 20px title that taps to rename)
+    ".ph-flow-body:has(> #presPartBar [data-flow-prof='patient']) > #presPartBar button", ".ph-flow-body:has(> #presPartBar > .ph-stps) > #presPartBar button", ".ph-bnd-name",   // the patient binder (her 2026-11-27 pick "B · Front sheet"): divider tabs on the sheet's top edge (32px, the open one 38px, 8px top corners; a phone keeps plain chips) and the name heading the sheet (a 20px title that taps to rename)
     ".ph-flow-body.ph-chart > #presPartBar button",   // the visit charts (her 2026-11-28 pick "A · Chart form"): steps 1-4 wear File's divider tabs (32px, the open one 38px, 8px top corners; a phone keeps plain chips)
     ".ph-tc-open",   // a visit table's photo (the Tongue page's Photo column): a picture that opens, not a chip (One sheet: photos keep their shape)
     ".apo-d", ".apo-selw select",                  // the apothecary band's drawers (50px), specimen jars (58px), moss Add button and brass knob (38px): her 2026-11-26 "make it more realistic with animated interactive elements", Herbs & stock from 641px only
