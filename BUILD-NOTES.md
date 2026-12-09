@@ -23969,3 +23969,11 @@ Her synth22 (Week · appointment card · Herbs page), picks 5 + 6 (memory: synth
 - **Colour as a dot:** the clinic / service colour strip over the card (`.ph-apptpop-accent`) is hidden in `#phApptPop`; the same colour (`--ck`, kind fallbacks) is an 8px dot before the name (`.ph-apptpop-ckd`). The grab handle stays.
 - The time sits right after the name (its 22px gap trimmed); the name · time heading is patient text (`data-voice-skip`).
 - Tested at 360: five audits empty but the colour dot and the sheet's scrim (both meant to be coloured).
+
+## 2026-12-09 · synth22 step 2: the Herbs page (bench layout)
+Her synth22 picks 7-9 (memory: synth22 Week + card + Herbs 12/9).
+- **Price once:** step 1's line reads "140 g · 7 herbs · lasts 16 d · $99.40" (`presBn4Sync`; Lasts from `#presStripDays[data-ld]`, written by `presDoseStripFill`). The card's dark "Dosage & price" bar and the Lasts · Total strip (`.ph-bn-tot`) are hidden in `.ph-bn4`; their ids stay for the sums. **+ Insight** (`.ins-rx`) is moved onto step 1's line by `presBn4Sync` (hidden while folded).
+- **Herb rows:** stock shows only when low ("2 left", "52 left"); an ample herb's cell is blank (`.ph-instock.ok` hidden in `.ph-bn4`); × is the 6px chip. The formula / extra dots stay for now (they match the "WDT 7 of 8 · + 4 extra" chips; asked her).
+- **Total:** `presIngTotalSync()` writes "105 g → 140 g" after every redraw and grams change. Before, the table could be drawn before the Grams box and read the scale as 1 ("150 g" beside a 200 g bag).
+- **Weigh:** the scale picture is 76 × 65 px in one row with the herb's name and grams and the jar's 0 → 140 g (was 220 × 188).
+- Tested in the sandbox at 1220: five audits empty. The phone's Herbs page is its own layout (no `.ph-bn4`); audits empty at 360.
