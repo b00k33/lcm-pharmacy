@@ -24031,3 +24031,16 @@ Her 2026-12-09 "improve the shelf value visual too", after the month-bar chart.
 - **Each group** lists her Yes / Don't know rows and her own conditions first, one pale row each (`color-mix` of --ph-blue at 10%): the name (600, ink) at the left, the note in the same line (soft, "Note" when empty), the quick picks (Cancer's Active treatment ...) at the right of the same line; × on her own conditions shows only when the row is pointed at or in use (a phone keeps it). No dots and no "Added" tag on these rows. Then **the rest on one quiet line of words** (`.ph-hx-nos`, dots kept: ring = not asked, filled = No); a tap is Yes and the row moves up, its note ready. ✓ All, the fold ("Nothing noted · n groups") and the bands stay.
 - **Find a condition** sits in the General health and Family history bands (`phHxFindHtml`, always there; was "+ Other" opening a box under the group): the step-1 list, Enter or a pick adds; the words she is typing are kept through a repaint (`presHxOtherAdd`). `phHxOtherCommit` reads the box of its own group (`[data-hx-oin="own|fam"]`).
 - Tested (sandbox, made-up patient): 1280 and 360; Kidney tapped from the quiet line moved up with its note focused; "low ir" listed Iron Deficiency. Audits: 1280 the old step-number colours only; 360 the patient band's "+5 more" badge only (not this page's). Not live yet.
+
+## Stock statistics: Usage, one line a row (2026-12-09)
+Her 2026-12-09 "improve the usage visual too", after Shelf value.
+- **Before** (`shots/usage-before-2026-12-09.jpg`, made-up dispenses): every column took the same width, so the "#" column was as
+  wide as the names and a formula's name ran to two or three lines (rows 40-56px); the tabs read "Most dispensed (sales)" and
+  "Grams used (3 months)"; All 18 / All 30 were bare 11.5px words (tap-audit: text 11.5, want 13).
+- **What:** the four lists (Formulas · Single herbs, in both tabs and on the phone's two sections) lost the # column (the order is
+  the rank); the name takes 50% (60% in Used); the table keys are now `st-most-herb-2` etc., so widths saved for the old columns
+  (kept by position) are not put on the new ones. Tabs: **Dispensed** · **Used**, their meaning on the hover; Used's note reads
+  "3 months". All n / Top 10 are the app's chip. A phone hides the bars (they squeezed to dots); its tables now fit 360 with no
+  sideways scroll.
+- **Audits** (made-up stock and 60 made-up dispenses in memory in a test copy, never saved): both tabs at 1220, both sections at
+  360: tap, style, voice, space, titlebar empty; every row 40px. Picture (local): `shots/usage-after-computer-2026-12-09.jpg`.
