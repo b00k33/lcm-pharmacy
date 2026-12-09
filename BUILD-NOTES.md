@@ -24001,3 +24001,9 @@ Her 2026-12-09 "improve this visual" (a picture of the sheet's 6-month trend).
 - **Audits** (made-up months in a test copy, the sheet at 1220 and the stacked page at 360): tap, style, voice, space and
   titlebar all empty. Pictures (local): `shots/stock-chart-after-computer-2026-12-09.jpg`, `shots/stock-chart-after-phone-2026-12-09.jpg`.
 - Laptop page (Herbs & stock is not on the website): on her laptop copy after the commit, no push live.
+
+## 2026-12-09 · synth22 step 4: the Week page on the phone
+Her synth22 pick 4 (memory: synth22 Week + card + Herbs 12/9).
+- **Phone Week = the same calendar, three days:** at 900px and under the Week view (`PL`) drops the old band and the fasting week strip and takes the calendar lens like the laptop (`#phLensSlot`, lens "week"), with `phApptCalDayCount` 3 (7 on the laptop). Herb dose blocks and appointments tick and open as on the laptop.
+- **Date picker keeps its width** in the lens bar (`flex: 0 0 auto`); before, it was squeezed to nothing and sat under ›.
+- Tested in the sandbox at 360 (Wed-Fri, no sideways scroll) and 1220 (7 days): tap, titlebar, space, voice empty; style flags only the calendar's own coloured events (herb dose block, an appointment), as on the laptop.
