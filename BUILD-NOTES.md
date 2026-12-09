@@ -24223,3 +24223,11 @@ off on her record, and the narrow bar's Open file chip opens My day: My file cou
   it (44px, Check myself 53px on two lines), the open one white. A patient's steps stay on the right rail (not added to the bar).
 - Tested in the sandbox at 1366 / 1220 with the bar narrow: My file opens her file (Details, Medical history, Ren, Tests...); audits
   empty at 1220 and 360; no sideways scroll.
+
+## Phone: Meals' top folds to two rows (7 PA CBD's 2026-12-09 phone pass)
+On build 20261209-222800 at 360 (website): the lifted Fasting / + Ate line left its left ~150px empty and Micros ▾ stood alone under the four jars; another day also kept a blank 32px row (ef19a400's count placeholder) above a band with only + Ate. Picture: `mocks/lcm-phone-meals-fold-2026-12-09.jpg` (local, before / after).
+- Website on her phone only (`phone && phWebOnly()`, `wp` in `phMplTitleHtml` / `phMplGoalsHtml`): + Ate (`phMplAteHtml()`) ends the title row where `P.shop` stands on the laptop (`margin-left: auto`); the Today card's `.hd` holds Micros ▾ first (`margin: 0 auto 0 -8px`, its text on the page's left edge) and the fast chip (today) or the day's score (another day); `.ph-mpl-r1` keeps only the placemat. The `.hd` is not lifted there (`margin-top: 0`, 32px, wraps if ever too wide); ef19a400's `h3.ph-jt` placeholder rule is gone (the h3 stays absolute, empty).
+- Phone title count: `P.n` is drawn only when `!phone` (it floated over Table on the laptop copy at ≤640: Lotus's absolute h3). The placemat's plates show what was had.
+- Widths at 360: title row 8–344 (12px spare); Today line worst case Micros 79 + "Fasting 14:32 to breakfast" 196 = 61px spare.
+- Unchanged: the laptop copy at ≤640 (Shop row with the lifted Fasting / + Ate, Micros under the jars), the laptop at any width, the website wider than 640px.
+- Tested on the merged build in the sandbox: website at 360 (today, another day, Micros open and shut, the longest chip, Table / Numbers / Body / Try, + Ate's picker after its opening motion, Fasting, Habits), laptop copy at 360 and 1220, website at 1220: all six audits empty, no sideways scroll. Needs her "push live" for the phone.
