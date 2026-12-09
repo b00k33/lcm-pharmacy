@@ -151855,12 +151855,22 @@ Difficult to sweat|no_sweat_tend:r`;
      [data-visit-tng2] / [data-tng-region] / [data-visit-tng-more] handlers, and
      presVisitFndRefresh hands it back and writes it to the record. */
   var phTngExam = null;   // { prev, name, before } while a chart tap borrows presVisitFndDraft
+  // her 2026-12-09 ("i ticked colors etc for this image but its not showing in this page", her pick "Follow the photo"): with no
+  // tongue photo today and nothing charted today, the page's chips show and edit the newest earlier photo's own findings (that day's
+  // visit, else its dated review, the store a photo's chips already write); today's photo or a tick on another path makes it today again
+  function phTngFollow(name) {
+    const rec = phPatientPeek(name); if (!rec || !phTng2Empty(phTngToday(rec))) return null;
+    let p = null; try { p = phTngCmpPick(name, "t", null); } catch (e) { p = null; }
+    if (!p || p.cur || !p.last) return null;
+    const tgt = phTngViewTarget(phPatientKey(name), phRenDateKeyOf(p.last));
+    return tgt && (tgt.kind === "visit" || tgt.kind === "review") ? tgt : null;
+  }
   function phTngHtml(name) {
     const rec = phPatientPeek(name) || {}, old = rec.constitTongue;
     const oldBits = old ? [].concat(old.regions || [], old.overlays || [], old.body || [], old.coat || []) : [];
     const earlier = oldBits.length ? `<div class="ph-abd-feeds">Earlier findings: ${oldBits.map(esc).join(" · ")}</div>` : "";
     return `<div class="ph-hx-constit-field ph-tng-exam" data-tng-host="1" data-tng-name="${esc(name)}">
-      ${phVisitTongueHtml(name, { tng: phTngToday(rec) })}
+      ${phVisitTongueHtml(name, { tng: (fl => fl ? fl.tng : phTngToday(rec))(phTngFollow(name)) })}
       ${earlier}
     </div>`;
   }
@@ -151912,8 +151922,9 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!host || !T0.closest("[data-visit-tng2], [data-tng-region], [data-visit-tng-more]")) return false;
     const nm = host.dataset.tngName; if (!nm) return true;
     const r0 = phPatientPeek(nm) || {};
-    phTngExam = { prev: presVisitFndDraft, name: nm };
-    presVisitFndDraft = Object.assign(phVisitFndBlank(), { tng: JSON.parse(JSON.stringify(phTngToday(r0))), zones: [] });
+    const fl0 = phTngFollow(nm);
+    phTngExam = { prev: presVisitFndDraft, name: nm, tgt: fl0 };
+    presVisitFndDraft = Object.assign(phVisitFndBlank(), { tng: JSON.parse(JSON.stringify(fl0 ? fl0.tng : phTngToday(r0))), zones: [] });
     return false;
   }
   /* ============ BODY TYPE display metadata (her ask 2026-10-03: "jing fang body constitution
@@ -185266,7 +185277,7 @@ Difficult to sweat|no_sweat_tend:r`;
         <div class="ph-tc-photos">${hTile}${todayTile}${pastTile}${subTile}</div>
       </div>
       ${hTile ? phTngHealthyNotes() : ""}
-      <div class="ph-txc-bd ph-xb"><b>2</b><span>Findings</span></div>
+      <div class="ph-txc-bd ph-xb"><b>2</b><span>Findings${(fl => fl ? ` · ${esc(dTxt(fl.dateKey))} photo` : "")(phTngFollow(name))}</span></div>
       ${tabs}
       <div class="ph-tgz-panel" role="tabpanel">${panel}</div>
       <div class="ph-tgz-sumrow"><div class="ph-tng2-sum">${summary ? `<b>Reads as</b> ${esc(summary)}` : ""}</div>${yth}${!phTng2Empty(t) ? `<button type="button" class="ph-rtng-act" data-visit-tng2="clear:">Clear</button>` : ""}</div>
@@ -185707,7 +185718,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (phTngExam) {
       const ex = phTngExam; phTngExam = null;
       const tng = presVisitFndDraft.tng; presVisitFndDraft = ex.prev;
-      phTngWrite(ex.name, tng);
+      if (ex.tgt) phTngViewWrite(phPatientKey(ex.name), ex.tgt, tng); else phTngWrite(ex.name, tng);   // following the photo: its own day
       phTngRefresh(ex.name);
       return;
     }

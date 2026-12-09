@@ -23954,3 +23954,9 @@ She prints the label before she dispenses. After undoing a dispense, the label b
 
 ## 2026-12-09 · Camera on the appointment card
 Her phone screenshot of the appointment sheet: "add a camera button so i can directly upload images". A round camera button (`.ph-apptpop-ic.cam`, `data-cap-for`) sits between Essentials and ⋯ on any patient's card; it opens the same photo sheet as the side bar's camera (Take photo · From gallery, type chips, files to that patient today). Essentials on the card now uses the house weight 600 (style audit). Tested at 360: Profile · Essentials · camera · ⋯ on one row; the tap opens the sheet. Remaining audit items on the card (round icon buttons, Profile's 1.5px line, the name · time heading) were there before; they go into her synth22 "improve this view".
+
+## 2026-12-09 · Tongue page follows the photo when none was taken today
+Her "i ticked colors etc for this image but its not showing in this page" (yesterday's photo; the chips showed today's empty chart) and her pick "Follow the photo".
+- `phTngFollow(name)`: no tongue photo today (`phTngCmpPick(...).cur`) and nothing charted today → the newest earlier photo's own findings (`phTngViewTarget`: that day's visit, else its dated review, the same store a photo's chips write).
+- The Tongue page's chips read that target (`phTngHtml`), a tap borrows it (`phTngExam.tgt`) and `presVisitFndRefresh` writes it back with `phTngViewWrite`; band 2 reads "Findings · 8 Dec photo". Today's photo, or a tick that charts today another way (Ren tab), makes the page today's again.
+- Tested in the sandbox: a 7 Dec photo, none today → "Findings · 7 Dec photo"; ticking pink saved to the 7 Dec review (today untouched), lit on the page and in the visits table; adding today's photo → "Findings", empty chips. Audits at 1024: only the colour chips' own dots.
