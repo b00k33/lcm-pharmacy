@@ -43669,6 +43669,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage#pharmacyPage button.ph-sl-rm:hover { background: var(--ph-herb-tint); }
 #pharmacyPage#pharmacyPage .ph-cxt tr.tst > td.mi { text-align: right; }
 #pharmacyPage#pharmacyPage .ph-cxt tr.hx > td.dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pharmacyPage#pharmacyPage .ph-cxt tr.hx > td.dt:has(> .ph-cx-hxn) { overflow: visible; }
+#pharmacyPage#pharmacyPage .ph-cxt tr.hx > td.dt > .hxd { margin-right: 10px; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt tr.hx > td.dt > .ph-cx-hxn { width: calc(100% - 130px); min-width: 120px; height: 32px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--ph-line); border-radius: 6px; background: #fff; font: 400 var(--fs-13)/1 var(--font-body); color: var(--ph-ink); vertical-align: middle; }   /* CAME FOR NOTE */
 #pharmacyPage .ph-settings-shell2 .ph-set-credit { margin: 12px 0 0; font: 400 var(--fs-11-5) var(--font-body); color: var(--ph-soft); }
 @container phsl (max-width: 619px) {
   #pharmacyPage#pharmacyPage .ph-sl-h { display: none; }
@@ -146101,7 +146104,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (pastRows.length) body += band("Past history", 0) + pastRows.join("");
     // history, allergies and surgery added from the search line today (her 2026-11-29 ask), each with its ×; the row opens Medical history
     const hx = phSlBandList(M);
-    if (hx.length) body += band("Medical history · added today", 0) + hx.map(x => `<tr class="r tst hx" data-flow-prof="medhx" tabindex="0" title="${esc(x.n)}"><td class="pr">${x.kind}</td><td class="nm"><span class="nm"><span class="t">${esc(phTitle(x.n))}</span></span></td><td class="dt" colspan="${nC - 3}">${esc(x.detail)}</td><td class="mi">${phSlRm(x.t, x.n)}</td></tr>`).join("");
+    if (hx.length) body += band("Medical history · added today", 0) + hx.map(x => `<tr class="r tst hx" data-flow-prof="medhx" tabindex="0" title="${esc(x.n)}"><td class="pr">${x.kind}</td><td class="nm"><span class="nm"><span class="t">${esc(phTitle(x.n))}</span></span></td><td class="dt" colspan="${nC - 3}">${x.k ? `<span class="hxd">${esc(x.detail)}</span><input type="text" class="field-bare ph-cx-hxn" data-cx-hxn="${esc(x.k)}"${x.t === "fam" ? " data-cx-fam=\"1\"" : ""} value="${esc(x.note)}" placeholder="Note" aria-label="Note for ${esc(x.n)}" maxlength="200" autocomplete="off">` : esc(x.detail)}</td><td class="mi">${phSlRm(x.t, x.n)}</td></tr>`).join("");
     // their own band, last (2026-11-30): the kind, its name, its date and its result; the whole row opens its page
     const tests = phCxTestList(M);
     if (tests.length) body += band("Tests and scans", 0) + tests.map(x => `<tr class="r tst" data-flow-prof="${x.go}" tabindex="0" title="${esc(x.label + (x.was ? " · " + x.was : x.val ? " · " + x.val : ""))}"><td class="pr">${x.kind}</td><td class="nm"><span class="nm"><span class="t">${esc(x.label)}</span></span></td><td class="hl">${esc(phCxTestDay(x.day))}</td>${back ? `<td class="n"></td><td class="n"></td>` : ""}<td class="td"><span class="res">${esc(x.val)}</span></td>${back ? `<td class="ch">${x.dir ? phCxtChg(x.dir === "better" ? 1 : x.dir === "worse" ? -1 : 0, "") : ""}</td>` : ""}<td class="mi">${x.rm ? phSlRm(x.rm[0], x.rm[1]) : ""}</td></tr>`).join("");
@@ -147150,9 +147153,18 @@ Difficult to sweat|no_sweat_tend:r`;
         if (x.t === "al") there = x.other || phSlList(phHxNote(rec, x.k)).some(v => phDxNorm(v) === phDxNorm(x.n));
         else { there = true; const L = phSlLead(phHxNote(rec, x.k), x.t === "fam"); detail = x.t === "fam" ? L.who.join(", ") : [L.when, L.year].filter(Boolean).join(" · "); }
       }
-      return there ? { t: x.t, n: x.n, kind: PH_SL_BAND[x.t], detail } : null;
+      return there ? { t: x.t, n: x.n, kind: PH_SL_BAND[x.t], detail, k: x.t !== "sg" && x.t !== "al" ? x.k : "", note: x.t !== "sg" && x.t !== "al" ? phSlLead(phHxNote(rec, x.k), x.t === "fam").rest : "" } : null;
     }).filter(Boolean);
   }
+  // CAME FOR NOTE (her 2026-12-09 "add a note box on the came for row"): a history row added today takes its note here; the note after
+  // its when / who words (phSlLead) is the same note as Exam › History, saved as she types; a tap in the box stays on the page
+  document.addEventListener("click", e => { if (e.target instanceof Element && e.target.closest("#pharmacyPage [data-cx-hxn]")) e.stopPropagation(); }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target instanceof Element && e.target.matches("#pharmacyPage [data-cx-hxn]")) { e.preventDefault(); e.stopPropagation(); e.target.blur(); } }, true);
+  document.addEventListener("input", e => {
+    const el = e.target instanceof Element ? e.target.closest("#pharmacyPage [data-cx-hxn]") : null; if (!el) return;
+    const rec = phPatientRec(phPfwName()), k = el.dataset.cxHxn; if (!rec || !k) return;
+    phDefer("cxHxn:" + k, () => { const note = String(phHxNote(rec, k) || ""), L = phSlLead(note, !!el.dataset.cxFam), lead = note.slice(0, note.length - L.rest.length).replace(/;\s*$/, ""); phHxSetNote(rec, k, phSlJoin(lead, el.value.trim())); savePharmacy(); }, 400);
+  });
   function phSlRm(t, n) { return `<button type="button" class="ph-sl-rm" data-sl-rm="${t}" data-sl-w="${esc(n)}" aria-label="Remove ${esc(n)}" title="Remove">×</button>`; }
   // blood figures typed here today: the measured rows take their ×, one inside range is listed with them all the same
   function phSlTests(M) {
