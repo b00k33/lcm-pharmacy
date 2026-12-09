@@ -24044,3 +24044,14 @@ Her 2026-12-09 "improve the usage visual too", after Shelf value.
   sideways scroll.
 - **Audits** (made-up stock and 60 made-up dispenses in memory in a test copy, never saved): both tabs at 1220, both sections at
   360: tap, style, voice, space, titlebar empty; every row 40px. Picture (local): `shots/usage-after-computer-2026-12-09.jpg`.
+
+## 2026-12-09 · Phone photos go to the laptop copy only
+Her report: a patient's tongue photo showed blank on the laptop copy. Cause: since 2026-12-06 the laptop copy (localhost:47334)
+has its own Chrome storage, and the photos were never copied into it from the website's storage; and the website open on a
+computer still took phone photos out of the cloud inbox first, so new ones could land there instead. The 774 photos (patient,
+guide, case note) were copied across by hand on her word (lcm-local README); nothing deleted.
+- **Fix:** `phCapWebPc()` (a computer, on the website) stops `phCapAutoImport` and the manual inbox ("Phone photos go to the
+  laptop copy."); Settings › Photo relay says how many wait in the cloud for the laptop copy. The phone and the laptop copy are
+  unchanged.
+- Tested in the sandbox: on localhost the import still lists the inbox; with `lcm-site-test` = "phone" it does not, and the inbox
+  shows the message. No page layout changed.
