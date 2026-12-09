@@ -24186,3 +24186,4 @@ Same ask ("Improve mobile visual and layout", the whole app on the phone); her p
 
 ## 2026-12-09 · Habits (phone): the Week / Arrange switch on the panel's edge
 - **The Week / Arrange switch** at 360 sat at x4 with "Week" at x12: the rule that pulls the Meals / Fasting / Fitness view words 8px onto their 16px edge (9d81531a) caught Habits' `.ph-hr-hd > .ph-fast-jbar.vw` too, and Habits keeps a 12px panel with its labels at x20. Now `margin-left: 0` there: the switch's box on the panel's edge (x12), "Week" over Anytime / Morning (x20). Meals, Fasting and Fitness unchanged (box x8, word x16). Found by 7 PA CBD's 360 pass. Audits at 360 on Habits: none. The computer is untouched (inside the ≤640 block). Not live yet.
+- LIVE 20261209-214100 on her "push live" (publish 9771219c; no other seat's change rode with it). The served index.html carries the margin-left: 0 rule.
