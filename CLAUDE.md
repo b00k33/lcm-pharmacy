@@ -852,8 +852,9 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   Her framing of why, asked directly: "both, equally — hard to separate"
   speed and calm, they're the same thing on this page.
 - **Session grid / Phase·Frequency·This-week table**: cost·profit always
-  shown on the Dispense Total line, Dispense keeps exactly 3 steps
-  (Calculate → Dispense & copy label → Log, Log its own separate tap), and
+  shown on the Dispense Total line, Dispense keeps its steps in her order (desktop Herbs bench, her
+  2026-12-09: Prescription → Label → Weigh → Log; the phone: Calculate → Dispense
+  → Log), Log always its own separate tap, and
   Treatment-row colours are kept — all three survive every redesign of
   those pages; treat them as fixed points when redesigning around them.
 - **No "Start over"/bulk-reset button anywhere on the Medical History
