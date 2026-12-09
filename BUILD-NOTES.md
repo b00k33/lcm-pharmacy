@@ -24142,6 +24142,7 @@ then the whole app on the phone. Pass 1 = the patient steps.
 - **An IVF tick on the Exam's IVF tab** (the rail and the part bar): the same fact as File's IVF | Off (`rec.ivfOn` through `phIvfOn`), so the two always agree; a tap shows the switch's own toast ("IVF off · IVF history hidden, nothing deleted" / "IVF on · IVF history is back"). The tick's title is "Tick: IVF on" / "Untick: IVF off" (`p.tkT` in `presNavChipHtml`; Treat's ticks unchanged).
 - **Unticked keeps the tab**: the IVF page now stays for every woman or man patient (her own file keeps the old rule). Off, the chip is quiet like Treat's unticked Acupuncture (`add`: out of the ‹ › walk, never what Exam reopens on), and the page is one dashed line, "IVF off · 2 rounds kept" (`phIvfOffHtml`, `.ph-ivf-off`, 32px); a tap on it turns IVF back on. Nothing is deleted: the rounds come back as they were.
 - Tested (sandbox, made-up patient) at 1220, 1280 and 360: off and on from the chip, on from the off line, File's switch and the tick agree both ways, "1 round" / "2 rounds" wording. Audits: 1220 the old step-number colours only; 360 none. Not live yet.
+- LIVE 20261209-205000 on her "push live" (publish 6424d40a, every rider named). The served index.html carries phIvfOffHtml.
 
 
 ## 2026-12-09 · Herbs: four steps, one shape, a flow bar (her "I don't enjoy the herbs dispensing process ... print the label first. And then I will weigh it ... really messy")
