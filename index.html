@@ -4975,6 +4975,8 @@
   #pharmacyPage .ph-hb .ph-fast-btn svg { width: 15px; height: 15px; }
   #pharmacyPage .ph-hb-left { height: 28px; padding: 0 9px; border-radius: 6px; display: inline-flex; align-items: center; background: var(--ph-good-tint); color: var(--ph-ink); font: 600 var(--fs-12-5)/1 var(--font-body, inherit); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #pharmacyPage .ph-hb-left.out { background: var(--ph-low-tint); color: var(--ph-ink); }
+  #pharmacyPage button.ph-hb-left { border: 0; cursor: pointer; }
+  #pharmacyPage .ph-hbt button.ph-hb-left, #pharmacyPage .ph-hbt .ph-hbt-tset { height: 32px; }
   /* her animations pick (card 7 A): a small jar beside the days left, filled to them; it drains to its level when the page opens */
   #pharmacyPage .ph-hb-jar { position: relative; width: 11px; height: 15px; margin-right: 6px; flex: none; box-sizing: border-box; border: 1.5px solid currentColor; border-top-width: 2.5px; border-radius: 2px 2px 4px 4px; overflow: hidden; }
   #pharmacyPage .ph-hb-jar i { position: absolute; left: 0; right: 0; bottom: 0; height: var(--lv); background: currentColor; opacity: .45; }
@@ -69310,17 +69312,17 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   const PH_HB_COL = "#165C74", PH_HB_LEN = 15;   // the app teal (--ph-herb; her herb green "green 3" off on her 2026-11-28 "Yes, remove them"); a dose block is 15 minutes
   function phHbNorm(v, d) {
     const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
-    d.hbt = obj(v.hbt); d.hbk = obj(v.hbk); d.hbx = obj(v.hbx);
+    d.hbt = obj(v.hbt); d.hbk = obj(v.hbk); d.hbx = obj(v.hbx); d.hbl = obj(v.hbl);
   }
   function phHbMerge(a, b, out) {
-    ["hbt", "hbk", "hbx"].forEach(k => {
+    ["hbt", "hbk", "hbx", "hbl"].forEach(k => {
       const A = a[k] || {}, B = b[k] || {};
       out[k] = {};
       Object.keys(A).concat(Object.keys(B).filter(id => !(id in A))).forEach(id => { out[k][id] = phMeNewer(A[id], B[id]); });
     });
   }
   function phHbAhead(mine, theirs) {
-    return ["hbt", "hbk", "hbx"].some(k => Object.keys(mine[k] || {}).some(id => { const y = (theirs[k] || {})[id]; return !y || (mine[k][id].up || 0) > (y.up || 0); }));
+    return ["hbt", "hbk", "hbx", "hbl"].some(k => Object.keys(mine[k] || {}).some(id => { const y = (theirs[k] || {})[id]; return !y || (mine[k][id].up || 0) > (y.up || 0); }));
   }
   const phHbHm = v => { const m = /^(\d{1,2}):(\d{2})/.exec(String(v || "").trim()); return m && +m[1] < 24 && +m[2] < 60 ? `${m[1].padStart(2, "0")}:${m[2]}` : ""; };
   const phHbKey = (k, sid, i) => `${k}|${sid}|${i}`;
@@ -69423,7 +69425,25 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     return k === keyOf(d) && m != null && d.getHours() * 60 + d.getMinutes() >= m && phHbDoseDay(r, k) && !phHbTaken(k, r.sid, i);
   }
   // N days left (dose days from today to the day it runs out), the last day, or when it ran out
+  // DOSES LEFT (her 2026-12-09 "how do i indicate remaining? i only have 1 more serving left"): set by hand on any row, nothing
+  // taken from stock. d.hbl = {id (the row's sid): {id, n doses left when set, at when set, up, del}}; each dose ticked after it
+  // counts one down, to "Out". Wins over the supply's days left while set.
+  const phHbLo = sid => { const x = phMeOk() ? (phMeD().hbl || {})[sid] : null; return x && !x.del && +x.n > 0 ? x : null; };
+  function phHbLn(sid) {
+    const o = phHbLo(sid);
+    if (!o) return null;
+    const t0 = Date.parse(o.at) || 0;
+    let used = 0;
+    Object.values(phMeD().hbk || {}).forEach(x => { if (x && !x.del && String(x.id || "").split("|")[1] === sid && (Date.parse(x.at) || 0) > t0) used++; });
+    return { n: Math.max(0, +o.n - used), of: +o.n };
+  }
+  function phHbLStep(sid, dv) {
+    const ln = phHbLn(sid), n = Math.max(0, Math.min(99, (ln ? ln.n : 0) + dv));
+    phHbWrite((d, now) => phHbPut(d, "hbl", n ? { id: sid, n, at: new Date().toISOString() } : { id: sid, n: 0, del: 1 }, now), "");
+  }
   function phHbLeft(r) {
+    const ln = phHbLn(r.sid);
+    if (ln) return ln.n ? { txt: ln.n === 1 ? "1 dose left" : `${ln.n} doses left`, cls: "", ln } : { txt: "Out", cls: "out", ln };
     if (!r.empty) return null;
     const tk = keyOf(new Date());
     if (r.empty < tk) return { txt: `Ran out ${phFastDay(parseKey(r.empty))}`, cls: "out" };
@@ -69586,7 +69606,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // ---- the page, on her own record (her synth22 picks 7 + 8, mock 2): ONE table, Formula · Dose · Times · Today · 7 days ·
   // Left · Dispense (dispensed) or Edit (typed); + Formula = a short line (name + times a day + Add, More ▾ for the dose, days,
   // start and supply). No Stop: a row leaves by itself (phHbStays); a typed one's Edit holds Remove ----
-  let phHbxAdd = null, phHbxEd = null, phHbxFresh = "", phHbTmOpen = "";   // the add line's values · the typed row open in Edit · the row just added · the row whose time fields she opened (this visit only)
+  let phHbxAdd = null, phHbxEd = null, phHbxFresh = "", phHbTmOpen = "", phHbLOpen = "";   // the add line's values · the typed row open in Edit · the row just added · the row whose time fields she opened (this visit only)
   const phHbxBlank = () => ({ n: "", t: 2, q: 1, u: "pills", wd: [], from: keyOf(new Date()), sup: 0, more: false });
   const phHbxObj = x => ({ n: String(x.n || ""), t: Math.max(1, Math.min(6, Math.round(+x.t) || 1)), q: Math.max(0, Math.round(+x.q) || 0), u: PH_HBX_UNITS.includes(x.u) ? x.u : "pills", wd: Array.isArray(x.wd) ? x.wd.slice() : [], from: /^\d{4}-\d{2}-\d{2}$/.test(x.from || "") ? x.from : keyOf(new Date()), sup: Math.max(0, Math.round(+x.sup) || 0) });
   const phHbxStep = (f, v, min, max, lbl) => `<span class="ph-hbt-st" role="group" aria-label="${esc(lbl)}"><button type="button" data-hbx-st="${f}|-1"${v <= min ? " disabled" : ""} aria-label="${esc(lbl)}: fewer">−</button><b>${v || "–"}</b><button type="button" data-hbx-st="${f}|1"${v >= max ? " disabled" : ""} aria-label="${esc(lbl)}: more">+</button></span>`;
@@ -69652,7 +69672,12 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         return `<i class="${n >= r.n ? "f" : n ? "h" : k < tk ? "o" : ""}${k === tk && fxs === r.sid ? " mo-dot" : ""}" title="${esc(phFastDay(d))} · ${n} of ${r.n}"></i>`;
       }).join("")}</span>`;
       const nd = lf && /^(\d+) days left$/.exec(lf.txt);   // "9 days": the 9 rolls down from the whole supply the first time the page opens
-      const left = lf ? `<span class="ph-hb-left ${lf.cls}"${r.empty ? ` title="Runs out ${esc(phFastDay(parseKey(r.empty)))}"` : ""}>${phHbJarHtml(r, lf)}${nd ? `<span data-roll="hbl-${esc(r.sid)}" data-roll-open="${phHbJarTot(r)}">${nd[1]}</span>&nbsp;days` : esc(lf.cls === "out" ? `Ran out ${phHubDm(r.empty)}` : lf.txt.replace(/ left$/, ""))}</span>` : `<span class="ph-hbt-no">–</span>`;
+      // Left: a tap sets the doses left (a − n + stepper); set, it shows them with the jar and counts down with each dose ticked
+      const ln = lf && lf.ln, lset = `data-hb-lset="${esc(r.sid)}"`;
+      const left = phHbLOpen === r.sid ? `<span class="ph-hbt-st" role="group" aria-label="Doses left: ${esc(r.name)}"><button type="button" data-hb-lst="${esc(r.sid)}|-1"${ln && ln.n ? "" : " disabled"} aria-label="Doses left: fewer">−</button><b>${ln ? ln.n : "–"}</b><button type="button" data-hb-lst="${esc(r.sid)}|1" aria-label="Doses left: more">+</button></span>`
+        : ln ? `<button type="button" class="ph-hb-left ${lf.cls}" ${lset} title="Doses left (tap to change)"><span class="ph-hb-jar" style="--lv:${(ln.n / Math.max(1, ln.of) * 100).toFixed(0)}%" aria-hidden="true"><i></i></span>${ln.n ? `${ln.n}&nbsp;dose${ln.n === 1 ? "" : "s"}` : "Out"}</button>`
+        : lf ? `<button type="button" class="ph-hb-left ${lf.cls}" ${lset} title="${r.empty ? `Runs out ${esc(phFastDay(parseKey(r.empty)))} · ` : ""}tap to set doses left">${phHbJarHtml(r, lf)}${nd ? `<span data-roll="hbl-${esc(r.sid)}" data-roll-open="${phHbJarTot(r)}">${nd[1]}</span>&nbsp;days` : esc(lf.cls === "out" ? `Ran out ${phHubDm(r.empty)}` : lf.txt.replace(/ left$/, ""))}</button>`
+        : `<button type="button" class="ph-hbt-tset" ${lset} title="Doses left" aria-label="Doses left: ${esc(r.name)}">–</button>`;
       const act = ty ? `<button type="button" class="ph-fast-btn" data-hbx-ed="${esc(r.sid)}" aria-expanded="${phHbxEd === r.sid}">Edit</button>` : r.t ? `<button type="button" class="ph-fast-btn" data-hb-disp="${esc(r.sid)}">Dispense</button>` : "";
       return `<tr class="${[j % 2 ? "alt" : "", fresh === r.sid && !phTpReduceMotion() ? "fresh" : "", phHbRing === r.sid && !phTpReduceMotion() ? "mo-gold" : ""].filter(Boolean).join(" ")}"><td class="c-fn">${fn}</td><td class="c-dose">${dose}</td><td class="c-tm">${times}</td><td class="c-td">${today}</td><td class="c-w7">${w7}</td><td class="c-left">${left}</td><td class="c-act">${act}</td></tr>${ty && phHbxEd === r.sid ? phHbxEdHtml(r.x) : ""}`;
     }).join("");
@@ -69705,6 +69730,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     let el;
     if (T.closest("[data-hbx-add]")) { phHbxAdd = phHbxAdd ? null : phHbxBlank(); phHbxEd = null; phHbRepaint(); if (phHbxAdd) phHbxFocus(); return; }
     if (T.closest("[data-hbx-go]")) { phHbxAddGo(); return; }
+    if ((el = T.closest("[data-hb-lst]"))) { const [sid, dv] = el.dataset.hbLst.split("|"); phHbLStep(sid, +dv || 0); return; }
+    if ((el = T.closest("[data-hb-lset]"))) { phHbLOpen = el.dataset.hbLset; phHbRepaint(); return; }
+    if (phHbLOpen) { phHbLOpen = ""; phHbRepaint(); }   // a tap anywhere else on the page closes the stepper
     if ((el = T.closest("[data-hb-tmopen]"))) {
       const sid = el.dataset.hbTmopen;
       phHbTmOpen = sid; phHbRepaint();
@@ -69767,9 +69795,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       const v = T.dataset.hbxPend;
       delete T.dataset.hbxPend;
       phHbxChange(sc, o => { o.from = v; });
-    } else if (e.key === "Escape" && (phHbxAdd || phHbxEd)) {
-      e.preventDefault(); e.stopImmediatePropagation();   // Esc folds the add line or the Edit only, never her record page under it
-      phHbxAdd = null; phHbxEd = null; phHbRepaint();
+    } else if (e.key === "Escape" && (phHbxAdd || phHbxEd || phHbLOpen)) {
+      e.preventDefault(); e.stopImmediatePropagation();   // Esc folds the add line, the Edit or the doses-left stepper only, never her record page under it
+      phHbxAdd = null; phHbxEd = null; phHbLOpen = ""; phHbRepaint();
     }
   });
   // a dose's minute comes: it turns gold in place, wherever it shows

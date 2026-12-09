@@ -24262,3 +24262,16 @@ Every page opened at 1220 and at 360 with a made-up patient and a made-up own re
 - **Left, each a layout call (hers; unchanged from the 12/7–12/8 runs):** a button alone on its line (Cycle's Pregnant? and Eggs · Guide, Home's Import / Rename, People's + Birthday, Messages' phone number, all at 360); short rows that could share a line (Medicines' Taking any? and Your products, History's group heads, Herbs' Taking now, Pain's red-flag ticks with folds open); the Life and My file paper's 520px floor on a near-empty page; Similar cases' outcome rows; Diagnosis' empty band on a made-up chart; the Tongue findings' Fang Bing Ren tab on its own line (its own category). New tonight: none.
 - **Skipped (another session within 2 hours):** Meals and Fasting (her record and the phone), Habits on the phone, My file / My book, Pickups and Formula refill's colours, Exam › IVF tick. Seen, not changed: Meals' "History ›" alone on its line at 1220 and "Fasting · Start › + Ate" at 360; the phone Dashboard's Pickup cabinet empty line "Nothing" and its "Order list" / "+ Plan" words.
 - Not exercised: a signed-in account, real records, widths between 641 and 1179, Photos on a patient, the phone's Day grid; the My book commits of 23:14–23:30 landed after the audit copy was taken.
+
+## 2026-12-09 · Taking now: doses left, set by hand
+Her words (screenshot of Taking now, a formula from her prescription, not dispensed, Left "–"): "how do i indicate remaining? i
+only have 1 more serving left". Her yes to: tap Left, set the doses left, each dose ticked counts one down; nothing from stock.
+- **Data:** her Me row's `hbl` = {id (the row's sid): {id, n doses left when set, at when set, up, del}}, merged entry by entry with
+  `hbt` / `hbk` / `hbx` (`phHbNorm`, `phHbMerge`, `phHbAhead`).
+- **`phHbLn(sid)`**: n minus the live dose ticks of that row whose `at` is after the set moment; `phHbLeft` returns it first
+  ("1 dose left" / "N doses left" / "Out"), so the Me drawer's line agrees.
+- **Left cell:** a button on every row (the "–", the supply's days, or the doses with the jar at n / set); a tap opens a − n +
+  stepper (`.ph-hbt-st`); + / − rewrite the count from now; 0 clears it (back to the supply or "–"). A tap elsewhere or Esc closes.
+  `.ph-hbt` Left buttons and the "–" at 32px.
+- Tested in the sandbox at 1220 and 360: – → 3 → tick → 2 → tick → 1; − to 0 clears; 1 then a tick → "Out" (low tint); 360: the
+  cell 77 px wide, no page overflow. Audits: only the dose tick buttons (h 30, 11.5px, solid when taken), as before this build.
