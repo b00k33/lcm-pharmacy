@@ -24213,3 +24213,13 @@ Her "Yes, plan it" for Meals on her phone (her 12/8: she uses meals, fasting, fi
 - Dropped: the two dead `[data-mpl-step="eat"]` rules (Eat left the title row in 02e98d46; 7 PA Lotus's OK).
 - Seat notes: 7 PA CBD: Week on the phone stays theirs (the 3-day lens); meal photos keep the one relay (phone → cloud inbox → laptop copy). 7 PA Lotus: fold freely. web-trim's CUT list is unchanged (no page renderer leaves it).
 - Tested on the merged build in the sandbox: website mode at 360 (Meals, + Ate Breakfast with a recipe, Lunch, Fasting, Habits) and laptop at 1220 (Meals, both panes): tap, style, voice, space, sheet and twice audits empty. Needs her "push live" for the phone; her laptop copy gets it with the gold Update.
+
+## 2026-12-09 · My file from the narrow side bar
+Her question on the laptop copy (Me › Week, 1366 wide, side bar narrow): "where is my medical file?", then "yes, pass it to CBD"
+(via the Lotus seat). The narrow bar hid all four places of her own record (`.ph-sb-op :is(.hd, .steps, .n, .go)`), the right rail is
+off on her record, and the narrow bar's Open file chip opens My day: My file could not be reached.
+- **Fix (CSS, narrow bar only):** on her own record (`.ph-sb-op:has(.steps i .icn)`, her places carry icons, a patient's carry
+  numbers) the four places stay as a column under Open file: My day · Check myself · Life · My file, each an icon with its word under
+  it (44px, Check myself 53px on two lines), the open one white. A patient's steps stay on the right rail (not added to the bar).
+- Tested in the sandbox at 1366 / 1220 with the bar narrow: My file opens her file (Details, Medical history, Ren, Tests...); audits
+  empty at 1220 and 360; no sideways scroll.
