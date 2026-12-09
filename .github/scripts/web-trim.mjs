@@ -32,7 +32,7 @@ export const CUT = [
   "renderPhStock", "renderPhRows", "renderPhFlags",
   // the Guide's Sources tab taps (phGdSrcClick answers only while phGdTab is "sources")
   "phGdSrcClick",
-  // her own record's pages other than Habits (PH_HUB_PAGES; the website opens only hub-hab)
+  // her own record's pages the website does not open (PH_HUB_PAGES; it opens Meals, Fasting and Habits: PH_WEB_ME)
   "phHubWeekHtml", "phBdyHtml", "phHubWorkHtml", "phHubMoneyHtml", "phHubFitHtml", "phHubExHtml", "phHubHealthHtml",
   "phHubCodeHtml", "phNsHtml",
 ];

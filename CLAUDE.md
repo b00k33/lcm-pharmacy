@@ -1001,10 +1001,12 @@ read its section there in full. When a build changes a part, rewrite that part's
   it copies session-a's newest commit byte for byte and serves it at `http://localhost:47334` (her gold Update still installs it).
   So a commit reaches her laptop with NO push live. The website (`phWebOnly()`: any host but localhost) opens only
   `PH_WEB_TABS` (Appointments/Today, Patients and a patient's whole file, Pickups = Dashboard, Formula refill, To order) and her
-  own record's Habits & routines; every other page opens Today and the menu is the phone menu at every width.
+  own record's Meals, Fasting and Habits & routines (`PH_WEB_ME`, her 2026-12-09 picks; Meals hides Shop there);
+  every other page opens Today and the menu is the phone menu at every width.
   **Ask for "push live" only when a change touches what the website opens**; a change to a laptop-only page needs no publish.
   **Her own pages' data is laptop-only (step 3):** the Me row (`lcm_me`) no longer carries `PH_ME_LAPTOP` (to-dos, birthdays,
-  presets, trips, money, journal, health, Numbers & Stars, dishes, shopping, exercise plans). Only the laptop copy takes them out of
+  presets, trips, money, journal, health, Numbers & Stars, shopping, exercise plans; her recipes `dishes` and the shop foods she added `sfood` ride in the
+  row again since her 2026-12-09 pick, so Meals on her phone shows and logs them). Only the laptop copy takes them out of
   the row, after writing them on the laptop and keeping the row in IndexedDB `lcm-me-backup`; the website sends the row's own back
   untouched. Her Back up file carries them (`me`). Never add a cloud write of those parts.
   **The website's code is cut too (her 2026-12-06 "Do the 3% cut"):** the Pages build runs `.github/scripts/web-trim.mjs` after

@@ -24203,3 +24203,13 @@ brown words #4A3520 / #6B5636). Now cool grey #F1F4F5, lines `--ph-line`, words 
 the `.one-sgb span` rule; the apothecary theme's own paper is untouched).
 - Checked: no warm-tinted background left on Today, Patients, Pickups, Formula refill, To order, Settings at 360. Audits empty at 360
   and 1220 on Pickups and Formula refill.
+
+## Phone: Meals and Fasting on the website, recipes sync again (her 2026-12-09 picks)
+Her "Yes, plan it" for Meals on her phone (her 12/8: she uses meals, fasting, fitness and calendar there); popup picks: Meals + Fasting (Recommended), Send recipes to the phone (Recommended), Hide Shop on the phone (Recommended); then "Yes, build it". Pictures: `mocks/lcm-phone-meals-proto-2026-12-09-*.jpg` (local).
+- `PH_WEB_ME = ["diet", "fasting", "hub-hab"]` beside `PH_WEB_TABS`; used in `phMineOpen` (a tab not in it opens Habits), the record's steps filter on the website, and the record opener's forced-Habits line.
+- `PH_ME_LAPTOP` loses `dishes` and `sfood`: the laptop copy writes them into the `lcm_me` row again (4 recipes + 6 shop foods, about 2 KB on her laptop, no pictures) and the phone merges them entry by entry. A website on an older build sends them back untouched; a laptop on an older build keeps them locally when it strips them (no loss).
+- Meals' title row draws `P.shop` only off the website. At ≤640px with no Shop in the row, the title's count (`h3.ph-jt`, absolute since 8a66e9bc) goes back into the row as its own 32px line, so the lifted today line keeps its place (Fasting + Ate on the right).
+- Meal rows: a recipe's name button carries `data-keep-size` (her 2026-11-19 "a long name still wraps whole, never cut", as `.ph-cx .nm[data-cx-rn]` in tap-audit's KEEP).
+- Dropped: the two dead `[data-mpl-step="eat"]` rules (Eat left the title row in 02e98d46; 7 PA Lotus's OK).
+- Seat notes: 7 PA CBD: Week on the phone stays theirs (the 3-day lens); meal photos keep the one relay (phone → cloud inbox → laptop copy). 7 PA Lotus: fold freely. web-trim's CUT list is unchanged (no page renderer leaves it).
+- Tested on the merged build in the sandbox: website mode at 360 (Meals, + Ate Breakfast with a recipe, Lunch, Fasting, Habits) and laptop at 1220 (Meals, both panes): tap, style, voice, space, sheet and twice audits empty. Needs her "push live" for the phone; her laptop copy gets it with the gold Update.
