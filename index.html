@@ -106459,7 +106459,7 @@ or changing anything in Cliniko.
   function phHxOtherAddHtml(w) {
     const st = presHxOtherAdd && presHxOtherAdd.name === phPatientKey(presHxScreenName) && presHxOtherAdd.w === w ? presHxOtherAdd : null;
     return st
-      ? `<div class="ph-hx-oadd-box"><input type="text" class="ph-hx-note ph-hx-oin field-bare" data-hx-oin="${w}" value="${esc(st.text || "")}" placeholder="Condition" aria-label="${w === "fam" ? "Condition in the family" : "Condition"}" maxlength="120"><button type="button" class="ph-hx-ook" data-hx-ook="${w}">Add</button></div>`
+      ? `<div class="ph-hx-oadd-box"><input type="text" class="ph-hx-note ph-hx-oin field-bare" data-hx-oin="${w}" value="${esc(st.text || "")}" placeholder="Find a condition" aria-label="${w === "fam" ? "Find a condition in the family" : "Find a condition"}" maxlength="120" data-dxm="hx" autocomplete="off"><button type="button" class="ph-hx-ook" data-hx-ook="${w}">Add</button></div>`
       : `<button type="button" class="ph-hx-oadd" data-hx-oadd="${w}"><svg class="ph-cc-svgic" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Other condition</button>`;
   }
   // Add (or Enter): the typed words become a Yes row with its note ready; the same words as a list row (or a typed row) answer that
@@ -106469,8 +106469,11 @@ or changing anything in Cliniko.
     const text = String(inp ? inp.value : (presHxOtherAdd && presHxOtherAdd.text) || "").trim();
     presHxOtherAdd = null;
     const rec = text ? phPatientRec(presHxScreenName) : null;
-    const had = rec ? phHxOtherFind(rec, text, w === "fam") : "", wasYes = !!had && phHxVal(rec, had) === "yes";
-    const k = rec ? phHxOtherPut(rec, text, w === "fam") : "";
+    // a name from the conditions list ticks its own list row (Cancer: "Cancer (current or past)") and is written as the list writes it
+    // (adhd: ADHD, low iron: Iron Deficiency); anything else is her words (her synth22 2026-12-09 pick 7)
+    const dx = rec ? phDxFind(text).find(e => e.k === "c" && e.rank === 0) : null, lk = dx ? (w === "fam" ? dx.fk : dx.pk) || "" : "", nm = dx && !lk ? dx.n : text;
+    const had = rec ? lk || phHxOtherFind(rec, nm, w === "fam") : "", wasYes = !!had && phHxVal(rec, had) === "yes";
+    const k = !rec ? "" : lk ? (phHxSet(rec, lk, "yes"), lk) : phHxOtherPut(rec, nm, w === "fam");
     if (!k) { renderHxScreen(); return; }
     if (!wasYes) presHxFreshFlag = k;
     if (savePharmacy() === false) presSavedToast(PH_PAT_SAVE_FAIL);
@@ -106486,10 +106489,16 @@ or changing anything in Cliniko.
   window.addEventListener("keydown", e => {
     const inp = e.target && e.target.closest && e.target.closest("[data-hx-oin]");
     if (!inp || (e.key !== "Enter" && e.key !== "Escape")) return;
+    if (phDxm.el === inp && phDxm.hl >= 0 && document.querySelector("#pharmacyPage .ph-dxm")) return;   // Find a condition's list is open: its own keys pick or close it
     e.preventDefault(); e.stopPropagation();
     if (e.key === "Enter") phHxOtherCommit(inp.dataset.hxOin);
     else { presHxOtherAdd = null; renderHxScreen(); }
   }, true);
+  // a name picked from Find a condition's list goes in at once
+  document.addEventListener("change", e => {
+    const inp = e.target && e.target.closest && e.target.closest("[data-hx-oin]");
+    if (inp && inp.value === phDxmPicked.t && Date.now() - phDxmPicked.at < 800) phHxOtherCommit(inp.dataset.hxOin);
+  });
   document.addEventListener("input", e => {
     const inp = e.target && e.target.closest && e.target.closest("[data-hx-oin]");
     if (inp && presHxOtherAdd) presHxOtherAdd.text = inp.value;
@@ -116602,7 +116611,7 @@ Bowel movement every 2 days, slightly loose|diarrhea:b
 Weight gain (steroid use after appendectomy)|build_heavyset_tend:r|u
 Thick red lips, red throat|lips_large_tend:r,lips_red_tend:r
 Facial spots|melasma_tend:r|u
-Bad breath||||Mouth & throat
+Bad breath|bad_breath_now:b
 Delayed/absent menstruation, PMS breast tenderness, lower back pain|amenorrhea_now:b,pms_breast_now:b,lowback_pain:b
 Gentle, kind-faced, benevolent, optimistic||||Mind & mood
 L leg pain, unsteady gait|unsteady_now:b,limbs_stiff_cramp:b|u
@@ -117513,7 +117522,7 @@ Moves her eyes quickly, though her eyes aren't big||||Eyes
 Constitution looks normal, but his tummy is tight to touch|tight_belly:r
 Has to tie himself to the bed with a rope||||Sleep
 Frequent diarrhoea, occasionally with abdominal pain, watery stools|diarrhea:b,abd_disc:b
-Bad breath, low mood, acid reflux|mood_low:b,acid_reflux_now:b
+Bad breath, low mood, acid reflux|bad_breath_now:b,mood_low:b,acid_reflux_now:b
 Red pterygium, rapid pulse|pulse_rapid:r,eyes_red_tend:r|u
 Throat dark red||||Mouth & throat
 Sleeping better after the last formula|insomnia_dream:b|u
@@ -118407,7 +118416,7 @@ Not much white vaginal discharge||||Sex & fertility
 Lower back pain sometimes|lowback_pain:b
 Developed cholecystitis after giving birth, then had her gallbladder removed|cholecystitis:b|u
 Dark sallow, thin, smiley but also worried|complexion_dark_yellow_tend:r,thin_body:r,anxiety_tend:r|u
-Frequent burping, irregular hunger and fullness, bad breath|belching_now:b
+Frequent burping, irregular hunger and fullness, bad breath|belching_now:b,bad_breath_now:b
 Poor energy, tinnitus and chest discomfort|fatigue_now:b,tinnitus_now:b,chest_oppress:b|u
 Feels bloated in the lesser abdomen|bloating_now:b
 PMS|pms_now:b
@@ -118830,7 +118839,7 @@ Forceful pulse|pulse_forceful:r
 Constitution very strong for his age|robust_firm_build:r|u
 Small stone in the L kidney|urinary_stones:b
 Hydronephrosis of the R kidney|hydronephrosis:b
-Bitter taste in the mouth, bad breath, fatigue for 7-8 years|bitter_taste_now:b,fatigue_now:b
+Bitter taste in the mouth, bad breath, fatigue for 7-8 years|bitter_taste_now:b,bad_breath_now:b,fatigue_now:b
 Sleep not that good, lots of dreams|insomnia_dream:b,dreams_vivid_now:b
 Thick greasy tongue|coat_thick_greasy:r
 Bloating if she eats a lot|bloating_now:b,worse_after_eating_now:b
@@ -119094,7 +119103,7 @@ Main complaint: sleep is not good, insomnia|insomnia_dream:b
 Difficulty falling asleep, wakes easily|sleep_onset_hard:b,sleep_wakes:b
 Bowel movement once a day, mildly loose stools|diarrhea:b
 Dark red tongue, purple at the back|tongue_purple:r,tongue_red:r
-Bad breath on waking||||Mouth & throat
+Bad breath on waking|bad_breath_now:b
 Face flush, menopausal symptoms|flush:b,menopause_sx:b
 No period now, on the hormone medication|amenorrhea_now:b
 Swollen, puffy; in a wheelchair|complexion_puffy:r|u
@@ -119322,7 +119331,7 @@ Itchy skin|skin_itchy_now:b
 Headaches and neck pain, felt nausea|headache:b,neck_shoulder_ache_tend:r,nausea_vomit:b
 Bowel movements alternate between loose and dry|diarrhea:b,constipation_now:b
 History of numbness|numbness_tend:r
-After giving birth, noticed bad breath, tires easily, rhinitis|fatigue_now:b,rhinitis_tend:r
+After giving birth, noticed bad breath, tires easily, rhinitis|bad_breath_now:b,fatigue_now:b,rhinitis_tend:r
 Gained weight||||Build
 A bit of gum bleeding|gums_bleeding_now:b
 Loves eating fruit||||Appetite
@@ -119375,7 +119384,7 @@ Can wake up at night|sleep_wakes:b
 Fatigue, poor mental state, excessive sleepiness|fatigue_now:b,listless:b
 Insomnia, difficulty falling asleep|sleep_onset_hard:b,insomnia_dream:b
 Frequent dizziness, poor appetite|dizzy:b,appetite_poor_now:b
-Recurring gum inflammation and toothache, bad breath|gums_bleeding_now:b|u
+Recurring gum inflammation and toothache, bad breath|gums_bleeding_now:b,bad_breath_now:b|u
 Bowel movement once daily, sticking to the toilet bowl|stool_sticky_now:b
 Nocturia once a night|nocturia_now:b
 Difficult to sweat|no_sweat_tend:r`;
@@ -119451,7 +119460,7 @@ Difficult to sweat|no_sweat_tend:r`;
     [/tongue\b.*\bcoat|\bcoat(ing)?\b/i, "Tongue coat"], [/\btongue\b/i, "Tongue"],
     [/\bpulse\b/i, "Pulse"],
     [/palpitat|\bheart\b/i, "Heart"],
-    [/\bsob\b|short(ness)? of breath|breath|wheez|chest tight/i, "Breathing"], [/\bcough/i, "Cough"], [/catch(es)? colds?|immun/i, "Immunity"],
+    [/bad breath|halitosis/i, "Mouth & throat"], [/\bsob\b|short(ness)? of breath|breath|wheez|chest tight/i, "Breathing"], [/\bcough/i, "Cough"], [/catch(es)? colds?|immun/i, "Immunity"],
     [/nocturia|urin|bladder|incontinen/i, "Urine"],
     [/bowel|stool|diarrh|constipat|f(a)?ecal|ha?emorrhoid|evacuat|enema|\banus\b|\banal\b/i, "Bowels"],
     [/abdom|belly|navel|epigastr|bloat|distens|tummy/i, "Abdominal"],
@@ -119923,11 +119932,11 @@ Difficult to sweat|no_sweat_tend:r`;
     ["Sleep & mind", /insomnia|sleep|anxiety|panic|depress|mood|stress/i],
     ["Heart & circulation", /chest|palpitat|heart|blood pressure|hypertens|stroke|hemipleg|cold hands|circulat|coronary|atheroscl|pericard|raynaud/i],
     ["Head & senses", /vertigo|dizz|headache|migraine|tinnitus|hearing|voice|speech|throat|alopecia|\beyes?\b|vision|retina|cerebr|brainstem|infarct|neuralg|parkinson|nerve|system atrophy|gait|ataxia|\bsca\d/i],
-    ["Digestion & liver", /constipat|diarrh|reflux|gastr|stomach|abdom|bloat|liver|hepatitis|pancrea|anal|bowel|colon|mouth|gum|dysphag|nausea|vomit|appetite|colitis|\bhep\b|cirrhos|cholecyst|gallstone|ha?emorrhoid|stools?\b/i],
+    ["Digestion & liver", /bad breath|halitosis|constipat|diarrh|reflux|gastr|stomach|abdom|bloat|liver|hepatitis|pancrea|anal|bowel|colon|mouth|gum|dysphag|nausea|vomit|appetite|colitis|\bhep\b|cirrhos|cholecyst|gallstone|ha?emorrhoid|stools?\b/i],
     ["Skin", /rash|urticaria|eczema|psoria|derma|itch|melasma|skin|acne|hives|wart/i],
     ["Immune & blood", /\bsle\b|lupus|beh[cç]et|sj[oö]gren|arthrit|\bra\b|gout|joint|anaemia|anemia|platelet|allerg|immun|rheumat|still's|rhinitis|purpura/i],
     ["Kidney & urine", /kidney|renal|urin|bladder|prostat|swelling|oedema|edema|nephr|ura?emia|nocturia|\butis?\b|epididym/i],
-    ["Lungs", /cough|asthma|bronch|phlegm|lung|breath|runny nose/i],
+    ["Lungs", /cough|asthma|bronch|phlegm|lung|short(ness)? of breath|breath(e|ing|less)|runny nose/i],
     ["Pain", /pain|ache|back|neck|shoulder|knee|sciatica|osteopor|\blegs?\b/i],
     ["Fatigue", /fatigue|tired|exhaust|energy/i]];
   const phTcGrpCfg = () => { const g = PHARMACY.tcGrp || {}; return { ren: g.ren || {}, mv: g.mv || {} }; };
@@ -143109,7 +143118,18 @@ Difficult to sweat|no_sweat_tend:r`;
     ["Knee & thigh", /knee|patell|menisc|\bacl\b|\bpcl\b|\bmcl\b|\blcl\b|iliotibial|pes anserine|baker|fat pad|osgood|popliteus|quadriceps|hamstring|chondromalacia/i],
   ];
   let phDxmGroupsMemo = null;
+  // her synth22 2026-12-09 pick 7 (Find a condition, Medical history): the names Came for searches (her lists first, then the disease
+  // names), found by the same words; her own words last. Nothing is listed until she types (NO SUGGESTIONS).
+  function phHxFindGroups(el) {
+    const q = String((el && el.value) || "").trim(); if (phDxNorm(q).length < 2) return [];
+    const p = phDxLoad(); if (p && p.then) p.then(() => { if (phDxm.el === el && el.isConnected) phDxmPaint(el); });
+    const hits = phDxFind(q).filter(e => e.k === "c"), nq = phDxNorm(q);
+    const own = hits.filter(e => !e.dis).slice(0, 8).map(e => e.n), dis = hits.filter(e => e.dis).slice(0, 8).map(e => e.n);
+    const mine = own.concat(dis).some(n => phDxNorm(n) === nq) ? [] : [q];
+    return [["Conditions", own], ["Disease names", dis], ["Your words", mine]].filter(g => g[1].length);
+  }
   function phDxmGroups(kind, el) {
+    if (kind === "hx") return phHxFindGroups(el);
     if (!phDxmGroupsMemo) {
       const by = PH_DXM_AREAS.map(a => [a[0], []]), whole = [];
       PH_PM_DX_TERMS.forEach(t => { const i = PH_DXM_AREAS.findIndex(a => a[1].test(t)); (i < 0 ? whole : by[i][1]).push(t); });
@@ -143132,7 +143152,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const q = String(el.dataset.dxMulti ? (el.value === el.defaultValue ? "" : String(el.value || "").split(/;\s*/).pop()) : el.value || "").trim().toLowerCase();   // a several-words box filters by the words after its last ";"
     // her letters at the start of a word first (pat: Patellar, not tendinopathy); inside a word only when no word starts with them
     const ws = t => t.toLowerCase().split(/[\s\/(),'-]+/).some(w => w.startsWith(q)), all = phDxmGroups(el.dataset.dxm, el);
-    const hit = !q ? null : all.some(g => g[1].some(ws)) ? ws : t => t.toLowerCase().includes(q);
+    const hit = !q || el.dataset.dxm === "hx" ? null : all.some(g => g[1].some(ws)) ? ws : t => t.toLowerCase().includes(q);   // Find a condition: already found by its words
     const groups = all.map(([h, ts]) => [h, hit ? ts.filter(hit) : ts]).filter(g => g[1].length);
     if (!groups.length) { phDxmClose(); return; }
     if (phDxm.el !== el) phDxm.hl = -1;
@@ -145426,7 +145446,7 @@ Difficult to sweat|no_sweat_tend:r`;
   const PH_CX_SUBJ_GUESS = [
     ["Fertility", /\b(ivf|iui|icsi|fet\b|fertil|infertil|conceiv|ttc\b|pregnan|embryo|ovulat|ovar|pcos\b|endometrio|adenomyo|amh\b|miscarr|implantat|luteal|follic(le|ular)|uter(us|ine)|fibroid|sperm|semen|periods?\b|menstru|dysmen|pms\b|pmt\b|menorrh|amenorr|spotting|libido)/i],
     ["Sleep", /\b(sleep|insomnia|waking|wakes?\b|dream|nightmare)/i], ["Mind & mood", /\b(anxi|stress|mood|irritab|rumina|depress|panic|worr|overthink|anger|angry|emotion|tearful|agitat|nervous)/i],
-    ["Mouth & throat", /\b(mouth|throat|tongue|taste|ulcer|gums?\b|lips?\b)/i], ["Head", /\b(headache|migraine|dizz|vertigo)/i],
+    ["Mouth & throat", /\b(mouth|throat|tongue|taste|ulcer|gums?\b|lips?\b|bad breath|halitosis)/i], ["Head", /\b(headache|migraine|dizz|vertigo)/i],
     ["Bowels", /\b(constipat|diarrh|stools?\b|bowel|ibs\b)/i], ["Digestion", /\b(bloat|reflux|nausea|indigest|stomach|digest|heartburn)/i],
     ["Cold & heat", /\b(hot flush|flush|cold hands|cold feet|feels? (hot|cold))/i],
     ["Sweat", /\bsweat/i], ["Skin", /\b(skin|acne|eczema|psoria|rash|itch|hives)/i], ["Energy", /\b(fatigue|tired|energy|exhaust|lethargy)/i],
@@ -148275,7 +148295,7 @@ Difficult to sweat|no_sweat_tend:r`;
   const PH_AH_TOPICS = [
     { id: "bowels", t: "Bowels", basic: 1, a: [["Daily, soft", "", ""], ["Hard, dry, strains", "constipation_tend", "constipation_now", "Constipated"], ["Loose or watery", "stool_watery_tend", "diarrhea", "Loose stools"], ["Dry first, then watery", "stool_dry_then_watery_tend", null], ["Sticky stools", "stool_sticky_tend", "stool_sticky_now"], ["Smelly stools", "stool_smelly_tend", "stool_smelly_now"], ["Rumbling, gurgling", "borborygmus_tend", "borborygmus_now"], ["Loose, hot and urgent", "diarrhea_heat_tend", "diarrhea_heat_now"], ["Burning at the anus", "anus_burning_tend", "anus_burning_now"], ["Fissures", "fissure_hemorrhoid_tend", "fissure_hemorrhoid_now"], ["Piles", "hemorrhoids_tend", "hemorrhoids_now"], ["Prolapse", null, "anal_prolapse_now"]] },
     { id: "appetite", t: "Appetite & digestion", basic: 1, a: [["Eats well, no trouble", "", ""], ["Very hungry, eats a lot", "appetite_vigorous", "appetite_vigorous_now"], ["Poor appetite", "appetite_poor_tend", "appetite_poor_now"], ["Craves sweets", "appetite_sweet_tend", null], ["Craves spicy food", "appetite_spicy_tend", null], ["Changes with mood", "appetite_emotional", null], ["Nausea", "nausea_tend", "nausea_vomit"], ["Dry heaving", null, "dry_heave_now"], ["Vomiting", "vomiting_tend", "vomiting_now"], ["Nausea after drinking water", null, "nausea_after_drink_now"], ["Bloated belly", "bloating_tend", "bloating_now"], ["Picky eating", "appetite_picky_tend", "appetite_picky_now"], ["Weak digestion", "digestive_dysfunction_tend", "digestive_dysfunction_now"]] },
-    { id: "thirst", t: "Thirst & mouth", a: [["Normal", "", ""], ["Not thirsty", "thirst_none_tend", "thirst_none"], ["Very thirsty", "thirst_intense_tend", "thirst_intense"], ["Prefers warm drinks", "drinks_warm_tend", "drinks_warm"], ["Dry mouth", "dry_mouth_tend", "dry_mouth_now"], ["Bitter taste", "bitter_taste_tend", "bitter_taste_now"], ["Sticky mouth", "sticky_mouth_tend", "sticky_mouth_now"], ["Spits clear saliva", null, "saliva_clear_now"], ["Dull taste", null, "taste_dull_now"], ["Thirsty, no wish to drink", "thirst_no_drink_tend", "thirst_no_drink_now"], ["Dry lips", "dry_lips_tend", "lips_peeling_now", "Dry, peeling lips"]] },
+    { id: "thirst", t: "Thirst & mouth", a: [["Normal", "", ""], ["Not thirsty", "thirst_none_tend", "thirst_none"], ["Very thirsty", "thirst_intense_tend", "thirst_intense"], ["Prefers warm drinks", "drinks_warm_tend", "drinks_warm"], ["Dry mouth", "dry_mouth_tend", "dry_mouth_now"], ["Bitter taste", "bitter_taste_tend", "bitter_taste_now"], ["Sticky mouth", "sticky_mouth_tend", "sticky_mouth_now"], ["Spits clear saliva", null, "saliva_clear_now"], ["Dull taste", null, "taste_dull_now"], ["Bad breath", null, "bad_breath_now"], ["Thirsty, no wish to drink", "thirst_no_drink_tend", "thirst_no_drink_now"], ["Dry lips", "dry_lips_tend", "lips_peeling_now", "Dry, peeling lips"]] },
     { id: "heat", t: "Heat & cold", basic: 1, a: [["Comfortable", "", ""], ["Dreads heat, likes cool", "dreads_heat", "heat_averse"], ["Whole body feels hot", "body_hot_tend", null], ["Feels feverish", null, "feverish"], ["Feels the cold", "cold_sens", "cold_feel"], ["Cold hands or feet", "cold_extrem", "cold_limbs"], ["Hot, but limbs are cold", "heat_cold_limbs_tend", null], ["Sensitive to temperature changes", "temp_sensitive", null], ["Chills", "chills_tend", "chills_now"], ["Symptoms worse with cold", "cold_aggravates_tend", null], ["Mixed cold and heat", "cold_heat_mixed_tend", null], ["Dislikes wind", "wind_averse_tend", "wind_averse"], ["Cold back", "back_cold_tend", "back_cold_now"], ["Hot palms and soles", null, "palms_soles_hot_now"], ["Feverish in the afternoon", null, "feverish_afternoon_now"]] },
     { id: "sweat", t: "Sweat", a: [["Normal", "", ""], ["Sweats easily", "sweats_easy", "spont_sweat", "Sweats without effort"], ["Hardly sweats", "no_sweat_tend", "no_sweat"], ["Light or uneven", "sweat_uneven_tend", null], ["Night sweats", "night_sweats_tend", "night_sweats"], ["Profuse sweating", "sweat_profuse_tend", "sweat_profuse"], ["Mostly head and neck", "sweat_head_tend", "sweat_head_now"]] },
     { id: "urine", t: "Urine", a: [["Normal", "", ""], ["Yellow, scanty", "urine_yellow_scanty_tend", "urine_yellow_scanty"], ["Little passed", "urine_reduced_tend", "urine_reduced"], ["Copious, clear", "urine_copious_clear_tend", "urine_copious_clear"], ["Often", "urine_frequent_tend", "urine_frequent_now"], ["At night", "nocturia_tend", "nocturia_now"], ["Hard to pass", "urine_difficult_tend", "urine_difficult_now"], ["Leaks", "incontinence_tend", "incontinence_now"], ["Wets the bed", null, "bedwetting_now"], ["Cannot empty fully", "urine_retention_tend", "urine_retention_now"]] },
@@ -152308,7 +152328,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // insomnia_dream ("excessive dreaming / disturbed sleep"), startle, nausea_vomit (her "nausea" 5 and "vomiting" 4 are one Bing sign: the higher), coat_white_slippery_now
     // ("greasy or slippery coating"), palp, fatigue_now, irritable_restless, chest_oppress, sob, spont_sweat, dizzy, appetite_poor_now, headache, constipation_now.
     // New pairs: anxiety / panic / emotional instability (the old anxiety_neuro is a neurological compound), bitter taste, sticky feeling in the mouth, forgetfulness.
-    ["anxiety_now", "Mind & mood: anxiety, panic or unstable"], ["bitter_taste_now", "Mouth & throat: bitter taste"], ["sticky_mouth_now", "Mouth & throat: sticky feeling"], ["mouth_ulcers_now", "Mouth & throat: mouth ulcers"],   // mouth ulcers: her 2026-11-13 pick (four of her note cases)
+    ["anxiety_now", "Mind & mood: anxiety, panic or unstable"], ["bitter_taste_now", "Mouth & throat: bitter taste"], ["sticky_mouth_now", "Mouth & throat: sticky feeling"], ["mouth_ulcers_now", "Mouth & throat: mouth ulcers"], ["bad_breath_now", "Mouth & throat: bad breath"],   // mouth ulcers: her 2026-11-13 pick (four of her note cases)
     ["forgetful_now", "Mind & mood: forgetful"],
     // integrate33 batch 8: Ban Xia Hou Po Tang (24th). Her Bing and Ren lists are the same 22 lines. Reused Bing: throat_lump ("something stuck in the throat"), chest_oppress,
     // sticky_mouth_now, coat_white_slippery_now, nausea_vomit (her "nausea" and "vomiting", both 4, are one sign), cough, wheeze, epigastric_focal_disten, appetite_poor_now,
@@ -154509,7 +154529,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // pure patient-reported sensations ("feels X", aversions, thirst) before anything a practitioner
   // would observe (pulse, tongue, complexion, edema). Approved via bing-wording-grouping.html.
   const PH_BING_GROUPS = [
-    { lab: "Subjective — how they feel", keys: ["throat_red_now", "mucosa_red_now", "drool_now", "cold_hot_unclear_now", "damp_heat_damp_now", "chest_vexed_now", "sore_throat_now", "fever_lingering_now", "limbs_hot_now", "thirst_wasting_now", "mouth_ulcers_now", "throat_cant_clear_now", "throat_emotional_now", "head_heavy", "feverish","cold_feel", "upsurge", "wind_averse", "thirst_intense", "thirst_now", "heat_averse", "restless_now", "dizzy", "unsteady_now", "headache", "numbness", "mood_stress", "throat_lump", "epigastric_focal_disten", "fever_high_tidal", "dry_mouth_now", "thirst_no_drink_now", "fatigue_now", "fatigue_exert_now", "energy_swings_now", "recur_fluctuate", "cold_lower_body", "listless", "desire_lie_curl", "chills_now", "weak_after_illness", "thirst_none", "drinks_warm", "bitter_taste_now", "sticky_mouth_now", "taste_dull_now", "saliva_clear_now", "palms_soles_hot_now", "palms_soles_dry_now", "feverish_afternoon_now"] },
+    { lab: "Subjective — how they feel", keys: ["throat_red_now", "mucosa_red_now", "drool_now", "cold_hot_unclear_now", "damp_heat_damp_now", "chest_vexed_now", "sore_throat_now", "fever_lingering_now", "limbs_hot_now", "thirst_wasting_now", "mouth_ulcers_now", "throat_cant_clear_now", "throat_emotional_now", "head_heavy", "feverish","cold_feel", "upsurge", "wind_averse", "thirst_intense", "thirst_now", "heat_averse", "restless_now", "dizzy", "unsteady_now", "headache", "numbness", "mood_stress", "throat_lump", "epigastric_focal_disten", "fever_high_tidal", "dry_mouth_now", "thirst_no_drink_now", "fatigue_now", "fatigue_exert_now", "energy_swings_now", "recur_fluctuate", "cold_lower_body", "listless", "desire_lie_curl", "chills_now", "weak_after_illness", "thirst_none", "drinks_warm", "bitter_taste_now", "sticky_mouth_now", "taste_dull_now", "bad_breath_now", "saliva_clear_now", "palms_soles_hot_now", "palms_soles_dry_now", "feverish_afternoon_now"] },
     { lab: "Pulse & tongue", keys: ["pulse_tight_chi_now", "tongue_dark_pale_now", "tongue_swollen_mute_now", "p_knotted_now", "p_slippery_large_now", "p_thin_rough_now", "coat_none_now", "coat_thick_now", "p_rapid_now", "tongue_red_now", "p_float", "tongue_firm_now", "coat_dry_yellow", "coat_greasy_yellow", "p_strong_excess", "coat_yellow_now", "p_faint_now", "p_sinking_now", "p_weak_now", "tongue_pale_now", "tongue_puffy_flabby_now", "coat_white_slippery_now", "coat_thick_root_now", "coat_thick_greasy_now"] },
     { lab: "Pain & body", keys: ["raynaud_now", "extremities_dark_now", "numbness_night_now", "neck_back_stiff_now", "tics_now", "dx_rheumatoid", "dx_back_degenerative", "neuropathy_peripheral_now", "chemo_neuropathy_now", "spondylosis_sciatica_now", "weight_loss_wish_now", "dx_motor_neuron", "numbness_noncirc_now", "abd_tone_medium_now", "abd_wall_firm_now", "bowel_waves_now", "xie_xia_pi_ying", "limbs_weak_now", "hips_thighs_cold_now","epigastric_pain_now", "epigastric_tender_now", "lowabd_pain_now", "lowabd_tender_now", "lowabd_left_tender_now", "lowabd_right_tender_now", "shaofu_jijie_now", "abd_wall_weak_now", "lowback_abd_heavy_now", "lowabd_soft_now", "lowabd_tense_now", "abd_hot_now", "legs_knees_weak_now", "joint_stiff_morning_now", "spine_tender_now", "joint_ache", "joint_pain_now","abd_disc", "chest_hypo_full", "sternum_pain_now", "biliary_colic", "intercostal_neuralgia", "lateral_pain", "muscle_sore_now", "muscle_heavy_now", "local_red_swell_heat_pain", "chest_pain_obstruct", "rom_reduced", "abd_resist_pain", "costochondritis", "joint_swollen_painful", "knee_pain", "body_heavy", "limbs_stiff_cramp", "limbs_heavy_painful", "lowback_pain", "back_cold_now", "abd_rigid_spasm", "abd_full_pain", "lowabd_cold_pain_now"] },
     { lab: "Skin, sweat & complexion", keys: ["skin_burning_hot_now", "acne_recurrent_now", "folliculitis_now", "skin_pustular_now", "skin_cracked_now", "sweat_cold_now", "bleeding_tendency_now", "skin_face_inflamed_now", "sweat_abnormal_now", "cold_sores_now", "boils_head_face_now", "eczema_fingers_now", "complexion_sallow_now", "complexion_dull_now", "dry_skin_now", "melasma_now", "skin_red_papules_now", "skin_itchy_now", "dx_tinea_now", "lips_peeling_now", "lips_red_swollen_now", "gums_bleeding_now", "tonsils_red_now", "weight_loss_now","spont_sweat", "sweat_head_now", "no_sweat", "fever_sweat", "night_sweats", "flush", "complexion_red_now", "edema_surf", "ulcer_nonhealing", "ulcer_clear_exudate", "ulcer_pale", "ulcer_dark_sunken", "skin_weepy_now", "skin_blisters_now", "urticaria", "dermatitis", "hair_loss", "sweat_profuse", "jaundice_bright", "soft_muscle", "full_figured"] },
@@ -159797,7 +159817,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // her 2026-10-14 Fire beauty (Huang Qin Tang Ren signs; found by the key minus _tend)
     skin_pale_white: "pale skin white skin fair skin porcelain skin fire beauty", lips_red: "red lips bright red lips cherry red lips fire beauty",
     lower_jiao_heat: "lower jiao heat lower burner heat damp heat pelvic heat heat in the lower belly lower abdomen hot",
-    mouth_ulcers_now: "mouth ulcers mouth ulcer oral ulcers canker sore aphthous",
+    mouth_ulcers_now: "mouth ulcers mouth ulcer oral ulcers canker sore aphthous", bad_breath_now: "bad breath halitosis mouth odour mouth odor smelly breath breath smells foul breath kou chou",
     anxiety_now: "anxious anxiety panic panic attack nervous worried emotionally unstable", bitter_taste_now: "bitter mouth bitter taste bad taste in mouth",
     sticky_mouth_now: "sticky mouth sticky taste slimy mouth coated mouth", forgetful_now: "forgetful forgetfulness memory poor memory brain fog",
     // integrate33 batch 8 (Ban Xia Hou Po Tang)
