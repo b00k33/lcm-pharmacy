@@ -35134,6 +35134,12 @@ svg.icn { width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.15em; disp
    chip that starts one (it was a pill + grey words) */
 #pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-pill.cond { min-height: 32px; padding: 6px 10px; border-radius: 6px; }
 #pharmacyPage#pharmacyPage #phApptPop select.ph-apptpop-pill.cond { padding-right: 28px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23165C74' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+#pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-hbpr { display: flex; align-items: baseline; gap: 8px; margin: 8px 16px 0; font-size: var(--fs-13); color: var(--ph-ink); }
+#pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-hbpr > span { display: inline-grid; font-weight: 600; color: var(--ph-faint); }
+#pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-hbpr > span > em { grid-area: 1 / 1; font-style: normal; }
+#pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-hbpr > span > em + em { visibility: hidden; }
+#pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-hbpr > b { font-weight: 700; }
+#pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-hbpr > i { font-style: normal; color: var(--ph-faint); }
 #pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-pill.cond.none { display: inline; width: auto; min-height: 0; padding: 0; background: none; font-size: var(--fs-13); font-weight: 600; color: var(--ph-faint); }
 #pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-condrow .ph-apptls-add { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; height: 32px; margin-left: 8px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); color: var(--ph-ink); font-size: var(--fs-13); font-weight: 600; }
 #pharmacyPage#pharmacyPage :is(#phApptPop, #phAppointmentsWrap) input.ph-appt-cc { flex: 1 1 160px; min-width: 0; width: auto; max-width: 300px; height: 32px; margin: 0 0 0 8px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--ph-line); border-radius: 6px !important; background: var(--ph-white); color: var(--ph-ink); font: 600 var(--fs-13) var(--font-body); vertical-align: middle; }
@@ -57510,6 +57516,25 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     if (!m) return;
     m.hidden = !m.hidden; b.setAttribute("aria-expanded", m.hidden ? "false" : "true");
   });
+  // her 2026-12-09 "show option to copy essential notes and show herbs price dispense": the herbs she dispensed to this patient on
+  // the appointment's day, priced as the end-of-day list prices them (today: logged or still pending; another day: the log)
+  function phApptHerbsPaid(a) {
+    const pk = phPatientKey(a.patient || ""); if (!pk) return null;
+    let its = [];
+    try {
+      its = a.date === keyOf(phLiveToday()) ? phEodItems()
+        : PHARMACY.log.filter(e => e.kind === "dispense" && e.date === a.date).map(e => ({ patientKey: phPatientKey(e.patient || ""), grams: e.grams || 0, price: e.price != null ? e.price : null }));
+    } catch (e) { its = []; }
+    const m = its.filter(i => i.patientKey === pk); if (!m.length) return null;
+    return { price: m.some(i => i.price == null) ? null : phRound2(m.reduce((s, i) => s + i.price, 0)), grams: phRound2(m.reduce((s, i) => s + (i.grams || 0), 0)) };
+  }
+  document.addEventListener("click", e => {
+    const b = e.target instanceof Element ? e.target.closest("[data-ph-cn-ess]") : null; if (!b) return;
+    const name = b.dataset.phCnEss, t = phApptScriptFor(phPatientKey(name));
+    let txt = ""; try { txt = phCnText(name, t, "ess"); } catch (x) { console.warn("[appt copy]", x); txt = ""; }
+    if (!txt) { presSavedToast("Nothing recorded today"); return; }
+    phCkCopy(txt, "✓ Essentials copied", b, phCnHtml(txt));
+  });
   function phApptPopHtml(a) {
     // a BREAK block is a schedule gap, not a patient (her ask 2026-09-10) --
     // none of the herbs/cycle/insurance/visit-writeup machinery below
@@ -57660,8 +57685,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       </div>
       ${cancelStrip}
       <div class="ph-apptpop-condrow">${condHtml}</div>
+      ${(hp => hp ? `<div class="ph-apptpop-hbpr"><span><em>Herbs</em>${plans.length ? "" : `<em aria-hidden="true">Came for</em>`}</span><b>${hp.price != null ? "$" + hp.price.toFixed(2) : "$?"}</b>${hp.grams ? `<i>${phFmtG(hp.grams)} g</i>` : ""}</div>` : "")(phApptHerbsPaid(a))}
       <div class="ph-apptpop-acts calm">
-        <button type="button" class="ph-apptpop-act go" data-ph-dash-patient-open="${esc(a.patient)}" title="Open ${esc(phTitle(a.patient))}'s profile"><svg class="icn" aria-hidden="true"><use href="#i-user"/></svg>Profile</button>
+        <button type="button" class="ph-apptpop-act go" data-ph-dash-patient-open="${esc(a.patient)}" title="Open ${esc(phTitle(a.patient))}'s profile"><svg class="icn" aria-hidden="true"><use href="#i-user"/></svg>Profile</button>${isToday && rec ? `<button type="button" class="ph-apptpop-act" data-ph-cn-ess="${esc(a.patient)}" title="Copy today's notes under Zanda's headings"><svg class="icn" aria-hidden="true"><use href="#i-copy"/></svg>Essentials</button>` : ""}
         <button type="button" class="ph-apptpop-ic more" data-ph-apptpop-more="1" aria-expanded="false" title="More" aria-label="More"><svg class="icn" aria-hidden="true"><use href="#i-more"/></svg></button>
       </div>
       <div class="ph-apptpop-menu" hidden>
@@ -124817,7 +124843,11 @@ Difficult to sweat|no_sweat_tend:r`;
     // pick) but drew as one flat list with no caption since -- the same two groups (g1/g2, presNavBuild L1/L2), just unlabelled.
     const FILE_CAPS = m && m.me ? ["My file", "Records"] : ["Her file", "Records"];
     if (s && s.id !== "today") inner = (lifeG ? [s.parts.filter(p => !p.jr), s.parts.filter(p => p.jr)].filter(g => g.length) : s.groups || [s.parts]).map((g, i) => `<div class="ph-tng2-seg wrap${lifeG ? (g[0].jr ? " lf-g lf-jr" : " lf-g") : ""}"${tabs.length ? ` style="--o:${at >= 0 ? at * 10 + 5 : 95 + i}"` : ""}>${s.id === "file" && s.groups && FILE_CAPS[i] ? `<b class="ph-tng2-cap">${esc(FILE_CAPS[i])}</b>` : ""}<span class="ph-tng2-wr">${g.map(presNavChipHtml).join("")}${m.me && g.some(p => /hub-week/.test(p.attr || "")) ? phWkPlanTabHtml() : ""}</span></div>`).join("");
-    if (tabs.length) inner += `<div class="ph-stps">${tabs.map(presNavTabHtml).join("")}</div><div class="ph-tea-slot"></div>`;   // the teapot stands here from 1180px (pick 6, presTeaPlace)
+    // her 2026-12-09 "put an essentials button in the tab on the right always present": a patient's tabs end with Essentials, which
+    // copies today's notes under Zanda's headings (Copy notes' Essentials)
+    const essOt = !m.me && tabs.length ? (PRESC.items || []).find(x => x.id === presOpenId) : null, essNm = essOt ? presPatientFor(essOt) || "" : "";
+    const essHtml = essNm ? `<button type="button" class="ph-stp ftab ess" style="--o:${tabs.length * 10}" data-ph-cn-ess="${esc(essNm)}" title="Copy today's notes under Zanda's headings"><span class="n" aria-hidden="true"><svg class="icn"><use href="#i-copy"/></svg></span>Essentials</button>` : "";
+    if (tabs.length) inner += `<div class="ph-stps">${tabs.map(presNavTabHtml).join("")}${essHtml}</div><div class="ph-tea-slot"></div>`;   // the teapot stands here from 1180px (pick 6, presTeaPlace)
     let sig = 0; for (let i = 0; i < inner.length; i++) sig = (sig * 31 + inner.charCodeAt(i)) | 0;
     return `<div id="presPartBar" class="ph-pbar" data-sig="${sig}" role="tablist" aria-label="${s ? esc(s.label) : "Parts"}"${m && m.me ? " data-me" : ""}>${inner}</div>`;   // data-me: her own record (the journal, synth22 2026-12-07)
   }
