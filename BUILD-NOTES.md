@@ -24195,3 +24195,11 @@ Her "Yes, find them" for the three Menu this week foods with no numbers; her pic
 - `egg_white_bread` (d · slice, numbers a slice): her cloud bread = 150 g SR "Egg, whole, raw, fresh" (fdc 171287) + 43.5 g SR "Cheese, cream" (fdc 173418), divided by 6.
 - `phMmnFood`: an exact name first; else the name without a trailing "( … )" against the search words, taken only when ONE food answers ("Morning glory (garlic, salt, oil)" → `vn_rau_muong_xao_toi`; "Chicken" stays her own words).
 - Tested on the merged build in the sandbox at 1220 and 360: her four Menu items placed on a day go in as foods (615 · 512 · 265 · 552 kJ); audits empty on Meals (the Calendar view's appointment colour is on purpose).
+
+## 2026-12-09 · No sand on Pickups and Formula refill
+Found on the phone pass: her standing 12/7 rule ("i dont like beige or sand") still had three sand spots on the website's pages:
+the shelf sign (Refills · 6 low), the pickup cabinet's head and lines, and Formula refill's table head (#EFE4CC, lines #D9C7A3,
+brown words #4A3520 / #6B5636). Now cool grey #F1F4F5, lines `--ph-line`, words ink / soft, at every size (overrides placed after
+the `.one-sgb span` rule; the apothecary theme's own paper is untouched).
+- Checked: no warm-tinted background left on Today, Patients, Pickups, Formula refill, To order, Settings at 360. Audits empty at 360
+  and 1220 on Pickups and Formula refill.
