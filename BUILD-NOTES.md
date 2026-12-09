@@ -24069,3 +24069,14 @@ Her 2026-12-09 "improve the profit report visual too", after Usage.
 - **Audits** (made-up sales in memory in a test copy, never saved): all four tabs at 1220, the stacked page at 360: tap, style,
   voice, space, titlebar empty. The phone's tiles keep the app's one scrolling strip. Picture (local):
   `shots/profit-report-after-computer-2026-12-09.jpg`.
+
+## Stock statistics: the top strip, two tiles (2026-12-09)
+Her 2026-12-09 "improve the stock statistics top strip too", after the Profit report.
+- **Before** (`shots/stats-strip-before-2026-12-09.jpg`): In the pharmacy · To order · Made in December. Made in <month> (this
+  month's dispenses + makes) said the 6-month trend's row for this month (Sold + Restocks) again; on a phone the three tiles' labels
+  broke onto two lines ("In the<br>pharmacy").
+- **What:** two tiles, In the pharmacy and To order, each label on one line at every width (no `<br>`); the old history comment
+  about the dropped tiles is one line now. The head's layout (place bar on row 1, the clinic bar and the strip on row 2) is the
+  shared Herbs & stock head, left as it is: the strip leaves room on row 2 at 1220.
+- **Audits** (test copy, 1220 and 360): tap, style, voice, space, titlebar empty on the head; phone tiles 39px tall, no sideways
+  scroll. Picture (local): `shots/stats-strip-after-computer-2026-12-09.jpg`.
