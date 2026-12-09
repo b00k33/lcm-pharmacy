@@ -24136,3 +24136,8 @@ then the whole app on the phone. Pass 1 = the patient steps.
 - **Step count badge** (Diagnosis 10): a small red badge on the circle's top-right corner, not text over the circle.
 - Tested in the sandbox at 360 (site-test phone) on Complaints, Exam, Diagnosis, Treat, File and at 1220: no sideways scroll; tap,
   titlebar, space, voice, chip shape and looks empty; colours flag only a case colour dot / a colour swatch (content colours).
+
+## 2026-12-09 · Exam › IVF: a tick, like Acupuncture and Herbs (her synth22 pick 9, step 4 of 4)
+- **An IVF tick on the Exam's IVF tab** (the rail and the part bar): the same fact as File's IVF | Off (`rec.ivfOn` through `phIvfOn`), so the two always agree; a tap shows the switch's own toast ("IVF off · IVF history hidden, nothing deleted" / "IVF on · IVF history is back"). The tick's title is "Tick: IVF on" / "Untick: IVF off" (`p.tkT` in `presNavChipHtml`; Treat's ticks unchanged).
+- **Unticked keeps the tab**: the IVF page now stays for every woman or man patient (her own file keeps the old rule). Off, the chip is quiet like Treat's unticked Acupuncture (`add`: out of the ‹ › walk, never what Exam reopens on), and the page is one dashed line, "IVF off · 2 rounds kept" (`phIvfOffHtml`, `.ph-ivf-off`, 32px); a tap on it turns IVF back on. Nothing is deleted: the rounds come back as they were.
+- Tested (sandbox, made-up patient) at 1220, 1280 and 360: off and on from the chip, on from the off line, File's switch and the tick agree both ways, "1 round" / "2 rounds" wording. Audits: 1220 the old step-number colours only; 360 none. Not live yet.

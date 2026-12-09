@@ -42082,6 +42082,11 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-dxm.chips > button { flex: none; width: auto; height: 32px; min-height: 0; padding: 0 10px; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); line-height: 30px; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-dxm.chips > button:is(.hl, :hover) { background: var(--ph-blue); border-color: var(--ph-blue); color: #fff; }
 
+/* EXAM > IVF, HER SYNTH22 2026-12-09 (pick 9): the IVF page while IVF is off, one quiet dashed line; a tap turns IVF on */
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-ivf-off { display: inline-flex; align-items: center; gap: 8px; height: 32px; min-height: 0; margin: 0; padding: 0 12px 0 10px; box-sizing: border-box; border: 1px dashed var(--ph-line); border-radius: 6px; background: var(--ph-white); color: var(--ph-soft); font: 600 var(--fs-13)/1 var(--font-body); cursor: pointer; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-ivf-off > .ph-nav-tk { flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 4px; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-ivf-off:hover { color: var(--ph-ink); }
+
 /* the visits table's herb cell without its green (her 2026-11-28 "remove the herb colour coding"; it overrides her 2026-10-28 herb-row green
    "green 3"): HERBS in soft capitals, the state in faint words, Formula ▾ a white 32px dropdown, Dispense and Still taking white chips (a pick solid
    teal, THE LOOK); the page's one solid button stays Done · Copy for Cliniko */
@@ -125015,7 +125020,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // 2 Exam: the kind's own order and quiet parts (PH_VK_ORDER / phVkQuiet); greyed Tongue / Pulse / Abdomen until sex + DOB are in
     const exam = f.examSubs.map(s => {
       if (s.locked) return P(s.id, s.label, `data-flow-locked="${s.id}"`, { locked: true });
-      if (s.kind === "prof") return prof(s.id, "", { quiet: !!s.quiet });
+      if (s.kind === "prof") return prof(s.id, "", Object.assign({ quiet: !!s.quiet }, s.id === "ivf" && !phFastIsMe(name) ? (phIvfOn(phPatientPeek(name), name) ? { tk: "ivf", tkOn: true, tkT: "Untick: IVF off" } : { tk: "ivf", tkOn: false, tkT: "Tick: IVF on", add: true }) : {}));   // her synth22 2026-12-09 pick 9
       return P(s.id, PRES_NAV_LBL[s.id] || s.label, aGo(s.id), { title: PRES_NAV_TTL[s.id] || s.label, on: !!s.on, done: !!s.done, quiet: !!s.quiet });
     }).filter(Boolean);
     if (exam.length) steps.push({ id: "exam", label: "Exam", done: !!(exS && exS.done), parts: exam, locked: exam.every(p => p.locked) });
@@ -125121,6 +125126,13 @@ Difficult to sweat|no_sweat_tend:r`;
     const k = el.dataset.txTk, bx = el.matches("i") ? el : el.querySelector("i[data-tx-tk]"), was = !!(bx && bx.classList.contains("on"));
     const t = (PRESC.items || []).find(x => x.id === presOpenId), name = t ? presPatientFor(t) || t.name || "" : "";
     const rec = name && !phFastIsMe(name) ? phPatientRec(name) : null; if (!rec) return;
+    if (k === "ivf") {   // her synth22 2026-12-09 pick 9: Exam's IVF tick = File's IVF | Off (rec.ivfOn), one fact in two places
+      const before = phIvfOn(rec, name), had = rec.ivfOn, on = !before;
+      rec.ivfOn = on;
+      if (savePharmacy() === false) { if (had === undefined) delete rec.ivfOn; else rec.ivfOn = had; presSavedToast(PH_PAT_SAVE_FAIL); return; }
+      presSavedToast(on ? "IVF on · IVF history is back" : "IVF off · IVF history hidden, nothing deleted");
+      renderPresPanel(); return;
+    }
     if (k === "acu") {
       if (was) rec.visitKind = "herb"; else rec.visitKind = phMskApplies(rec) ? "acumsk" : "acuint";
     } else {
@@ -125138,7 +125150,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const b = e.target instanceof Element ? e.target.closest("#pharmacyPage [data-cns-only]") : null;
     if (b && b.dataset.cnsName) phCnsOpen(b.dataset.cnsName, b.dataset.cnsOnly);
   });
-  const presNavChipHtml = p => `<button type="button" class="ph-ltr-qual${p.on ? " on" : ""}${p.quiet ? " quiet" : ""}${p.jr ? " jr" : ""}${p.add ? " add" : ""}${p.locked ? " locked" : ""}" ${p.attr} role="tab" aria-selected="${p.on ? "true" : "false"}" title="${esc(p.title || p.label)}">${p.tk ? `<i class="ph-nav-tk${p.tkOn ? " on" : ""}" data-tx-tk="${p.tk}" role="checkbox" aria-checked="${p.tkOn ? "true" : "false"}" aria-label="${esc(p.label)} for this patient" title="${p.tkOn ? "Untick: no " + esc(p.label.toLowerCase()) : "Tick: add " + esc(p.label.toLowerCase())}">${p.tkOn ? "✓" : ""}</i>` : ""}${esc(p.label)}${p.done ? `<i class="tk" aria-hidden="true">✓</i>` : ""}${p.next ? `<i class="ph-rail-nx" title="Next up"></i>` : ""}${p.dot ? `<i class="ph-lf-dot" title="Due"></i>` : ""}</button>`;
+  const presNavChipHtml = p => `<button type="button" class="ph-ltr-qual${p.on ? " on" : ""}${p.quiet ? " quiet" : ""}${p.jr ? " jr" : ""}${p.add ? " add" : ""}${p.locked ? " locked" : ""}" ${p.attr} role="tab" aria-selected="${p.on ? "true" : "false"}" title="${esc(p.title || p.label)}">${p.tk ? `<i class="ph-nav-tk${p.tkOn ? " on" : ""}" data-tx-tk="${p.tk}" role="checkbox" aria-checked="${p.tkOn ? "true" : "false"}" aria-label="${esc(p.label)} for this patient" title="${p.tkT ? esc(p.tkT) : p.tkOn ? "Untick: no " + esc(p.label.toLowerCase()) : "Tick: add " + esc(p.label.toLowerCase())}">${p.tkOn ? "✓" : ""}</i>` : ""}${esc(p.label)}${p.done ? `<i class="tk" aria-hidden="true">✓</i>` : ""}${p.next ? `<i class="ph-rail-nx" title="Next up"></i>` : ""}${p.dot ? `<i class="ph-lf-dot" title="Due"></i>` : ""}</button>`;
   // a patient's numbered steps as the chart's top tabs (her 2026-11-28 "move the 1-4 to the chart tabs"; computer only, the CSS hides the
   // rail's copies there): the same data-* attribute as the rail row, so the same handlers open it
   const presNavTabHtml = (s, k) => `<button type="button" class="ph-stp${s.id === "file" || s.nf ? " ftab" : ""}${s.rv ? " rv" : ""}${s.on ? " on" : ""}${s.done ? " done" : ""}${s.locked ? " locked" : ""}" style="--o:${k * 10}" data-nav-step="${s.id}" ${s.go.attr} role="tab" aria-selected="${s.on ? "true" : "false"}"${s.parts.length > 1 ? ` title="${esc(s.parts.map(p => p.label.replace(/^\+ /, "")).join(" · "))}"` : ""}><span class="n" aria-hidden="true">${s.id === "file" ? presRailIcn("patient") : s.nf ? presRailIcn(s.ic || "patient") : s.done ? "✓" : s.n}</span>${esc(s.label)}${s.flags ? `<span class="flag" title="${esc(s.flags + " likely, not yet agreed")}">${s.flags}</span>` : ""}${s.next ? `<i class="ph-rail-nx" title="Next up"></i>` : ""}</button>`;
@@ -127488,7 +127500,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // of what plan theyre on"): the tab itself is no longer gated to an IVF plan or existing
     // rounds -- any woman has the tab available to start logging in, same rule as phIvfHistoryFoldHtml.
     // her 2026-11-21 IVF | Off switch: Off (phIvfOn) takes the page out of Her file; its rounds stay saved
-    if (name && (phIvfCyclesSorted(peek).length || phTpPlans(name).some(p => p.templateName === "IVF Protocol") || phIsFemale(peek) || (peek && peek.sex === "M")) && phIvfOn(peek, name)) sections.push({ id: "ivf", label: peek && peek.sex === "M" && !phIvfCyclesSorted(peek).length ? "Semen analysis" : "IVF", body: () => phIvfHistoryFoldHtml(name) });
+    if (name && (phIvfCyclesSorted(peek).length || phTpPlans(name).some(p => p.templateName === "IVF Protocol") || phIsFemale(peek) || (peek && peek.sex === "M")) && (phIvfOn(peek, name) || !phFastIsMe(name))) sections.push({ id: "ivf", label: peek && peek.sex === "M" && !phIvfCyclesSorted(peek).length ? "Semen analysis" : "IVF", body: () => phIvfOn(phPatientPeek(name), name) ? phIvfHistoryFoldHtml(name) : phIvfOffHtml(name) });
     if (name) sections.push({ id: "apptshist", label: "Appointments", body: () => presApptHistoryTabHtml(name) });
     if (name && peek && Array.isArray(peek.clinikoVisits) && peek.clinikoVisits.length) sections.push({ id: "clkvisits", label: "Visits", body: () => phClkVisitsHtml(name) });
     if (name) sections.push({ id: "vrec", label: "Visit record", body: () => phVrPageHtml(name) });   // her 2026-11-24 pick: one composed record a visit
@@ -133983,6 +133995,12 @@ Difficult to sweat|no_sweat_tend:r`;
   // a woman 55 and over is off, a man is off. Off hides the IVF history page, the IVF clinic row, the visit summary's IVF lines and
   // the intake form's IVF / trying-to-conceive questions; nothing saved is touched, On brings it all back.
   const PH_IVF_CUT_AGE = 55;
+  // her synth22 2026-12-09 pick 9: the IVF page while IVF is off: one quiet line, what is kept counted; a tap turns IVF back on
+  function phIvfOffHtml(name) {
+    const rec = phPatientPeek(name) || {}, n = phIvfCycles(rec).length, sa = rec.sex === "M" && name ? phSaRows(name).length : 0;
+    const kept = [n ? `${n} round${n === 1 ? "" : "s"}` : "", sa ? `${sa} semen analys${sa === 1 ? "is" : "es"}` : ""].filter(Boolean).join(" · ");
+    return `<button type="button" class="ph-ivf-off" data-tx-tk="ivf" title="Tick: IVF on"><i class="ph-nav-tk" aria-hidden="true"></i>IVF off${kept ? ` · ${esc(kept)} kept` : ""}</button>`;
+  }
   function phIvfOn(rec, name) {
     if (!rec) return false;
     if (rec.ivfOn === true || rec.ivfOn === false) return rec.ivfOn;
