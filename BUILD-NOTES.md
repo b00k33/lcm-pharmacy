@@ -24167,3 +24167,18 @@ Her asks: add the Gong Cha menu (her usual Royal Milk Tea, Large, little ice, li
 - **Checks fixed on the way**: `.ph-dksz` is one joined bar (one border, a line between, 13px); the ml under each word stays (her 2026-11-03 pick A), so a bar that shows ml carries `data-keep-size`. + Ate's meal bar takes `.full` (Snack fits at 360). Phone (≤640px, her Me pages): the phone pass lifts the today line beside Shop, so `.ph-mpl-ate` drops its auto margin and `.fx` / `.sc` hide there (Fasting and + Ate at the right; each jar says its own to go / over). The Numbers head reads "kJ / of 8,000 · 1,912 kcal" (kJ once, kcal kept, her 2026-11-06).
 - NOT added (no source yet): bruschetta, seaweed clam soup, egg white bread.
 - Tested on the merged build in the sandbox at 1220, 1240 and 360: audits empty on Meals and the other Me pages, except two lines already on the saved app (hub-week's appointment block fill, hub-ns colours), passed to 7 PA CBD. NOT yet: her real data (her yes: log today's three on the laptop copy once this build is there).
+
+## 2026-12-09 · Phone pass 2: dispensing and the tongue page
+Same ask ("Improve mobile visual and layout", the whole app on the phone); her phone pages in her order.
+- **Dispensing (Treat › Herbs):** the cycle day ("Day 28") was white text on the white band, alone on its row, and the prescription
+  card sat 38px in: now one 44px row (was 56), "Day 28" in soft ink. The herb table's caption row (empty on the phone, 32px) goes
+  unless it holds formula chips. The sheets (Label, Today, Visit history) share one 16px edge (heads were 28px in); Today's clinic
+  chips drop "Dispensing for" (it wrapped onto two lines; TODAY above says it).
+- **Tongue:** the photos band was three rows (Today | Last, Sublingual | chart) at 386px: now the chart beside Today over Sublingual,
+  245px; with an earlier photo, Today | Last over chart | Sublingual; an empty Last is not shown. Findings: the row's name above its
+  chips, so the colour chips take the full width (3 rows to 2).
+- Checked, no change needed: Today / Appointments, Patients, Pickups, Formula refill, To order, Settings at 360 (audits empty; the
+  Pickups shelf scrolls sideways on purpose). Me on the website is Habits only (its phone CSS is the Lotus seat's: the Week / Arrange
+  switch sits 8px past the edge there, passed to them).
+- Tested in the sandbox at 360 (site-test phone): no sideways scroll; tap, titlebar, space, voice, chip shape and looks empty; colours
+  flag only the tongue colour swatches. At 1220 the same audits are empty (every rule here is inside max-width 600px).
