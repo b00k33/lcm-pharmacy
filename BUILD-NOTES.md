@@ -24248,3 +24248,8 @@ the file opens on Complaints, like a patient. Replaces her 2026-11-21 four place
 - Tested in the sandbox at 1366 (narrow bar), 1220 and 360 (laptop copy and site-test phone): side bar My book / My file; the file's
   tabs My book · 1 Complaints · 2 Exam · 3 Diagnosis · 4 Treat · File · Essentials; the book's index Week … Numbers & Stars; no
   errors; audits empty but the calendar's own herb dose block and a colour dot.
+- **Fix, same day (her word via the Acupreg seat: "fix the Life headings"):** `presLifeOn` and the part bar's `lifeG` still tested
+  step id "life", which no longer exists off the website, so Life's pages inside My book lost their binder head (number · LIFE CHART)
+  and journal head, and the part bar lost its `.lf-g` groups. The book step now carries `life` (Life's parts); both read it, so
+  the bar draws the day pages, then Life's binder pages, then its journal pages. Tested at 1220 and 360: Work n=1 binder, People /
+  Review / Numbers & Stars journal, Week plain; two `.lf-g` groups; audits empty.
