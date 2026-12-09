@@ -54703,6 +54703,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         // toast, so "why didn't that photo show up" has an answer on file.
         const dupN = window.__phCapDupSkips || 0;
         el.innerHTML = `<b>✓ Ready.</b>${asWho} ${waiting} waiting in the cloud${last ? ` · ${last.n} received ${esc(phRelShort(last.at))}` : " · nothing received yet since this page opened"}.${failN ? ` <b><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${failN} cloud ${failN === 1 ? "copy" : "copies"} couldn't be removed</b> after filing — they're safely imported here, just check your Supabase project if this keeps happening.` : ""}${dupN ? ` <b>${dupN} duplicate cop${dupN === 1 ? "y" : "ies"}</b> rejected since this page opened — already on file, so nothing new was saved.` : ""}${(window.__phCapUnfiled || 0) ? ` <b><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${window.__phCapUnfiled} cloud file${window.__phCapUnfiled === 1 ? "" : "s"} can't be filed</b> (unrecognised name) — still waiting in the cloud.` : ""}${(window.__phCapImportErrs || 0) ? ` <b><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${window.__phCapImportErrs} photo${window.__phCapImportErrs === 1 ? "" : "s"} failed to come down</b> (${esc(window.__phCapImportErr || "unknown")}) — will retry.` : ""}`;
+        el.insertAdjacentHTML("beforeend", phPhotoBackupNote());
       }
     } catch (e) { el.textContent = `Couldn't check — ${(e && e.message) || "try again"}.`; }
   }
@@ -107374,6 +107375,54 @@ or changing anything in Cliniko.
   };
   const phCapRelayKick = () => { try { window.phCapRelayRetry().then(() => window.phCapRelayBackfill()).then(() => phCapAutoImport()); } catch (e) {} };
   window.addEventListener("online", () => { setTimeout(phCapRelayKick, 3000); });
+  // PHOTO BACKUP (her 2026-12-09 picks: photos live on the laptop copy, the website is temporary, "Weekly backup file"). On the laptop
+  // copy only (lcm-local's serve.ps1 on port 47334), once a week: every photo store's photos not yet in lcm-local\photo-backup\ go
+  // there, one file a photo (its record + the picture as a data URL). Only ever adds; the folder sits in OneDrive.
+  const PH_PBK_KEY = "lcm-photo-backup", PH_PBK_DAYS = 7;
+  const PH_PBK_STORES = [["ren", "lcm-ren-photos"], ["gdp", "lcm-guide-photos"], ["tcp", "lcm-case-note-photos"]];
+  const phPbkOn = () => location.port === "47334" && !phWebOnly();
+  const phPbkLast = () => { try { return JSON.parse(localStorage.getItem(PH_PBK_KEY) || "null"); } catch (e) { return null; } };
+  // the file name: the id itself when it is plain and short, else its plain part + a hash of the whole id (two ids never share a file)
+  const phPbkFid = id => { const s = String(id); if (/^[A-Za-z0-9_-]{1,120}$/.test(s)) return s; let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return s.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 100) + "_" + (h >>> 0).toString(36); };
+  let phPbkBusy = false;
+  async function phPhotoBackupRun(force) {
+    if (!phPbkOn() || phPbkBusy) return null;
+    const last = phPbkLast();
+    if (!force && last && Date.now() - last.at < PH_PBK_DAYS * 864e5) return null;
+    phPbkBusy = true;
+    let added = 0, total = 0, fails = 0;
+    try {
+      const toUrl = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); });
+      for (const [st, dbName] of PH_PBK_STORES) {
+        const have = new Set(await fetch(`/photo-backup/have?db=${st}&probe=1`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+        const db = await new Promise((res, rej) => { const q = indexedDB.open(dbName); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+        let all = [];
+        try { if (db.objectStoreNames.contains("photos")) all = await new Promise((res, rej) => { const q = db.transaction("photos").objectStore("photos").getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); }); }
+        finally { db.close(); }
+        for (const rec of all) {
+          if (!rec || rec.id == null) continue;
+          total++;
+          const fid = phPbkFid(rec.id);
+          if (have.has(fid)) continue;
+          try {
+            const o = {};
+            for (const [k, v] of Object.entries(rec)) { if (k === "url") continue; o[k] = v instanceof Blob ? { __blob: await toUrl(v), type: v.type } : v; }
+            const r = await fetch(`/photo-backup/put?db=${st}&id=${fid}`, { method: "POST", body: JSON.stringify({ db: dbName, rec: o }) });
+            if (!r.ok) throw new Error(r.status);
+            added++;
+          } catch (e) { fails++; }
+        }
+      }
+      if (!fails) localStorage.setItem(PH_PBK_KEY, JSON.stringify({ at: Date.now(), n: total }));
+    } catch (e) { fails++; } finally { phPbkBusy = false; }
+    return { added, total, fails };
+  }
+  function phPhotoBackupNote() {
+    if (!phPbkOn()) return "";
+    const l = phPbkLast();
+    return l ? ` Backed up ${esc(phShortDate(new Date(l.at - new Date(l.at).getTimezoneOffset() * 6e4).toISOString().slice(0, 10)))} · ${l.n} photo${l.n === 1 ? "" : "s"}.` : " Backup: not yet.";
+  }
+  if (phPbkOn()) { setTimeout(() => { phPhotoBackupRun(); }, 90000); setInterval(() => { phPhotoBackupRun(); }, 6 * 36e5); }
   // cloud sync signs in AFTER boot -- the 8s timer below used to be the only
   // send attempt, and it often ran before the client was ready
   window.addEventListener("lcm-sync-caught-up", () => { setTimeout(phCapRelayKick, 1500); });

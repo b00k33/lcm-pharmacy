@@ -24080,3 +24080,15 @@ Her 2026-12-09 "improve the stock statistics top strip too", after the Profit re
   shared Herbs & stock head, left as it is: the strip leaves room on row 2 at 1220.
 - **Audits** (test copy, 1220 and 360): tap, style, voice, space, titlebar empty on the head; phone tiles 39px tall, no sideways
   scroll. Picture (local): `shots/stats-strip-after-computer-2026-12-09.jpg`.
+
+## 2026-12-09 · Weekly photo backup on the laptop copy
+Her picks: photos live on the laptop copy, the website is temporary; keep the website's old set and the phone's copies; "Weekly
+backup file".
+- **`phPhotoBackupRun`** (laptop copy only: port 47334, not the website): 90 s after opening and every 6 h it checks; once 7 days
+  have passed it sends every photo (patient, guide, case note stores) not yet in `lcm-local\photo-backup\<ren|gdp|tcp>\` to
+  lcm-local's `serve.ps1` (`/photo-backup/have`, `/photo-backup/put`), one JSON file a photo (its record + the picture as a data
+  URL). Only ever adds. File name `phPbkFid`: the id when plain, else its plain part + a hash. `have` carries `probe=1` so the
+  service worker never answers it from its cache (it did, and said "none").
+- Settings › Photo relay on the laptop copy ends "Backed up <date> · N photos." (or "Backup: not yet.").
+- Tested on her laptop copy's own storage (the same code, run in its origin): 818 photos backed up (752 / 65 / 1); a second
+  run adds 0; within 7 days it does not run.
