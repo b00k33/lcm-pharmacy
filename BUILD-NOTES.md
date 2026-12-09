@@ -24013,7 +24013,7 @@ Her synth22 (mocks/complaints-exam-ivf-synth22-2026-12-09.png), her picks all th
 - **Bad Breath** (`bad_breath_now`, "Mouth & throat: bad breath", Bing only, no Ren twin, no formula weight until she names formulas): in PH_BING_SIGNS, Ask her (Thirst & mouth), the board's Subjective group, its search words (halitosis, mouth odour, kou chou), and her cases' lines that say it (7, never "No bad breath"). The word rules no longer file it under Breathing / Lungs (`PH_TC_SUBJ_RE`, the case areas, `PH_CX_SUBJ_GUESS` read it as Mouth & throat). Came for finds "Mouth & Throat: Bad Breath" with Now Yes / No. Old "bad breath" history rows stay (her pick).
 - **Find a condition** (the "+ Other" box on General health and Family history): `data-dxm="hx"`, the app's own list (`phDxm`) fed by `phHxFindGroups`: Conditions (PH_DX_HX + PH_DX_COND), Disease names (Mondo, loaded on first use), Your words last; nothing until 2 letters. A pick goes in at once (`change` within 800 ms of `phDxmPicked`); Enter takes the highlighted line. `phHxOtherCommit`: an exact name from the list ticks its own list row (cancer: "Cancer (current or past)", family: its fh_ row) and is written as the list writes it (adh → ADHD, low iron → Iron Deficiency); anything else is her words, as before.
 - Tested (sandbox, made-up patient, 1280): adh → ADHD row; cancer → the Cancer list row Yes, no new row; low iron → Iron Deficiency; "weird knee thing" via Your words; Came for "bad breath" → the sign. Audits at 1280: Medical history the same lines as before (Add at 700, the step numbers' colour); Came for nothing new. Not live yet.
-- LIVE 20261209-190600, carried by another seat's publish (2243f00f) before her "push"; her devices change only with the gold Update. The served index.html carries bad_breath_now.
+- LIVE 20261209-190600 with another seat's publish (2243f00f). The served index.html carries bad_breath_now.
 
 ## Stock statistics: Shelf value as one table (2026-12-09)
 Her 2026-12-09 "improve the shelf value visual too", after the month-bar chart.
@@ -24123,7 +24123,7 @@ Her asks: make Me exciting to use (Meals first), see the macros and micros once 
 - **A /10 on every symptom row** (`data-cx-sxn`, `phCxSxScoreWrite` writes `en.s10` / `en.s10rg`), the same quiet /10 chip the complaints have, beside its Gone/Better/Same/Worse. Diagnoses stay unscored, as before.
 - **Symptoms sorted by subject** under each complaint (its own subject first, then A-Z, each subject keeping its order); the subject in soft text once (`.sj`), the next rows keep a hidden copy (`.sj.g`) so the names line up.
 - Tested (sandbox, made-up patient) at 1220, 1280, 1458, 1600 and 360 (the phone has no table): chip "2 wk" saved on a sign; "4-6" saved as a range on a sign; the main's "Daily" dashed on its symptoms, its linked complaint and that one's symptoms. Audits at 1220 and 360: only lines the step-2 build has too. Not live yet.
-- LIVE 20261209-202600, carried by another seat's publish (d06c0901) before her "push"; her devices change only with the gold Update. The served index.html carries PH_CX_HL_PICKS.
+- LIVE 20261209-202600 on her "push live" (7 PA CBD's publish d06c0901, every rider named to her first). The served index.html carries PH_CX_HL_PICKS.
 
 ## 2026-12-09 · Phone pass 1: a patient's steps use the whole phone width
 Her ask (via the Executive PA, with her phone screenshot of a patient's Complaints › History): "Improve mobile visual and layout",
