@@ -24026,3 +24026,8 @@ Her 2026-12-09 "improve the shelf value visual too", after the month-bar chart.
   The dropped "Stocked n of m tracked" figure is the tracked jars less the low and empty ones.
 - **Audits** (made-up stock in memory in a test copy, never saved; 1220 sheet and 360): tap, style, voice, space, titlebar empty.
   Picture (local): `shots/shelf-value-after-computer-2026-12-09.jpg`.
+
+## 2026-12-09 · Medical history: what she has, first (her synth22 picks 6 + 7, step 2 of 4)
+- **Each group** lists her Yes / Don't know rows and her own conditions first, one pale row each (`color-mix` of --ph-blue at 10%): the name (600, ink) at the left, the note in the same line (soft, "Note" when empty), the quick picks (Cancer's Active treatment ...) at the right of the same line; × on her own conditions shows only when the row is pointed at or in use (a phone keeps it). No dots and no "Added" tag on these rows. Then **the rest on one quiet line of words** (`.ph-hx-nos`, dots kept: ring = not asked, filled = No); a tap is Yes and the row moves up, its note ready. ✓ All, the fold ("Nothing noted · n groups") and the bands stay.
+- **Find a condition** sits in the General health and Family history bands (`phHxFindHtml`, always there; was "+ Other" opening a box under the group): the step-1 list, Enter or a pick adds; the words she is typing are kept through a repaint (`presHxOtherAdd`). `phHxOtherCommit` reads the box of its own group (`[data-hx-oin="own|fam"]`).
+- Tested (sandbox, made-up patient): 1280 and 360; Kidney tapped from the quiet line moved up with its note focused; "low ir" listed Iron Deficiency. Audits: 1280 the old step-number colours only; 360 the patient band's "+5 more" badge only (not this page's). Not live yet.
