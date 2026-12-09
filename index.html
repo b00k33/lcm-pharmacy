@@ -598,6 +598,30 @@
   .ph-chart-svg .bar-sales { fill: var(--ph-green); }
   .ph-chart-svg .bar-profit { fill: var(--margin-rule, #E3C87A); }
   .ph-chart-svg .bar-loss { fill: var(--ph-zero); }
+  /* ONE MONTH-BAR CHART (her 2026-12-09 "improve this visual"; phMoBarsHtml): HTML at its real size, the type scale kept; a light $
+     scale; a sale = profit (green, the Herbs & stock Dashboard's green) on the herb cost (pale teal); the restock cost teal (both costs in the app teal, whatever green a page wears); a loss red */
+  #pharmacyPage .ph-mo { --ph-win: #2E8B57; --mo-h: 140px; --mo-y: 40px; margin: 4px 0 8px; }
+  #pharmacyPage .ph-mo .ph-chart-legend { margin: 0 0 8px var(--mo-y); }
+  #pharmacyPage .ph-mo :is(.ph-chart-legend i, .pl i, .pl .b) { border-radius: 0; }
+  #pharmacyPage .ph-mo .ph-chart-legend i { border-radius: 2px; }
+  #pharmacyPage .ph-mo .pl { position: relative; height: var(--mo-h); margin-left: var(--mo-y); }
+  #pharmacyPage .ph-mo .pl .g { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--ph-line); }
+  #pharmacyPage .ph-mo .pl .g.z { border-top-color: var(--ph-soft); }
+  #pharmacyPage .ph-mo .pl .g em { position: absolute; right: 100%; top: 0; transform: translateY(-50%); padding-right: 6px; font-style: normal; font-size: var(--fs-11-5); color: var(--ph-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #pharmacyPage .ph-mo .cs, #pharmacyPage .ph-mo .ks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  #pharmacyPage .ph-mo .cs { position: absolute; inset: 0; }
+  #pharmacyPage .ph-mo .m { position: relative; display: flex; justify-content: center; gap: 3px; }
+  #pharmacyPage .ph-mo .m:hover { background: color-mix(in srgb, var(--ph-herb) 6%, transparent); }
+  #pharmacyPage .ph-mo .w { position: relative; width: min(32px, 36%); height: 100%; }
+  #pharmacyPage .ph-mo .b { position: absolute; left: 0; right: 0; display: flex; flex-direction: column-reverse; overflow: hidden; border-radius: 3px 3px 0 0; }
+  #pharmacyPage .ph-mo .b.neg { flex-direction: column; border-radius: 0 0 3px 3px; }
+  #pharmacyPage .ph-mo .b i { display: block; flex: none; }
+  #pharmacyPage .ph-mo :is(.b, .ph-chart-legend) .p { background: var(--ph-win); }
+  #pharmacyPage .ph-mo :is(.b, .ph-chart-legend) .c { background: color-mix(in srgb, var(--ph-blue) 24%, #fff); }
+  #pharmacyPage .ph-mo :is(.b, .ph-chart-legend) .r { background: var(--ph-blue); }
+  #pharmacyPage .ph-mo :is(.b, .ph-chart-legend) .l { background: var(--ph-zero); }
+  #pharmacyPage .ph-mo .ks { margin: 4px 0 0 var(--mo-y); }
+  #pharmacyPage .ph-mo .ks span { text-align: center; font-size: var(--fs-11-5); color: var(--ph-soft); }
   /* rank bar-in-cell for Most dispensed -- a thin, single-hue magnitude bar
      right beside the count, so the longest bar reads as "most" without a
      separate chart block competing for space (her compactness rule) */
@@ -30692,6 +30716,7 @@
      at every width -- desktop never shows them */
   #pharmacyPage .ph-tl-cardsum, #pharmacyPage .ph-tl-foldchev, #pharmacyPage #phInvFilterBtn { display: none; }
   @media (max-width: 640px) {
+    #pharmacyPage .ph-mo { --mo-h: 112px; --mo-y: 34px; }   /* the month-bar chart, shorter on a phone */
   /* PHONE MENU (her synth22 2026-12-05): the drawer holds only the phone jobs (see the .ph-sb-ph buttons) */
   #phSidebar .ph-sb-places .ph-sb-ph { display: flex; }
   #phSidebar .ph-sb-places :is([data-ph-place="today"], [data-ph-place="guide"], [data-ph-place="stock"], #phNavMe) { display: none; }
@@ -52838,40 +52863,41 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const folded = phStCollapsed.has(key);
     return `<button type="button" class="ph-os-chev" data-ph-st-collapse="${key}" aria-expanded="${!folded}" title="${folded ? "Show" : "Hide"} this section"><svg class="icn" aria-hidden="true"><use href="#i-chev-r"/></svg></button>`;
   }
-  // net after restocks per month (bars, a loss month drops below the line)
-  // with the margin as a thin gold line on its own 0–100% scale
+  // ONE month-bar chart (her 2026-12-09 "improve this visual", the 6-month trend): drawn in HTML at its real size, so its words keep
+  // the type scale at every width (the old SVG was stretched to the sheet's width: its 9.5px figures grew to about 21px and ran into
+  // the next bar). No figure on a bar: the table under the chart holds every number; a light $ scale reads the height, a month's
+  // own figures are on its hover. cols: [{ k: "Jul", t: hover words, bars: [[{ v, c }, ...], ...] }]: a bar is its segments
+  // bottom-up; a negative value hangs under the 0 line.
+  function phMoBarsHtml(cols, keys) {
+    const sum = (b, f) => b.reduce((a, s) => a + f(s.v), 0), up = b => sum(b, v => Math.max(0, v)), dn = b => sum(b, v => Math.min(0, v));
+    const all = cols.flatMap(o => o.bars);
+    if (!all.some(b => up(b) || dn(b))) return "";   // nothing in six months: the table's dashes say it
+    const hi = Math.max(1, ...all.map(up)), lo = Math.min(0, ...all.map(dn)), span0 = hi - lo;
+    const base = Math.max(1, 10 ** Math.floor(Math.log10(span0 / 3)));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * base).find(s => span0 / s <= 3.5);
+    const top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step, span = top - bot;
+    const pct = v => (v / span * 100).toFixed(2) + "%";
+    const short = v => { const a = Math.abs(v); return (v < 0 ? "−$" : "$") + (a >= 1000 ? +(a / 1000).toFixed(1) + "k" : Math.round(a)); };
+    const grid = [];
+    for (let i = 0; bot + i * step <= top + step / 1e6; i++) { const v = bot + i * step; grid.push(`<i class="g${Math.abs(v) < step / 1e6 ? " z" : ""}" style="bottom:${pct(v - bot)}"><em>${short(v)}</em></i>`); }
+    const bar = b => {
+      const u = up(b), d = dn(b);
+      const seg = (list, tot) => list.map(s => `<i class="${s.c}" style="height:${(Math.abs(s.v) / tot * 100).toFixed(2)}%"></i>`).join("");
+      return `<span class="w">${u ? `<span class="b" style="bottom:${pct(-bot)};height:${pct(u)}">${seg(b.filter(s => s.v > 0), u)}</span>` : ""}${d ? `<span class="b neg" style="bottom:${pct(d - bot)};height:${pct(-d)}">${seg(b.filter(s => s.v < 0), -d)}</span>` : ""}</span>`;
+    };
+    return `<div class="ph-chart-card ph-mo" style="--n:${cols.length}">
+      <div class="ph-chart-legend" data-twice-keep>${keys.map(([c, w]) => `<span><i class="${c}"></i>${w}</span>`).join("")}</div>
+      <div class="pl" role="img" aria-label="${esc(keys.map(k => k[1]).join(", "))} by month, oldest to newest">${grid.join("")}<div class="cs">${cols.map(o => `<div class="m" title="${esc(o.t)}">${o.bars.map(bar).join("")}</div>`).join("")}</div></div>
+      <div class="ks">${cols.map(o => `<span>${esc(o.k)}</span>`).join("")}</div>
+    </div>`;
+  }
+  // net after restocks per month: a gain in green, a loss in red under the line; the margin is in each month's hover and the table
   function phNetChartSvg(monthRows) {
     const ordered = [...monthRows].reverse().filter(m => m.sales || m.restock);
     if (!ordered.length) return "";
-    const vals = ordered.map(m => m.net || 0);
-    const maxVal = Math.max(1, ...vals), minVal = Math.min(0, ...vals);
-    const range = maxVal - minVal;
-    const W = 600, H = 120, padL = 6, padR = 30, padT = 16, padB = 20, plotB = H - padB, plotH = plotB - padT;
-    const zeroY = plotB - ((0 - minVal) / range) * plotH;
-    const slotW = (W - padL - padR) / ordered.length;
-    const barW = Math.min(34, slotW / 2);
-    const pts = [];
-    const bars = ordered.map((m, i) => {
-      const cx = padL + slotW * i + slotW / 2;
-      const v = m.net || 0, h = Math.abs(v) / range * plotH, y = v >= 0 ? zeroY - h : zeroY;
-      const my = plotB - (Math.max(0, Math.min(100, m.margin || 0)) / 100) * plotH;
-      pts.push(`${cx.toFixed(1)},${my.toFixed(1)}`);
-      return `<rect class="${v < 0 ? "bar-loss" : "bar-net"}" x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="3"><title>${esc(m.label)} · net ${esc(phMoney(v))} · margin ${m.margin}%</title></rect>
-        <text class="val${v < 0 ? " loss" : ""}" x="${cx.toFixed(1)}" y="${(v >= 0 ? y - 3 : zeroY - 3).toFixed(1)}" text-anchor="middle">${esc(phMoney(v))}</text>
-        <text class="ax" x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle">${esc(m.label.split(" ")[0])}</text>`;
-    }).join("");
-    const last = ordered[ordered.length - 1];
-    const lastPt = pts[pts.length - 1].split(",");
-    return `<div class="ph-chart-card">
-      <div class="ph-chart-legend" data-twice-keep><span><i style="background:var(--ph-blue)"></i>Net after restocks</span><span><i style="background:var(--margin-rule,#E3C87A)"></i>Margin</span></div>
-      <svg class="ph-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Net after restocks per month, with the profit margin" style="width:100%;height:auto;max-width:${W}px;display:block">
-        <line class="zero" x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}"></line>
-        ${bars}
-        <polyline class="line-margin" points="${pts.join(" ")}"></polyline>
-        <circle class="dot-margin" cx="${lastPt[0]}" cy="${lastPt[1]}" r="3"></circle>
-        <text class="val margin" x="${(+lastPt[0] + 8).toFixed(1)}" y="${(+lastPt[1] + 3).toFixed(1)}">${last.margin}%</text>
-      </svg>
-    </div>`;
+    const cols = ordered.map(m => { const v = m.net || 0; return { k: m.label.split(" ")[0], t: `${m.label} · net ${phMoney(v)} · margin ${m.margin}%`, bars: [[{ v, c: v < 0 ? "l" : "p" }]] }; });
+    const keys = [["p", "Net after restocks"]].concat(ordered.some(m => (m.net || 0) < 0) ? [["l", "Loss"]] : []);
+    return phMoBarsHtml(cols, keys);
   }
   // preset windows for that range — "y:2026" a whole year, "q:2026:3" a
   // quarter (1–4); a preset just fills the same from/to the date pickers hold
@@ -52882,54 +52908,18 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const m = (+p[2] - 1) * 3;
     return { from: `${y}-${phD2(m + 1)}-01`, to: `${y}-${phD2(m + 3)}-${phD2(new Date(y, m + 3, 0).getDate())}` };
   }
-  // grouped Sales/Profit bars, oldest -> newest left to right -- her ask
-  // 2026-08-05 ("use graphs in stock statistics"). One $ axis, two series
-  // (never dual-axis), coloured only from the app's own tokens; the exact
-  // figures stay in the table right below, this is the at-a-glance layer.
+  // the 6-month trend, oldest to newest (her 2026-08-05 "use graphs in stock statistics"; redrawn 2026-12-09): a month's sales are ONE
+  // bar, profit (green) on top of the herb cost (pale) under it, so the two read as parts of one sale; the restock cost is the teal
+  // bar beside it. A month whose herb cost outran its sales shows the cost over the sale in red (the loss).
   function phMonthsChartSvg(months) {
     const ordered = [...months].reverse();
-    // profit can go negative (a real month where herb cost outran sales), so
-    // the baseline can't always sit at the bottom -- bars grow up from zero
-    // for a gain, down from zero for a loss, same as any proper $ axis would.
-    // restock cost joins as a third bar (Stock statistics sheet, 2026-09-03)
-    const vals = ordered.flatMap(m => [m.revenue || 0, m.profit || 0, m.restockCost || 0]);
-    const maxVal = Math.max(1, ...vals), minVal = Math.min(0, ...vals);
-    const range = maxVal - minVal;
-    const W = 600, H = 150, padL = 6, padR = 6, padT = 14, padB = 20, plotB = H - padB;
-    const plotH = plotB - padT;
-    const zeroY = plotB - ((0 - minVal) / range) * plotH;
-    const slotW = (W - padL - padR) / ordered.length;
-    const barW = Math.min(20, slotW / 3 - 4);
-    const barGeom = v => {
-      const h = Math.abs(v) / range * plotH;
-      return v >= 0 ? { y: zeroY - h, h } : { y: zeroY, h };
-    };
-    const hasLoss = ordered.some(m => (m.profit || 0) < 0);
-    const bars = ordered.map((m, i) => {
-      const cx = padL + slotW * i + slotW / 2;
-      const sx = cx - barW * 1.5 - 3, px = cx - barW / 2, rx = cx + barW / 2 + 3;
-      const label = `<text class="ax" x="${cx}" y="${H - 5}" text-anchor="middle">${esc(m.label.split(" ")[0])}</text>`;
-      const bar = (v, x, cls, name) => {
-        if (!v) return "";
-        const g = barGeom(v);
-        const loss = v < 0 && cls === "bar-profit";
-        // both signs read outward from the zero line, never toward the
-        // bottom axis -- a loss bar can grow tall enough to reach the month
-        // labels down there, so its figure sits just above the line instead,
-        // in the empty space its own bar isn't using
-        const labelY = v >= 0 ? g.y - 3 : zeroY - 3;
-        const tag = loss ? " · loss" : "";
-        return `<rect class="${loss ? "bar-loss" : cls}" x="${x}" y="${g.y.toFixed(1)}" width="${barW}" height="${Math.max(0, g.h).toFixed(1)}" rx="3"><title>${esc(m.label)} · ${name} ${esc(phMoney(v))}${tag}</title></rect><text class="val${loss ? " loss" : ""}" x="${x + barW / 2}" y="${labelY.toFixed(1)}" text-anchor="middle">${esc(phMoney(v))}</text>`;
-      };
-      return bar(m.revenue || 0, sx, "bar-sales", "Sales") + bar(m.profit || 0, px, "bar-profit", "Profit") + bar(m.restockCost || 0, rx, "bar-restock", "Restock cost") + label;
-    }).join("");
-    return `<div class="ph-chart-card">
-      <div class="ph-chart-legend" data-twice-keep><span><i class="bar-sales" style="background:var(--ph-green)"></i>Sales</span><span><i style="background:var(--margin-rule,#E3C87A)"></i>Profit</span><span><i style="background:var(--ph-blue)"></i>Restock cost</span>${hasLoss ? `<span><i style="background:var(--ph-zero)"></i>Loss</span>` : ""}</div>
-      <svg class="ph-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales and profit by month, oldest to newest" style="width:100%;height:auto;max-width:${W}px;display:block">
-        <line class="zero" x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}"></line>
-        ${bars}
-      </svg>
-    </div>`;
+    const cols = ordered.map(m => {
+      const s = m.revenue || 0, p = m.profit || 0, r = m.restockCost || 0, cost = s - p;
+      const sale = p >= 0 ? [{ v: cost, c: "c" }, { v: p, c: "p" }] : [{ v: s, c: "c" }, { v: -p, c: "l" }];
+      return { k: m.label.split(" ")[0], t: `${m.label} · sales ${phMoney(s)} · profit ${phMoney(p)} · herb cost ${phMoney(cost)} · restock cost ${phMoney(r)}`, bars: [sale.filter(x => x.v > 0), r ? [{ v: r, c: "r" }] : []] };
+    });
+    const keys = [["p", "Profit"], ["c", "Herb cost"], ["r", "Restock cost"]].concat(ordered.some(m => (m.profit || 0) < 0) ? [["l", "Loss"]] : []);
+    return phMoBarsHtml(cols, keys);
   }
   // Stock statistics for ONE clinic (Acupreg, Lotus): its own shelf only, never CBD's numbers
   function phClinicStatsHtml(sc) {

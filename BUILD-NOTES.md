@@ -23985,3 +23985,19 @@ Her synth22 picks 1-3 (memory: synth22 Week + card + Herbs 12/9).
 - **Margin notes:** the side column is 16px dot paper (`background-size`), plain heads (no tint box), Fasting / Meals rows without boxes, a dashed margin line; the book gutter shade on its edge is off.
 - **Cycle day said once:** the "CD 12" chip in today's day head is hidden on this calendar (the day columns are 62px, it showed as "CD" cut off; the Me card and the rail carry it).
 - Tested in the sandbox at 1220: one 32px row above the days (was title row + bar), audits empty but the calendar's own coloured events (herb dose blocks, an appointment).
+
+## Stock statistics: one month-bar chart (2026-12-09)
+Her 2026-12-09 "improve this visual" (a picture of the sheet's 6-month trend).
+- **The fault:** `phMonthsChartSvg` drew a 600 × 150 SVG and the sheet stretched it to its full width (`.ph-st-sheet .ph-chart-svg
+  { max-width: none }`), so the 9.5px figures grew to about 21px, 18 money figures with cents ran into the next bars, and the sales,
+  profit and restock bars stood side by side as if they were three separate amounts. The Profit report's `phNetChartSvg` had the same stretch.
+- **What:** ONE chart part, `phMoBarsHtml(cols, keys)`, drawn in HTML at its real size (11.5px words at every width; CSS "ONE
+  MONTH-BAR CHART"; 140px tall, 112px on a phone). A light $ scale ($0 · $1k · $2k …, a step of 1 / 2 / 2.5 / 5 × 10ⁿ); no figure
+  on a bar (the table under the chart holds every number; a month's figures are its hover). The 6-month trend: a month's sale is
+  ONE bar, profit (green, the Herbs & stock Dashboard's #2E8B57) on top of the herb cost (pale teal), the restock cost a teal bar
+  beside it; a month whose herb cost outran its sales shows that cost over the sale in red. The Profit report: net after
+  restocks, a gain green, a loss red under the 0 line; its margin line went (the margin is in each hover and the table's Margin
+  column). Both costs read the app teal (`--ph-blue`), so a page that wears green keeps profit apart. Six empty months draw no chart.
+- **Audits** (made-up months in a test copy, the sheet at 1220 and the stacked page at 360): tap, style, voice, space and
+  titlebar all empty. Pictures (local): `shots/stock-chart-after-computer-2026-12-09.jpg`, `shots/stock-chart-after-phone-2026-12-09.jpg`.
+- Laptop page (Herbs & stock is not on the website): on her laptop copy after the commit, no push live.
