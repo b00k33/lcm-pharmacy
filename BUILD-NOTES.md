@@ -24123,3 +24123,16 @@ Her asks: make Me exciting to use (Meals first), see the macros and micros once 
 - **A /10 on every symptom row** (`data-cx-sxn`, `phCxSxScoreWrite` writes `en.s10` / `en.s10rg`), the same quiet /10 chip the complaints have, beside its Gone/Better/Same/Worse. Diagnoses stay unscored, as before.
 - **Symptoms sorted by subject** under each complaint (its own subject first, then A-Z, each subject keeping its order); the subject in soft text once (`.sj`), the next rows keep a hidden copy (`.sj.g`) so the names line up.
 - Tested (sandbox, made-up patient) at 1220, 1280, 1458, 1600 and 360 (the phone has no table): chip "2 wk" saved on a sign; "4-6" saved as a range on a sign; the main's "Daily" dashed on its symptoms, its linked complaint and that one's symptoms. Audits at 1220 and 360: only lines the step-2 build has too. Not live yet.
+
+## 2026-12-09 · Phone pass 1: a patient's steps use the whole phone width
+Her ask (via the Executive PA, with her phone screenshot of a patient's Complaints › History): "Improve mobile visual and layout",
+then the whole app on the phone. Pass 1 = the patient steps.
+- **Width:** four nested boxes each added side padding (16 + 16 + 12 + 14), so a step's content began 58px in and used 244 of 360px.
+  At 600px and under only the outer 16px stays (`.ph-treat-row-wrap.bandless`, `.ph-tp-page .ph-assess-panel`, `.ph-tp-page .ph-cx`):
+  content 16px in, 328px wide, on Complaints, Exam and Diagnosis; Treat and File keep their own card padding (24 / 28px).
+- **Compass switches:** "From baseline / From last visit" now read "Baseline / Last visit" (every size; terse rule), so the switch sits
+  beside "Compass · came for" and the page loses a row on the phone.
+- **Cycle line:** on the phone, 30 d and Follicular drop their Length / Phase labels, so the line takes 2 rows, not 3 (69 to 60px).
+- **Step count badge** (Diagnosis 10): a small red badge on the circle's top-right corner, not text over the circle.
+- Tested in the sandbox at 360 (site-test phone) on Complaints, Exam, Diagnosis, Treat, File and at 1220: no sideways scroll; tap,
+  titlebar, space, voice, chip shape and looks empty; colours flag only a case colour dot / a colour swatch (content colours).
