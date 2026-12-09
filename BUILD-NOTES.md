@@ -23962,3 +23962,10 @@ Her "i ticked colors etc for this image but its not showing in this page" (yeste
 - Tested in the sandbox: a 7 Dec photo, none today → "Findings · 7 Dec photo"; ticking pink saved to the 7 Dec review (today untouched), lit on the page and in the visits table; adding today's photo → "Findings", empty chips. Audits at 1024: only the colour chips' own dots.
 - Me on the phone, tighter Habits & routines (2026-12-09, her "do the same for the habits and routines page"). ≤640px CSS only, scoped to the Me panel: the page gap 10 to 8px, the head rows 8 to 6px, the calendar's top pad 10 to 4px and bottom 12 to 8px, the day heads (Mon over 7) 46 to 38px, the Anytime label's top pad 8 to 4px. The votes line starts 28px higher. Tick rows, cells and their handlers untouched (7 PA CBD's). The head (Week / Arrange, the week, My valley strip, + Add) already had no spare line. Audits at 360: none. The computer is untouched. Not live yet.
 - LIVE 20261209-180400 (her "push"): the Habits phone tops (d1fb982a), alone. The served index.html carries the `.ph-hr-cal.trk > .grp` rule.
+
+## 2026-12-09 · synth22 step 1: the appointment card
+Her synth22 (Week · appointment card · Herbs page), picks 5 + 6 (memory: synth22 Week + card + Herbs 12/9).
+- **One button shape:** Profile, Essentials, camera, ⋯ and × all 6px corners with a 1px line; Profile stays the solid teal one.
+- **Colour as a dot:** the clinic / service colour strip over the card (`.ph-apptpop-accent`) is hidden in `#phApptPop`; the same colour (`--ck`, kind fallbacks) is an 8px dot before the name (`.ph-apptpop-ckd`). The grab handle stays.
+- The time sits right after the name (its 22px gap trimmed); the name · time heading is patient text (`data-voice-skip`).
+- Tested at 360: five audits empty but the colour dot and the sheet's scrim (both meant to be coloured).
