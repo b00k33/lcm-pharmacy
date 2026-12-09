@@ -23929,3 +23929,8 @@ Her "sighing is a zhi zi sign, e.g. zhi zi hou po tang etc - add" and "add mei h
 - Tested in the sandbox: "sigh" finds Sighing and it ticks; "mei he" finds "Something Stuck in the Throat".
 - Me on the phone, tighter Week and Fitness tops (2026-12-09, her "build the week and fitness tops", from her 2026-12-08 asks "the top section, 3 or 4 lines, can be improved, more space saving" and "Same with the fitness day"; mocks mock-phone-week-top / mock-phone-fitness 2026-12-09). ≤640px CSS only, scoped to the Me panel (`.ph-pres-panel:has(> .ph-mine-head)`): the name and "no period logged" on one 32px line; Week's bar (Wk, $, + To-do) sits on the Priorities head row instead of its own row; the page top pad 12 to 4px; habit bands 36px. Fitness: gaps 8px, the Today band 28px, rows 32px, the four chips on one line. Priorities card starts at 98px (was about 150). Audits at 360 on Week and Fitness: no line. The computer is untouched (all inside the ≤640 block). Not live yet.
 - LIVE 20261209-161600: another seat's publish (bc1b9e24) carried bc69b836 before her "push" reached this seat; the served index.html carries `.ph-assess-panel:has(> .ph-hub)`.
+
+## 2026-12-09 · Copy notes: no Acupuncture when it is unticked
+Her "if acu is not selected/consented to, remove it from copy notes".
+- `phCnNoAcu(name)` = the Treat step's Acupuncture is unticked (`phVisitKind(name).k === "herb"`). Then `phCnParts` carries no Acupuncture lines (even if points were saved today) and the Essentials (Zanda) copy drops its "Acupuncture" heading; the other five headings stay.
+- Tested in the sandbox: Essentials reads Pulse, Tongue, Diagnosis, Herbs, Homework/Future plans with acupuncture unticked; with it ticked the heading and a saved "LI4, ST36" come back.
