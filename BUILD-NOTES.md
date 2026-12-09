@@ -24231,3 +24231,20 @@ On build 20261209-222800 at 360 (website): the lifted Fasting / + Ate line left 
 - Widths at 360: title row 8–344 (12px spare); Today line worst case Micros 79 + "Fasting 14:32 to breakfast" 196 = 61px spare.
 - Unchanged: the laptop copy at ≤640 (Shop row with the lifted Fasting / + Ate, Micros under the jars), the laptop at any width, the website wider than 640px.
 - Tested on the merged build in the sandbox: website at 360 (today, another day, Micros open and shut, the longest chip, Table / Numbers / Body / Try, + Ate's picker after its opening motion, Fasting, Habits), laptop copy at 360 and 1220, website at 1220: all six audits empty, no sideways scroll. Needs her "push live" for the phone.
+
+## 2026-12-09 · Her own record: My book + My file
+Her words (screenshot of the narrow side bar: My day · Check myself · Life · My file): "this is confusing. i just need a personal
+book and a medical file (same as a patient)". Her popup picks: names My book · My file; the book's day pages first, then Life's;
+the file opens on Complaints, like a patient. Replaces her 2026-11-21 four places.
+- **`presNavBookFile`** (called from `presNavBuildMe` off the website): My book = My day's pages then Life's (two bars, `groups`;
+  the model is `me` only while the book is open, so the book keeps the journal look and the file takes a patient's). My file = the
+  patient model (`presNavBuild`) on her record: Complaints · Exam · Diagnosis · Treat · File, with Check myself's pages placed as a
+  patient's: Exam = Cycle · IVF · Medical history · Tongue · Pulse · Abdomen · Pain · Photos · Tests; Treat gains "Taking" (her Taking
+  now page: formulas she is taking, dose ticks) after Herbs; File = Details · Ren · Medicines · Log · Appointments · Visit record ·
+  Messages. Same page ids and links.
+- **Side bar** (`phSbOpenNote`): her record shows two places, My book and My file (My file opens on Complaints, lit on any file step);
+  the narrow-bar column (a4eb73b4) now holds these two.
+- **Website:** her record's one place reads "My book" (Meals · Fasting · Habits), was "My day".
+- Tested in the sandbox at 1366 (narrow bar), 1220 and 360 (laptop copy and site-test phone): side bar My book / My file; the file's
+  tabs My book · 1 Complaints · 2 Exam · 3 Diagnosis · 4 Treat · File · Essentials; the book's index Week … Numbers & Stars; no
+  errors; audits empty but the calendar's own herb dose block and a colour dot.

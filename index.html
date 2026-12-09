@@ -56892,8 +56892,10 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // design consistent, same app. i like the left one more"): its four places (My day, Check myself, Life, My file) with their icons
   function phSbOpenNote(t, nm) {
     if (PHARMACY.activeTab !== "prescriptions" || !t || presIsFormula(t) || !PRESC.items.some(x => x.id === t.id)) return;
-    const was = phSbOpenGet(), on = nm.steps.find(s => s.on), part = on && on.parts.find(p => p.on), me = !!nm.me;
-    const steps = nm.steps.filter(s => me || (!s.nf && !s.rv)).map(s => ({ n: s.n, ic: me ? s.ic || "patient" : undefined, label: s.label, done: !me && !!s.done, on: !!s.on, go: s.go && !s.go.locked ? s.go.attr : "" }));   // ★ Review stays on the sheet's tabs
+    const was = phSbOpenGet(), on = nm.steps.find(s => s.on), part = on && on.parts.find(p => p.on), me = !!nm.me || !!nm.book;
+    // her own record (her 2026-12-09): two places, My book and My file (My file opens on Complaints, lit on any of its steps)
+    const bk = nm.book ? nm.steps.find(s => s.id === "book") : null, f1 = nm.book ? nm.steps.find(s => s.id !== "book" && !s.rv && s.go && !s.go.locked) : null;
+    const steps = bk ? [{ ic: "hub-week", label: "My book", on: !!bk.on, go: bk.go && !bk.go.locked ? bk.go.attr : "" }, { ic: "patient", label: "My file", on: !bk.on, go: f1 ? f1.go.attr : "" }] : nm.steps.filter(s => me || (!s.nf && !s.rv)).map(s => ({ n: s.n, ic: me ? s.ic || "patient" : undefined, label: s.label, done: !me && !!s.done, on: !!s.on, go: s.go && !s.go.locked ? s.go.attr : "" }));   // ★ Review stays on the sheet's tabs
     const at = part ? part.attr : on && on.go ? on.go.attr : was && was.id === t.id ? was.at : "";
     const v = { id: t.id, d: keyOf(new Date()), at, steps, me: me ? 1 : undefined };
     if (JSON.stringify(was) === JSON.stringify(v)) phSbOpenPaint(); else phSbOpenSet(v);
@@ -125344,7 +125346,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const steps = [];
     // My day
     const day = ["hub-week", "diet", "fasting", "hub-fit", "hub-hab", "hub-vly"].map(id => prof(id)).filter(Boolean);   // Fasting its own tab (her 2026-12-07)
-    if (day.length) steps.push({ id: "day", label: "My day", ic: "hub-week", nf: true, me: true, done: false, parts: day, pref: "hub-week" });   // she opens on Week (her 2026-11-23, over her 2026-11-03 Meals pick)
+    if (day.length) steps.push({ id: "day", label: phWebOnly() ? "My book" : "My day", ic: "hub-week", nf: true, me: true, done: false, parts: day, pref: "hub-week" });   // she opens on Week (her 2026-11-23, over her 2026-11-03 Meals pick)
     // Check myself: Cycle (a page, never "done") · Tongue · Pulse · Abdomen · Fang Bing Ren · Diagnosis · Herbs
     const patS = f.steps.find(s => s.id === "patterns"), pDx = f.patSubs.find(s => s.id === "patdx");
     const chk = [prof("cycle", "", { noauto: true }), prof("tongue", "", today("tongue")), prof("pulse", "", today("pulse")), prof("abdomen", "", today("abdomen"))].filter(Boolean);
@@ -125371,9 +125373,42 @@ Difficult to sweat|no_sweat_tend:r`;
     const REC = ["log", "diet", "photos", "apptshist", "clkvisits", "vrec", "messages"];   // the patient's Records bar (presNavBuild L2)
     const fileG = [file.filter(p => !REC.includes(p.id)), file.filter(p => REC.includes(p.id))].filter(g => g.length);
     if (file.length) steps.push({ id: "file", label: "My file", ic: "patient", nf: true, me: true, done: false, parts: [].concat.apply([], fileG), groups: fileG });
+    if (!phWebOnly()) return presNavBookFile(t, f, nextUp, day, life, chk, file);   // her 2026-12-09: My book + My file
     if (phWebOnly()) for (let i = steps.length - 1; i >= 0; i--) { if (steps[i].id !== "day") steps.splice(i, 1); else steps[i].parts = steps[i].parts.filter(p => PH_WEB_ME.includes(p.id)); }   // PHONE-ONLY WEBSITE: her record = Meals, Fasting, Habits & routines
     presNavSettle(t, steps, nextUp);
     return { id: t.id, me: true, steps, rail: steps, fileTop: false, all: [].concat.apply([], steps.map(s => s.parts.map(p => ({ s, p })))) };
+  }
+  // MY BOOK + MY FILE (her 2026-12-09 "this is confusing. i just need a personal book and a medical file (same as a patient)"; her picks:
+  // My book · My file, the book day pages first then Life's, the file opening on Complaints): two places on her own record. My book =
+  // My day's pages, then Life's (two bars, journal look: the model is `me` while the book is open). My file = a patient's steps on her
+  // record (Complaints · Exam · Diagnosis · Treat · File, the patient's tabs and look). Check myself's pages join them: Cycle, Tongue,
+  // Pulse, Abdomen in Exam with IVF, History, Pain, Photos and Tests as a patient's Exam has them; her Taking now page (formulas she is
+  // taking, dose ticks) in Treat after Herbs. Same pages, same ids, same links; only where they are reached.
+  function presNavBookFile(t, f, nextUp, day, life, chk, file) {
+    const pn = presNavBuild(t, f, nextUp);
+    const book = { id: "book", label: "My book", ic: "hub-week", nf: true, me: true, done: false, parts: day.concat(life), groups: [day, life].filter(g => g.length), pref: "hub-week" };
+    const byId = {}; chk.concat(file).forEach(p => { byId[p.id] = p; });
+    const bookIds = new Set(book.parts.map(p => p.id));
+    const EX = ["cycle", "ivf", "medhx", "tongue", "pulse", "abdomen", "msk", "photos", "bloods"];
+    const exS = pn.steps.find(s => s.id === "exam");
+    const exParts = EX.map(id => (exS && exS.parts.find(p => p.id === id)) || byId[id]).filter(Boolean).concat(exS ? exS.parts.filter(p => !EX.includes(p.id)) : []);
+    const exIds = new Set(exParts.map(p => p.id));
+    const taking = byId.herbs ? Object.assign({}, byId.herbs, { label: "Taking", title: "Taking now" }) : null;
+    const steps = [book];
+    pn.steps.forEach(s0 => {
+      const s = Object.assign({}, s0);
+      if (s.id === "exam") { s.parts = exParts; s.locked = false; }
+      else {
+        s.parts = s.parts.filter(p => !bookIds.has(p.id) && !exIds.has(p.id) && p.id !== "herbs");
+        if (s.groups) s.groups = s.groups.map(g => g.filter(p => s.parts.includes(p))).filter(g => g.length);
+      }
+      if (s.id === "treat" && taking) { const i = s.parts.findIndex(p => p.id === "dispense"); s.parts.splice(i >= 0 ? i + 1 : s.parts.length, 0, taking); }
+      if (s.parts.length) steps.push(s);
+      if (s.id === "today" && !exS && exParts.length) steps.push({ id: "exam", label: "Exam", done: false, parts: exParts });
+    });
+    presNavSettle(t, steps, nextUp);
+    const rail = [book].concat(pn.rail.map(r => steps.find(s => s.id === r.id)).filter(Boolean)).concat(steps.filter(s => s.id === "exam" && !exS));
+    return { id: t.id, me: !!book.on, book: true, steps, rail, fileTop: false, all: [].concat.apply([], rail.map(s => s.parts.map(p => ({ s, p })))) };
   }
   // what the open page is: its lit part (else its lit step), and where it sits in the order ‹ › step through (no greyed or "+" parts)
   function presNavLit() {
