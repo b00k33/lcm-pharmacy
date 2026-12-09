@@ -2853,6 +2853,10 @@
   #pharmacyPage .ph-st-bars .hkey { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 14px; font-size: var(--fs-11-5); color: var(--ph-soft); }
   #pharmacyPage .ph-st-bars .hkey i { display: inline-block; width: 10px; height: 10px; border-radius: 6px; margin-right: 6px; vertical-align: -1px; }
   #pharmacyPage .ph-st-bars .hkey b { color: var(--ph-ink); font-weight: 600; }
+  /* Shelf value (2026-12-09): a low or empty count carries the colour law's red dot */
+  #pharmacyPage .ph-st-n::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ph-zero); margin-right: 6px; vertical-align: 1px; }
+  #pharmacyPage .ph-st-sheet [data-st="val"] .ph-table th:first-child { width: 28%; }   /* a group's name on one line */
+  #pharmacyPage .ph-st-sheet [data-st="val"] .ph-table th:nth-child(3) { width: 24%; }  /* the share bar beside the money */
   #pharmacyPage .ph-st-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin: 0 4px; }
   #pharmacyPage .ph-st-two .rtn-table-wrap { margin: 4px 0 0; }
   #pharmacyPage .ph-st-sheet .section-head { margin: 10px 12px 0; padding: 0; background: none; }
@@ -30716,6 +30720,7 @@
      at every width -- desktop never shows them */
   #pharmacyPage .ph-tl-cardsum, #pharmacyPage .ph-tl-foldchev, #pharmacyPage #phInvFilterBtn { display: none; }
   @media (max-width: 640px) {
+    #pharmacyPage [data-st="val"] .ph-rank-bar { display: none; }   /* Shelf value: no room for the share bar on a phone */
     #pharmacyPage .ph-mo { --mo-h: 112px; --mo-y: 34px; }   /* the month-bar chart, shorter on a phone */
   /* PHONE MENU (her synth22 2026-12-05): the drawer holds only the phone jobs (see the .ph-sb-ph buttons) */
   #phSidebar .ph-sb-places .ph-sb-ph { display: flex; }
@@ -53043,20 +53048,12 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const wrap = document.getElementById("phStatsWrap");
     wrap.classList.toggle("ph-ds-polish", sheet);
     const folded = k => phStCollapsed.has(k) ? " folded" : "";
-    // the two proportion bars beside the value table (sheet only): where the
-    // value sits, and stock health across the tracked items
+    // the share of the shelf's value is a bar in each group's You paid cell (the rank bar the Usage band uses); a low or empty
+    // count carries the red dot. Her 2026-12-09 "improve the shelf value visual too": the two side panels (Where the value sits,
+    // Stock health) said the value split and the low / zero counts a second time
     const pct = (a, b) => b > 0 ? Math.round(a / b * 1000) / 10 : 0;
-    const gv = groups.map(([label, list]) => ({ label: label.replace(/^[^\w]+/, "").replace(" (supplier)", ""), v: valOf(list) }));
-    const stockedN = tracked.filter(h => ["stocked", "phaseout"].includes(phHerbStatusKey(h))).length;
-    const healthN = stockedN + low.length + zero.length;   // a stopped jar is not part of the shelf's health
-    const barsHtml = !sheet ? "" : `<div class="ph-st-bars">
-      <div class="t">Where the value sits</div>
-      <div class="hbar">${gv.map((g, i) => `<i style="width:${pct(g.v, totalVal)}%;background:${["var(--ph-green)", "var(--ph-gold)", "var(--ph-blue)"][i]}"></i>`).join("")}</div>
-      <div class="hkey">${gv.map((g, i) => `<span><i style="background:${["var(--ph-green)", "var(--ph-gold)", "var(--ph-blue)"][i]}"></i>${esc(g.label)} <b>${Math.round(pct(g.v, totalVal))}%</b></span>`).join("")}</div>
-      <div class="t">Stock health · ${healthN} tracked</div>
-      <div class="hbar"><i style="width:${pct(stockedN, healthN)}%;background:var(--ph-green)"></i><i style="width:${pct(low.length, healthN)}%;background:var(--ph-low)"></i><i style="width:${pct(zero.length, healthN)}%;background:var(--ph-zero)"></i></div>
-      <div class="hkey"><span><i style="background:var(--ph-green)"></i>Stocked <b>${stockedN}</b></span><span><i style="background:var(--ph-low)"></i>Low <b>${low.length}</b></span><span><i style="background:var(--ph-zero)"></i>Zero <b>${zero.length}</b></span></div>
-    </div>`;
+    const paidCell = v => `<div class="ph-rank-cell" title="${pct(v, totalVal)}% of the shelf's value"><div class="ph-rank-bar"><span class="ph-rank-bar-fill" style="width:${pct(v, totalVal)}%"></span></div><span class="ph-rank-n">${phMoney(v)}</span></div>`;
+    const stN = k => k ? `<span class="ph-st-n">${k}</span>` : "—";
     const tileIcon = (c, icon) => sheet ? Object.assign(c, { icon }) : c;
     wrap.innerHTML = `
       ${phShellHead("Stock statistics", "", phShellStripHtml([
@@ -53067,8 +53064,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         // itself at phone width (measured in the sandbox at 375px: the retail
         // figure ran straight into the To-order number). Five tiles, same
         // information, nothing lost.
-        tileIcon({ n: phMoney(totalVal), label: `What you paid${neverCounted ? `<span class="ph-shell-sub">${countedJars} of ${herbs.length} jars counted</span>` : ""}` }, "bag"),
-        tileIcon({ n: phMoney(totalRet), label: `Would sell for<span class="ph-shell-sub">${retailBasis}</span>` }, "bag"),
+        // What you paid and Would sell for left the strip (her 2026-12-09 "improve the shelf value visual too"): the Shelf value
+        // table's Whole pharmacy row says them; the jars counted are its "n uncounted" chip, the retail basis its Sells for hover
         tileIcon({ n: toOrder.length, label: "To order" }, "cart"),
         tileIcon({ n: months[0].disp + months[0].refills, label: sheet ? `Made in ${MONTHS[TODAY.getMonth()]}` : `Made in<br>${MONTHS[TODAY.getMonth()]}` }, "jar"),
       ]))}
@@ -53076,21 +53073,20 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       <section class="ph-widget${folded("val")}" data-st="val">
         <div class="ph-widget-head"><h2 title="Value on the shelf">Shelf value</h2>${neverCounted ? `<span class="ph-count"><button type="button" class="tab-link" data-ph-see-untracked="1" title="See the ${neverCounted} never counted">${neverCounted} uncounted</button></span>` : ""}
           <button type="button" class="ph-load-btn" data-ph-statsval-toggle="1" title="Full list — all grams counted">${phStatsValList ? "Hide list ▴" : "Full list"}</button>${sheet ? phStChevHtml("val") : ""}</div>
-        ${sheet ? '<div class="ph-st-split">' : ""}
         <div class="rtn-table-wrap"><table class="rtn-table ph-table" data-ph-resize="st-value">
-          <thead><tr><th>Group</th><th style="text-align:right">Grams</th><th style="text-align:right">You paid</th><th style="text-align:right">Sells for</th><th style="text-align:right">Zero</th><th style="text-align:right">Low</th></tr></thead>
+          <thead><tr><th>Group</th><th style="text-align:right">Grams</th><th style="text-align:right">You paid</th><th style="text-align:right" title="Sells for ${esc(retailBasis)}">Sells for</th><th style="text-align:right">Zero</th><th style="text-align:right">Low</th></tr></thead>
           <tbody>
             ${groups.map(([label, list]) => `<tr>
               <td><b>${label}</b></td>
               <td style="text-align:right">${phFmtG(gramsOf(list))}g</td>
-              <td style="text-align:right">${phMoney(valOf(list))}</td>
+              <td style="text-align:right">${paidCell(valOf(list))}</td>
               <td style="text-align:right">${phMoney(retOf(list))}</td>
-              <td style="text-align:right">${zero.filter(h => list.includes(h)).length || "—"}</td>
-              <td style="text-align:right">${low.filter(h => list.includes(h)).length || "—"}</td>
+              <td style="text-align:right">${stN(zero.filter(h => list.includes(h)).length)}</td>
+              <td style="text-align:right">${stN(low.filter(h => list.includes(h)).length)}</td>
             </tr>`).join("")}
             <tr class="ph-stats-total"><td><b>Whole pharmacy</b></td><td style="text-align:right"><b>${phFmtG(gramsOf(herbs))}g</b></td><td style="text-align:right"><b>${phMoney(totalVal)}</b></td><td style="text-align:right"><b>${phMoney(totalRet)}</b></td><td style="text-align:right"><b>${zero.length}</b></td><td style="text-align:right"><b>${low.length}</b></td></tr>
           </tbody>
-        </table></div>${barsHtml}${sheet ? '</div>' : ""}
+        </table></div>
         ${phStatsValList ? `<div class="rtn-table-wrap" style="margin-top:14px"><table class="rtn-table ph-table" data-ph-resize="statsval">
           <thead><tr><th>Code</th><th>Name</th><th style="text-align:right">Grams</th><th style="text-align:right">$/g</th><th style="text-align:right">Value</th></tr></thead>
           <tbody>${groups.map(([label, list]) => {

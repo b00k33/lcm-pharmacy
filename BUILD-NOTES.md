@@ -24013,3 +24013,16 @@ Her synth22 (mocks/complaints-exam-ivf-synth22-2026-12-09.png), her picks all th
 - **Bad Breath** (`bad_breath_now`, "Mouth & throat: bad breath", Bing only, no Ren twin, no formula weight until she names formulas): in PH_BING_SIGNS, Ask her (Thirst & mouth), the board's Subjective group, its search words (halitosis, mouth odour, kou chou), and her cases' lines that say it (7, never "No bad breath"). The word rules no longer file it under Breathing / Lungs (`PH_TC_SUBJ_RE`, the case areas, `PH_CX_SUBJ_GUESS` read it as Mouth & throat). Came for finds "Mouth & Throat: Bad Breath" with Now Yes / No. Old "bad breath" history rows stay (her pick).
 - **Find a condition** (the "+ Other" box on General health and Family history): `data-dxm="hx"`, the app's own list (`phDxm`) fed by `phHxFindGroups`: Conditions (PH_DX_HX + PH_DX_COND), Disease names (Mondo, loaded on first use), Your words last; nothing until 2 letters. A pick goes in at once (`change` within 800 ms of `phDxmPicked`); Enter takes the highlighted line. `phHxOtherCommit`: an exact name from the list ticks its own list row (cancer: "Cancer (current or past)", family: its fh_ row) and is written as the list writes it (adh → ADHD, low iron → Iron Deficiency); anything else is her words, as before.
 - Tested (sandbox, made-up patient, 1280): adh → ADHD row; cancer → the Cancer list row Yes, no new row; low iron → Iron Deficiency; "weird knee thing" via Your words; Came for "bad breath" → the sign. Audits at 1280: Medical history the same lines as before (Add at 700, the step numbers' colour); Came for nothing new. Not live yet.
+
+## Stock statistics: Shelf value as one table (2026-12-09)
+Her 2026-12-09 "improve the shelf value visual too", after the month-bar chart.
+- **Said twice before:** the side panels beside the table (Where the value sits: the three groups' share; Stock health: stocked /
+  low / zero) repeated the table's You paid and its Zero / Low columns, and the page strip's What you paid and Would sell for
+  repeated the Whole pharmacy row.
+- **What:** the two panels and the `.ph-st-split` grid went. Each group's You paid cell carries a bar of its share of the shelf's
+  value (`.ph-rank-cell`, the Usage band's bar; the % on the hover; hidden on a phone, where the cell has no room); a low or empty
+  count carries the colour law's red dot (`.ph-st-n`). The strip keeps In the pharmacy · To order · Made in <month>; the jars
+  counted are the head's "n uncounted" chip, the retail basis the Sells for column's hover. The group column takes 28% (one line).
+  The dropped "Stocked n of m tracked" figure is the tracked jars less the low and empty ones.
+- **Audits** (made-up stock in memory in a test copy, never saved; 1220 sheet and 360): tap, style, voice, space, titlebar empty.
+  Picture (local): `shots/shelf-value-after-computer-2026-12-09.jpg`.
