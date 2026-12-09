@@ -1000,8 +1000,9 @@ round buttons. The phone keeps its chips and Scheduled line.
 - **The top and one table look** (her 2026-12-04 synth22, "Build as shown"; PAGE-LOOKS "Herbs & stock"; BUILD-NOTES "Herbs & stock
   slim top + one look"; the ℞ mark and cream labels her 2026-12-05 pick "A · Apothecary labels", LIVE 20261205-224100): from 641px the title is the
   clinic's mark and a ℞ label, the pages and clinics cream apothecary labels (the picked one red), "All clinics" reads "All"; a page with no
-  counts row (the Dashboard) is one line (its date the ℞ mark's and Day end's hover words), the others two rows (title · pages · buttons;
-  clinics · counts · words) in the clinic's colours; every table
+  counts row (the Dashboard) is one line (its date the ℞ mark's and Day end's hover words), from 1220px wide the clinics join the pages on row 1, so a page with only counts (Stock statistics) is one line too
+  and a page with filters or its own head (Inventory, Dispense history, Stock movements) keeps them on row 2 (her 2026-12-09 "Yes, one row");
+  under 1220 the others keep two rows (title · pages · buttons; clinics · counts · words) in the clinic's colours; every table
   the same head band, rows, 32px number boxes and the unit in each cell; Koda / GMP one chip (`phSupChip`). A clinic's Stocktake has
   Save counts on its "Count today" head line (`data-clin-count-save` reads the section's counts); Formula refill has no clinic tag at any clinic
   (the red clinic label says it; 2026-12-05); Suppliers' From codes is on its head line, Add supplier the bar's button.

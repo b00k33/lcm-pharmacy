@@ -24092,3 +24092,15 @@ backup file".
 - Settings › Photo relay on the laptop copy ends "Backed up <date> · N photos." (or "Backup: not yet.").
 - Tested on her laptop copy's own storage (the same code, run in its origin): 818 photos backed up (752 / 65 / 1); a second
   run adds 0; within 7 days it does not run.
+
+## Herbs & stock: the head on one row (2026-12-09)
+Her 2026-12-09 "Yes, one row", after the Stock statistics strip went to two tiles and left room on the head's row 2.
+- **What** (CSS only, the apothecary head's 641px+ block, under its own `@media (min-width: 1220px)`): the clinics join the pages on
+  row 1 on every page; a page whose row 2 held only counts (Stock statistics) is one line; a page with filters or its own head
+  (Inventory, Dispense history, Stock movements) keeps them on row 2, the line break placed after the clinics (`::after` order 3).
+- **Why from 1220:** at 1024 the clinics found no room on row 1 and Inventory went to three rows (108px) with the strip wrapping
+  loose (titlebar audit: Stock statistics' row off its line). Under 1220 the head is as it was.
+- **Measured** (test copy; head height / rows, before → after): 1220 and 1440: Stock statistics 72 → 32 (one row), Inventory,
+  Dispense history, Stock movements 72 / 2 rows, the rest 32 / 1 row as before. 1024: every page as before (Dispense history and
+  Stock movements 108). 360: unchanged. Titlebar, tap and style audits on every Herbs & stock head at 360, 1024, 1220 and 1440:
+  empty. Pictures (local): `shots/stats-head-one-row-2026-12-09.jpg`, `shots/inventory-head-2026-12-09.png`.
