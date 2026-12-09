@@ -621,6 +621,14 @@
   #pharmacyPage .ph-mo :is(.b, .ph-chart-legend) .r { background: var(--ph-blue); }
   #pharmacyPage .ph-mo :is(.b, .ph-chart-legend) .l { background: var(--ph-zero); }
   #pharmacyPage .ph-mo .ks { margin: 4px 0 0 var(--mo-y); }
+  /* the Profit report's flow bar and the tiles' dots (2026-12-09): the month-bar chart's colours */
+  #pharmacyPage .ph-pf { --ph-win: #2E8B57; display: flex; gap: 2px; height: 10px; margin: 2px 16px 12px; }
+  #pharmacyPage .ph-pf i { display: block; min-width: 3px; border-radius: 3px; }
+  #pharmacyPage .ph-pf-dot { --ph-win: #2E8B57; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  #pharmacyPage .ph-pf .p, #pharmacyPage .ph-pf-dot.p { background: var(--ph-win); }
+  #pharmacyPage .ph-pf .c, #pharmacyPage .ph-pf-dot.c { background: color-mix(in srgb, var(--ph-blue) 24%, #fff); }
+  #pharmacyPage .ph-pf .r, #pharmacyPage .ph-pf-dot.r { background: var(--ph-blue); }
+  #pharmacyPage .ph-pf .l, #pharmacyPage .ph-pf-dot.l { background: var(--ph-zero); }
   #pharmacyPage .ph-mo .ks span { text-align: center; font-size: var(--fs-11-5); color: var(--ph-soft); }
   /* rank bar-in-cell for Most dispensed -- a thin, single-hue magnitude bar
      right beside the count, so the longest bar reads as "most" without a
@@ -52789,6 +52797,18 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // totals with margin, and by month / patient / formula / pricing-method
   // breakdowns. Sales & cost ride each dispense entry (price − cost = profit);
   // in-house batch makes never count as sales.
+  // where the Profit report's sales went (her 2026-12-09 "improve the profit report visual too"): ONE bar, the sales split into the
+  // herb cost (pale teal), the restock cost (teal) and what is left (Net, green); a restock cost past the profit runs on in red.
+  // The 6-month trend's colours; the figures are the tiles above it (each with its dot), the hover names a part's money.
+  function phPfFlowHtml(sales, cogs, restock) {
+    if (!(sales > 0 || restock > 0)) return "";
+    const profit = sales - cogs, net = profit - restock;
+    const m = v => phMoney(phRound2(v));   // a hover names the WHOLE amount of its kind; a red part, what ran past
+    const parts = profit >= 0
+      ? [["c", cogs, `Herb cost ${m(cogs)}`], ["r", Math.min(restock, profit), `Restock cost ${m(restock)}`], ["p", Math.max(0, net), `Net ${m(net)}`], ["l", Math.max(0, -net), `Restock past the profit ${m(-net)}`]]
+      : [["c", sales, `Herb cost ${m(cogs)}`], ["l", cogs - sales, `Herb cost past the sales ${m(cogs - sales)}`], ["r", restock, `Restock cost ${m(restock)}`]];
+    return `<div class="ph-pf" role="img" aria-label="Where the sales went">${parts.filter(p => p[1] > 0).map(([c, v, w]) => `<i class="${c}" style="flex:${v.toFixed(2)} 1 0" title="${w}"></i>`).join("")}</div>`;
+  }
   function phProfitReportHtml() {
     const log = phLogOfClinic();
     const hasRange = !!(phProfitRange.from || phProfitRange.to);
@@ -52855,15 +52875,13 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
           ${hasRange ? `<button type="button" class="ph-load-btn" data-ph-profit-clear="1">Last 6 months</button>` : ""}</span>
       </div>
       ${phShellStripHtml([
-        { n: money(sales), label: `Sales<span class="ph-shell-sub">${disp.length} prescription${disp.length === 1 ? "" : "s"} dispensed</span>` },
-        { n: money(cogs), label: "Cost of herbs", attrs: 'title="What the stock cost"' },
-        { n: money(profit), label: "Gross profit", attrs: 'title="Sales − herb cost"' },
-        { n: `${marginOf(sales, cogs)}%`, label: "Profit margin", attrs: 'title="Profit ÷ sales"' },
-        { n: money(restock), label: "Restock spend", attrs: 'title="Deliveries in the window"' },
-        { n: `<span class="${net < 0 ? "ph-profit-warn" : ""}">${money(net)}</span>`, label: "Net", attrs: 'title="Profit − restock spend"' },
-      ])}
+        { n: money(sales), label: `Sales<span class="ph-shell-sub">${disp.length} sold</span>` },
+        { n: money(cogs), label: `<i class="ph-pf-dot c"></i>Herb cost`, attrs: 'title="What the stock cost"' },
+        { n: money(profit), label: `Profit<span class="ph-shell-sub">${marginOf(sales, cogs)}% margin</span>`, attrs: 'title="Sales − herb cost"' },
+        { n: money(restock), label: `<i class="ph-pf-dot r"></i>Restock cost`, attrs: 'title="Deliveries in the window"' },
+        { n: `<span class="${net < 0 ? "ph-profit-warn" : ""}">${money(net)}</span>`, label: `<i class="ph-pf-dot ${net < 0 ? "l" : "p"}"></i>Net`, attrs: 'title="Profit − restock cost"' },
+      ])}${phPfFlowHtml(sales, cogs, restock)}
       <div class="ph-st-tab${tabOn("month")}">
-      ${sheet ? phNetChartSvg(monthRows) : ""}
       <h3 class="ph-report-h">By month</h3>
       <div class="rtn-table-wrap"><table class="rtn-table ph-table" data-ph-resize="st-profit-month">
         <thead><tr><th>Month</th><th style="text-align:right">Sales</th><th style="text-align:right">Cost</th><th style="text-align:right">Profit</th><th style="text-align:right">Margin</th><th style="text-align:right">Restock</th><th style="text-align:right">Net</th></tr></thead>
@@ -52876,7 +52894,6 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
           <td style="text-align:right">${m.restock ? money(m.restock) : "—"}</td>
           <td style="text-align:right">${m.sales || m.restock ? money(m.net) : "—"}</td>
         </tr>`).join("")}
-        <tr class="ph-stats-total"><td><b>Total</b></td><td style="text-align:right"><b>${money(sales)}</b></td><td style="text-align:right"><b>${money(cogs)}</b></td><td style="text-align:right"><b>${money(profit)}</b></td><td style="text-align:right"><b>${marginOf(sales, cogs)}%</b></td><td style="text-align:right"><b>${money(restock)}</b></td><td style="text-align:right"><b>${money(net)}</b></td></tr>
         </tbody>
       </table></div>
       </div>
@@ -52932,14 +52949,6 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       <div class="pl" role="img" aria-label="${esc(keys.map(k => k[1]).join(", "))} by month, oldest to newest">${grid.join("")}<div class="cs">${cols.map(o => `<div class="m" title="${esc(o.t)}">${o.bars.map(bar).join("")}</div>`).join("")}</div></div>
       <div class="ks">${cols.map(o => `<span>${esc(o.k)}</span>`).join("")}</div>
     </div>`;
-  }
-  // net after restocks per month: a gain in green, a loss in red under the line; the margin is in each month's hover and the table
-  function phNetChartSvg(monthRows) {
-    const ordered = [...monthRows].reverse().filter(m => m.sales || m.restock);
-    if (!ordered.length) return "";
-    const cols = ordered.map(m => { const v = m.net || 0; return { k: m.label.split(" ")[0], t: `${m.label} · net ${phMoney(v)} · margin ${m.margin}%`, bars: [[{ v, c: v < 0 ? "l" : "p" }]] }; });
-    const keys = [["p", "Net after restocks"]].concat(ordered.some(m => (m.net || 0) < 0) ? [["l", "Loss"]] : []);
-    return phMoBarsHtml(cols, keys);
   }
   // preset windows for that range — "y:2026" a whole year, "q:2026:3" a
   // quarter (1–4); a preset just fills the same from/to the date pickers hold

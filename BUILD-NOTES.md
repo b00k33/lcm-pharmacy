@@ -24055,3 +24055,17 @@ guide, case note) were copied across by hand on her word (lcm-local README); not
   unchanged.
 - Tested in the sandbox: on localhost the import still lists the inbox; with `lcm-site-test` = "phone" it does not, and the inbox
   shows the message. No page layout changed.
+
+## Stock statistics: Profit report, one flow bar (2026-12-09)
+Her 2026-12-09 "improve the profit report visual too", after Usage.
+- **Before** (`shots/profit-report-before-2026-12-09.jpg`, made-up sales): six tiles (Sales, Cost of herbs, Gross profit, Profit
+  margin, Restock spend, Net) said exactly what the By month table's Total row said, and the net-per-month chart drew the same months
+  as the 6-month trend's chart just above it.
+- **What:** five tiles in the 6-month trend's words: Sales (n sold), Herb cost, Profit (n% margin), Restock cost, Net; the cost and
+  result tiles carry their colour dot. Under them ONE flow bar (`phPfFlowHtml`): the window's sales split into herb cost (pale
+  teal), restock cost (teal) and Net (green); a restock cost past the profit, or a herb cost past the sales, runs on in red. Each
+  part's hover names the whole amount of its kind. `phNetChartSvg` and its chart went; the By month table has no Total row.
+  The section at 1220: 635px to 414px tall.
+- **Audits** (made-up sales in memory in a test copy, never saved): all four tabs at 1220, the stacked page at 360: tap, style,
+  voice, space, titlebar empty. The phone's tiles keep the app's one scrolling strip. Picture (local):
+  `shots/profit-report-after-computer-2026-12-09.jpg`.
