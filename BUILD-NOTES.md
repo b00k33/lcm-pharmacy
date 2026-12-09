@@ -24123,6 +24123,7 @@ Her asks: make Me exciting to use (Meals first), see the macros and micros once 
 - **A /10 on every symptom row** (`data-cx-sxn`, `phCxSxScoreWrite` writes `en.s10` / `en.s10rg`), the same quiet /10 chip the complaints have, beside its Gone/Better/Same/Worse. Diagnoses stay unscored, as before.
 - **Symptoms sorted by subject** under each complaint (its own subject first, then A-Z, each subject keeping its order); the subject in soft text once (`.sj`), the next rows keep a hidden copy (`.sj.g`) so the names line up.
 - Tested (sandbox, made-up patient) at 1220, 1280, 1458, 1600 and 360 (the phone has no table): chip "2 wk" saved on a sign; "4-6" saved as a range on a sign; the main's "Daily" dashed on its symptoms, its linked complaint and that one's symptoms. Audits at 1220 and 360: only lines the step-2 build has too. Not live yet.
+- LIVE 20261209-202600, carried by another seat's publish (d06c0901) before her "push"; her devices change only with the gold Update. The served index.html carries PH_CX_HL_PICKS.
 
 ## 2026-12-09 · Phone pass 1: a patient's steps use the whole phone width
 Her ask (via the Executive PA, with her phone screenshot of a patient's Complaints › History): "Improve mobile visual and layout",
