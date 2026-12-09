@@ -23977,3 +23977,11 @@ Her synth22 picks 7-9 (memory: synth22 Week + card + Herbs 12/9).
 - **Total:** `presIngTotalSync()` writes "105 g → 140 g" after every redraw and grams change. Before, the table could be drawn before the Grams box and read the scale as 1 ("150 g" beside a 200 g bag).
 - **Weigh:** the scale picture is 76 × 65 px in one row with the herb's name and grams and the jar's 0 → 140 g (was 220 × 188).
 - Tested in the sandbox at 1220: five audits empty. The phone's Herbs page is its own layout (no `.ph-bn4`); audits empty at 360.
+
+## 2026-12-09 · synth22 step 3: the Week page on the laptop
+Her synth22 picks 1-3 (memory: synth22 Week + card + Herbs 12/9).
+- **One row above the days:** on the Week calendar (`.ph-hub.wkv:has(#phLensSlot)`) the "Week" title (icon, wavy line) is hidden; $ ▾ and + To-do sit at the calendar bar's right (the hub bar is absolute; the bar keeps `--wk-tr` of room, measured by `phWkTopFit()` after each draw). With $ open the bar stays in flow.
+- **Totals:** each shows only when more than 0 (all views). On the laptop calendar they do not fit that one row at 1220 (the bar wrapped to two lines), so they head the side column as its first margin note (moved there by `phWkTopFit`). Disclosed to her.
+- **Margin notes:** the side column is 16px dot paper (`background-size`), plain heads (no tint box), Fasting / Meals rows without boxes, a dashed margin line; the book gutter shade on its edge is off.
+- **Cycle day said once:** the "CD 12" chip in today's day head is hidden on this calendar (the day columns are 62px, it showed as "CD" cut off; the Me card and the rail carry it).
+- Tested in the sandbox at 1220: one 32px row above the days (was title row + bar), audits empty but the calendar's own coloured events (herb dose blocks, an appointment).
