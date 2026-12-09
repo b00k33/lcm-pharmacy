@@ -23951,3 +23951,6 @@ She prints the label before she dispenses. After undoing a dispense, the label b
 - The button says **Reprint** only when the prescription was dispensed **today**; otherwise **Print**.
 - `phReverseEntry` clears `phMsgDispenseOffer` for that prescription, so every Undo (the ⋯ menu, History, Log) takes the offer away with the dispense.
 - Tested in the sandbox: dispensed today → "Reprint label" + offer; Undo (an earlier dispense on record) → "Print label", no offer.
+
+## 2026-12-09 · Camera on the appointment card
+Her phone screenshot of the appointment sheet: "add a camera button so i can directly upload images". A round camera button (`.ph-apptpop-ic.cam`, `data-cap-for`) sits between Essentials and ⋯ on any patient's card; it opens the same photo sheet as the side bar's camera (Take photo · From gallery, type chips, files to that patient today). Essentials on the card now uses the house weight 600 (style audit). Tested at 360: Profile · Essentials · camera · ⋯ on one row; the tap opens the sheet. Remaining audit items on the card (round icon buttons, Profile's 1.5px line, the name · time heading) were there before; they go into her synth22 "improve this view".
