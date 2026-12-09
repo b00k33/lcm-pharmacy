@@ -23945,3 +23945,9 @@ Her "show option to copy essential notes and show herbs price dispense" (the app
 
 ## 2026-12-09 · Cycle Profile: Contraception row wraps inside its box
 Her screenshot "see the problem?": on the Cycle page's Profile (band 4), Contraception (Pill ▾ · for [n] mo | yr · Menopause) ran past the right edge, because `.cp-e .cp-pr > .v` is `nowrap !important`. That row alone (`.v:has(> .cp-dur, > [data-cyc-menopause])`) now wraps, 4px between lines; its `.gap` spacer is hidden. Tested in the sandbox at a 400px box: Menopause drops to a second line inside the box. Audits at 1220: the only item is the period fill colour on the calendar (not new).
+
+## 2026-12-09 · After an Undo: "Print label" again, no herbs-ready offer
+She prints the label before she dispenses. After undoing a dispense, the label button still said "Reprint label" (an Undo falls back to the prescription's earlier dispense, so `lastDispensedAt` stayed set) and "Prepare a herbs-ready message?" still showed (her pick "Says Reprint").
+- The button says **Reprint** only when the prescription was dispensed **today**; otherwise **Print**.
+- `phReverseEntry` clears `phMsgDispenseOffer` for that prescription, so every Undo (the ⋯ menu, History, Log) takes the offer away with the dispense.
+- Tested in the sandbox: dispensed today → "Reprint label" + offer; Undo (an earlier dispense on record) → "Print label", no offer.
