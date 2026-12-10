@@ -24591,3 +24591,14 @@ older). Her pick for the rest: "Cream like the Me book".
 
 ## 2026-12-11 · Life is the view the Appointments page opens on (her "make Life the default view when I open the week")
 `phApptCalEnsureView`: on the computer (wider than 900px) with her Me layer on, the page opens on **Life** each time it loads, whatever view was saved before (Grid, List); Today, Week and List are one tap away and last for the visit. The phone, and a login without Me, keep the Grid. Tested in the sandbox with a saved Grid: opens on Life at 1220, Grid at 360.
+
+## 2026-12-11 · My book audit, fourth pass: Week, Fitness and Meals (table) fit the window
+Her words: "carry on with Week" (the My book audit: each page in one view, no overwhelm).
+- The appointments calendar inside a My book page (Week, Fitness, Meals table) was sized to the window bottom as if nothing stood under
+  it, so Week overflowed by 59 px and Fitness by 127 px. `phPinApptZones` now measures what stands under the calendar up to the
+  page's own end (`.ph-hub` / `.ph-mpl` bottom plus the padding around it) and re-measures once the page has settled (250 ms after
+  `phLensSync`). The fixed Fitness `--ph-apptcal-chrome: 430px` override is gone.
+- Tested at 1340 x 810 and 1220 x 900 on made-up data: Week, Fitness and Meals table all 1 px or less over the window; switching
+  between them is stable.
+- Left as it was (not mine): the Week side column has dead space under Habits (space audit "uneven"); Fitness shows "Rest day" twice
+  once the calendar is wide. Not touched: My valley.
