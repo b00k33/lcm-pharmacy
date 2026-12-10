@@ -24328,6 +24328,8 @@ abdomen next to tongue photos", mock C2 (the pictures fitted together), then "Ye
   without margin or padding, so the letter runs the page's full width (703px of an A4 page; it was a 620px column inside 32px padding
   and the browser's own margins). On screen (the print window before its dialog, or the saved file) the body keeps 12mm padding within
   210mm. Checked in an A4-sized frame: the exam pair 343px each, the pulse words 239px beside the chart.
+- LIVE 20261210-144600 on her "push live" (publish dec054f0, with the Treat chart fix 36521bf9; every change named to her in a popup
+  first, her pick "Send all 3"). The served index.html carries phVsExamCells and the A4 @page rule.
 
 ## 2026-12-10 · Treat chart: typed points survive Save draft
 Her words: "i typed the acu pressed save draft and it disappeared" (her screenshot: the Points box empty, the browser's own list
@@ -24350,3 +24352,6 @@ under it). The points she typed were never stored anywhere, so they could not be
   whatever the status says. Audits empty at 360, 901 and 1220; at 700 only the three lines the build before this one shows too (a 9px
   history pill, a wrapping chart cell, the Me drawer's space). Not tested on her own devices. Saved on session-a; not live until her
   "push live".
+- LIVE 20261210-144600 on her "push live" (main dec054f0). Riders, named to her in a popup before the push (her pick "Send all 3"):
+  095465c7 + 4e7acb11 Summary for her (another seat); the list was read again right before the push and was the same. The served
+  index.html carries presAcuDraftSaveNow and the chart foot's 900px grid; a fresh browser opens it to the sign-in with no start-up error.
