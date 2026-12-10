@@ -1361,6 +1361,13 @@ Post-ET points and Advice given), stored on the transfer. BUILD-NOTES "Visit sum
   Tongue (photos), Abdomen (chart) and Pulse (chart, no column words) are cells that fit together, each picture beside its words: Tongue
   | Abdomen, then Pulse across; one cell a row when the letter is under 620px. Print draws the same across an A4 page, 12 mm margins (`phVsPrintPics`: photos as data
   URLs, the charts copied with their drawn styles); Email and Copy stay words. BUILD-NOTES "Summary for her in tables".
+- **Organised, specific, one font (2026-12-10 synth22, her 4 picks):** What I found = Tongue across (photos 156px; 104 under 620px), then
+  Abdomen | Pulse side by side (either alone goes across). Tongue words in groups (colour · shape · coat · veins, `phVsTngGroups`), the
+  pulse by wrist (right · left, each position once), a body area's signs by subject (the subject once, each word once); `phVsWordsHtml`
+  draws "label — words · label — words" as label | words. A sign an exam chart ticked is left off when that exam was done today
+  (`phVsChartRead`), and the complaint is never repeated; "Diagnosis:" never starts a complaint (`phVsDxOff`). Print = Inter at the
+  app's sizes. Warm on the abdomen is normal (no colour, no heat sign, not in the letter); the new **Hot** chip is the heat finding.
+  BUILD-NOTES "Summary for her: organised and specific".
 
 Since synth22 batch 2 (2026-11-21, her picks 1–4): What I found reads the one findings read (`phFindingsRead(..., "plain")`): Tongue,
 Pulse, Abdomen, Cycle, Pain + positive tests, Blood tests out of range (under 12 months), only what is not normal; What you came in for is

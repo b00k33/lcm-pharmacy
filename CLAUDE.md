@@ -59,7 +59,7 @@ Her 2026-12-03: "I keep finding this pattern of there's a lot of space and empty
 
 | | The rule | Where |
 |---|---|---|
-| **Font** | Inter only, words and numbers (print, the bottle label and monospace tokens kept apart; her own items too: the 2026-11-30 Comic Sans is retired, her 2026-12-03 pick B2 "Centred line" on the Appointments calendar, `.jnote`, and "yes match them" on My day's Week, `.ph-hub-blk.jn`) | Theme › Type |
+| **Font** | Inter only, words and numbers (the bottle label and monospace tokens kept apart; the patient letter prints in Inter too, her 2026-12-10 "keep same font here with the print version"; her own items too: the 2026-11-30 Comic Sans is retired, her 2026-12-03 pick B2 "Centred line" on the Appointments calendar, `.jnote`, and "yes match them" on My day's Week, `.ph-hub-blk.jn`) | Theme › Type |
 | **Sizes** | Computer: **20** titles · **18** big numbers · **13** text, names, rows, chips, every box · **11.5** small notes · **10.5** capital labels. Phone: **16** · **13** · **11.5** · **11**. A glyph alone (‹ › ⋯ ⋮ ✎ ×) = the big-number size (18, 16 on a phone) in the chip box | CSS "ONE TYPE SCALE"; STYLE-LCM |
 | **Weights** | **400** text and typed values · **600** names, chips, buttons · **700** titles, big numbers, capital labels. Never 500, 800 or 900 (her pick "Three", 2026-11-18) | CSS "ONE CHIP LOOK + THREE WEIGHTS" |
 | **Chip box** | ONE look for every chip, button, dropdown, box you type into and search box: **32px** tall (phone 28–32), **6px** corners, **white**, a **1px `--ph-line`**, **13px ink words at 600** (her pick "Semi-bold"; a typed value 400, 16px on a phone). Picked or the page's main action = **solid `--ph-herb`** (the Case colour on a Case page), white words, one main action a page. An icon alone = the same 32px box with 6px corners (her synth22 2026-12-03 item 8: no circle, pill or square chip). Its words sit on one line, whole (never cut off). One category = one joined bar (6px, segments edge to edge, a line between); a bar that runs out of room wraps inside its one box, each row filled (the place bars' way), never into loose chips (her 2026-12-04 on Abdomen, "make it consistent with app"). | TAPPABLE THINGS; CSS "ONE CHIP LOOK" |
@@ -413,7 +413,7 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   "i dont like this font" about Barlow Semi Condensed on the Care Plan title; her pick "Inter on screen"): words
   AND numbers, `--font-body`; `--font-disp` stays only as an alias of it. Every control inherits it (no browser
   Arial), SVG labels and canvas text name Inter, herb codes and supplier tags are Inter with `tabular-nums`. Never
-  load or name a second screen font. Kept apart on purpose: printed letters and records (Georgia, print only), the
+  load or name a second screen font. Kept apart on purpose: printed letters and records (Georgia, print only; Summary for her prints in Inter, her 2026-12-10), the
   bottle label text and its template, and copy-paste text or template tokens (monospace). Fitness joined too (her
   "Inter there too", same day): `--font-c22` is an alias of `--font-body`, Manrope is no longer loaded. LIVE 10/27, build 20261027-154200.
 - **Icons:** one family, the app's own sprite (`<svg><use href="#i-...">`) —

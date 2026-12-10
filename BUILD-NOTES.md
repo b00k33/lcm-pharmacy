@@ -24414,3 +24414,32 @@ after a point and a coloured view. Her pick A.
   LR3 R, SP6 L"). Audits empty on the Treat chart at 1220 and 360; the patient sweep lists nothing on Treat (its other lines are older
   ones on other pages). Not tested on her own devices. Saved on session-a: the laptop copy has it after the gold Update; the phone
   website only after her "push live".
+
+## Summary for her: organised and specific (2026-12-10, synth22)
+Her batch on Diagnosis > Summary for her (the patient's visit letter), with her four picks (each the recommended option):
+1. "keep same font here with the print version": the print (`phVsDocHtml`) is Inter at the app's sizes (20 title, 13 text, 11.5 small,
+   10.5 capitals; weights 400 / 600 / 700), Inter loaded in the print window; it was Georgia 14px. CLAUDE.md's two font lines say so.
+2. "make the tongue size larger": today's tongue photos 104 -> 156px (104 again under 620px of letter), screen and print. Layout (pick):
+   Tongue across, its words beside the photos (under them when the photos fill the row); then Abdomen | Pulse side by side, each picture
+   over its words (`.ph-vs-exams.pair`, columns 1fr | 456px); either alone goes across with its words beside.
+3. "keep the diagnosis info display more organised": the words come in groups written "label — words · label — words" and drawn as
+   label | words (`phVsGroups`, `phVsWordsHtml`; print the same with inline styles). Tongue: colour · shape (with the marks) · coat (with
+   moisture) · veins (`phVsTngGroups`, the same reading as `phTng2Summary`). Pulse: right · left, each position once with its words in
+   the chart's order (`phVsPulseWords`). Signs: an area's signs by subject, the subject once and each word once ("muscles — soft, loose,
+   spasms"). "Diagnosis:" never starts a complaint in the letter (`phVsDxOff`). Text she typed with no groups reads as it is.
+4. "make the normal pulse more subtle and green" (pick: every small chart): `.ph-pulse-mini .ph-pulse-base` = `--ph-win` at .5 opacity,
+   so the letter, Visit Record, Treat and the findings view all draw the normal line quiet and green. The full Pulse chart is unchanged.
+5. "warm is not hot to touch" (pick: a Hot chip): the abdomen temperature is cold · cool · warm · hot · sweaty. Warm = normal: no
+   wash, a grey dot and strip, no heat or frost motion, left out of the letter. Hot is the old red (wash, dot, strip, rising heat) and is
+   the only mark that ticks "hot to the touch" (abd_hot_tend, abd_hot_now) and lower-jiao heat (`abd:hot`, was `abd:warm`). The °C
+   colour stays neutral to 37.2 and is red from 38.5 (was red at 36.6). A chart saved before today with warm keeps warm: it now reads
+   as normal, not heat. The five chips share the narrow tool column at 1220 (6px side padding).
+6. "why are there notes of worse pain from pressure ... keep wording specific": a sign an exam chart ticked (tender on pressure, pain worse
+   on pressure, fullness under the ribs, the tongue and pulse signs) is left off the letter's signs when that exam was done today
+   (`phVsChartRead`); the exam's own line says where. A sign whose words are already in the complaint is not repeated.
+- **Tested** in the sandbox on a made-up patient (tongue, pulse, abdomen today; four Ren signs; a hand tap on Hot below the umbilicus)
+  at 1220 and 360: the letter, its print (rendered in an A4 frame: Inter loaded), the Abdomen page. Hot ticked the three heat signs and
+  read "hot lower abdomen"; warm stayed grey. tap / style / voice / space / sheet audits empty on Summary and Abdomen at both widths,
+  except style's 7px "very weak" word inside a pulse cell, the small chart's own older size (not this build). Not tested with real tongue
+  photos or on her devices. Seen but not changed: at 1220 the Abdomen temperature's stepper row (label, CV, − 36.6 °C +) is wider than
+  its column, so "°C" sits at the edge (older than this build).
