@@ -41618,6 +41618,14 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage .ph-txc-ft :is(.ph-acu-logbtn, .ph-acu-savedraftbtn) { margin: 0; }
 #pharmacyPage#pharmacyPage .ph-txc-ft .ph-acu-savedraftbtn { box-sizing: border-box; display: inline-flex; align-items: center; height: 32px; min-height: 32px; padding: 0 12px; border: 1px solid var(--ph-line); border-radius: 6px; background: #fff; color: var(--ph-ink); font: 600 var(--fs-13)/1 var(--font-body); text-decoration: none; white-space: nowrap; }
 #pharmacyPage#pharmacyPage .ph-txc-ft .ph-acu-logbtn { white-space: nowrap; }
+/* the chart's foot at half width and on the phone (her 2026-12-10 report): Save draft and its status on the first line, Done always
+   alone on the next, so the status's changing words ("Saving…", "Draft saved 2:14 pm") never move a button under her pointer (one
+   row at half width squeezed the status to a sliver and slid Done as the words changed) */
+@media (max-width: 900px) {
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-txc[data-acu-chart] > .ph-txc-ft { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-txc[data-acu-chart] > .ph-txc-ft > .sp { display: none; }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-txc[data-acu-chart] > .ph-txc-ft > .ph-acu-logbtn { grid-column: 1 / -1; justify-self: start; }
+}
 /* ONE SHEET (her 2026-12-03 "the border connecting from title - do this for exam pages and other pages", plan "One sheet", picks A +
    "Build plan, then push"): on every patient page (steps 1-4 and File) the title bar's line runs straight down both sides and across the
    foot of the page: one frame, no gap, no second outline. Inside it nothing is a loose card: parts are ruled sections (a pale head band
@@ -164026,19 +164034,23 @@ Difficult to sweat|no_sweat_tend:r`;
     rec.acuDraft = snap;
     savePharmacy();
     presAcuDraftStatusPatch("Draft saved " + new Date(snap.savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), true);
+    return true;
   }
   function presAcuDraftAutosave(name, planId) {
     if (!name) return;
     presAcuDraftStatusPatch("Saving…", false);
     phDefer("acuDraft:" + name, () => presAcuDraftDo(name, planId), 700);
   }
+  // her 2026-12-10 report: the tap saves in place. phFlashShow redrew the whole page (and said "Draft saved" even when nothing was)
   function presAcuDraftSaveNow(name, planId) {
     if (!name) return;
-    presAcuDraftDo(name, planId);
-    phFlashShow("Draft saved");
+    const ok = presAcuDraftDo(name, planId);
+    presSavedToast(ok ? "✓ Draft saved" : "Nothing to save yet");
   }
   function presAcuDraftClear(name) {
     if (!name) return;
+    // a save still waiting from her last keystroke must not run after Done (it would bring the draft back, or say "Nothing to save yet")
+    const w = phTimers["acuDraft:" + name]; if (w) { clearTimeout(w.t); phTimers["acuDraft:" + name] = null; }
     const peek = phPatientPeek(name);
     if (peek && peek.acuDraft) { const rec = phPatientRec(name); delete rec.acuDraft; }
   }
@@ -164438,7 +164450,7 @@ Difficult to sweat|no_sweat_tend:r`;
         ${pointsHtml}
         ${pressHtml}
         ${therapiesHtml}
-      </div>` : `<input type="text" id="presAcuPoints" class="ph-acu-points-free" placeholder="Points needled today" aria-label="Points needled today">${therapiesHtml}`)}
+      </div>` : `<input type="text" id="presAcuPoints" class="ph-acu-points-free" placeholder="Points needled today" aria-label="Points needled today" autocomplete="off">${therapiesHtml}`)}
       <div class="ph-acu-row2">
         <span class="lbl">Herbs</span>
         <span class="${dispensedToday || presAcuHbIn() ? "" : "faint"}">${dispensedToday ? "✓ given today" : presAcuHbIn() ? "✓ still taking" : "none today"}</span>
@@ -164970,7 +164982,10 @@ Difficult to sweat|no_sweat_tend:r`;
       row("Comments", oh(cm), "cm"),
     ].join("");
     const head = `<thead><tr><th></th><th>Today · ${esc(phTxcDay(today))}</th>${L ? `<th class="l"><div class="lv"><span class="t">${esc(phTxcDay(L.day))}</span>${all.length ? `<button type="button" class="ph-txc-all" data-txc-all="${all.join(",")}">Use all</button>` : ""}</div></th>` : ""}</tr></thead>`;
-    const foot = `<div class="ph-txc-ft">${ih(q(".ph-acu-draftbar"))}<span class="sp"></span>${oh(q(".ph-acu-logbtn"))}</div>`;
+    // Save draft first, its status after it: the status word changes length ("Saving…", "Draft saved 2:14 pm") and must never move the
+    // button under her pointer. The Points box tidies her words as the tap leaves it, which saves again: with the status first, the
+    // button slid away between the press and the release and the tap was lost (her 2026-12-10 report, found testing the fix)
+    const foot = `<div class="ph-txc-ft">${oh(q(".ph-acu-savedraftbtn"))}${oh(q(".ph-acu-draftstatus"))}<span class="sp"></span>${oh(q(".ph-acu-logbtn"))}</div>`;
     const attrs = ["acuName", "acuPlan", "acuHerbsonly"].map(k => root.dataset[k] != null ? ` data-${k.replace(/[A-Z]/g, c => "-" + c.toLowerCase())}="${esc(root.dataset[k])}"` : "").join("");
     return `<div class="ph-acu-open ph-txc${L ? " has-l" : ""}"${attrs} data-acu-compact="1" data-acu-chart="1"><table class="ph-txc-t"><colgroup><col class="ck"><col>${L ? `<col class="cl">` : ""}</colgroup>${head}<tbody>${rows}</tbody></table>${foot}${phCcDxListHtml()}</div>`;
   }
@@ -165022,12 +165037,15 @@ Difficult to sweat|no_sweat_tend:r`;
   });
   document.addEventListener("toggle", e => { if (e.target instanceof Element && e.target.matches("#pharmacyPage .ph-txc-thdd")) { if (e.target.classList.contains("ph-txc-addd")) phTxcAdOpen = e.target.open; else phTxcThOpen = e.target.open; const s = e.target.querySelector(":scope > summary"); if (s) s.textContent = e.target.open ? "Done" : s.dataset.sum; } }, true);   // open, the chip closes the list (an opened part never repeats its row)
   document.addEventListener("click", e => { document.querySelectorAll("#pharmacyPage details.ph-txc-thdd[open]").forEach(d => { if (!d.contains(e.target)) { d.open = false; if (d.classList.contains("ph-txc-addd")) phTxcAdOpen = false; else phTxcThOpen = false; } }); }, true);
-  // the points box is the visit's points: a copy from last visit shows in it, and once she types, the box's words are what is saved
-  // (with no plan the save reads the box only while presAcuPointsCustom is empty)
+  // the points box is the visit's points: a copy from last visit shows in it, and what she types is the list, word for word (every
+  // comma part kept, phAcuSplitTyped), so Save draft, the draft's autosave and any repaint of the page keep it. Her 2026-12-10 "i typed
+  // the acu pressed save draft and it disappeared": typing used to EMPTY the list (the box was read only at Done), so a draft held no
+  // points and Save draft's repaint drew the box from the empty list.
   document.addEventListener("input", e => {
     const t = e.target instanceof Element ? e.target.closest("#pharmacyPage .ph-txc #presAcuPoints") : null;
     if (!t) return;
-    presAcuPointsCustom = []; presAcuPointsChecked = null;
+    presAcuPointsCustom = phAcuSplitTyped(t.value); presAcuPointsChecked = null;
+    const live = presAcuLiveWrap(); if (live) presAcuDraftAutosave(live.dataset.acuName, live.dataset.acuPlan || null);
   });
   // the end of Fang Bing Ren (her pick 4): once a pattern is agreed, the Start door for each concern with no plan
   function phTpFbrStartHtml(name) {

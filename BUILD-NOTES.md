@@ -24328,3 +24328,25 @@ abdomen next to tongue photos", mock C2 (the pictures fitted together), then "Ye
   without margin or padding, so the letter runs the page's full width (703px of an A4 page; it was a 620px column inside 32px padding
   and the browser's own margins). On screen (the print window before its dialog, or the saved file) the body keeps 12mm padding within
   210mm. Checked in an A4-sized frame: the exam pair 343px each, the pulse words 239px beside the chart.
+
+## 2026-12-10 · Treat chart: typed points survive Save draft
+Her words: "i typed the acu pressed save draft and it disappeared" (her screenshot: the Points box empty, the browser's own list
+under it). The points she typed were never stored anywhere, so they could not be brought back; only Done read the box.
+- **Cause:** typing in the chart's Points box (`#presAcuPoints`; Treat with no Care Plan, `phTxcHtml`) EMPTIED `presAcuPointsCustom`
+  and the box was read only at Done (`presAcuLogNow`). The visit draft (`presAcuDraftSnapshot`) keeps `pointsCustom` only, so it held
+  no points; typing never set off the draft's autosave; Save draft's `phFlashShow` repainted the whole page, drawing the box from
+  the empty list; and its toast said "Draft saved" even when nothing was saved.
+- **Fix:** the box's input listener keeps the list word for word (`phAcuSplitTyped`) and autosaves the draft (`presAcuDraftAutosave`).
+  Save draft saves in place (`presAcuDraftSaveNow`: no repaint; "✓ Draft saved", or "Nothing to save yet" when there is nothing).
+  The box has `autocomplete="off"` (the browser's list covered the rows under it).
+- **Found while testing:** the box tidies her words as the tap leaves it ("lr3" → "LR3", which saves again), so the status beside Save
+  draft changed length between the press and the release, slid the button away and the tap was lost. The chart's foot now puts
+  Save draft first and its status after it; at 900px and under (half width and the phone) Save draft and the status share the first
+  line and Done always has the next (a grid), so a changing status never moves a button (half width used to squeeze the status to a
+  32px sliver). Done drops a save still waiting from the last keystroke (`presAcuDraftClear` clears `phTimers["acuDraft:" + name]`),
+  so a logged visit's draft never comes back.
+- **Tested** in the sandbox with real typing and clicks: the typed points stay through Save draft, a full reload and reopening the
+  patient; Done logs exactly the typed points (tidied) and clears the draft; Save draft and Done hold still at 360, 700, 901 and 1220
+  whatever the status says. Audits empty at 360, 901 and 1220; at 700 only the three lines the build before this one shows too (a 9px
+  history pill, a wrapping chart cell, the Me drawer's space). Not tested on her own devices. Saved on session-a; not live until her
+  "push live".

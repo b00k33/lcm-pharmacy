@@ -284,7 +284,10 @@ is `.ph-acu-open.ph-txc[data-acu-chart]`, so `presAcuOpenRefresh` rebuilds it in
 its date (the newest earlier day: `phTxcLast` over `phVrDays` / `phVrCompose`). Numbered bands: 1 Assessment (Came for · Findings once
 examined · Diagnosis) · 2 Acupuncture (Today | None on the band; Points · Therapies ▾, ticks inside, the chip saying what is picked; the
 add box and each picked therapy's note on sub-rows) · 3 Herbs (Prescription) · 4 Plan (Advice · Adverse · Referral · Consent) · 5 Notes
-(Subjective · Comments), then Save draft and Done · Copy for Cliniko. A last value that differs from today's has a ← (`phTxcCopy`: each
+(Subjective · Comments), then Save draft (its status after it) and Done · Copy for Cliniko (at 900px and under Done has its own line, so
+the status's changing words never move a button). The Points box's words are the visit's points as she types (`presAcuPointsCustom`, word for
+word), so the draft's autosave and Save draft keep them; Save draft saves in place (`presAcuDraftSaveNow`, no repaint; her 2026-12-10 "i typed
+the acu pressed save draft and it disappeared"). A last value that differs from today's has a ← (`phTxcCopy`: each
 row through its own door, one toast with Undo); "Use all" fills today's empty rows only. A first visit has no Last column. The phone:
 a row a fact, the last visit's words under today's box (hidden when they are the same). For a no-plan patient the visit-record boxes
 and From last visit are rows of the chart, no longer over the tab; a patient with a plan keeps the tab as it was.
