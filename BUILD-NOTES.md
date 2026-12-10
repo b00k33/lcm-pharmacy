@@ -24568,3 +24568,8 @@ Her words: "carry on with Team and Boundaries, dont do valley" (the My book audi
 - Tested in the sandbox at 1340 x 810 with made-up colleagues and entries: tap, style, voice, space and twice lists empty on both pages
   (the unchanged build showed one line on each); the Team box still takes phone, email and note.
 - Not touched: My valley (her picture), Week.
+
+## 2026-12-11 · Life link on the Me pages' title lines; the three places wrap (her "add the Life link to each page's title line")
+- **A Life chip** (`phLifeGoHtml`, `data-ph-life-go`) at the right end of the title line on Meals, Fasting, Fitness and Habits & routines (computer only, Me layer on): it opens Appointments on the Life view (`PHARMACY.apptCalView = "life"`). The 32px chip box, the app's own `ph-fast-btn`; Back returns to the page she left.
+- **The Me drawer's three places** are equal thirds and their words wrap ("Health & wellness" on two lines) instead of clipping to "Life ad" on her narrower side bar.
+- **Tested** in the sandbox at 1220: the chip on all four heads (32px, on the title line's right edge), a real tap from Habits lands on Life; tap, style, voice, space audits empty on the four pages bar one older Fasting line (`span.ph-fast-bfp` 16px, not from this change).
