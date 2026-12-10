@@ -24576,3 +24576,15 @@ Her words: "carry on with Team and Boundaries, dont do valley" (the My book audi
 
 ## 2026-12-11 · Life chip on the Week page too (her "add it to the week view too")
 The My book Week page's title line carries the same Life chip as Meals, Fasting, Fitness and Habits, between its $ chip and + To-do. Tested at 1220 on the sandbox: 32px, audits empty.
+
+## 2026-12-11 · Side bar: her own card wears the Me book's cream
+Her words: "keep the book theme design consistent" (her screenshot of the Me card: its three tabs cut off, "Life ad"). The cut-off tabs were
+already fixed in the saved build (equal thirds, the words wrap: Medical chart · Health & wellness · Life admin; her laptop copy was
+older). Her pick for the rest: "Cream like the Me book".
+- `phSbOpenPaint` puts class `me` on `#phSbOpen` when the card is her own record's; the card under the Me tab takes the tab's own
+  gradient (rgb 243,234,211 to 226,213,181) with the ink words, as the Work card is the Work book's teal. Avatar, tab bar, Book / search
+  / camera squares and the × take dark-on-cream tints; the lit tab stays white with its teal number. The narrow rail keeps its dark
+  look (`:not(.collapsed)`). The patient's card under Work is unchanged.
+- Tested in the sandbox at 1220: the three tabs 68-69px wide, none clipped; the collapsed rail has no background and white words; the
+  side bar's audits show only brand / clinic-chip lines the build before shows too. Not tested on her devices. Saved on session-a; not
+  live (the side bar is a laptop part, it reaches her laptop copy without a push live).
