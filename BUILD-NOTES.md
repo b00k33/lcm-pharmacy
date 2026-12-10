@@ -24533,3 +24533,16 @@ plate of grilled salmon, garlic prawns, pepper squid, chilli mussels, battered s
   build before this one shows too (the kJ goal card wraps its ✕ to a second line; the phone's two button rows, the not-counted
   sentence). Not tested on her devices. Saved on session-a; not live until her "push live" (Meals is a laptop page: it reaches her laptop
   copy without one).
+
+## 2026-12-10 · My book audit, second pass: Fitness on one page; the Fasting row's words
+Her words: the My book audit ("minimise redundant features chips and functions"), her pick "keep the pages, cut clutter".
+- **Fitness (a computer):** its week calendar carried the Week page's side column (month, Today, Habits, This week) a second time
+  and filled the window as if nothing stood under it, so the page ran 127 px past the window. The side column stays on Week;
+  Fitness's calendar takes its width (600 px became 824 px, so a booking's name reads whole) and the page fits: no scroll at 810 px.
+  (`#phLensSlot[data-lens="fit"]`: the side hidden, `--ph-apptcal-chrome` 430 px.)
+- **The Week book's Fasting row** (`phHabTodayHtml`, the Start / End chip of the same day): the row's words sat only inside buttons,
+  which the space audit lists ("2 buttons, no words on the line"). The end time (or, idle, the last fast, or "n of aim") is now plain
+  text between the row and its chip; the audit is empty on Week.
+- Tested in the sandbox at 1340 x 810 on a made-up record: Week audit empty; Fitness shows one line, "Rest day" twice (the Today
+  band and the calendar's Sunday label: the same words as the unchanged build shows on a rest day; the label only shows now the
+  calendar is wide). Not touched: My valley (its picture, markers and bar are her design), Team, Boundaries.
