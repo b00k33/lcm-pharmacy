@@ -24275,3 +24275,7 @@ only have 1 more serving left". Her yes to: tap Left, set the doses left, each d
   `.ph-hbt` Left buttons and the "–" at 32px.
 - Tested in the sandbox at 1220 and 360: – → 3 → tick → 2 → tick → 1; − to 0 clears; 1 then a tick → "Out" (low tint); 360: the
   cell 77 px wide, no page overflow. Audits: only the dose tick buttons (h 30, 11.5px, solid when taken), as before this build.
+- **Dose ticks up to size (2026-12-10, her "bring the dose ticks up to size"):** Taking now's Today ticks were 30 px / 12 px text
+  (`.ph-hbt-ticks .ph-hb-dose`), now the app's 32 / 13. Tested at 1220 (two ticks 47x32 on one line in a 138 px cell) and 360
+  (47x32, no page overflow); tap audit empty. Left as it was: the taken tick's solid fill (style audit "want the page colour"),
+  the taken state's look.
