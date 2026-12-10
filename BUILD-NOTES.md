@@ -24555,3 +24555,16 @@ Her picks: the two buttons under her name are Medical chart | Health & wellness,
 - **The bar** (`presPartBarHostHtml`) holds only the lit place's pages (Health & wellness: the day pages; Life admin: the binder, then the journal). Inside one `book` step as before, so Next, ‹ ›, jump search and every link are unchanged; `data-me` stays on `#presPartBar` (the Meals / Fitness one-page rules key on it).
 - The step is labelled "Health & wellness" (also on the phone-only website's one place); the File step's first caption reads "Chart" (was "My file").
 - **Tested** in the sandbox at 1220 (real taps through all three; button labels fit, 73 / 95 / 58 px, no overflow); tap, style, voice and space audits empty; phone Appointments unchanged at 360 (the Me book is laptop-only).
+
+## 2026-12-10 · My book audit, third pass: Team and Boundaries lose their repeat Add chips
+Her words: "carry on with Team and Boundaries, dont do valley" (the My book audit: minimise redundant features, chips and functions).
+- **Team** (`phTeamBadgeHtml`): a badge shows only the contacts it has (phone, email, a birthday), no "Add phone / Add email / Add
+  birthday / Add note" chips: the pencil opens the one box with every field (name, role, clinic, week, phone, email, note), and
+  People has + Birthday. A badge with nothing to show is 188 px (was 228); the space audit's one line on Team ("4 buttons, no words on
+  the line") is gone. Badges | Week stay (her pick of 2026-11-27, "both").
+- **Boundaries** (`phBdyWhereHtml`): the three "+" circles at the ends of the Where lanes (Add in Personal / Social / Work) are gone:
+  the head's + Add is the one door, and its box opens on the area picked in the bar above. Table | Map | Ladder and the three taps
+  stay (her picks of 2026-11-29). The style audit's "3 picks as separate boxes" line on the Where lanes is empty too.
+- Tested in the sandbox at 1340 x 810 with made-up colleagues and entries: tap, style, voice, space and twice lists empty on both pages
+  (the unchanged build showed one line on each); the Team box still takes phone, email and note.
+- Not touched: My valley (her picture), Week.
