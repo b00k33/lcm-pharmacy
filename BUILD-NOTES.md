@@ -24443,3 +24443,12 @@ Her batch on Diagnosis > Summary for her (the patient's visit letter), with her 
   except style's 7px "very weak" word inside a pulse cell, the small chart's own older size (not this build). Not tested with real tongue
   photos or on her devices. Seen but not changed: at 1220 the Abdomen temperature's stepper row (label, CV, − 36.6 °C +) is wider than
   its column, so "°C" sits at the edge (older than this build).
+
+## 2026-12-10 · Appointments: her own block and a booking side by side
+Her words: "The lunch app blocked the nabih. When 2 appointments present put them side by side." Her Lunch (3:00-4:00) was drawn full
+width over a 3:00 booking and hid it.
+- **Joint layout:** on the day grid a booking and one of her own items that meet now share the width like two bookings
+  (`phC22JointLay` is called after `phBkBands`): the same start = halves, a later start sits beside the earlier from 45% across.
+  Neither hides the other. A visit beside one of her items no longer needs its "over Lunch" tag, so the tag is dropped there.
+- Visits alone, and her items alone, lay out as before. Tested in the sandbox at 1220 and 360 (Thu with bookings at 12, 3, 5 and
+  Lunch 3-4, Travel 5:30-6:30): audits as the base. The Today list on the left page is unchanged.
