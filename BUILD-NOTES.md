@@ -24441,8 +24441,9 @@ Her batch on Diagnosis > Summary for her (the patient's visit letter), with her 
   at 1220 and 360: the letter, its print (rendered in an A4 frame: Inter loaded), the Abdomen page. Hot ticked the three heat signs and
   read "hot lower abdomen"; warm stayed grey. tap / style / voice / space / sheet audits empty on Summary and Abdomen at both widths,
   except style's 7px "very weak" word inside a pulse cell, the small chart's own older size (not this build). Not tested with real tongue
-  photos or on her devices. Seen but not changed: at 1220 the Abdomen temperature's stepper row (label, CV, − 36.6 °C +) is wider than
-  its column, so "°C" sits at the edge (older than this build).
+  photos or on her devices. Fixed straight after (her "yes fix"): at 1220 the Abdomen temperature's stepper row (label, CV, − 36.6 °C +)
+  was 300px in a 253px column, so "°C" sat past the edge; the row now wraps (label and CV first, the stepper under them when it does
+  not fit; labels still line up when it does). Checked at 1220 and 360, audits empty.
 
 ## 2026-12-10 · Appointments: her own block and a booking side by side
 Her words: "put them side by side." Her Lunch (3:00-4:00) was drawn full
