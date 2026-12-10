@@ -24467,3 +24467,12 @@ Her notes with three screenshots (Complaints Visit 3, Exam > Pain > Palpate Test
 3. **The Body card opens on the side that has the marks.** The figure used to open on Front while the Feel chips were back muscles (R Infraspinatus, Latissimus dorsi). Until she taps Front / Back or a muscle herself (`phMskSgnFigSet`), the card opens on the side most of today's marked muscles are on; a Feel chip or a spot already switched the side when tapped.
 - **Tested** in the sandbox on a made-up patient (neck-and-shoulder plan, a shoulder blade pain, Infraspinatus and Latissimus tender, two tests, one symptom added today, two older) at 1220 and 360: the Change cells (G / Better / Same* / W on the older two, New on the new one), a real click on a test's − (stored "neg", chip tinted, − filled), the Body card on Back. tap / style / voice / space audits empty on Complaints and Palpate at both widths; the sheet audit lists four older cards on Palpate (`mk2-acct`, `mk-offer`, `mk2-area` x2), none from this build. NOT tested: her real patient, the typed-row New path, a New row after the day changes.
 - **Not done (her note 3, "disconnected from the diagram"):** the Palpate page's big left figure (Finding / Acu / Release / Motor) and the Body card's small figure are still two figures; only the card's side now follows the marks. Joining them into one is a design call for her.
+
+## 2026-12-10 · Week book's Today box: Start / End fasting on the Fasting row
+Her words: "add easy to start and end fasting" (her screenshot of the Today box: the Fasting ring row and Meals).
+- **One chip on the Fasting row** (`phHabTodayHtml`): **Start** (outline) while she is not fasting, **End** (solid) while she is: the same
+  `data-tb-fast` tap as the toolbar's ring (`phFastStart` / `phFastStop`, so the toast with Undo and the meal tick work as they do
+  there). The row beside it keeps its words: the end time while fasting, "last 15.2 h" when idle (the word "Start" moved to the chip).
+  The row itself still opens the Fasting view. The chip is the app's own `ph-fast-btn` (32 px, 6 px corners, 13 px, one teal).
+- Tested in the sandbox at 1220 on a made-up record (Start, then End, the box repaints each time): audits empty. The phone does not
+  show this box.
