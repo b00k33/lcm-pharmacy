@@ -24612,3 +24612,9 @@ Her words: "carry on with the next page" (the My book audit). Fasting and Habits
 - Tested at 1220 x 900 on made-up data: Week range audits empty (the unchanged build had three "twice" lines); Month still shows the
   tiles and two "twice" words (Acupreg, bills) by design.
 - Not touched: My valley; Work (audit empty); Home (two space lines, left for its own pass).
+
+## 2026-12-11 · Health & wellness opens on its Week as Life, health things only (her "when I open up the health and wellness page, what I want to see is the week ... only the health and wellness related appointments ... gym, meal plans, sleep")
+- **Health & wellness > Week** (the Me Week page's calendar, `phLensSync` lens "week") now opens on the Life view with **no patients and no work**: Fitness, Meals, Self care and Sleep only (`phApptCalLifeHtml` leaves "Clinic and other" out while `phLens === "week"`). Its toolbar is ‹ › and the date, and Show: no Today / Week / Life / List views and no patient search there.
+- The Appointments page is her work calendar again: it keeps her own saved view (the 12/11 "opens on Life" default is taken back; she meant this page), and keeps the Today | Week | Life | List bar.
+- The Life chip on the Week page's title line is gone (the page is Life now); Meals, Fasting, Fitness and Habits keep theirs.
+- Tested in the sandbox at 1220 with Grid saved: Appointments opens on Grid; the Week page shows the four health rows, no Clinic row, toolbar `‹ › 7 – 13 December | Show`. Tap, voice and space audits empty.
