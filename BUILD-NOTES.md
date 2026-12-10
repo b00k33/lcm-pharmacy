@@ -24618,3 +24618,8 @@ Her words: "carry on with the next page" (the My book audit). Fasting and Habits
 - The Appointments page is her work calendar again: it keeps her own saved view (the 12/11 "opens on Life" default is taken back; she meant this page), and keeps the Today | Week | Life | List bar.
 - The Life chip on the Week page's title line is gone (the page is Life now); Meals, Fasting, Fitness and Habits keep theirs.
 - Tested in the sandbox at 1220 with Grid saved: Appointments opens on Grid; the Week page shows the four health rows, no Clinic row, toolbar `‹ › 7 – 13 December | Show`. Tap, voice and space audits empty.
+
+## 2026-12-11 Appointments: one toolbar, calmer Today (her "make it less busy ... same app different page")
+- The Today | Week | Life | List bar is now first in the toolbar on every view (CSS `order:-1`), so it stays in one spot; the date and arrows follow, the right group (days, search, Show) stays right. List's card padding now matches the other views.
+- Today's day page: the dashed "Free" boxes are gone; the Life strip keeps the gym and steps only (meals, self care and sleep are already rows in the agenda under it).
+- Checked at 1220 (tap, style, voice, space audits empty apart from the old toolbar clinic-dot flake) and 360 (phone bar unchanged).
