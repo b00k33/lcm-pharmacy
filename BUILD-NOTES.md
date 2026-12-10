@@ -24602,3 +24602,13 @@ Her words: "carry on with Week" (the My book audit: each page in one view, no ov
   between them is stable.
 - Left as it was (not mine): the Week side column has dead space under Habits (space audit "uneven"); Fitness shows "Rest day" twice
   once the calendar is wide. Not touched: My valley.
+
+## 2026-12-11 · My book audit, fifth pass: Money says each thing once on the Week range
+Her words: "carry on with the next page" (the My book audit). Fasting and Habits & routines were checked first: one view, audits empty, nothing to cut.
+- **Money** (`phHubMoneyHtml`): on the Week range the four tiles under the bar (income, Acupreg, CBD, bills) repeated the Income table
+  right under them (its Week row, the Acupreg row, the CBD rows), so the strip is gone there; the one fact only the tiles held, the
+  week's bills, rides the Bills heading ("$ this week", masked until Show $ like every figure). Month and Year keep the tiles: Income is
+  a week table, so the tiles are their only totals.
+- Tested at 1220 x 900 on made-up data: Week range audits empty (the unchanged build had three "twice" lines); Month still shows the
+  tiles and two "twice" words (Acupreg, bills) by design.
+- Not touched: My valley; Work (audit empty); Home (two space lines, left for its own pass).
