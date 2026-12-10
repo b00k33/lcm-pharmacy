@@ -24387,3 +24387,30 @@ once, weak or normal.
   Left as they were: the step numbers' colour at 1220, the offer's two buttons on their own line at 360, "Forehead" twice, and
   sheet-audit's cards (Pain's `.mk2-acct` and `.mk2-area`; the Body card wears the same look). Not tested on her own devices. Saved on
   session-a; not live until her "push live".
+
+## 2026-12-10 · Treat chart: points by side (Right and Left boxes)
+
+Her words: "give option to type in right left acu points - show mock", her key "🔵RHS 🔴LHS" (her screenshot: the Treat chart's
+Acupuncture › Points row). Three mocks, each built in the sandbox and pictured at 1220 and 360 (`Claude 2026/mocks/lcm-acu-points-sides-
+{A,B,C}-2026-12-10.jpg`): A · Right and Left side by side under Points, B · a row each (Points, Right, Left), C · one box with r or l typed
+after a point and a coloured view. Her pick A.
+- **The rows:** Points (both sides; placeholder "Both sides") as before; under it a sub-row (one line a row: ROWS LINE UP) with a Right
+  and a Left box side by side, Right first (her key's order), each led by its side's dot (`.ph-acu-sd`: blue `--ph-sd-r` #1F5FD6 for
+  the right, the app's red `--ph-low` for the left). The dot is a data mark: style-audit's DATA_MARK lists it with her word.
+- **One list, as before:** the three boxes are views of `presAcuPointsCustom`; a one-side point keeps its side as its last word (" R" /
+  " L", her 2026-12-05 short way), so the draft, Done, the visit's `points`, Summary for her and Copy for Cliniko read "LR3 R" exactly
+  as they did. `phAcuSides` splits the list for the boxes; `phAcuPtsRead` joins them (Points as typed, then Right's and Left's with their
+  side; the same point twice is kept once).
+- **A side typed in the wrong box moves:** leaving a box tidies it (`phAcuPointsFix`) and sorts it (`phAcuPtsSort`): "lr3 r" typed in
+  Points goes to Right, "ki3 l" in Right goes to Left, "pc6 both" in Right or Left goes to Points (as "PC6"). The caret goes to a box's
+  end on the way in: a Tab selected the box's words, and the next key replaced a point that had just moved in (found testing).
+- **Last visit:** its both-side points beside Points, with the ← (it copies all three boxes; `phTxcAfter` clears the three ids so the
+  copy shows), and its one-side points with their dots beside Right | Left. The phone hides a last value that is the same as today's.
+- **Two audit lines on the same page, fixed:** the Findings line's Change is the app's one chip (32 tall, words 600, a 1px line; on the
+  chart it was the bare tab-link, 25px and 700), and the findings words (the exam's own record) carry `data-voice-skip`, so the voice
+  audit no longer reads them as a sentence.
+- **Tested** in the sandbox on a made-up patient with real typing and clicks at 1220 and 360: typing in each box, the three moves above,
+  ← and its Undo, Save draft, a reload (the draft brings the three boxes back), Done (the visit saved "LI4, ST36, CV12, Yin Tang, GB34 R,
+  LR3 R, SP6 L"). Audits empty on the Treat chart at 1220 and 360; the patient sweep lists nothing on Treat (its other lines are older
+  ones on other pages). Not tested on her own devices. Saved on session-a: the laptop copy has it after the gold Update; the phone
+  website only after her "push live".

@@ -287,7 +287,14 @@ add box and each picked therapy's note on sub-rows) · 3 Herbs (Prescription) ·
 (Subjective · Comments), then Save draft (its status after it) and Done · Copy for Cliniko (at 900px and under Done has its own line, so
 the status's changing words never move a button). The Points box's words are the visit's points as she types (`presAcuPointsCustom`, word for
 word), so the draft's autosave and Save draft keep them; Save draft saves in place (`presAcuDraftSaveNow`, no repaint; her 2026-12-10 "i typed
-the acu pressed save draft and it disappeared"). A last value that differs from today's has a ← (`phTxcCopy`: each
+the acu pressed save draft and it disappeared"). **Points by side (her 2026-12-10 "give option to type in right left acu points", her key
+🔵 RHS 🔴 LHS; her pick A, BUILD-NOTES "Treat chart: points by side"):** Points holds the points on both sides (placeholder "Both sides");
+the sub-row under it is a Right and a Left box side by side, each led by its side's dot (`.ph-acu-sd`: blue `--ph-sd-r` #1F5FD6 for the
+right, the app's red for the left; a data mark in style-audit's DATA_MARK). The three boxes are views of the one list: a one-side point
+keeps its side as its last word (" R" / " L", the 2026-12-05 short way), so the draft, Done, the visit, Summary and Copy for Cliniko read
+"LR3 R" as before (`phAcuSides`, `phAcuPtsRead`). Leaving a box sorts a typed side ("lr3 r" in Points goes to Right; "both" typed in Right
+or Left goes to Points; `phAcuPtsSort`); the caret goes to a box's end on the way in. Beside them the last visit: its both-side points by
+Points, its one-side points with their dots by Right | Left. A last value that differs from today's has a ← (`phTxcCopy`: each
 row through its own door, one toast with Undo); "Use all" fills today's empty rows only. A first visit has no Last column. The phone:
 a row a fact, the last visit's words under today's box (hidden when they are the same). For a no-plan patient the visit-record boxes
 and From last visit are rows of the chart, no longer over the tab; a patient with a plan keeps the tab as it was.
