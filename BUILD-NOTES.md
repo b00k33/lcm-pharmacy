@@ -24279,3 +24279,21 @@ only have 1 more serving left". Her yes to: tap Left, set the doses left, each d
   (`.ph-hbt-ticks .ph-hb-dose`), now the app's 32 / 13. Tested at 1220 (two ticks 47x32 on one line in a 138 px cell) and 360
   (47x32, no page overflow); tap audit empty. Left as it was: the taken tick's solid fill (style audit "want the page colour"),
   the taken state's look.
+
+## 2026-12-10 · Half width (641-900): the audits pass
+Her words: "fix the half-width ones too" (after a 700px pass found heading and button sizes off). A laptop window at half width
+(641-900) got phone rules written for "max-width: 900px" and had no bench / no phone rules of its own. Swept the four places and
+every part of a patient's file (27) and her own (39) at 700, then the same at 360 and 1220 to diff.
+- **Phone rules narrowed to <=640** (they leaked into half width): the 16.5px h2 cap (!important); the patient list's 44px edit
+  button (`#presList .ph-arr-editbtn`, half width keeps the 641+ 32px); the Guide polaroid head's 11px (was <=700).
+- **Half-width rules (641-900):** the page title 20px (phone 17); the calendar's day number 18 (phone 17, full width 24);
+  Complaints' Gone/Better/Same/Worse pills 13px; MSK steps in a row at 13px, SIN labels 108px beside their picks; Similar stacks
+  its case list over the case table (the 300px list left the table 19px); the Treatment table auto layout (Referral "Other" fit);
+  the "Worth a look" words and buttons share a line; Cycle's day card puts each name beside its row (the phone's grid); Dispense
+  hides the Dosage & price / Ingredients headings (as the bench and the phone do) and its delete is the 6px square; Ren's tabs 32px;
+  her Taking now table becomes the phone's cards.
+- **All widths:** a patient's "+N more" conditions badge is the chip box (28 phone / 32 laptop, 6px corners); the prescriptions
+  count pill 10.5px from 641 (was 9px).
+- Left as they are: data colours (complaint area dots, cycle swatches, Numbers & Stars on navy, a habit's own colour); an empty
+  calendar day; the Similar row the space audit misreads (its words are inside the row button). Seen at 1220 before this build too,
+  not touched here: the Guide's top-bar tabs off the bar's centre line; the "Worth a look" nudge on Today.
