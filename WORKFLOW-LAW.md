@@ -313,14 +313,21 @@ never counted (`phVkParts` for n of m, the Exam ✓, the Next-up walk, the Dispe
 Ren lists Similar cases · Diagnosis · **Summary for her** (`phVsPageHtml`). Acupuncture patients' Treat bar starts with **Acupuncture**; a herbs patient has none (Fang Bing Ren → Herbs in the walk; the visits table is the part "Visits" in File's records bar). An acupuncture patient's Herbs is a **"+ Herbs"** part (Next stops after Acupuncture) until a formula is started (`phVkHasFormula`), then the part Herbs on every later visit. Never make a page
 the same for all three kinds without her word; never count a sometimes page.
 **Summary for her is a letter, not a form (her synth22 batch 2026-11-21, pick 10, mock F):** each part (What you came in for · What I
-found · What it means · The plan) reads as its capitals label and bulleted lines in plain words, no grey box; a tap on a part opens it as
+found · What it means · The plan) reads as its capitals label and its lines in plain words as table rows (bullets until 2026-12-10), no grey box; a tap on a part opens it as
 ONE box in place that grows with its lines (never scrolls inside) and closes back to the lines when she leaves it (her words saved for
 that day, `rec.visitSum`, ↺ Fill again as before); an empty part is its label + "＋ Add". Complaints read with capitals (`phSymCase`) and
 how long in words ("Periods: Irregular, Perimenopausal · 3 years", their symptoms' ", with ..."). The pulse is in the patient's words, only
 the positions that are not plain normal ("Pulse: blocked at the right bladder / kidney position; weak at the left adrenal / reproductive
 position", then "Other pulse positions normal"; `phVsPulseWords`, its own reader: a box of Normal, or a position's own normal quality at
 its normal box, neither floating nor deep, is plain normal). The plan adds each Came in for goal (`phCcGoalLines`). The printed page,
-Copy and Email read the same lines as bullets. Never bring the four grey boxes or the chart words ("R Upper Respiratory Tract, LI (Qi):
+Copy and Email read the same lines (Email as bullets). **In tables, with today's exam pictures (her 2026-12-10 "include tongue photos and
+abdominal and pulse findings in this page", "try to organise info in table format", "tesselate better e.g. abdomen next to tongue
+photos"; mock C2, "Yes, build it"):** Came in for = the complaint, how long under it | its symptoms; What I found and The plan = label |
+words ("Review on …" = Review | the date, a plan line with no label = Treatment); What it means = one column. Today's Tongue, Abdomen and
+Pulse are cells that fit together, each its picture beside its words: today's tongue photos (the newest of each shot, natural light
+first), the abdomen chart, the pulse chart without its column words; Tongue | Abdomen side by side, Pulse across; one cell a row when the
+letter is narrower than the pair (the phone, half width). Print draws the same tables and pictures; Email stays words (a mail link carries
+no picture). Never bring the four grey boxes or the chart words ("R Upper Respiratory Tract, LI (Qi):
 Normal") back to the patient's letter without her word.
 **A Care Plan is an OPTION, never a step (her 2026-11-18 "i need to remove the requirement for a patient to have a treatment plan",
 "it needs to be an option", "the highest priority is the fang bing ren tongue pulse abdomen etc"; her 8 picks, all the recommended

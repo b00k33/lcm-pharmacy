@@ -1346,6 +1346,11 @@ Post-ET points and Advice given), stored on the transfer. BUILD-NOTES "Visit sum
 - **Summary for her** (Fang Bing Ren's third page, `phVsPageHtml`): a letter, each part's lines as bullets, a tap opens that part as a
   box that grows; complaints with capitals and how long; the pulse in plain words, only what is not normal; goals under The plan. Print,
   Email and Copy read the same lines (2026-11-21).
+- **In tables, with today's exam pictures (2026-12-10, her mock C2, "Yes, build it"):** each part's lines are table rows (Came in for:
+  the complaint with how long under it | its symptoms; What I found and The plan: label | words; What it means: one column). Today's
+  Tongue (photos), Abdomen (chart) and Pulse (chart, no column words) are cells that fit together, each picture beside its words: Tongue
+  | Abdomen, then Pulse across; one cell a row when the letter is under 620px. Print draws the same (`phVsPrintPics`: photos as data
+  URLs, the charts copied with their drawn styles); Email and Copy stay words. BUILD-NOTES "Summary for her in tables".
 
 Since synth22 batch 2 (2026-11-21, her picks 1–4): What I found reads the one findings read (`phFindingsRead(..., "plain")`): Tongue,
 Pulse, Abdomen, Cycle, Pain + positive tests, Blood tests out of range (under 12 months), only what is not normal; What you came in for is

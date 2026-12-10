@@ -24297,3 +24297,30 @@ every part of a patient's file (27) and her own (39) at 700, then the same at 36
 - Left as they are: data colours (complaint area dots, cycle swatches, Numbers & Stars on navy, a habit's own colour); an empty
   calendar day; the Similar row the space audit misreads (its words are inside the row button). Seen at 1220 before this build too,
   not touched here: the Guide's top-bar tabs off the bar's centre line; the "Worth a look" nudge on Today.
+
+## Summary for her in tables, with the tongue photos, abdomen and pulse (2026-12-10)
+
+Her words: "include tongue photos and abdominal and pulse findings in this page", then "try to organise info in table format and show me
+mock"; mocks A (What I found a table), B (every part a table), C (tables, the pictures in a row); her answer "tesselate better e.g.
+abdomen next to tongue photos", mock C2 (the pictures fitted together), then "Yes, build it".
+- `phVsViewHtml(k, text, name)` draws a part as its table (`phVsTblHtml`, rows from `phVsRows`): Came in for = the complaint with how
+  long under it (`.hl`) | its symptoms; What I found and The plan = label | words (a plan line with no label = Treatment, "Review on X" =
+  Review | X); What it means = one column. The lines (rec.visitSum, Copy, Email, the box a tap opens) are unchanged; "+ n more" as before.
+- What I found's Tongue, Abdomen and Pulse rows become cells (`phVsExamCells`, `.ph-vs-exams` / `.ph-vs-ex`): Tongue | Abdomen (a pair
+  while the tongue has two photos or fewer, else each across), Pulse across (chart 440px | its words). One cell a row when the letter is
+  under 620px (`@container phvs`): the phone and half width.
+- Pictures: today's tongue photos (`phVsTonguePhotos`: the newest of each shot in PH_TONGUE_SHOT_RANK order, 104px high; they load, then
+  What I found repaints in place through phRenLoadPhotosFor -> `phVsPicsRefresh`, never while she is changing it); `phAbdChartSvg`
+  read-only, 104px high; `phVisitPulseMiniHtml(marks, 40)` in the findings view's look (24px cells, no column words, 10.5px depth labels).
+  The new `lw` argument widens the depth-label column from 30 to 40px so "Blood" and "Organ" fit at 10.5px; every other caller keeps 30.
+- Print (`phVsDocHtml(name, plan, pics)`): the same tables and cells, inline-styled (table-layout fixed, word-break). `phVsPrintPics()`
+  takes the screen's own pictures: the tongue photos as data URLs (read once with FileReader into `phVsPhotoData`), the pulse and
+  abdomen charts copied with their drawn styles written onto every element (`phVsInlineCopy`; no class makes the trip), so the print
+  window, which has none of the app's CSS, draws them as she sees them. Every sign prints.
+- Email (`phVsText`) stays words: a mail link carries no picture.
+- Checked in a sandbox (made-up patient Zz Test Cx, drawn tongue pictures): tap-, style-, voice-, space-, sheet- and twice-audit empty
+  on the page at 1220, 700 and 360; the patient sweep at 1220 and 360; a tap opens the box, a change shows in the table, ↺ brings the
+  filled lines back; What I found changed by hand keeps today's pictures; the print document holds the two photos as data URLs and both
+  charts, What it means not bold.
+- Left as it was: the space audit's "loneRows" on the letter's title and date lines at 1220 (the build before this one shows the same
+  line). The sweep's lines on other pages are not this build's: it changes no other page (phVisitPulseMiniHtml keeps 30px unless asked).
