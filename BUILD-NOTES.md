@@ -24324,3 +24324,7 @@ abdomen next to tongue photos", mock C2 (the pictures fitted together), then "Ye
   charts, What it means not bold.
 - Left as it was: the space audit's "loneRows" on the letter's title and date lines at 1220 (the build before this one shows the same
   line). The sweep's lines on other pages are not this build's: it changes no other page (phVisitPulseMiniHtml keeps 30px unless asked).
+- Print fills the paper (her 2026-12-10 "print version, too much empty space on either side"): `@page{size:A4;margin:12mm}`, the body
+  without margin or padding, so the letter runs the page's full width (703px of an A4 page; it was a 620px column inside 32px padding
+  and the browser's own margins). On screen (the print window before its dialog, or the saved file) the body keeps 12mm padding within
+  210mm. Checked in an A4-sized frame: the exam pair 343px each, the pulse words 239px beside the chart.
