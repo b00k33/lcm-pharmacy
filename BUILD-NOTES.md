@@ -24533,6 +24533,8 @@ plate of grilled salmon, garlic prawns, pepper squid, chilli mussels, battered s
   build before this one shows too (the kJ goal card wraps its ✕ to a second line; the phone's two button rows, the not-counted
   sentence). Not tested on her devices. Saved on session-a; not live until her "push live" (Meals is a laptop page: it reaches her laptop
   copy without one).
+- LIVE 20261211-001700 (publish 66ac885c, another seat's: it carried this commit 04b2487e and b8ee8452 My book: Fitness; she then said "Push live" here and
+  nothing was left to send). The served index.html carries PH_NUT_EST.
 
 ## 2026-12-10 · My book audit, second pass: Fitness on one page; the Fasting row's words
 Her words: the My book audit ("minimise redundant features chips and functions"), her pick "keep the pages, cut clutter".
