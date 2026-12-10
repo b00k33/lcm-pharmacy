@@ -2030,7 +2030,9 @@ copper 1.2 mg and magnesium 320 mg since MICROS);
 protein and choline"; `PH_NUT_TOP`): first in the bars, always shown on a phone, first in Targets; a meal's small numbers start
 with choline. On her Meals page fat and protein (with kJ and carbs) are the goals' own since MEALS GOALS (her 2026-11-03 "yes take
 them out of More"): a day's More has no numbers line and no bar for a goal of the goals panel (`PH_MPL_GL`: protein, fat, kJ, carbs
-and since MICROS calcium, choline, copper, magnesium); Targets keeps the rest. LIVE build 20261103-105100. LIVE build 20261028-215100. Thisbowl bowls R | L + Build your own. Code: "FOOD NUMBERS" (`phFood*`,
+and since MICROS calcium, choline, copper, magnesium); Targets keeps the rest. **A food she typed in words** (`own:`) is ESTIMATED
+for kJ, protein, carbs and fat from the dish's words (`PH_NUT_EST`, one restaurant serve; ½ ¼ ¾ half scale it) and marked ≈ on the jars,
+goal rows, hover rows and the not-counted line; its micros stay not counted (her 2026-12-11 "the macros do not look right"). LIVE build 20261103-105100. LIVE build 20261028-215100. Thisbowl bowls R | L + Build your own. Code: "FOOD NUMBERS" (`phFood*`,
 `phNut*`, `phTb*`).
 **MEAL REPEATS** (her 2026-11-01 "need an easier way to organise meals based on daily or one day", her 4th report on it; her
 picks [Meal repeats]): what repeats is a FOOD, not a whole meal (her meals change day to day). Each food of her day's meal (her

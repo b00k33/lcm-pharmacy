@@ -24514,3 +24514,22 @@ the visuals and dont know where to start". Her pick: go on the one plan (fewest 
   the page sheet's top and bottom padding is 14 px (was 32).
 - Tested in the sandbox at 1340 x 810 on a made-up record with a long-named week: the audits' lists are the same as the unchanged
   build's (the made-up menu dishes also planned, a seed artefact). The phone is untouched.
+
+## 2026-12-11 · Meals: a food she typed in words is estimated, and marked ≈
+Her words: "based on what i ate today, the macros do not look right" (her screenshot: protein 1 g after an egg sandwich and a seafood
+dinner). Her laptop copy showed why: four meals typed as words (`own:` items: ½ egg sandwich, Seafood soup, Seafood plate, Raspberry
+ice cream) have no numbers, so only the Royal Milk Tea counted and the jars read as if complete. Her pick: "Estimate + flag"; she
+then said "look up their menus": the restaurants' menus (a French seafood soup of mussels, fish and prawns with garlic baguette; a
+plate of grilled salmon, garlic prawns, pepper squid, chilli mussels, battered soft shell crab and salad) list dishes, never numbers.
+- **Estimate:** `PH_NUT_EST` (pattern → kJ, protein, carbs, fat of one restaurant serve; the first pattern that fits wins) and
+  `phNutEst(x)`, read by `phNutOf` for a typed item only (a food on the list, a dish and C22's numbers are never estimated). A ½ / ¼ / ¾ /
+  "half" or a leading 1-6 in the words scales it. The micros stay "not counted". The numbers are Claude's reading of a typical serve:
+  hers to correct (change the table, or type numbers on a dish).
+- **Flag:** `phDietSum` counts `est`; a row's name carries "≈" (the hover breakdown), the "not counted" line says "kJ, protein, carbs and
+  fat estimated", `phMacDay` carries `e` and `phMacOne` `est`: the jars' and goal rows' state words start "≈" (protein "✓≈").
+  The open goal card's title has none.
+- **Tested** in the sandbox (made-up day with her four foods): the four estimate (egg sandwich ½ = 750 kJ · 9 P; soup 1300 · 28; plate
+  3400 · 70; ice cream ½ = 400 · 2), the day reads 6,797 kJ · P 110 · C 128 · F 81 with ≈; audits at 1220 and 360 show only lines the
+  build before this one shows too (the kJ goal card wraps its ✕ to a second line; the phone's two button rows, the not-counted
+  sentence). Not tested on her devices. Saved on session-a; not live until her "push live" (Meals is a laptop page: it reaches her laptop
+  copy without one).

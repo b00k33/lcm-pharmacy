@@ -62961,9 +62961,36 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     phDishAutoMemo.set(d.id || "", { mk, v });
     return v;
   }
-  // one item: {v, miss, tb (Thisbowl's sheet), dish}
+  // A FOOD SHE TYPED IN WORDS ("½ egg sandwich · Georgie Boys", her 2026-12-10 "the macros do not look right": four typed meals counted as
+  // nothing, so protein read 1 g): kJ, protein, carbs and fat are ESTIMATED from the dish's words, one restaurant serve each
+  // ([pattern, kJ, protein g, carbs g, fat g]; the first pattern that fits wins; the menus say what is in a dish, never its numbers).
+  // Marked "≈" wherever it is counted; the micros stay not counted. A food on the list or a dish with typed numbers is never estimated.
+  const PH_NUT_EST = [
+    [/seafood (?:soup|chowder|bisque)|bouillabaisse/, 1300, 28, 28, 12],   // a French seafood soup of mussels, fish and prawns with garlic baguette (an entrée)
+    [/seafood (?:plate|platter)/, 3400, 70, 40, 45],   // grilled salmon, garlic prawns, salt and pepper squid, chilli mussels, battered soft shell crab, salad
+    [/ice ?cream|gelato|sorbet/, 800, 3, 24, 9],   // two scoops
+    [/egg (?:sandwich|sanga|sando|roll|muffin)/, 1500, 18, 32, 18],
+    [/sandwich|sanga|toastie|panini|wrap|sub\b/, 1700, 22, 40, 14],
+    [/burger/, 2400, 28, 40, 32],
+    [/fried rice|noodle|pad thai|laksa|ramen|\bpho\b|\bbun\b|pasta|risotto/, 2200, 28, 70, 18],
+    [/soup/, 700, 10, 18, 6],
+    [/salad/, 900, 10, 12, 14],
+    [/cake|brownie|tart|pudding|dessert|donut|doughnut|croissant|pastry/, 1400, 5, 40, 17],
+    [/latte|flat white|cappuccino|mocha/, 500, 6, 8, 5],
+  ];
+  function phNutEst(x) {
+    const w = typeof x === "string" && /^own/.test(x) ? x.replace(/^ownd?:/, "").toLowerCase() : "";
+    const e = w && PH_NUT_EST.find(r => r[0].test(w));
+    if (!e) return null;
+    const fr = { "½": .5, "¼": .25, "¾": .75 }, m = /[½¼¾]|\b\d+\/\d+\b|\bhalf\b/.exec(w), lead = /^(\d{1,2})\b(?![%.])/.exec(w);
+    const q = m ? (fr[m[0]] || (m[0] === "half" ? .5 : (a => a[1] ? a[0] / a[1] : 1)(m[0].split("/").map(Number)))) : lead ? Math.min(6, +lead[1]) : 1;
+    return { kj: e[1] * q, p: e[2] * q, cb: e[3] * q, fa: e[4] * q };
+  }
+  // one item: {v, miss, tb (Thisbowl's sheet), dish, est}
   function phNutOf(x) {
-    const p = phMealQ(x), r = { v: phNutNone(), miss: [], tb: false, dish: p.k === "dish" };
+    const p = phMealQ(x), r = { v: phNutNone(), miss: [], tb: false, dish: p.k === "dish", est: false };
+    const es = !p.k ? phNutEst(x) : null;
+    if (es) { Object.assign(r.v, es); r.est = true; }
     if (p.k === "food" && PH_FOOD[p.id]) { r.v = phFoodNut(p.id, p.q, p.sg, p.bs); r.tb = PH_FOOD[p.id][2] === "tb"; }
     if (p.k === "food" && phFoodIsWater(p.id)) PH_NUT_K.forEach(k => { if (r.v[k] == null) r.v[k] = 0; });   // plain water: a label's blanks are 0, never "not counted"
     else if (p.k === "dish") { const d = phDishOf(x); if (d) { const s = phDishNut(d); PH_NUT_K.forEach(k => { r.v[k] = s.v[k] == null ? null : s.v[k] * p.q; }); r.miss = s.miss.slice(); r.tb = s.tb; } }
@@ -62982,7 +63009,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   const phNutLc = l => l === "B12" ? l : l.charAt(0).toLowerCase() + l.slice(1);
   const phNutList = ks => { const w = ks.map(k => phNutLc(PH_NUT_OF[k][1])); return w.length > 1 ? `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}` : w[0] || ""; };
   function phNutWhoTxt(who) {
-    return (who || []).map(([nm, miss, tb, dish]) => {
+    return (who || []).map(([nm, miss, tb, dish, est]) => {
+      if (est) return `${nm}: kJ, protein, carbs and fat estimated`;
       if (tb) return `${nm}: micros + fibre not counted`;   // Thisbowl's sheet: kJ, protein, carbs, fat, sugar, sodium
       if (miss.length >= PH_NUT_K.length) return `${nm}: ${dish ? "no numbers" : "not on the food list"}, not counted`;
       const got = PH_NUT_K.filter(k => !miss.includes(k));
@@ -63274,20 +63302,21 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // what it could not count, Thisbowl?, a dish?]], rows: [{nm, sl, x, v}] each thing's own numbers and its meal (the hover
   // breakdown, phMacFoods)}. Every item of a meal adds its own (FOOD NUMBERS); numbers C22 logged with a meal count once, its four only
   function phDietSum(items) {
-    const t = phNutNone(), m = { w: 0, n: 0, c: 0 }, who = [], rows = [];
-    const add = (v, miss, nm, tb, dish, sl, x) => {
+    const t = phNutNone(), m = { w: 0, n: 0, c: 0 }, who = [], rows = []; let est = 0;
+    const add = (v, miss, nm, tb, dish, sl, x, es) => {
       PH_NUT_K.forEach(k => { if (v[k] != null) t[k] = (t[k] || 0) + v[k]; });
-      if (miss.length && nm && !who.some(w => w[0] === nm)) who.push([nm, miss, tb, dish]);
-      rows.push({ nm, sl, x, v });
+      if (es) est++;
+      if (miss.length && nm && !who.some(w => w[0] === nm)) who.push([nm, miss, tb, dish, es]);
+      rows.push({ nm: es ? nm + " ≈" : nm, sl, x, v });
     };
     items.forEach(([v, nut, sl]) => {
       if (nut) { const o = phNutNone(); PH_NUT_MINE.forEach(k => { o[k] = +nut[k] || 0; }); add(o, PH_NUT_K.filter(k => o[k] == null), phMealName(v), false, false, sl, v); }
       phMealVs(v).forEach(x => {
-        if (!nut || !/^own/.test(x)) { const r = phNutOf(x); add(r.v, r.miss, phMealName(x), r.tb, r.dish, sl, x); }   // C22's numbers cover its own words; a food or dish added to it counts its own
+        if (!nut || !/^own/.test(x)) { const r = phNutOf(x); add(r.v, r.miss, phMealName(x), r.tb, r.dish, sl, x, r.est); }   // C22's numbers cover its own words; a food or dish added to it counts its own
         const tc = phMealTcm(x); if (tc) m[tc]++;
       });
     });
-    return { t, m, who, rows };
+    return { t, m, who, rows, est };
   }
   // her day: every meal she ate (phMealEaten: Had it, or its time has passed; a skipped one adds nothing) and every snack or drink
   function phDietMyDay(dayKey) {
@@ -65254,8 +65283,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   const PH_MAC_REACH = ["p", "fa", "ch", "ca", "cu", "mg", "b12", "fb", "fo", "io", "fe", "n3", "c", "vd", "zn"];   // sodium is a limit
   // a day's four: h = what she had (null on a day to come), a = with what is still planned; null when nothing counts
   function phMacDay(k, tk) {
-    const h = k <= tk ? phDietMyDay(k).t : null, a = k >= tk ? phMplPlanSum(k).t : h;
-    return PH_MAC.some(([x]) => (a && a[x] != null) || (h && h[x] != null)) ? { h, a } : null;
+    const hs = k <= tk ? phDietMyDay(k) : null, as = k >= tk ? phMplPlanSum(k) : null, h = hs ? hs.t : null, a = as ? as.t : h;
+    return PH_MAC.some(([x]) => (a && a[x] != null) || (h && h[x] != null)) ? { h, a, e: ((hs && hs.est) || 0) + (as && as !== hs ? as.est || 0 : 0) > 0 } : null;
   }
   // a goal's number, rounding, name and unit: the four macros in whole grams (kJ with its comma), a micro at its own decimals (MICROS)
   const phMacIs = x => PH_MAC.some(m => m[0] === x);
@@ -65268,7 +65297,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const hv = d && d.h && d.h[x] != null ? d.h[x] : null, av = d && d.a && d.a[x] != null ? d.a[x] : hv;
     const pc = n => g && n > 0 ? Math.min(1, n / g) : 0, sf = pc(hv), pf = Math.max(0, pc(av) - sf);
     const lo = g && (av != null ? av : hv || 0) < .6 * g, ov = g && hv != null && phMacRd(x, hv) > g;
-    return { hv, av, g, sf, pf, cls: ov ? phMacOv(x) : lo && hv != null && PH_MAC_REACH.includes(x) ? "lo" : "", pov: !!g && av != null && phMacRd(x, av) > g && !ov };
+    return { hv, av, g, sf, pf, est: !!(d && d.e && PH_MAC.some(m => m[0] === x)), cls: ov ? phMacOv(x) : lo && hv != null && PH_MAC_REACH.includes(x) ? "lo" : "", pov: !!g && av != null && phMacRd(x, av) > g && !ov };
   }
   /* ---- MEALS GOALS (her 2026-11-02 "audit this page and streamline any repeating elements that do the same thing. make it so it
      communicates like atomic habits- its easy for me to see my goals and limits"; meals-goals-mock-2026-11-02.html, her 8 picks,
@@ -65322,7 +65351,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const nm = phMacNm(x), u = x === "kj" ? "" : phMacU(x), fut = k > tk, v0 = fut ? o.av : o.hv;
     const ty = phMtryV && phMtryV[x] != null ? phMtryV[x] : null, v = ty != null ? (v0 || 0) + ty : v0;   // TRY A MEAL: the open try on top of the day (v0 = the day alone)
     const S = g ? g * 1.25 : 0, pc = n => S && n > 0 ? Math.min(100, n / S * 100) : 0, fh = fut ? 0 : pc(o.hv), fa = ty != null && !fut ? 0 : pc(o.av), r = v != null ? phMacRd(x, v) : null, r0 = v0 != null ? phMacRd(x, v0) : null;
-    const b = n => `<b data-roll="macr${x}">${phMacN(x, n)}${u}</b>`, kc = n => x === "kj" ? `<span class="kh">${phMplKj(n / 4.184)} kcal</span>` : "";   // the kJ line's small words carry the kcal
+    const b = n => `<b data-roll="macr${x}">${o.est && !tx ? "≈" : ""}${phMacN(x, n)}${u}</b>`, kc = n => x === "kj" ? `<span class="kh">${phMplKj(n / 4.184)} kcal</span>` : "";   // the kJ line's small words carry the kcal
     const sw = w => `<span class="sw">${w}${x === "kj" ? " · " : ""}</span>`;   // the state's word: it gives way on a narrow row and the phone (the colours, the dot and the card still say it)
     let st = "–", sc = "";
     if (g && v != null) {
@@ -65381,7 +65410,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       const g = goal[x], o = phMacOne(x, M.d(k), g), v = fut ? o.av : o.hv, reach = PH_MAC_REACH.includes(x), u = x === "kj" ? "" : " g";
       const r = v != null ? phMacRd(x, v) : null, pc = n => g && n > 0 ? Math.min(100, n / g * 100) : 0, fh = fut ? 0 : pc(o.hv), fa = pc(o.av);
       const cls = g && r != null ? (reach ? (r >= g ? " ok" : "") : r > g ? " rd" : "") : "";
-      const st = !g || r == null ? "" : reach ? (r >= g ? "✓" : `${phMacN(x, g - v)}${u} to go`) : r > g ? `${phMacN(x, v - g)}${u} over` : `${phMacN(x, g - v)}${u} left`;
+      const ea = o.est ? "≈" : "", st = !g || r == null ? "" : reach ? (r >= g ? "✓" + ea : `${ea}${phMacN(x, g - v)}${u} to go`) : r > g ? `${ea}${phMacN(x, v - g)}${u} over` : `${ea}${phMacN(x, g - v)}${u} left`;   // ≈ = a typed food's estimate is in it
       return `<button type="button" data-keep-size="1" class="jr${cls}${phMplGx === x ? " on" : ""}" data-mpl-gx="${x}" aria-expanded="${phMplGx === x}"><span class="gl"${v != null ? ` data-mac-bk="${k}|${x}"` : ""}>${fa > fh ? `<i class="pl" style="height:${fa.toFixed(1)}%"></i>` : ""}${fh > 0 ? `<i style="height:${fh.toFixed(1)}%"></i>` : ""}<b>${v != null ? esc(phMacN(x, v) + u) : "–"}</b></span><span class="nm">${esc(phMacNm(x))}</span>${st ? `<small>${esc(st)}</small>` : ""}</button>`;
     };
     return `<div class="ph-mpl-mat"><div class="tb">${PH_MEAL_SLOTS.map(plate).join("")}<span class="cups">${cp}</span></div><div class="jrs">${PH_MPL_GL.filter(m => m[1] !== "mic").map(([x]) => jar(x)).join("")}</div></div>`;
