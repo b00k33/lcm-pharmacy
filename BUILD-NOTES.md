@@ -24355,3 +24355,35 @@ under it). The points she typed were never stored anywhere, so they could not be
 - LIVE 20261210-144600 on her "push live" (main dec054f0). Riders, named to her in a popup before the push (her pick "Send all 3"):
   095465c7 + 4e7acb11 Summary for her (another seat); the list was read again right before the push and was the same. The served
   index.html carries presAcuDraftSaveNow and the chart foot's 900px grid; a fresh browser opens it to the sign-in with no start-up error.
+
+## 2026-12-10 · Exam › Pain › Palpate: the Body card
+Her words: "how do i add musculoskeletal signs e.g. tight tender left psoas, anterior pelvic tilt, weak lower abs" (her screenshot:
+Palpate on a patient with no pain, so nothing to tap), then "improve visual". Her picks: C · Body picture, every patient, several at
+once, weak or normal.
+- **The Body card:** on Palpate for every patient, pain or not (`phMskSgnHtml`, after the area cards): the front or back body
+  (Front | Back) beside its rows. A tap on a muscle's spot opens that muscle's row: its name, R | L (both on = both sides; the row
+  writes to every side that is on), Tight · Tender · Trigger · Weak (any together), ✕. Look = the Posture marks (the same marks as
+  More exam › Observation) as chips in one or two words, A–Z (`PH_MSK_SGN_LOOK`; the saved mark and the notes keep the full words).
+  Feel = every muscle marked today ("L Psoas · tight · tender"); Strength = the weak ones; the same marks on both sides make one chip
+  ("Lower abs · weak"). The open row stands in for its own chip (no fact said twice).
+- **Saved:** `vis.pal` keeps the strongest state as its number (Trigger 3, Tight 2, Tender 1), so every older reader and an older
+  build still read it; `vis.palm` holds the set while it agrees with that number; `vis.weak = { muscle + side: true }` (new; it counts
+  as recorded). "Taut band" is "Tight" everywhere (her word). Off = 0, as the area card's taps already did.
+- **New in the lists:** Lower abs (`labs`, front, beside the midline below the navel; belly + low back); Posture's "Pelvic tilt" is
+  now "Anterior pelvic tilt" and "Posterior pelvic tilt" (an older "Pelvic tilt" mark still shows on the card and reads in the notes).
+- **The notes** (`phMskImpression`) read in her words: "anterior pelvic tilt; tight, tender left psoas major; weak lower abs (both
+  sides)." (a muscle each, up to 4 then "N more"; weak up to 3). Today's visit line adds "N weak".
+- **Every spot can be picked** (measured: with one tap circle for all, 21 of 88 front spots sat under a neighbour's, and 4 a side were
+  cut off by the body's outline): two spots closer than 5 move apart (`phMskSgnSpots`), each spot's tap circle stops half way to its
+  nearest neighbour, a tap between spots takes the nearest within 14 (`sgn-near`, from the click's place on the picture), and the
+  spots draw on top, unclipped. All 88 front and 88 back spots answer at their centre at 1220 and 360. Unmarked spots are small grey
+  dots (88 dashed rings were busy).
+- **The pain offer above the cards, terse** (it shows far more often now): "Low back · tender muscle [Add to pains] [Not a pain]"; it
+  was a sentence. The Body card records findings only: it does not plan a motor point (the area card's picture still does). "Other
+  muscles" keeps only a planned muscle with no finding (a marked one shows on the Body card).
+- **Tested** in the sandbox on a made-up patient, with and without a pain, at 1220 and 360: her three examples, both sides, one side
+  off, Trigger + Tender, clearing, Back, closing; the notes line; every spot by position. Audits: nothing new from this build, and it
+  clears four the page had (the offer's sentence and its buttons alone at 1220, the off-palette chip colour, "Palpate" said twice).
+  Left as they were: the step numbers' colour at 1220, the offer's two buttons on their own line at 360, "Forehead" twice, and
+  sheet-audit's cards (Pain's `.mk2-acct` and `.mk2-area`; the Body card wears the same look). Not tested on her own devices. Saved on
+  session-a; not live until her "push live".
