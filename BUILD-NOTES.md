@@ -24452,3 +24452,9 @@ width over a 3:00 booking and hid it.
   Neither hides the other. A visit beside one of her items no longer needs its "over Lunch" tag, so the tag is dropped there.
 - Visits alone, and her items alone, lay out as before. Tested in the sandbox at 1220 and 360 (Thu with bookings at 12, 3, 5 and
   Lunch 3-4, Travel 5:30-6:30): audits as the base. The Today list on the left page is unchanged.
+
+## 2026-12-10 · Complaints: a category's place
+
+Her words: "give option for me to categorise a category as main complaint/2nd complaint etc". Her picks: a Rank chip on each category band (★ Main · 2nd · 3rd · None); a ranked category moves into Watching as a heading line with its symptoms under it, each keeping its own /10 and change (table only: Came for and notes do not change); one per place (a category taking 2nd or 3rd takes it from the row or category that had it, several ★ Mains allowed); Main, 2nd, 3rd only.
+
+- **A category's place:** stored as `ccTrack.rank["g:<subject>"]` = 1 / 2 / 3 beside the row ranks; `phCxSitOf` puts a ranked category in Watching as a heading (`phCxGrpRank`, `phCxGprBtnHtml`, `phCxGrpRankSet`); a row that loses its place keeps its order (`phCxOrderWrite`). Tested in the sandbox on a made-up patient at 1220 wide: every pick, both directions of one-per-place, None back to A–Z. Audits equal the unchanged build's (the 8 lines that were already there); the heading name is a plain span (no tap flag). Phone width has no table, so nothing changes there. Not live: her gold Update, then "push live".

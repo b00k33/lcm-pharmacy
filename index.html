@@ -45071,6 +45071,13 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt tr:not(:hover) .cxfq:not(:focus)::placeholder { color: transparent; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cxt-today .cg.dif { font-weight: 600; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cxt-today .cg.dif.better { color: var(--c22-g-fitness, #2F7A45); }
+/* COMPLAINTS, A CATEGORY'S PLACE (her 2026-12-10 picks): the band's Rank chip sits in the Priority column, quiet like a row's Sx; a placed
+   category is a heading row in Watching (tr.gh), its rows under it */
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt tr.sub.cat > td.pr { padding: 0 6px; text-align: center; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt tr.sub.cat td.pr .ph-cx-pr { border-color: transparent; background: transparent; box-shadow: none; color: var(--ph-soft); font-weight: 600; }
+@container phcxt (max-width: 999px) {
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt tr.sub.cat > td.pr { padding-left: 3px; padding-right: 3px; }
+}
 /* ==== FASTING, SPREAD B (her synth22 2026-12-07 step 3): two pages side by side from 1180px (stacked under it); the 24-hour clock in her
    pencil greys, the fast in the fitness green, her breakfast a teal mark; sleep a soft blue band ==== */
 #pharmacyPage .ph-fast-sp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -146321,7 +146328,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // the complaints a sign can go with: the Watching ones first (★ Main, 2nd, 3rd), as on the Priority menu's "Sx of" (her 2026-12-04)
   function phCxGrpTargets(M) {
     if (!M || !M.parts) return [];
-    const P = M.parts, wk = phCxSitOf(M).watch.map(w => w.r);
+    const P = M.parts, wk = phCxSitOf(M).watch.reduce((a, w) => a.concat(w.r ? [w.r] : w.g.cc), []);
     return wk.concat(P.main, P.also, ...Object.values(P.kids || {})).filter((r, i, a) => a.indexOf(r) === i && !r.bar).map(r => ({ key: r.key, text: r.s.energy && M.b ? "Energy" : phSymCase(r.s.text || "") }));
   }
   /* PRIORITY (round 1 of her 2026-11-29 batch, mock-chart-plan "how to do it today is not obvious"; her "go"): one button on each row
@@ -146342,6 +146349,10 @@ Difficult to sweat|no_sweat_tend:r`;
      5th …, every ticked sign Sx). Now it is only what she picked: ★ Main (the star), 2nd or 3rd (rec.ccTrack.rank[rowKey], one row
      each), else Sx. Main, 2nd and 3rd are the Watching band; the rest is Situational, by subject (phCxSitHtml). */
   function phCxRank(rec, key) { const m = rec && rec.ccTrack && rec.ccTrack.rank, n = m ? +m[key] : 0; return n === 2 || n === 3 ? n : 0; }
+  // her 2026-12-10 ("give option for me to categorise a category as main complaint/2nd complaint etc"; picks: a Rank chip on the
+  // category, A · Heading, one per place, Main / 2nd / 3rd): a whole category takes a place, rec.ccTrack.rank["g:" + subject] = 1 (★ Main),
+  // 2 or 3, beside the rows' own 2 and 3 in the same map, so one place holds one row or one category
+  function phCxGrpRank(rec, subj) { const m = rec && rec.ccTrack && rec.ccTrack.rank, n = m ? +m["g:" + subj] : 0; return n >= 1 && n <= 3 ? n : 0; }
   // her 2026-12-04 ("some things cant be rated e.g. endometriosis - its an incurable diagnosis and can only be shown to be improved
   // from symptoms and scans"): a diagnosis takes no Gone · Better · Same · Worse and no /10; the symptoms under it and its scans (Tests
   // and scans) show the change. Never the gold "now asking" row, never in "Same as last time"
@@ -146380,7 +146391,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // Organise: a complaint outside Watching goes under the Watching complaint of its own subject; a symptom she took back, too
   function phCxOrgMoves(M) {
     const W = phCxSitOf(M), rec = M.rec, to = {}, out = [];
-    W.watch.forEach(w => { const r = w.r; if (!r.s || r.s.pain || r.s.energy || r.bar) return; const sj = phCxSubjOf(rec, r); if (sj !== "Other" && !(sj in to)) to[sj] = r.key; });
+    W.watch.forEach(w => { const r = w.r; if (!r || !r.s || r.s.pain || r.s.energy || r.bar) return; const sj = phCxSubjOf(rec, r); if (sj !== "Other" && !(sj in to)) to[sj] = r.key; });
     W.subs.forEach(a => { const t = to[a.subj]; if (!t) return; a.cc.forEach(r => { if (r.key !== t && r.s && !r.s.star && !r.bar) out.push({ cc: r.key, to: t }); }); a.sx.forEach(r => { if (r.kind === "sx") out.push({ sx: r.x.key, to: t }); }); });
     return out;
   }
@@ -146408,12 +146419,21 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!phCxWrite(name, tr => { const d = tr.days[day] || (tr.days[day] = {}), en = phCxEntryMake(d, key); if (v) en.f = v; else delete en.f; })) return;
     el.value = v; if (v) el.classList.remove("inh"); phCcSavedFlash();
   });
+  // a category's chip (her pick "Chip on the category"): quiet "Rank" on its band, its place once placed; it opens the Priority menu
+  function phCxGprBtnHtml(subj, n) {
+    const lab = n === 1 ? "★ Main" : n ? PH_ORD(n) : "Rank";
+    return `<button type="button" class="ph-cx-pr${n === 1 ? " on" : n ? " rk" : ""}" data-cx-pr="g:${esc(subj)}" aria-haspopup="menu" aria-expanded="false" aria-label="Priority of ${esc(phSymCase(subj))}: ${lab}"><span>${lab}</span><svg class="icn" aria-hidden="true"><use href="#i-chev-d"/></svg></button>`;
+  }
   function phCxPrBtnHtml(M, r) {
     const tops = M.parts.main.concat(M.parts.also), at = tops.indexOf(r), cc = r.kind === "cc", main = cc && at >= 0 && r.s.star, rk = cc && !main ? phCxRank(M.rec, r.key) : 0;
     const lab = main ? "★ Main" : rk ? PH_ORD(rk) : "Sx", nm = !cc ? r.x.label : r.s.energy ? "Energy" : phSymCase(r.s.text || "");
     return `<button type="button" class="ph-cx-pr${main ? " on" : rk ? " rk" : ""}" data-cx-pr="${esc(r.key)}" aria-haspopup="menu" aria-expanded="false" aria-label="Priority of ${esc(nm)}: ${lab}"><span>${lab}</span><svg class="icn" aria-hidden="true"><use href="#i-chev-d"/></svg></button>`;
   }
   function phCxPrMenuHtml(name, key) {
+    if (/^g:/.test(key)) {   // a category: ★ Main · 2nd · 3rd · None
+      const n = phCxGrpRank(phPatientPeek(name), key.slice(2)), b = (what, lab, on) => `<button type="button" role="menuitem" class="${on ? "on" : ""}" data-cxp="${what}"${on ? ` aria-current="true"` : ""}>${esc(lab)}</button>`;
+      return `<div class="ph-cx-prm" role="menu" aria-label="Priority"><span class="k">Priority</span>${b("main", "★ Main", n === 1)}<span class="seg" role="group" aria-label="Place">${[2, 3].map(x => b("place:" + x, PH_ORD(x), n === x)).join("")}${b("sx", "None", !n)}</span></div>`;
+    }
     const M = phCxPrModel(name), r = M.rows.find(x => x.key === key); if (!r) return "";
     const tops = M.parts.main.concat(M.parts.also), at = tops.indexOf(r), sx = r.kind === "sx", main = at >= 0 && !!r.s.star;
     const parent = sx ? r.grp : r.up || "", rk = !sx && !main ? phCxRank(M.rec, key) : 0;
@@ -146422,7 +146442,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!(sx && r.x.told)) h += `<span class="k">Priority</span>${btn("main", "★ Main", main)}<span class="seg" role="group" aria-label="Place">${[2, 3].map(n => btn("place:" + n, PH_ORD(n), rk === n)).join("")}${btn("sx", "Sx", !main && !rk)}</span>`;
     // her 2026-12-04 ("make this dropdown reflect the 1 2 3 watching symptoms organised first"): Watching first in its order (★ Main,
     // 2nd, 3rd), each with its place, then the rest as the table has them
-    const W = phCxSitOf(M), wk = W.watch.map(w => w.r), sit = W.subs.reduce((a, s) => a.concat(s.cc), []);
+    const W = phCxSitOf(M), wk = W.watch.reduce((a, w) => a.concat(w.r ? [w.r] : w.g.cc), []), sit = W.subs.reduce((a, s) => a.concat(s.cc), []);
     const ups = wk.concat(sit, tops.filter(x => !wk.includes(x) && !sit.includes(x))).filter(x => x !== r && x.key !== parent);
     const place = x => x.s.star ? "★" : phCxRank(M.rec, x.key) ? PH_ORD(phCxRank(M.rec, x.key)) : "";
     if (ups.length) h += `<span class="k">Sx of</span>${ups.map(x => btn("under:" + x.key, x.s.energy ? "Energy" : phSymCase(x.s.text || ""), false, " up", place(x))).join("")}`;
@@ -146448,7 +146468,17 @@ Difficult to sweat|no_sweat_tend:r`;
     phCcSaved = true; phCcRibSync(); phCxRefresh(name);
   }
   // a menu pick: what = "main" | "place" (val = 2 or 3) | "sx" (no rank) | "under" (val = the other complaint's row key) | "subj" (val = a subject)
+  // a category's pick: 2nd and 3rd hold one row or one category each, so the one that had it goes back (a row that loses its place falls
+  // back in her order too, as a row's own pick does); several ★ Mains may stand together, as complaints can
+  function phCxGrpRankSet(name, key, n) {
+    let lost = false;
+    if (!phCxWrite(name, tr => { const m = tr.rank || (tr.rank = {}); Object.keys(m).forEach(k => { if (k === key || (n > 1 && +m[k] === n)) { if (k !== key && !/^g:/.test(k)) lost = true; delete m[k]; } }); if (n) m[key] = n; if (!Object.keys(m).length) delete tr.rank; })) return false;
+    if (!lost) { phCxPrDone(name); return true; }
+    const M = phCxPrModel(name), stars = new Set(M.parts.main.map(x => x.key)), all = M.parts.main.concat(M.parts.also).map(x => x.key), rk = k => phCxRank(M.rec, k);
+    return phCxOrderWrite(name, all.filter(k => stars.has(k)).concat(all.filter(k => !stars.has(k) && rk(k)).sort((a, b) => rk(a) - rk(b)), all.filter(k => !stars.has(k) && !rk(k))));
+  }
   function phCxPrSet(name, key, what, val) {
+    if (/^g:/.test(key)) return phCxGrpRankSet(name, key, what === "main" ? 1 : what === "place" && (+val === 2 || +val === 3) ? +val : 0);
     if (what === "past") {   // her 2026-12-05 "used to have vomiting, but it's not current": a record only, off the rating table
       if (!phCxWrite(name, tr => { const m = tr.past || (tr.past = {}); if (val === "0") delete m[key]; else m[key] = keyOf(TODAY); if (!Object.keys(m).length) delete tr.past; })) return false;
       phCxPrDone(name); return true;
@@ -146885,14 +146915,17 @@ Difficult to sweat|no_sweat_tend:r`;
     // her 2026-12-03 Pain split ("watching row but i can set it as a main complaint if patient wants to prioritise"): a pain the patient
     // told her is Watching from the start, after the 2nd and 3rd; ★ Main / 2nd / 3rd move it like any complaint. Never in Situational
     const isPain = r => !!(r.s && r.s.pain);
-    const watch = P.main.map(r => ({ r, pt: "main" })).concat(P.also.filter(r => rk(r)).sort((a, b) => rk(a) - rk(b)).map(r => ({ r, pt: "also" })), P.also.filter(r => !rk(r) && isPain(r)).map(r => ({ r, pt: "also" })));
     const by = {}, at = s => by[s] || (by[s] = { subj: s, cc: [], sx: [] });
     P.also.filter(r => !rk(r) && !isPain(r)).forEach(r => at(phCxSubjOf(rec, r)).cc.push(r));
     P.sx.forEach(a => a.rows.forEach(r => at(phCxSubjOf(rec, r)).sx.push(r)));
     const words = r => r.kind === "sx" ? r.x.desc || r.x.label || "" : r.s.text || "";
     const subs = Object.values(by).sort((a, b) => (a.subj === "Other") - (b.subj === "Other") || phAz(a.subj, b.subj));
     subs.forEach(a => a.sx.sort((x, y) => (x.bar ? 0 : 1) - (y.bar ? 0 : 1) || phAz(words(x), words(y))));
-    return { watch, subs };
+    // her 2026-12-10 pick A: a category she placed leaves the bands for Watching, as { g: its band, n: its place }
+    const gr = a => phCxGrpRank(rec, a.subj), gw = subs.filter(gr).map(a => ({ g: a, n: gr(a) }));
+    const placed = P.also.filter(r => rk(r)).map(r => ({ r, pt: "also", n: rk(r) })).concat(gw.filter(w => w.n > 1)).sort((a, b) => a.n - b.n);
+    const watch = P.main.map(r => ({ r, pt: "main" })).concat(gw.filter(w => w.n === 1), placed, P.also.filter(r => !rk(r) && isPain(r)).map(r => ({ r, pt: "also" })));
+    return { watch, subs: subs.filter(a => !gr(a)) };
   }
   // her synth22 2026-12-03 ("more info is not always shown, and there needs to be a fresh new more info section with each session ... I
   // want to see the previous comment ... If they mention something new this time, I want to input that new information"): every row's
@@ -147151,14 +147184,16 @@ Difficult to sweat|no_sweat_tend:r`;
     let ivDone = !ivR;
     const ivAfter = r => { if (ivDone || !phCxIsFert(rec, r)) return ""; ivDone = true; return ivR; };
     const orgN = M.at ? 0 : phCxOrgMoves(M).length;
-    if (W.watch.length) body += `<tr class="grp"><td colspan="${nC}"><span>Watching</span>${orgN ? `<button type="button" class="ph-cx-chip ph-cx-org" data-cx-org="1" title="${orgN} to file under their complaint">Organise</button>` : ""}</td></tr>` + W.watch.map(w => block(w.r, w.pt) + ivAfter(w.r)).join("");
+    const gBlock = (a, n) => `<tr class="r cx gh${n === 1 ? " main" : ""}" data-cx-g="${esc(a.subj)}"><td class="pr">${phCxGprBtnHtml(a.subj, n)}</td><td class="nm" colspan="${nC - 1}"><span class="t">${esc(phSymCase(a.subj))}</span></td></tr>`
+      + a.cc.map(r => block(r, "kid") + ivAfter(r)).join("") + a.sx.map(r => r.kind === "cc" ? ccRow(r, "sx") : sxRow(r, true, a.subj)).join("");
+    if (W.watch.length) body += `<tr class="grp"><td colspan="${nC}"><span>Watching</span>${orgN ? `<button type="button" class="ph-cx-chip ph-cx-org" data-cx-org="1" title="${orgN} to file under their complaint">Organise</button>` : ""}</td></tr>` + W.watch.map(w => w.g ? gBlock(w.g, w.n) : block(w.r, w.pt) + ivAfter(w.r)).join("");
     if (!ivDone) { body = ivR + body; ivDone = true; }
     // her 2026-12-06 pick ("its not a complaint"): no lone Energy row; Energy is rated only on a fatigue / energy complaint's own row
     // her 2026-12-07 (visual): no "Situational" layer; each subject is its own quiet band
     if (W.subs.length) {
       W.subs.forEach(a => {
         const rest = "";
-        body += `<tr class="sub cat"><td colspan="${nC}"><span>${esc(phSymCase(a.subj))}</span>${rest}</td></tr>`;
+        body += `<tr class="sub cat"><td class="pr">${phCxGprBtnHtml(a.subj, 0)}</td><td colspan="${nC - 1}"><span>${esc(phSymCase(a.subj))}</span>${rest}</td></tr>`;
         a.cc.forEach(r => { body += block(r, "also"); });
         a.sx.forEach(r => { body += r.kind === "cc" ? ccRow(r, "sx") : sxRow(r, false, a.subj); });
       });
@@ -148574,7 +148609,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // "subj:<subject>": a Situational heading takes the signs shown under it (her synth22 2026-12-03)
     const sj = String(gid).indexOf("subj:") === 0 ? String(gid).slice(5) : null, g = sj ? null : M.groups.find(x => x.id === gid0); if (!sj && !g) return false;
     const sxA = only === "sx" ? M.parts.sx.find(a => a.g.id === gid0) : null;
-    const list = sj ? ((phCxSitOf(M).subs.find(a => a.subj === sj) || {}).sx || []) : only === "sx" ? (sxA ? sxA.rows : []) : g.rows;
+    const SW = sj ? phCxSitOf(M) : null, list = sj ? ((SW.subs.concat(SW.watch.filter(w => w.g).map(w => w.g)).find(a => a.subj === sj) || {}).sx || []) : only === "sx" ? (sxA ? sxA.rows : []) : g.rows;
     const today = keyOf(TODAY), cc = [], pn = [], sx = [];
     list.forEach(r => {
       if (r.rated) return;
