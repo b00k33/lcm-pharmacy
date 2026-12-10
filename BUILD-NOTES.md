@@ -24548,3 +24548,10 @@ Her words: the My book audit ("minimise redundant features chips and functions")
 - Tested in the sandbox at 1340 x 810 on a made-up record: Week audit empty; Fitness shows one line, "Rest day" twice (the Today
   band and the calendar's Sunday label: the same words as the unchanged build shows on a rest day; the label only shows now the
   calendar is wide). Not touched: My valley (its picture, markers and bar are her design), Team, Boundaries.
+
+## 2026-12-11 · My book split: Medical chart · Health & wellness · Life admin (her "make my book divided into medical chart and health and wellness")
+Her picks: the two buttons under her name are Medical chart | Health & wellness, and the rest of the book (Work, Money, Home, Team, Code, People, Boundaries, Review, Numbers & Stars) is a third place, Life admin.
+- **The Me drawer's buttons** (`phSbOpenNote`) are three: **Medical chart** (what My file was: Complaints, Exam, Diagnosis, Treat, File), **Health & wellness** (Week, Meals, Fasting, Fitness, Habits & routines, My valley, Plan), **Life admin** (Life's binder and journal pages). Each lights on its own page and opens on its first page. Icons: patient, week, work.
+- **The bar** (`presPartBarHostHtml`) holds only the lit place's pages (Health & wellness: the day pages; Life admin: the binder, then the journal). Inside one `book` step as before, so Next, ‹ ›, jump search and every link are unchanged; `data-me` stays on `#presPartBar` (the Meals / Fitness one-page rules key on it).
+- The step is labelled "Health & wellness" (also on the phone-only website's one place); the File step's first caption reads "Chart" (was "My file").
+- **Tested** in the sandbox at 1220 (real taps through all three; button labels fit, 73 / 95 / 58 px, no overflow); tap, style, voice and space audits empty; phone Appointments unchanged at 360 (the Me book is laptop-only).
