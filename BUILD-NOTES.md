@@ -24497,3 +24497,20 @@ Her words: "i want to prioritise seeing the booked gym blocks - mock a version o
 - The Week / Today / Days buttons now take her out of Life (`phApptCalEnsureView() === "grid"` in both click handlers).
 - **Tested** in the sandbox on made-up routines (Gym, three meals, hair wash, skincare, bedtime, a train) at 1220: Life opens and leaves with Week, Today and List; a gym tap opens its card and Done turns the block win green; the Today strip; the Steps label opens Fitness. Tap, style, voice and space audits empty on Life with the Today side. Phone (360) unchanged: Grid | List, no Life.
 - **Not built:** a Life chip on the Meals, Fasting, Fitness and Habits pages (her pick "link back"): the pages share one part-tab bar and a chip there needs her word on where it sits.
+
+## 2026-12-10 · My book: Meals on one page, and the Next links and roomy page edges go
+Her words: "improve the view of this page to fit everything in one page" (her screenshot of Meals), then, on every My book page,
+"audit these pages to minimise redundant features chips and functions. keep pages succinct" and "i sometimes feel overwhelmed by
+the visuals and dont know where to start". Her pick: go on the one plan (fewest things on a page, one obvious next step).
+- **Measured first** (sandbox, 1340 x 810, her record, sparse data): Meals scrolled 319 px; every page ends with a "next page →"
+  link the rail already gives; Fitness and Week carry the whole week calendar and the Today box; Habits and My valley say the
+  same facts twice; Team repeats four Add chips per colleague.
+- **Meals** (`phMplGoalsHtml`, CSS, a computer 901 px and wider): the Today line's tally chips (N kept / N to go / N over) are gone: the fast
+  and each jar already say it. Menu this week is one line (label, dishes, + ; its "No day yet" caption is gone: the card says it).
+  The goals row and the Today line are shorter; the day heads read "Wed 9" on one line; a meal's foods keep two lines each (one line
+  each when a meal has three or more; the whole name is on the hover card and in the cell's pane); the Snacks and Supplements rows
+  are tighter. 981 px became 750 px: no scroll at 810 px tall.
+- **Every My book page** (her own record, a computer): the "next page →" button at the foot is gone (the rail names every page) and
+  the page sheet's top and bottom padding is 14 px (was 32).
+- Tested in the sandbox at 1340 x 810 on a made-up record with a long-named week: the audits' lists are the same as the unchanged
+  build's (the made-up menu dishes also planned, a seed artefact). The phone is untouched.
