@@ -24588,3 +24588,6 @@ older). Her pick for the rest: "Cream like the Me book".
 - Tested in the sandbox at 1220: the three tabs 68-69px wide, none clipped; the collapsed rail has no background and white words; the
   side bar's audits show only brand / clinic-chip lines the build before shows too. Not tested on her devices. Saved on session-a; not
   live (the side bar is a laptop part, it reaches her laptop copy without a push live).
+
+## 2026-12-11 · Life is the view the Appointments page opens on (her "make Life the default view when I open the week")
+`phApptCalEnsureView`: on the computer (wider than 900px) with her Me layer on, the page opens on **Life** each time it loads, whatever view was saved before (Grid, List); Today, Week and List are one tap away and last for the visit. The phone, and a login without Me, keep the Grid. Tested in the sandbox with a saved Grid: opens on Life at 1220, Grid at 360.
