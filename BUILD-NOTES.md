@@ -24445,7 +24445,7 @@ Her batch on Diagnosis > Summary for her (the patient's visit letter), with her 
   its column, so "°C" sits at the edge (older than this build).
 
 ## 2026-12-10 · Appointments: her own block and a booking side by side
-Her words: "The lunch app blocked the nabih. When 2 appointments present put them side by side." Her Lunch (3:00-4:00) was drawn full
+Her words: "put them side by side." Her Lunch (3:00-4:00) was drawn full
 width over a 3:00 booking and hid it.
 - **Joint layout:** on the day grid a booking and one of her own items that meet now share the width like two bookings
   (`phC22JointLay` is called after `phBkBands`): the same start = halves, a later start sits beside the earlier from 45% across.
