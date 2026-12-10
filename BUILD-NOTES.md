@@ -24573,3 +24573,6 @@ Her words: "carry on with Team and Boundaries, dont do valley" (the My book audi
 - **A Life chip** (`phLifeGoHtml`, `data-ph-life-go`) at the right end of the title line on Meals, Fasting, Fitness and Habits & routines (computer only, Me layer on): it opens Appointments on the Life view (`PHARMACY.apptCalView = "life"`). The 32px chip box, the app's own `ph-fast-btn`; Back returns to the page she left.
 - **The Me drawer's three places** are equal thirds and their words wrap ("Health & wellness" on two lines) instead of clipping to "Life ad" on her narrower side bar.
 - **Tested** in the sandbox at 1220: the chip on all four heads (32px, on the title line's right edge), a real tap from Habits lands on Life; tap, style, voice, space audits empty on the four pages bar one older Fasting line (`span.ph-fast-bfp` 16px, not from this change).
+
+## 2026-12-11 · Life chip on the Week page too (her "add it to the week view too")
+The My book Week page's title line carries the same Life chip as Meals, Fasting, Fitness and Habits, between its $ chip and + To-do. Tested at 1220 on the sandbox: 32px, audits empty.
