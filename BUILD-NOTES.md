@@ -24664,3 +24664,8 @@ Her words: "besides appointment boxes, reduce colors e.g. change bright green to
 Her words: "remove rest day".
 - A Sunday with no one in it no longer shows the vertical "Rest day" label or its tinted wash (`phBkRestHtml` returns nothing). The Today band's own "Rest day today" line on a habit is a different thing and stays. Fitness's "Rest day twice" audit line is gone with it.
 - Tested by reading the page: the calendar draws no `.ph-bk-rest`.
+
+## 2026-12-11 · Work calendar leads with appointments; her things stay in Health & wellness
+Her words: "i want work calendar view to prioritise appointments; the health and wellness week view is what shows the gym etc".
+- On the Appointments page her Me layer (Travel, Lunch, gym, the habits panel, fasting bars) now starts **Off** on every visit (`phApptMeLv`, read by `phMeLevel` while `PHARMACY.activeTab === "appointments"`); Show > Me > Events / All turns it on for that visit only, and the saved level is not touched. The Week page in Health & wellness (the same calendar in its lens) still reads the saved level and shows her things as before. The Life tab on the Appointments page is unchanged.
+- Tested in the sandbox at 1366 x 900: opens with bookings only (no habits panel, no Travel / Lunch); Show > Me > Events brings the panel and blocks back; `lcm-me-layer` stays unset.
