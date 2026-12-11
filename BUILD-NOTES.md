@@ -24777,3 +24777,8 @@ Supersedes the focus tabs on Visit record in the note above (they are gone; Visi
 - **Checked on her 6 Dec backup (scratch origin, read-only copy, nothing left the page):** 538 named patients, 10 hold visit data, every dated day is in a folder (0 missing), every source field (points, pulse, tongue) appears in its note (0 missing); the largest record there has 2 visits (the backup is older than the note sync), so the 20+ case is the made-up patient. Not exercised: her live record after the sync, with its larger histories.
 - **Cannot be filed whole (named):** a visit with no note body and no complaint on it shows its date and whatever charts exist; a Cliniko row's signs list (`s`) and looks (`ex.o`) are not shown (Visit record and Visits still hold them); the plan's own session number only counts sessions filed to a plan.
 - Audits at 1220 and 360 on the folder list and an open folder: tap, style, voice, titlebar, space and sheet empty.
+
+## 2026-12-11 · Came for chart: Save visit + Add complaint box (her pick A, the two parts left over)
+- The "Treated today" band (`phEpBarHtml`) gains an **Add complaint** box (Enter adds it as a complaint and ticks it treated, `phCxAddSecondary`) and a **Save visit** chip (`data-ep-save`: files today's visit, pre-ticks included, against each ticked complaint's run through `phEpTickWrite`; "Saved ✓"). The chart already saved each tap; Save visit is how a pre-ticked visit is filed without touching a tick.
+- A complaint row's line always shows its count ("0 visits" before the first treatment), so the tick never sits alone on a row (space-audit `btnRow` at 360).
+- Tap, style, voice, titlebar and space audits empty at 1220 and 360 (made-up patient, three complaints, Past open).

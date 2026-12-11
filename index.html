@@ -45524,6 +45524,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage .ph-ep-ln .ph-cx-chip, #pharmacyPage#pharmacyPage .ph-ep-pastb { height: 32px; font: 600 var(--fs-13) var(--font-body); }
 #pharmacyPage#pharmacyPage .ph-ep-end.on, #pharmacyPage#pharmacyPage .ph-ep-pastb.on { background: var(--ph-herb); border-color: var(--ph-herb); color: #fff; }
 #pharmacyPage#pharmacyPage .ph-ep-plan { width: 56px; text-align: center; }
+#pharmacyPage#pharmacyPage .ph-ep-add { flex: 1 1 120px; min-width: 100px; max-width: 220px; height: 32px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--ph-line); border-radius: 6px; background: #fff; font: 400 var(--fs-13) var(--font-body); color: var(--ph-ink); }
+#pharmacyPage#pharmacyPage .ph-ep-hd .ph-ep-save { height: 32px; font: 600 var(--fs-13) var(--font-body); }
+@media (max-width: 640px) { #pharmacyPage#pharmacyPage .ph-ep-add { font-size: 16px; } }
 #pharmacyPage#pharmacyPage .ph-ep-rw { display: flex; align-items: center; gap: 8px; padding: 2px 8px; }
 #pharmacyPage#pharmacyPage .ph-ep-rw .ph-ep-ln { flex: 1 1 auto; margin: 0; }
 #pharmacyPage#pharmacyPage .ph-cxt tr.ep > td { padding: 2px 8px; border-top: 0; }
@@ -145724,7 +145727,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   const phEpBarHtml = EP => {
     const b = (a, l) => `<button type="button" class="ph-ltr-qual" data-ep-set="${a}">${l}</button>`;
-    return `<div class="ph-ep-hd"><b>Treated today</b><span class="n">${EP.k} of ${EP.keys.length}</span><span class="ph-tng2-seg" role="group" aria-label="Treated today">${b("same", "Same as last visit")}${b("all", "All")}${b("none", "None")}</span></div>`;
+    return `<div class="ph-ep-hd"><b>Treated today</b><span class="n">${EP.k} of ${EP.keys.length}</span><span class="ph-tng2-seg" role="group" aria-label="Treated today">${b("same", "Same as last visit")}${b("all", "All")}${b("none", "None")}</span><input type="text" class="ph-ep-add" data-ep-add="1" maxlength="60" placeholder="Add complaint" autocomplete="off" spellcheck="false" aria-label="Add a complaint"><button type="button" class="ph-cx-chip ph-ep-save" data-ep-save="1">Save visit</button></div>`;
   };
   function phEpTickHtml(EP, key, label) {
     const on = EP.tk.has(key);
@@ -145733,7 +145736,6 @@ Difficult to sweat|no_sweat_tend:r`;
   function phEpLineHtml(EP, key) {
     if (!EP || !EP.keys.includes(key)) return "";
     const I = phEpInfo(EP.M.rec, key, EP.day, EP.tk.has(key));
-    if (!I.n && !I.pn) return "";
     const dots = I.pn ? `<span class="ph-ep-dots" aria-hidden="true">${Array.from({ length: Math.min(I.pn, 12) }, (_, i) => `<i${i < I.n ? ` class="on"` : ""}></i>`).join("")}</span>` : "";
     const ln = `${I.pn ? `Plan ${I.n} of ${I.pn}` : `${I.n} visit${I.n === 1 ? "" : "s"}`}${I.last ? ` · last ${esc(phEpDate(I.last))}` : ""}`;
     return `<span class="ph-ep-ln"><span class="tx">${ln}</span>${dots}<button type="button" class="ph-cx-chip ph-ep-end${I.full ? " on" : ""}" data-ep-end="${esc(key)}:${I.full ? "f" : "d"}">${I.full ? "Fixed" : "Done"}</button></span>`;
@@ -145873,6 +145875,10 @@ Difficult to sweat|no_sweat_tend:r`;
       if (cur.has(k)) cur.delete(k); else cur.add(k);
       if (phEpTickWrite(nm, day, keysOf().filter(x => cur.has(x)))) phCxRefresh(nm); return;
     }
+    if (host && nm && T.closest("[data-ep-save]")) {   // files today's visit against each ticked complaint's run (pre-ticks included)
+      e.preventDefault(); e.stopPropagation();
+      if (phEpTickWrite(nm, day, tkOf())) { phCcSaved = true; phCxRefresh(nm); phCcSavedFlash(); } return;
+    }
     if (host && nm && (el = T.closest("[data-ep-set]"))) {
       e.preventDefault(); e.stopPropagation(); const ks = keysOf(), a = el.dataset.epSet;
       const set = a === "all" ? ks : a === "none" ? [] : [...phEpPrev(phPatientPeek(nm), day, ks)];
@@ -145902,6 +145908,13 @@ Difficult to sweat|no_sweat_tend:r`;
       phFocWrite(name, r => { const s = phFocStore(r, f); act.forEach(k => { const L = r.ccTrack.ep[k], e2 = L[L.length - 1]; const id = k + "@" + e2[0]; if (!s.e.includes(id)) s.e.push(id); }); });
       redraw(); return;
     }
+  }, true);
+  // type a new issue, Enter adds it as a complaint and ticks it treated (phCxAddSecondary ticks)
+  document.addEventListener("keydown", e => {
+    const t = e.target; if (e.key !== "Enter" || !(t instanceof Element) || !t.matches("#pharmacyPage [data-ep-add]")) return;
+    const host = t.closest("[data-cx-host]"), nm = host ? host.dataset.cxName : "", v = t.value.trim(); if (!nm || !v) return;
+    e.preventDefault(); e.stopPropagation();
+    if (phCxAddSecondary(nm, v, host.dataset.cxDay)) phCxRefresh(nm);
   }, true);
   document.addEventListener("change", e => {
     const t = e.target; if (!(t instanceof Element)) return;
