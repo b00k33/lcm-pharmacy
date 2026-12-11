@@ -24679,3 +24679,8 @@ Her words: "i want to be able to manage my herbal inventory from my mobile". New
 Her words: "improve view so its mobile friendly and simple and takes up all screen" (the phone Inventory, live in build 20261211-152400).
 - Phone only (max-width 640): the four count tiles under the bar are gone (the chips under the search say the same); Shelf and Print labels (laptop jobs) and the listing's Print button are gone; the Zero / Low / Stopping / Overstock chips are one swipe row with no scrollbar; the table and the Low listing run edge to edge (`#phInvWidget` takes the page's 12px side padding back; no card inside a card). The "60g low" tail is dropped from a low row (the LOW pill says it).
 - Tested in the sandbox at 375 x 812 in the website's phone mode on made-up stock: no sideways scroll (scrollWidth 375), the list starts 125px from the top (was 178 + 144px of head). Laptop unchanged.
+
+## 2026-12-11 Calendar: fewer colours (her "count how many colors on screen ... reduce number of colors", appointment blocks excepted)
+- Counted on her Week: about ten hues outside the appointment blocks (teal, bright green, forest green, sage, pink wash, rose birthday chips, blue-grey night, gold page tab, pale blue now / selected, mint habit day).
+- Now: every clinic's hours one teal wash (the clinic's name is still on it), the night wash plain grey, birthday chips teal, the lit Work-book page tab teal not gold. Win green stays for done, red for alerts. The clinic colours still colour a clinic's appointment blocks and the sidebar.
+- Undo: `phDayZones` colour line, `PH_SLEEP_COL`, `#phBkTabs button.on`, `.ph-c22-bday` (each carries a 2026-12-11 comment with the old value).
