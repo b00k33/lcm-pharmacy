@@ -24659,3 +24659,8 @@ Her words: "besides appointment boxes, reduce colors e.g. change bright green to
 - On the Appointments page (`#phAppointmentsWrap`) the vivid green of a win (`--ph-win`: the fasting ring, a ticked habit) and the fasting bar (`--c22-g-fitness`) are her sage `#8AAB99`, the green the app already uses for Acupreg. Other pages (the Fasting page, Fitness, Habits) keep the vivid green until she says.
 - Her own blocks (Travel, Lunch) lose the dashed outline from the last pass: a faint tint, no line. The paper dots behind the left panel are under half as strong and its dashed right edge is gone.
 - Bookings keep their colours. Tested in the sandbox at 1366 x 900 on made-up bookings: the only audit lines are the made-up services' colours (not mine).
+
+## 2026-12-11 · Appointments week: no "Rest day"
+Her words: "remove rest day".
+- A Sunday with no one in it no longer shows the vertical "Rest day" label or its tinted wash (`phBkRestHtml` returns nothing). The Today band's own "Rest day today" line on a habit is a different thing and stays. Fitness's "Rest day twice" audit line is gone with it.
+- Tested by reading the page: the calendar draws no `.ph-bk-rest`.
