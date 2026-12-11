@@ -24,12 +24,12 @@
 
 export const CUT = [
   // laptop-only tabs (renderPharmacy's page dispatch; PH_WEB_TABS = appointments, prescriptions, photos, dashboard, refill,
-  // restock, settings)
-  "renderPhStats", "renderPhLogPage", "renderPhStocktakePage", "renderPhSuppliersPage", "renderPhPriceReviewPage",
+  // restock, inventory, stocktake, settings). 2026-12-11: Inventory and Stocktake joined PH_WEB_TABS, so their page, table and
+  // flag functions came OUT of this list: while they were here the website's Inventory and Stocktake opened empty.
+  // RULE: a tab named in PH_WEB_TABS never has its page function in CUT.
+  "renderPhStats", "renderPhLogPage", "renderPhSuppliersPage", "renderPhPriceReviewPage",
   "renderPhGuidePage", "renderPhRelocationPage", "renderPhIntakePage", "renderPhCommunicationsPage", "renderPhJourneyPage",
   "renderPhDispensesPage", "renderPhPatientDirectoryPage", "renderPhAllTemplatesPage", "renderPhEndOfDayPage",
-  // Inventory (the dispatch's fall-through tab): its page, table and flag chips
-  "renderPhStock", "renderPhRows", "renderPhFlags",
   // the Guide's Sources tab taps (phGdSrcClick answers only while phGdTab is "sources")
   "phGdSrcClick",
   // her own record's pages the website does not open (PH_HUB_PAGES; it opens Meals, Fasting and Habits: PH_WEB_ME)
