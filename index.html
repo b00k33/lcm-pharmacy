@@ -41173,6 +41173,10 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-row { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 10px; align-items: stretch; }
   /* her 2026-12-07 two halves: the cabinet left, the bench (a slip, its Prepare, or the Make bench) right */
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-row.one-halves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-row.one-halves > .one-bench:empty { display: none; }
+  /* the shelf shows what needs her first: a bottle that is stocked steps back (a low one, one on the order list and the one she picked stay full) */
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-shelf .one-c:not(:has(b.lo)):not(.onl):not(.pick):not(:hover):not(:focus-visible) { opacity: .6; transition: opacity .15s; }
+  #pharmacyPage#pharmacyPage #phDashboardWrap .one-row.one-halves:has(> .one-bench:empty) { grid-template-columns: minmax(0, 1fr); }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-bench { min-width: 0; }
   /* the phone (her 2026-12-07 "design it for mobile as well"): one column; the shelf scrolls sideways; one cabinet day at a time */
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-ph { display: flex; flex-direction: column; gap: 10px; }
@@ -82829,8 +82833,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     phPkAutoLink();
     const js = phRmJobs("").filter(j => j.k === "sp").concat(phPkJobs(phCabMon()));
     if (phRmJob && !js.some(j => j.id === phRmJob)) phRmJob = null;
-    const cur = js.find(j => j.id === phRmJob) || js.find(j => !sc || !j.r.sh || j.r.sh === sc) || js[0];
-    let slip = cur ? phRmSlipHtml(cur) : `<div class="rm-recipe rmd-slip one-none"><b>Nothing to dispense</b></div>`;
+    const cur = js.find(j => j.id === phRmJob);
+    let slip = cur ? phRmSlipHtml(cur).replace(`<div class="rmd-sb">`, `<div class="rmd-sb"><button type="button" class="ph-dash-pc" data-one-slipx="1">Close</button>`) : "";
     if (cur && cur.s && !cur.s.dispensedAt) slip = slip.replace(`<div class="rmd-sb">`, `<div class="rmd-sb"><button type="button" class="ph-dash-pc" data-one-disp="${cur.s.id}" title="Dispensed already (at a visit or on its prescription): no stock moved again">Already dispensed</button>`);
     const open = (PRESC.scheduled || []).find(x => x.id === schedPrepOpenId && !x.dispensedAt && js.some(j => j.id === "sp:" + x.id));
     slip = slip.replace(/<li><i>([^<]*)<\/i>/g, (m, t) => `<li><i>${/[a-z]/.test(t) ? t : phRfcTitle(t)}</i>`);   // a formula's name in Normal Capitals, as everywhere
@@ -82938,7 +82942,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const back = `<button type="button" class="ph-dash-pc one-phx" data-one-phx="1">‹ Cabinet</button>`;
     const bench = phOneBenchHtml();
     if (bench) return `<div class="ph-one one-ph" id="phRoom">${phBtDefs()}${back}<div class="one-bench" id="phOneBench">${bench}</div></div>`;
-    if (phOnePhJob) { phRmJob = phOnePhJob; const p = phOnePickups(sc); if (p.slip.includes("one-none")) phOnePhJob = null; else return `<div class="ph-one one-ph" id="phRoom">${phBtDefs()}${back}<div class="one-bench">${p.prep || p.slip}</div></div>`; }
+    if (phOnePhJob) { phRmJob = phOnePhJob; const p = phOnePickups(sc); if (!p.slip || p.slip.includes("one-none")) phOnePhJob = null; else return `<div class="ph-one one-ph" id="phRoom">${phBtDefs()}${back}<div class="one-bench">${p.prep || p.slip}</div></div>`; }
     const t0 = keyOf(TODAY), days = [];
     for (let i = 0; i < 7; i++) { const d = parseKey(t0); d.setDate(d.getDate() + i); days.push(keyOf(d)); }
     if (!days.includes(phOnePhDay)) phOnePhDay = t0;
@@ -83115,6 +83119,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     if ((el = T.closest("[data-one-ebt]"))) { const [s, k, d] = el.dataset.oneEbt.split(":"), b = phEbt(s); b[k] = Math.max(0, (+b[k] || 0) + +d); b.up = Date.now(); savePharmacy(); renderPhDashboardPage(); }
   });
   document.addEventListener("click", e => {
+    const X = e.target instanceof Element && e.target.closest("#phRoom [data-one-slipx]");
+    if (X) { phRmJob = null; phRfcMk = null; phRfcSide = null; phRfcOneFrom = false; phOneMkBench = null; renderPhDashboardPage(); return; }
     const T = e.target instanceof Element ? e.target : null, el = T && T.closest("#phRoom [data-ph-rm-job]");
     if (el) { phRmJob = el.dataset.phRmJob; phRmJobShift = true;
       const bench = document.getElementById("phOneBench"), cab = document.querySelector("#phRoom .rmd-cab");   // the cabinet and the bench repaint in place (was the whole page)

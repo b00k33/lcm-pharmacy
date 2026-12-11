@@ -24641,3 +24641,9 @@ Her words: "too busy. i want it streamlined to what i need": check the dashboard
 - The place bar (`PH_PLACES.stock`, `phPlaceBarHtml`) is **Dashboard | Order | Stocktake | Inventory** (Formula refill still rides the Dashboard on a computer). The More menu is gone. Its four pages sit in one second row of the same chips on the same line: Stocktake > Count, Statistics, Dispense history, Movements; Order > To order, Suppliers. The right place stays lit on each (`under` map). Same pages, ids, routes and handlers.
 - Tested in the sandbox at 1340 x 810: every page opens, the lit chips are right, audits empty on Dashboard, Order and Suppliers; Statistics shows the same one titlebar line as the unchanged build.
 - Not changed yet: the Dashboard's own layout (shelf of bottles, pickup cabinet, bench); the sandbox has no herbs, so it was not drawn there.
+
+## 2026-12-11 · Dashboard: bench only when asked, stocked bottles step back
+Her words: "carry on" (Herbs & stock, streamlined) and "improve the visuals too". Her pick: the bottles stay.
+- **Bench** (`phOnePickups`, `phDashOneHtml`): the Dashboard no longer opens the first pickup's slip on its own. The bench column stays empty until a bag in the cabinet is tapped (then the slip, or the weighing bench, opens as before); a Close chip on the slip puts it away (`data-one-slipx`). With nothing open the Pickup cabinet takes the whole row (`.one-bench:empty`).
+- **Shelf look**: a stocked bottle steps back (60%) so the low ones, the ones on the order list and the one picked stand out; hover or focus brings it back to full.
+- Tested in the sandbox at 1340 x 810 on made-up stock and two made-up pickups: shelf, cabinet and bench open / close; audits empty. The phone Dashboard path is unchanged apart from reading an empty slip as "nothing open".
