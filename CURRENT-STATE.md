@@ -1302,6 +1302,9 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   `phSlScanRow` (Tests and scans). `phSlFit` keeps the list on screen. Its taps are a capture listener, before the card's.
 - Typing in a box under a chip saves after a pause (`phSlFlush`, also run before any redraw); no redraw under the cursor.
 
+## Complaints are episodes; focus tabs (2026-12-11, her pick A; BUILD-NOTES "Complaints = episodes ...")
+The return-visit chart carries a "Treated today k of n" band (Same as last visit · All · None) and, under each complaint row, a tick, "Plan n of m" or "n visits" + last date, plan dots and Done (solid Fixed when full); "Past n ▾" lists closed runs with Again. Stored in `rec.ccTrack` (`tx`, `ep`, `past`); episodes are derived until she writes one; 92 days with no visit closes a secondary complaint ("not seen"). File › Visit record opens on focus tabs (`rec.focuses`, `rec.focusMv`; All keeps every visit). The note sync files complaints through `phCxAddSecondary(name, text, day)` and `phEpFileVisit`, then `phEpSweep`. WORKFLOW-LAW unchanged.
+
 ## Her design profile and the voice audit (2026-11-21, BUILD-NOTES "Her design profile")
 - ABOUT-ME.md "HER DESIGN PROFILE": three headline rules (Exact · Simple · Efficient) and eight under them, each with how it is checked.
   The personal wording behind them is private (memory), never in this public repo.
