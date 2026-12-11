@@ -46640,12 +46640,263 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         setTimeout(() => { move().then(ok => { if (ok) try { phStorageWarnCheck(); } catch (e) {} }, () => {}); }, 4000);
       });
     }
-    return { prime, move, moveSoon, raw, held: () => { const n = note(); return !!n && !ready(n); }, failed: () => { const n = note(); return state === "fail" && !!n && !ready(n); } };
+    return { prime, move, moveSoon, raw, rawSet: (k, v) => setB.call(localStorage, k, v), rawDel: k => delB.call(localStorage, k), held: () => { const n = note(); return !!n && !ready(n); }, failed: () => { const n = note(); return state === "fail" && !!n && !ready(n); } };
   })();
   phArc.prime();
   window.__lcmLogArc = { held: phArc.held, failed: phArc.failed };
   const phLsRaw = k => phArc.raw(k);   // what is really stored (the storage figures count this, never the joined record)
   window.addEventListener("load", () => phArc.moveSoon(), { once: true });
+  /* ---- Older treatment notes on this device's larger store (her "ok" 2026-12-11, the second half of the storage relief) ----
+     Her patients' own older note data is the next biggest thing in the ~5 MB box: the Cliniko / Zanda visit rows
+     (rec.clinikoVisits), the tongue reviews (rec.tongueReviews), the pulse and abdomen charts (rec.constitPulse.hist,
+     rec.abdomen.hist). Rows dated before a cutoff (PH_NARC_KEEP_MONTHS back from the day of the move) go into IndexedDB (phIDB key
+     "notes-arc:<at>", each patient's rows by field), daybook-pharmacy keeps the newer rows, and a short note sits beside it
+     (localStorage "lcm-notes-arc": { at, n, owner, before, gone, goneP }, never daybook-prefixed, so never synced).
+     It works exactly as phArc does for the log: Storage.prototype.getItem answers the whole record again (the moved rows put
+     back in their own places by their key), setItem leaves out only the moved rows that are word for word the same, so every
+     reader, the Back up file, the rolling backups and the cloud sync see every row and the cloud row is what it was. A moved row
+     edited later is stored again in full; one deleted on purpose is listed in `gone` (at most 25 a save: more missing at once is
+     a copy that never had them); a patient deleted is listed in `goneP` (at most 5 a save).
+     Order: a field moves only for a patient whose rows are strictly sorted by their key (visit id, newest first; review
+     createdAt, chart at, oldest first), so the join is a sort and equals the old record character for character; else those rows
+     stay where they are. The move: write the copy, read it back word for word, write the note, write the shorter record, read the
+     whole record back through the join and require it to equal the old one, else put the old one back. It runs once, about 9 s
+     after a load, and again when 150 or more older rows are waiting in the record or the cutoff is more than
+     PH_NARC_ROLL_MONTHS old; window.__lcmNotesArc.settle() runs it now (for a bulk copy of notes in, in batches). While the note
+     is there and its copy not yet read the sync waits (window.__lcmLogArc.held) and no rolling backup is taken. A copy replaced
+     by a later move is never deleted. */
+  const PH_NARC_NOTE = "lcm-notes-arc", PH_NARC_IDB = "notes-arc:", PH_NARC_KEEP_MONTHS = 1, PH_NARC_ROLL_MONTHS = 2;
+  const phNArc = (function () {
+    const SP = Storage.prototype, getP = SP.getItem, setP = SP.setItem, delP = SP.removeItem, PK = "daybook-pharmacy", SEP = "\u0001";
+    let mem = null, state = "none", memo = null, loading = null, busy = false;
+    const isLs = o => { try { return o === window.localStorage; } catch (e) { return false; } };
+    const owner = () => phArc.raw("lcm-data-owner") || "";
+    const noteRaw = () => phArc.raw(PH_NARC_NOTE);
+    function note() { try { const n = JSON.parse(noteRaw()); return n && n.at && n.owner === owner() ? n : null; } catch (e) { return null; } }
+    const ready = n => !!(n && mem && mem.at === n.at);
+    const pad2 = n => String(n).padStart(2, "0");
+    const ymd = t => { const d = new Date(t); return isNaN(d) ? "" : d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
+    function cutAt(months) {
+      const d = new Date(), dd = d.getDate();
+      d.setDate(1); d.setMonth(d.getMonth() - months);
+      d.setDate(Math.min(dd, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+      return ymd(d);
+    }
+    const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+    // the four lists: dir is the way their key runs in the record (-1 newest first, 1 oldest first)
+    const FD = [
+      { f: "cv", dir: -1, arr: r => r.clinikoVisits, cont: r => true, put: (r, a) => { r.clinikoVisits = a; }, key: x => x && typeof x.id === "string" && x.id ? x.id : null, day: x => typeof x.d === "string" ? x.d : "", cmp: (a, b) => a.localeCompare(b) },   // cmp: the way phVisitsMerge sorts them
+      { f: "tr", dir: 1, arr: r => r.tongueReviews, cont: r => true, put: (r, a) => { r.tongueReviews = a; }, key: x => x && typeof x.createdAt === "number" ? x.createdAt : null, day: x => typeof x.date === "string" ? x.date : "" },
+      { f: "cp", dir: 1, arr: r => r.constitPulse && r.constitPulse.hist, cont: r => isObj(r.constitPulse), put: (r, a) => { r.constitPulse.hist = a; }, key: x => x && ((typeof x.at === "number" && isFinite(x.at)) || (typeof x.at === "string" && x.at)) ? x.at : null, day: x => ymd(x.at) },
+      { f: "ab", dir: 1, arr: r => r.abdomen && r.abdomen.hist, cont: r => isObj(r.abdomen), put: (r, a) => { r.abdomen.hist = a; }, key: x => x && ((typeof x.at === "number" && isFinite(x.at)) || (typeof x.at === "string" && x.at)) ? x.at : null, day: x => ymd(x.at) }
+    ];
+    const cmpK = (a, b) => a < b ? -1 : a > b ? 1 : 0, cmpF = (fd, a, b) => fd.cmp ? fd.cmp(a, b) : cmpK(a, b);
+    const keysOk = (a, fd) => { let t = null; for (let i = 0; i < a.length; i++) { const k = fd.key(a[i]); if (k == null) return false; if (t === null) t = typeof k; else if (typeof k !== t) return false; } return true; };
+    function sorted(a, fd) {   // every row has a key of one kind, and the keys run strictly the way the record keeps them
+      if (!keysOk(a, fd)) return false;
+      for (let i = 1; i < a.length; i++) if (cmpF(fd, fd.key(a[i - 1]), fd.key(a[i])) * fd.dir >= 0) return false;
+      return true;
+    }
+    function sortIn(S, add, fd) {   // the rows stored and the rows put back, in the record's order
+      const out = S.concat(add);
+      if (keysOk(out, fd)) { out.sort((x, y) => fd.dir * cmpF(fd, fd.key(x), fd.key(y))); return out; }
+      return fd.dir < 0 ? out : add.concat(S);
+    }
+    function build(v) {   // the stored copy made ready to join: patient -> field -> { rows, key -> its words }
+      const pts = {};
+      Object.keys(v.pts).forEach(pt => {
+        pts[pt] = {};
+        FD.forEach(fd => {
+          const rows = v.pts[pt][fd.f];
+          if (!Array.isArray(rows) || !rows.length) return;
+          const ids = new Map(); rows.forEach(r => ids.set(String(fd.key(r)), JSON.stringify(r)));
+          pts[pt][fd.f] = { rows, ids };
+        });
+      });
+      return { at: v.at, pts };
+    }
+    function join(s, n) {
+      const o = JSON.parse(s), P = o && o.patients;
+      if (!isObj(P)) return s;
+      const gone = new Set(n.gone || []), goneP = new Set(n.goneP || []);
+      let did = false;
+      Object.keys(mem.pts).forEach(pt => {
+        const rec = P[pt];
+        if (goneP.has(pt) || !isObj(rec)) return;
+        FD.forEach(fd => {
+          const ar = mem.pts[pt][fd.f];
+          if (!ar || !fd.cont(rec)) return;
+          const cur = fd.arr(rec), S = Array.isArray(cur) ? cur : [], have = new Set();
+          S.forEach(x => { const k = fd.key(x); if (k != null) have.add(String(k)); });
+          const add = ar.rows.filter(x => { const k = String(fd.key(x)); return !have.has(k) && !gone.has(pt + SEP + fd.f + SEP + k); });
+          if (!add.length) return;
+          fd.put(rec, sortIn(S, add, fd));
+          did = true;
+        });
+      });
+      return did ? JSON.stringify(o) : s;
+    }
+    function split(v, n) {
+      const o = JSON.parse(v), P = o && o.patients;
+      if (!isObj(P)) return null;
+      const gone = new Set(n.gone || []), goneP = new Set(n.goneP || []), fresh = [], freshP = [], here = new Set();
+      Object.keys(mem.pts).forEach(pt => {
+        if (goneP.has(pt)) return;
+        const rec = P[pt];
+        if (!isObj(rec)) { freshP.push(pt); return; }
+        FD.forEach(fd => {
+          const ar = mem.pts[pt][fd.f];
+          if (!ar) return;
+          const A = fd.arr(rec), cnt = new Map();
+          if (Array.isArray(A)) A.forEach(x => { const k = fd.key(x); if (k != null) cnt.set(String(k), (cnt.get(String(k)) || 0) + 1); });
+          if (Array.isArray(A)) fd.put(rec, A.filter(x => { const k = fd.key(x); if (k == null) return true; const ks = String(k); return !(cnt.get(ks) === 1 && ar.ids.has(ks) && JSON.stringify(x) === ar.ids.get(ks)); }));
+          ar.ids.forEach((w, k) => { const g = pt + SEP + fd.f + SEP + k; if (cnt.has(k)) here.add(g); else if (!gone.has(g)) fresh.push(g); });
+        });
+      });
+      const was = (n.gone || []).filter(g => !here.has(g)), wasP = (n.goneP || []).slice();
+      const ng = fresh.length > 25 ? was : was.concat(fresh), ngP = freshP.length > 5 ? wasP : wasP.concat(freshP);
+      return { s: JSON.stringify(o), gone: ng, goneP: ngP, changed: JSON.stringify(ng) !== JSON.stringify(n.gone || []) || JSON.stringify(ngP) !== JSON.stringify(n.goneP || []) };
+    }
+    SP.getItem = function (k) {
+      const s = getP.call(this, k);
+      if (k !== PK || s == null || !isLs(this)) return s;
+      const n = note();
+      if (!ready(n)) return s;
+      const nr = noteRaw();
+      if (memo && memo[0] === s && memo[1] === nr) return memo[2];
+      try { const j = join(s, n); memo = [s, nr, j]; return j; } catch (e) { return s; }
+    };
+    SP.setItem = function (k, v) {
+      if (k === PK && isLs(this)) {
+        const n = note();
+        if (ready(n)) {
+          let sp = null; try { sp = split(String(v), n); } catch (e) { sp = null; }
+          if (sp) {
+            if (sp.changed) setP.call(this, PH_NARC_NOTE, JSON.stringify(Object.assign({}, n, { gone: sp.gone, goneP: sp.goneP })));
+            memo = null;
+            return setP.call(this, k, sp.s);
+          }
+        }
+      }
+      return setP.call(this, k, v);
+    };
+    SP.removeItem = function (k) {
+      if (k === PK && isLs(this)) { try { phArc.rawDel(PH_NARC_NOTE); } catch (e) {} memo = null; }
+      return delP.call(this, k);
+    };
+    function prime() {
+      const n = note();
+      if (!n) { state = "none"; return Promise.resolve(); }
+      if (ready(n)) { state = "ok"; return Promise.resolve(); }
+      if (loading && loading.at === n.at) return loading.p;
+      state = "wait";
+      const p = (async () => {
+        let v = null;
+        for (let i = 0; i < 3 && !(v && v.pts); i++) { if (i) await new Promise(r => setTimeout(r, 1500)); v = await phIDB.get(PH_NARC_IDB + n.at); }
+        const now = note();
+        if (!now || now.at !== n.at) { loading = null; return prime(); }   // the note changed meanwhile
+        if (v && v.at === n.at && isObj(v.pts) && v.n === n.n) {
+          mem = build(v); state = "ok"; memo = null;
+          try { window.dispatchEvent(new StorageEvent("storage", { key: PK })); } catch (e) {}
+          try { if (window.__lcmSyncNudge) window.__lcmSyncNudge(); } catch (e) {}
+        } else state = "fail";
+        loading = null;
+      })();
+      loading = { at: n.at, p };
+      return p;
+    }
+    window.addEventListener("storage", e => { if (e.key === PH_NARC_NOTE || e.key === null) prime(); });
+    // the rows in the record that are dated before `before` and may move: patient -> field -> rows (only a list sorted the way the record keeps it)
+    function movable(P, before, goneP) {
+      const out = {}; let rows = 0;
+      Object.keys(P).forEach(pt => {
+        const rec = P[pt];
+        if (goneP.has(pt) || !isObj(rec)) return;
+        FD.forEach(fd => {
+          const A = fd.arr(rec);
+          if (!Array.isArray(A) || !A.length || !sorted(A, fd)) return;
+          const t = A.filter(x => { const d = fd.day(x); return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < before; });
+          if (!t.length) return;
+          (out[pt] = out[pt] || {})[fd.f] = t; rows += t.length;
+        });
+      });
+      return { out, rows };
+    }
+    // one move (the first, a later one for the rows waiting, or one asked for): resolves { ok, rows, freed } (freed in characters of the stored record)
+    async function move(ask) {
+      const no = { ok: false, rows: 0, freed: 0 };
+      if (!phIDB.available || busy || (window.__LCM_SYNC && !owner()) || phArc.held()) return no;
+      const n0 = note(), note0Raw = noteRaw();
+      if (note0Raw != null && !ready(n0)) return no;   // another login's note, or its copy not read yet
+      busy = true;
+      try {
+        const was = phArc.raw(PK), who = owner();
+        let o; try { o = JSON.parse(was); } catch (e) { return no; }
+        if (!o || !isObj(o.patients)) return no;
+        const rollTo = cutAt(PH_NARC_KEEP_MONTHS), before = !n0 ? rollTo : (n0.before < cutAt(PH_NARC_ROLL_MONTHS) ? rollTo : n0.before);
+        const goneP = new Set((n0 && n0.goneP) || []);
+        const mv = movable(o.patients, before, goneP);
+        if (!mv.rows || (!ask && !(n0 ? (mv.rows >= 150 || before !== n0.before) : mv.rows >= 30))) return no;
+        // the new copy: the old copy's rows with the new ones among them
+        const pts = {};
+        if (n0) Object.keys(mem.pts).forEach(pt => { pts[pt] = {}; FD.forEach(fd => { if (mem.pts[pt][fd.f]) pts[pt][fd.f] = mem.pts[pt][fd.f].rows.slice(); }); });
+        const takenKeys = {};
+        Object.keys(mv.out).forEach(pt => {
+          pts[pt] = pts[pt] || {}; takenKeys[pt] = {};
+          Object.keys(mv.out[pt]).forEach(f => {
+            const fd = FD.find(x => x.f === f), take = mv.out[pt][f], tk = new Set(take.map(x => String(fd.key(x))));
+            const keep = (pts[pt][f] || []).filter(x => !tk.has(String(fd.key(x))));
+            const all = sortIn(keep, take, fd);
+            if (!sorted(all, fd)) { delete mv.out[pt][f]; return; }   // the old copy and these rows do not make one run: they stay
+            pts[pt][f] = all; takenKeys[pt][f] = tk;
+          });
+        });
+        let nRows = 0, nPts = 0;
+        Object.keys(pts).forEach(pt => { let h = false; FD.forEach(fd => { if ((pts[pt][fd.f] || []).length) { nRows += pts[pt][fd.f].length; h = true; } }); if (h) nPts++; });
+        const at = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const rec = { at, owner: who, before, made: new Date().toISOString(), n: nRows, pts };
+        const words = JSON.stringify(rec);
+        if (!(await phIDB.set(PH_NARC_IDB + at, rec))) return no;
+        const back = await phIDB.get(PH_NARC_IDB + at);
+        if (!back || JSON.stringify(back) !== words) return no;   // the copy kept is the copy read back, word for word
+        // from here on, nothing waits: no other code runs between these lines
+        if (phArc.raw(PK) !== was || noteRaw() !== note0Raw || owner() !== who || phArc.held()) return no;
+        const noteWas = noteRaw(), keepMem = mem, seen = localStorage.getItem(PK);   // seen: the whole record as every reader has it now
+        const nn = { at, n: nRows, p: nPts, owner: who, before, gone: (n0 && n0.gone) || [], goneP: (n0 && n0.goneP) || [] };
+        try {
+          phArc.rawSet(PH_NARC_NOTE, JSON.stringify(nn));   // the note first: a stop between the two writes only leaves rows stored twice
+          mem = build(back); state = "ok"; memo = null;
+          let moved = 0;
+          Object.keys(takenKeys).forEach(pt => Object.keys(takenKeys[pt]).forEach(f => {
+            const fd = FD.find(x => x.f === f), rc = o.patients[pt], tk = takenKeys[pt][f];
+            const left = fd.arr(rc).filter(x => !tk.has(String(fd.key(x))));
+            moved += fd.arr(rc).length - left.length; fd.put(rc, left);
+          }));
+          phArc.rawSet(PK, JSON.stringify(o));
+          if (localStorage.getItem(PK) !== seen) throw new Error("join");
+          return { ok: true, rows: moved, freed: was.length - phArc.raw(PK).length };
+        } catch (e) {
+          try { phArc.rawSet(PK, was); } catch (e2) {}
+          try { if (noteWas == null) phArc.rawDel(PH_NARC_NOTE); else phArc.rawSet(PH_NARC_NOTE, noteWas); } catch (e2) {}
+          mem = keepMem; state = n0 ? "ok" : "none"; memo = null;
+          return no;
+        }
+      } finally { busy = false; }
+    }
+    function moveSoon() {
+      prime().then(() => {
+        if (state === "wait" || state === "fail") return;
+        const go = () => move(false).then(r => { if (r && r.ok) try { phStorageWarnCheck(); } catch (e) {} }, () => {});
+        setTimeout(go, 9000);
+      });
+    }
+    return { prime, move, moveSoon, held: () => { const n = note(); return !!n && !ready(n); }, failed: () => { const n = note(); return state === "fail" && !!n && !ready(n); },
+      before: () => { const n = note(); return n && n.before ? n.before : ""; } };
+  })();
+  phNArc.prime();
+  window.__lcmNotesArc = { settle: () => phNArc.move(true), before: phNArc.before, held: phNArc.held, failed: phNArc.failed };
+  window.__lcmLogArc = { held: () => phArc.held() || phNArc.held(), failed: () => phArc.failed() || phNArc.failed() };
+  window.addEventListener("load", () => phNArc.moveSoon(), { once: true });
   // In-memory mirror of the snapshot history. Kept because the corrupt-read
   // recovery inside loadPharmacy()/loadPresc() runs synchronously during boot,
   // long before an IndexedDB read could answer -- so those two keep working
@@ -46721,7 +46972,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // only ever back up data that actually parses and has real content -- a
   // backup of empty/broken data would defeat the whole point of a safety net
   function phGoodSnapshotStrings() {
-    if (phArc.held()) return null;   // the old history is not read back yet: this copy would be short of it
+    if (phArc.held() || phNArc.held()) return null;   // the old history or the old notes are not read back yet: this copy would be short of them
     // literal key, not the PRESC_KEY const -- that's declared further down
     // this same script, and early boot migrations already call savePharmacy()
     // (and so phMaybeBackup()) well before that line runs
@@ -189815,7 +190066,9 @@ Please let me know if you have any questions.`;
   // pulse / abdomen, plan); older ones one line each (~6 KB a patient at most); the latest 20 kept
   function phVisitsMerge(rec, visits) {
     const byId = new Map(((rec.clinikoVisits || []).concat(visits || [])).map(v => [v.id, v]));
-    rec.clinikoVisits = [...byId.values()].sort((a, b) => b.id.localeCompare(a.id)).slice(0, 20).map((v, i) => { if (i < 8) return v; const o = Object.assign({}, v); delete o.s; delete o.ex; delete o.pl; return o; });
+    const all = [...byId.values()].sort((a, b) => b.id.localeCompare(a.id)), cut = phNArc.before();   // cut: the older notes on this device are kept whole, outside the latest 20
+    const old = cut ? all.filter(v => typeof v.d === "string" && v.d < cut) : [], now = cut ? all.filter(v => !(typeof v.d === "string" && v.d < cut)) : all;
+    rec.clinikoVisits = now.slice(0, 20).map((v, i) => { if (i < 8) return v; const o = Object.assign({}, v); delete o.s; delete o.ex; delete o.pl; return o; }).concat(old).sort((a, b) => b.id.localeCompare(a.id));
   }
   // Zanda (Acupreg) visits into an existing file (her 2026-11-27 "update treatment notes for all patients too", pick "Both" then "One Visits
   // list"): rows shaped like a Cliniko visit ({ id "YYYY-MM-DD h:mmpm", d, ty, by, cc, dx, hb, pt, s, ex, pl }), marked src "zanda", cl
@@ -202395,6 +202648,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     var was = recsStored(), wasAt = was && was.__at;   // and its record hashes, wherever they are kept
     ks.push(REC_KEY);
     ks.push("lcm-log-arc");   // the note on this login's old history (its copy stays in IndexedDB)
+    ks.push("lcm-notes-arc");   // and the note on its older treatment notes (the same)
     recsMem = null;
     fullMem = null;
     if (window.__lcmIDB) recsQueue = recsQueue.then(function () { return recsSoon(window.__lcmIDB.del(FULL_IDB)); }).catch(function () {});

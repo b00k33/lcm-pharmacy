@@ -52,6 +52,7 @@ so every page, report, merge, Back up file, rolling backup and the cloud sync se
 edited later is stored in full again; one deleted goes in the note's `gone`. Until the copy is read (first moments of a load) the
 sync waits and no rolling backup is taken; if it cannot be read, sync waits with the sync-notes message. Storage figures count what
 is really stored (`phLsRaw`). The note never syncs; a location switch drops it; the copy is never deleted.
+**Older treatment notes in IndexedDB (2026-12-11, her "ok"; BUILD-NOTES "Older treatment notes on the device"):** the same way (`phNArc`, `lcm-notes-arc`, IndexedDB `notes-arc:<at>`): per patient, `clinikoVisits`, `tongueReviews`, `constitPulse.hist` and `abdomen.hist` rows dated before a cutoff (1 month back, `PH_NARC_KEEP_MONTHS`) are kept in IndexedDB; getItem joins, setItem splits, so every reader and the cloud row see every row. A list moves only when its rows run strictly in the record's order. `phVisitsMerge` keeps visits dated before the cutoff whole, outside its latest-20 cap. `window.__lcmNotesArc.settle()` makes room now (for a batch copy of notes in). Held (`__lcmLogArc.held()`) covers both.
 **Download only what changed (2026-11-28, LIVE; BUILD-NOTES "Download only what changed"):** an everyday
 pull asks the cloud for the row's stamp and uses the copy this tab holds while it is unchanged (`fetchIfChanged`,
 `cloudCopy`, memory only), once the tab has seen the stamp move. A new stamp, another login, a 6-hour-old copy, signing in
