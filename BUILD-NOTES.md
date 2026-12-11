@@ -24735,3 +24735,9 @@ Her words: "split herbs into one chip per dose", "i want to be able to change wh
 
 ## 2026-12-11 Appointment blocks: one colour per clinic (her synth22 batch, pick 4)
 - Her "keep CBD clinic appointments same color on the days that I work at the CBD. Same with Lotus and acupuncture pregnancy": a block takes its clinic's colour from where it is booked (`phApptPlaceOf`: the booking's own place, else the weekday's clinic): CBD green `PH_CBD_COLOUR` #2F7A45 (also the hours wash's colour), Lotus red, Acupreg sage. The week, Day card and popup tone it like the others (CBD toned #2E603D, white words). Appointment-type colours (First visit, Follow-up, Herbal ...) no longer show on a clinic block: the type is in the popup, the Day card's small label and the pills. Break (yellow) and Home Visit (purple) keep their own colours. `phCkStyle` + `phOthCk`; the patient-profile dots were left as they were.
+
+## 2026-12-11: right-hand Today side bar removed (her pick)
+- Her words: the bar on the right when the app opens is not needed. `phApsRail()` now returns false and `phApsFold` is false, so `phApsHtml()` draws nothing.
+- Week / Today grid: the `.ph-apptpage-side` column is only emitted when it has content, and a CSS rule gives the calendar the full width (no 64px column).
+- Booking card now floats beside its block (nothing to dock into). Fast chip now sits in the Show menu at every width.
+- Dormant code kept for now (`phTb*`, `phAps*`); the Habits Today box still ticks fasting/meals through `[data-ph-tb]`. Clean-up is a later follow-up.
