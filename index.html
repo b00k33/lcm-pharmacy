@@ -49729,19 +49729,39 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   const phPPCol = () => phInvPlace === "all" || phInvPlace === "pp";
   // the shelf a day takes from: a day at another clinic (Saturday = Potts Point) · Friday = Acupreg once any herb is kept there · else CBD
   // her 2026-11-23 (stock is never mixed between the three places): a dispense takes from ONE clinic's shelf and never from another's.
-  // The clinic is the patient's booking today (CBD / Acupreg / Lotus), else the weekday: Saturday = Lotus (phDayClin), Friday = Acupreg,
+  // The clinic is the patient's booking today (CBD / Acupreg / Lotus), else their last visit's clinic (phPatientShelf, her 2026-12-11), else the weekday: Saturday = Lotus (phDayClin), Friday = Acupreg,
   // any other day CBD. There is no Take-from tap and no fallback: a herb the clinic does not keep is "Not at <clinic>" and stops the dispense.
   const phPlaceShelf = p => /lotus/i.test(String(p || "")) ? "pp" : /acupreg/i.test(String(p || "")) ? "ac" : "cbd";
   function phDayShelf(k) { if (phDayClin(k)) return "pp"; const d = parseKey(k); return d && d.getDay() === 5 ? "ac" : "cbd"; }
+  // a patient's clinic from their bookings (her 2026-12-11): the latest up to today, else the next; "" = no booking. The herb rows and the
+  // Herbs search ask once per herb, so each patient's answer is kept until her records change (phDataRev) or the day turns
+  var phPatShelfMemo = null;
+  function phPatientShelf(name) {
+    const pk = phPatientKey(name); if (!pk) return "";
+    const list = phApptList(), today = keyOf(TODAY), m = phPatShelfMemo;
+    if (!m || m.rev !== phDataRev || m.list !== list || m.n !== list.length || m.today !== today) phPatShelfMemo = { rev: phDataRev, list, n: list.length, today, by: new Map() };
+    const by = phPatShelfMemo.by;
+    if (by.has(pk)) return by.get(pk);
+    let past = null, next = null;
+    for (const a of list) {
+      if (!a || a.service === "Break" || !/^\d{4}-\d{2}-\d{2}$/.test(a.date || "") || phPatientKey(a.patient || a.name) !== pk) continue;
+      if (a.date <= today) { if (!past || a.date > past.date) past = a; } else if (!next || a.date < next.date) next = a;
+    }
+    const b = past || next, s = b ? phPlaceShelf(phApptPlaceOf(b)) : "";
+    by.set(pk, s); return s;
+  }
   function presDispBooking() {
     const t = presOpenId ? PRESC.items.find(x => x.id === presOpenId) : null, k = keyOf(TODAY);
     return t && t.name ? phApptList().find(x => x && x.date === k && x.service !== "Break" && phPatientKey(x.patient || x.name) === phPatientKey(t.name)) || null : null;
   }
   // her 2026-11-26 "how to change to lotus healing arts because she is a lotus patient": her pick on the open prescription (t.shelf) wins over the booking and the weekday
   const presDispPicked = () => { const t = presOpenId ? PRESC.items.find(x => x.id === presOpenId) : null; return t && t.shelf && PH_SHELVES[t.shelf] ? t.shelf : ""; };
-  function presDispShelf() { if (phMkCtx) return phMkCtx; if (presDispPicked()) return presDispPicked(); const a = presDispBooking(); return a ? phPlaceShelf(phApptPlaceOf(a)) : phDayShelf(keyOf(TODAY)); }
+  // her 2026-12-11 "preset dispense for patients rather than day" (popup pick "Their last visit's clinic"): with no pick and no booking today,
+  // the clinic is the patient's latest booking (up to today, else their next one); the weekday only for a patient with no booking at all
+  function presDispPatShelf() { const t = presOpenId ? PRESC.items.find(x => x.id === presOpenId) : null; return t ? phPatientShelf(presPatientFor(t)) : ""; }
+  function presDispShelf() { if (phMkCtx) return phMkCtx; if (presDispPicked()) return presDispPicked(); const a = presDispBooking(); return a ? phPlaceShelf(phApptPlaceOf(a)) : presDispPatShelf() || phDayShelf(keyOf(TODAY)); }
   // why this clinic: "Booked at Lotus" / "Saturday" / "Friday" / "Weekday"
-  function presDispShelfWhy() { if (presDispPicked()) return ""; if (presDispBooking()) return "booked here today"; const d = parseKey(keyOf(TODAY)); return d ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()] : ""; }
+  function presDispShelfWhy() { if (presDispPicked()) return ""; if (presDispBooking()) return "booked here today"; if (presDispPatShelf()) return "last visit"; const d = parseKey(keyOf(TODAY)); return d ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()] : ""; }
   // each clinic's own colour, so a count or a band is never read as another's
   const phShelfColour = s => s === "pp" ? PH_LOTUS_COLOUR : s === "ac" ? PH_ACUPREG_COLOUR : "var(--ph-green)";
   // ---- ONE CLINIC AT A TIME (her 2026-11-23 approved plan): a CBD · Acupreg · Lotus · All clinics switch on every Herbs & stock page.
@@ -49760,12 +49780,12 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   const phNotKept = (h, s) => !!h && !!s && s !== "cbd" && !!PH_SHELVES[s] && !phHasShelf(h, s);
   const phQtyOn = (h, s) => !h ? null : !s || s === "cbd" ? h.qty : phNotKept(h, s) ? 0 : phShelfUnw(h, s) ? null : +h[PH_SHELVES[s].f];
   const phShortOn = (x, s) => { const q = phQtyOn(x.h, s); return q != null && q < x.grams; };
-  // a scheduled dispense's clinic, as Do next works it out: the prescription's pick, else that day's booking (a pickup), else the weekday
+  // a scheduled dispense's clinic, as Do next works it out: the prescription's pick, else that day's booking (a pickup), else the patient's last visit, else the weekday
   function phSchedClin(x) {
     const t = PRESC.items.find(p => p.id === x.prescriptionId), d = schedDueDate(x) || "";
     if (t && t.shelf && PH_SHELVES[t.shelf]) return t.shelf;
     const b = x.method === "pickup" && d && t ? phApptList().find(a => a && a.date === d && a.service !== "Break" && phPatientKey(a.patient || a.name) === phPatientKey(presPatientFor(t) || t.name)) : null;
-    return b ? phPlaceShelf(phApptPlaceOf(b)) : d ? phDayShelf(d) : "cbd";
+    return b ? phPlaceShelf(phApptPlaceOf(b)) : (t && phPatientShelf(presPatientFor(t))) || (d ? phDayShelf(d) : "cbd");
   }
   const phShelfWeighed = (h, s) => { if (h && s !== "cbd" && PH_SHELVES[s]) delete h[PH_SHELVES[s].f + "Unw"]; };
   // EMPTY BOTTLES (her 2026-11-26 "add option to count empty herbal bottles because sometimes i need to order them or if i transfer 20g from da zao
@@ -56949,7 +56969,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     try { items = presCalcNumbers(t, gp).items; } catch (e) { return null; }
     // the shelf this will be weighed from: her pick on the prescription, else that booking's clinic (the next one on file when none is given)
     const bk = a || phApptList().filter(q => q && q.service !== "Break" && q.date >= keyOf(TODAY) && phPatientKey(q.patient) === patientKey).sort((p, q) => p.date.localeCompare(q.date))[0];
-    const shelf = t.shelf && PH_SHELVES[t.shelf] ? t.shelf : bk ? phPlaceShelf(phApptPlaceOf(bk)) : phDayShelf(keyOf(TODAY));
+    const shelf = t.shelf && PH_SHELVES[t.shelf] ? t.shelf : bk ? phPlaceShelf(phApptPlaceOf(bk)) : phPatientShelf(patientKey) || phDayShelf(keyOf(TODAY));
     const short = items.filter(x => x.h && !x.h.stopped && phShortOn(x, shelf));
     return { t, short, shelf };
   }
@@ -82469,12 +82489,12 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   const PH_RM_BRUSH = `<svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 30L34 20" stroke="#A9783F" stroke-width="5" stroke-linecap="round"/><path d="M33 13l16-5 8 12-16 6z" fill="#6E4A2A"/><path d="M48 7l10 14M45 9l10 14M51 6l9 13" stroke="#D9C39B" stroke-width="2"/></svg>`;
   const PH_RM_BIN = `<svg width="50" height="66" viewBox="0 0 50 66" aria-hidden="true"><path d="M8 16h34l-3 46H11z" fill="#5E6461"/><path d="M8 16h34l-1 6H9z" fill="#4A504D"/><rect x="5" y="9" width="40" height="8" rx="4" fill="#737A77"/><rect x="20" y="5" width="10" height="5" rx="2" fill="#737A77"/><path d="M14 22v36M25 22v36M36 22v36" stroke="#6E7572" stroke-width="1.5"/><rect x="18" y="60" width="14" height="4" rx="2" fill="#3E4441"/></svg>`;
   const PH_RM_RING = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>`;
-  // a pickup's clinic is the one its Dispense will use: the prescription's own pick, else that day's booking, else the weekday ("" = postage)
+  // a pickup's clinic is the one its Dispense will use: the prescription's own pick, else that day's booking, else the patient's last visit, else the weekday ("" = postage)
   function phSchedShelf(x, t, due) {
     if (x.method !== "pickup" || !due) return "";
     if (t && t.shelf && PH_SHELVES[t.shelf]) return t.shelf;
     const bk = t ? phApptList().find(a => a && a.date === due && a.service !== "Break" && phPatientKey(a.patient || a.name) === phPatientKey(presPatientFor(t) || t.name)) : null;
-    return bk ? phPlaceShelf(phApptPlaceOf(bk)) : phDayShelf(due);
+    return bk ? phPlaceShelf(phApptPlaceOf(bk)) : (t && phPatientShelf(presPatientFor(t))) || phDayShelf(due);
   }
   // the formulas waiting to be made: her Make-before list, as Do next works it out (a scheduled dispense short of a jar, then an empty jar made here)
   // her 2026-12-07 "how to undo planning to make a formula": only CBD's pickups and postage need CBD's jar -- a Lotus or Acupreg pickup is

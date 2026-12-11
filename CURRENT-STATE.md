@@ -1029,7 +1029,7 @@ round buttons. The phone keeps its chips and Scheduled line.
   Undo. The phone keeps its bench bar and weighing view.
 - A herb a clinic does not keep counts 0 in its warnings (`phQtyOn`, `phNotKept`): "not here" in the booking's prep list, "not
   stocked here" in the scheduled weigh list (2026-11-28, LIVE).
-- **Dispense:** `presDispShelf()` = the clinic picked on the prescription, else the patient's booking today, else the weekday. A herb
+- **Dispense:** `presDispShelf()` = the clinic picked on the prescription, else the patient's booking today, else their last visit's clinic (`phPatientShelf`, her 2026-12-11), else the weekday. A herb
   that clinic does not keep stops it ("Not stocked at …"). The not-enough-stock box shows that shelf's grams and offers substitutes kept
   there (`phDispQ`). The log entry carries the clinic (`entry.shelf` / `deducted[].shelf`; Black Pearl pills `products[].shelf`).
 - **Stock movements:** each entry is one clinic's (`phLogShelf`), a move is both clinics' (`phLogOn`). A clinic's deliveries (To order
