@@ -24653,3 +24653,9 @@ Her words: "reduce visual clutter" (the Week calendar with her Travel, Lunch and
 - Her own blocks in the calendar (`.ph-c22-life.wd`: Travel, Lunch, Train to work) were solid boxes the weight of a patient; they are now a dashed outline in the line colour with soft text, no fill. The on-call and rest-day washes behind the columns are half as strong (`.ph-apptcal-zone`, `.ph-apptcal-off`). Bookings, the fasting bar and the now line are untouched.
 - Tested in the sandbox at 1366 x 900 on made-up bookings: the bookings now lead the week; the only audit lines are the made-up services' colours (not mine).
 - Not done (candidates): the Habits grid in the left panel, the all-day row's "+N" chips, the number of booking colours.
+
+## 2026-12-11 · Appointments week: one quiet look (sage, no outlines, fainter paper)
+Her words: "besides appointment boxes, reduce colors e.g. change bright green to same sage green, same with fasting bars, reduce lines and textures, keep it cohesive". This newest word narrows her 2026-12-07 "bright green = success" on this page only.
+- On the Appointments page (`#phAppointmentsWrap`) the vivid green of a win (`--ph-win`: the fasting ring, a ticked habit) and the fasting bar (`--c22-g-fitness`) are her sage `#8AAB99`, the green the app already uses for Acupreg. Other pages (the Fasting page, Fitness, Habits) keep the vivid green until she says.
+- Her own blocks (Travel, Lunch) lose the dashed outline from the last pass: a faint tint, no line. The paper dots behind the left panel are under half as strong and its dashed right edge is gone.
+- Bookings keep their colours. Tested in the sandbox at 1366 x 900 on made-up bookings: the only audit lines are the made-up services' colours (not mine).
