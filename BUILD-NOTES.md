@@ -24804,3 +24804,7 @@ Her words (synth22 + ask28, mock treat-reduced-mock-2026-12-12.html): "i need to
 - "Same as last visit" reads **Repeat**.
 - Nothing is deleted: phases, plans, session plans and the Care Plan page are all still saved and still open from elsewhere; they are just not on Treat. The other places a plan shows (Complaints plan dots, Appointments, the file) are not touched yet.
 - Tested in the sandbox at 1340, 1220 and 360 with a made-up patient: the audits show the same lines as the unchanged build.
+
+## 2026-12-12: Visit summary Formula row = only what was dispensed that day (her pick)
+- Her words: "formula should only show if it was dispensed during treatment on the date". `phCnScripts` now returns only scripts dispensed today (or handed out, not yet logged). The fallback to the open / newest script is gone, so a script written but not dispensed no longer prints. One builder (`phCnParts`), so the card, Essentials, All and every copy button follow.
+- With no formula the Zanda Essentials copy keeps its bare "Herbs" heading (her earlier "a part not taken keeps its heading").
