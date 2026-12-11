@@ -24684,3 +24684,8 @@ Her words: "improve view so its mobile friendly and simple and takes up all scre
 - Counted on her Week: about ten hues outside the appointment blocks (teal, bright green, forest green, sage, pink wash, rose birthday chips, blue-grey night, gold page tab, pale blue now / selected, mint habit day).
 - Now: every clinic's hours one teal wash (the clinic's name is still on it), the night wash plain grey, birthday chips teal, the lit Work-book page tab teal not gold. Win green stays for done, red for alerts. The clinic colours still colour a clinic's appointment blocks and the sidebar.
 - Undo: `phDayZones` colour line, `PH_SLEEP_COL`, `#phBkTabs button.on`, `.ph-c22-bday` (each carries a 2026-12-11 comment with the old value).
+
+## 2026-12-11 · Herbs & stock moves to the side bar
+Her words: "move herbs stock tab to the side column" (a picture of the narrow side bar: Work, Me, Open file, Medical chart, Health & wellness, Life admin, Guide, Wider).
+- From 901px "Herbs & stock" was one of three tabs on the page's right edge. It is now the fourth book in the side bar's pile (gold, under Guide; the lit one slides out with the gold outline, as the others do; in the narrow rail it is the leaf with "Herbs"). The right edge keeps Appointments and Patients (`PH_BK_TABS`). The row stays hidden on a phone (its menu is unchanged), and Work no longer lights while she is on a stock page.
+- Tested in the sandbox at 1340 x 810, wide and narrow side bar: the book shows, opens the Herbs & stock Dashboard and lights; the edge shows only Appointments and Patients.
