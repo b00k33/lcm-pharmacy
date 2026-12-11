@@ -7023,6 +7023,8 @@
   #pharmacyPage .ph-c22-pn { margin: -4px 0 10px; font-size: var(--fs-12); color: var(--ph-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
   #pharmacyPage .ph-c22-pb { display: flex; gap: 6px; }
   #pharmacyPage .ph-c22-pb .ph-c22-go { flex: 1 1 0; }
+  #pharmacyPage .ph-c22-pb[hidden] { display: none; }
+  #pharmacyPage .ph-hb-chgin { flex: 2 1 0; min-width: 0; height: 32px; margin: 0; padding: 0 8px; box-sizing: border-box; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); color: var(--ph-ink); font: 400 var(--fs-13)/1 var(--font-body); --field-radius: 6px; }
   /* a workout routine's card (Gym …, her 2026-10-27 "Integrate gym with health pages and give direct links"): that week's Habits
      chain + n of n, Workout Mode before Done on today's card, then a door to each Body page */
   #pharmacyPage .ph-c22-fwk { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: -4px 0 10px; font: 600 var(--fs-12)/1.3 var(--font-body); color: var(--ph-ink); font-variant-numeric: tabular-nums; }
@@ -59256,8 +59258,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const gym = p => p.by.fit.map(it => phLifeGym(p.d.key, it)).join("") + (p.stp != null ? phLifeStp(p.stp) : "");
     const meal = p => p.by.meal.map(it => chip(p.d, it)).join("");
     const nt = it => Object.assign({}, it, { s: null });   // a column is narrow beside the Today side: the name first, the time in its tip card
-    const herb = p => { const L = p.by.herb; if (!L.length) return ""; const dn = L.filter(it => it.x.d).length, tg = L.find(it => !it.x.d) || L[L.length - 1], all = dn === L.length;   // one chip a day: ✓ when every dose is taken, "1/2" part way; a tap on today takes the next dose
-      return `<button type="button" class="lf-ch${all ? " done" : ""}" ${phHbAct(p.d.key, tg.x)} title="${esc(L.map(it => phLifeTip(it)).join(" · "))}"><span class="t">${all ? "✓ " : ""}${esc(phLifeLab(L[0]))}${L.length > 1 && !all && dn ? " " + dn + "/" + L.length : ""}</span></button>`; };
+    const herb = p => p.by.herb.slice().sort((a, b) => (a.s == null ? 1e9 : a.s) - (b.s == null ? 1e9 : b.s)).map(it => {   // one chip per dose, in dose order: ✓ when taken, the time small; today's takes that dose (the Herbs page's own tick), another day's opens its card
+      return `<button type="button" class="lf-ch${it.x.d ? " done" : ""}" ${phHbAct(p.d.key, it.x)} title="${phLifeTip(it)}"><span class="t">${it.x.d ? "✓ " : ""}${esc(phLifeLab(it))}</span></button>`; }).join("");
     const care = p => p.by.care.map(it => chip(p.d, nt(it))).join("");
     const slp = p => p.by.sleep.map(it => chip(p.d, nt(it))).join("");
     const rest = p => (p.pts ? `<button type="button" class="lf-ch pt" data-ph-apptcal-day="${p.d.key}" title="${p.pts} patients">Clinic<b>${p.pts}</b></button>` : "") + p.by.other.map(it => chip(p.d, nt(it))).join("");
@@ -70046,7 +70048,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       const t = phApptScriptFor(key);
       if (t && ((t.ingredients || []).length || presActualFormula(t))) list = [[t, null]];
     }
-    const rx = list.map(([t, dk]) => phHbRow(t, dk, tk)).filter(r => phHbStays(r, tk));
+    const stops = phMeOk() ? Object.values(phMeD().hbx || {}).filter(x => x && !x.del && x.stop) : [];   // a dispensed formula she switched away from: its last dose day
+    const rx = list.map(([t, dk]) => { const r = phHbRow(t, dk, tk), s = stops.find(x => x.stop === r.sid); if (s) { r.empty = r.empty && r.empty < s.on ? r.empty : s.on; r.stopped = s.on; } return r; }).filter(r => r.stopped ? phHbDays(r.stopped, tk) <= 7 : phHbStays(r, tk));
     const xs = phHbXLive().sort((a, b) => String(a.from || "").localeCompare(String(b.from || "")) || (a.up || 0) - (b.up || 0)).map(x => phHbXRow(x, tk))
       .filter(r => phHbStays(r, tk) && !rx.some(d => d.dk && d.nk && d.nk === r.nk && d.dk >= r.from));
     const v = rx.concat(xs);
@@ -70152,7 +70155,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       <div class="ph-apptpop-title ph-c22-pt" style="--g:${PH_HB_COL}">${phC22Ic(x)}<h3>${esc(r.name)}</h3></div>
       <div class="ph-c22-pw"><span>${esc([phHbLbl(r, x.hi), `Dose ${x.hi + 1} of ${r.n}`, phMeDayLbl(dayKey)].join(" · "))}</span></div>
       ${r.dose || st ? `<div class="ph-c22-pn">${esc([r.dose, st].filter(Boolean).join(" · "))}</div>` : ""}
-      <div class="ph-c22-pb">${dayKey === tk ? `<button type="button" class="ph-c22-go${tkn ? " on" : ""}" data-ph-hb-tk="${esc(phHbKey(dayKey, r.sid, x.hi))}" aria-pressed="${!!tkn}">${tkn ? "✓ Taken" : "Taken"}</button>` : ""}<button type="button" class="ph-c22-go" data-ph-hb-open="1">Herbs</button></div>`;
+      <div class="ph-c22-pb">${dayKey === tk ? `<button type="button" class="ph-c22-go${tkn ? " on" : ""}" data-ph-hb-tk="${esc(phHbKey(dayKey, r.sid, x.hi))}" aria-pressed="${!!tkn}">${tkn ? "✓ Taken" : "Taken"}</button>` : ""}<button type="button" class="ph-c22-go" data-ph-hb-chg="1">Change</button></div>
+      <div class="ph-c22-pb ph-hb-chgw" hidden><input type="text" class="ph-hb-chgin" list="phHbcDl" data-ph-hb-chgin="1" placeholder="Formula" aria-label="Formula" autocomplete="off"><datalist id="phHbcDl">${phHbxNames().map(n => `<option value="${esc(n)}"></option>`).join("")}</datalist><button type="button" class="ph-c22-go" data-ph-hb-sw="${esc(r.sid)}">Switch</button></div>`;
   }
   // ---- writes: one door, her Me store ----
   let phHbPopKey = "", phHbTimeQuiet = false, phHbRing = "";   // ... · the row whose doses today are now all taken: a gold ring once (her animations round, card 8 A)
@@ -70336,6 +70340,19 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       () => phHbWrite((d, now) => phHbPut(d, "hbx", prev ? Object.assign({}, prev, { id }) : Object.assign({ id }, rec, { del: 1 }), now)));
   }
   const phHbxRec = o => ({ n: o.n.trim(), t: o.t, q: o.q, u: o.u, wd: o.wd.slice(), from: o.from, sup: o.sup });
+  // the card's Change: a typed formula takes the new name; a dispensed one stops (its last dose day) and the new formula starts today, same times a day and times
+  function phHbSwitch(sid, name) {
+    name = String(name || "").trim();
+    const r = phHbRowOf(sid);
+    if (!r || !name || phHbNk(name) === r.nk || !phMeOk()) return;
+    if (r.kind === "x") { const cur = (phMeD().hbx || {})[sid]; if (cur) phHbxSave(sid, Object.assign(phHbxRec(phHbxObj(cur)), { n: name }), `✓ Now · ${name}`, cur); return; }
+    const tk = keyOf(new Date()), y = new Date(); y.setDate(y.getDate() - 1);
+    let any = false; for (let i = 0; i < r.n; i++) if (phHbTaken(tk, sid, i)) any = true;
+    const on = any ? tk : keyOf(y), nid = "hx_" + uid(), stopId = "hs_" + sid, at = r.times.slice(), prevS = (phMeD().hbx || {})[stopId] || null;
+    const rec = { n: name, t: r.n, q: 0, u: "pills", wd: r.days === "Mon – Fri" ? [1, 2, 3, 4, 5] : [], from: tk, sup: 0 };
+    phHbWrite((d, now) => { phHbPut(d, "hbx", { id: stopId, n: "", stop: sid, on }, now); phHbPut(d, "hbx", Object.assign({ id: nid }, rec), now); phHbPut(d, "hbt", { id: nid, at }, now); }, `✓ Now · ${name}`,
+      () => phHbWrite((d, now) => { phHbPut(d, "hbx", prevS ? Object.assign({}, prevS, { id: stopId }) : { id: stopId, n: "", stop: sid, on, del: 1 }, now); phHbPut(d, "hbx", Object.assign({ id: nid }, rec, { del: 1 }), now); phHbPut(d, "hbt", { id: nid, at, del: 1 }, now); }));
+  }
   function phHbxAddGo() {
     const o = phHbxAdd;
     if (!o || !o.n.trim()) return;
@@ -70456,6 +70473,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     let el;
     if ((el = T.closest("[data-ph-hb-tk]"))) { phHbTick(el.dataset.phHbTk); return; }
     if ((el = T.closest("[data-hab-hb-clr]"))) { phHbClearDay(el.dataset.habHbClr); return; }
+    if ((el = T.closest("[data-ph-hb-chg]"))) { const pb = el.closest(".ph-c22-pb"), w = pb && pb.parentNode.querySelector(".ph-hb-chgw"); if (w) { pb.hidden = true; w.hidden = false; const i = w.querySelector("input"); if (i) i.focus(); } return; }   // Change: the one-line picker takes the buttons' place
+    if ((el = T.closest("[data-ph-hb-sw]"))) { const i = el.parentNode.querySelector("input"), v = i ? i.value : ""; phApptPopClose(); phHbSwitch(el.dataset.phHbSw, v); return; }
     if (T.closest("[data-ph-hb-open]")) { setTimeout(phHbOpen, 0); return; }   // after the page's own click-away handlers have seen this tap
     if (T.closest("[data-fit-cal]")) { setTimeout(() => phMineOpen("hub-fit"), 0); return; }   // a workout's card: her Fitness page (FITNESS STEP 4)
     if (T.closest("[data-ph-fit-wm]")) { setTimeout(() => { phMineOpen("hub-fit"); phFitWmOpen(true); }, 0); return; }   // her workout routine's card, today: Workout Mode over her Fitness page
