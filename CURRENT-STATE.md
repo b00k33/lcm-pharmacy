@@ -74,6 +74,8 @@ Manage locations > Cloud history lists the days and restores one; before the set
 writes no `history` column.
 
 ## Appointments & calendar
+**A reading (numerology, astrology) on the calendar** (her 2026-12-11): a booking whose type says so (`phApptIsNs`) is a black block with still stars, tagged Online on any day; its card shows the name, the time and Edit · Cancel only; it makes no patient file, shows no ACU / CHM pills and is not a clinic visit in Money. BUILD-NOTES "Numerology bookings".
+
 **Her own blocks: pictures only (2026-11-21, her picks A):** `phC22PicOf(x)` reads `PH_C22_PICS` (title words, first match wins:
 plane, car, bus, train, pk-bowl, pk-rehab, dumbbell, pk-shower, pk-hair, pk-receipt, pk-code; the pk-* symbols sit after `i-train`
 in the sprite); `phC22Ic` uses it before the group glyph, so the card title, the stacks' marks and the fold chips get the same

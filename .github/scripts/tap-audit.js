@@ -42,6 +42,7 @@
     "input[type=checkbox]", "input[type=radio]", "input[type=range]", "input[type=color]", "input[type=file]",
     "img", "video", "canvas", "svg", "label",
     ".ph-cal-day", ".ph-cp-day", ".ph-pulse-cell", ".ph-tp-sq", ".ph-cp .ffgrid .c",   // calendar days, pulse chart cells, session grid squares (the Cycle page's month: 44px days, her 2026-11-21 pick)
+    ".ph-bk-card.ns",   // a reading's card on the Day page (her 2026-12-11 "numerology appointments: black with stars, not medical"): a booking's block with no Profile button, the size of the patient cards beside it
     ".ph-appt-block", ".ph-apptcal-daylabel", ".ph-atb-today", ".ph-c22-life",     // Appointments' calendar: a booking's block (its height is its time), her own block (pictures only since her 2026-11-21 pick A), a day's head, Today's date in a circle (2026-11-17)
     ".ph-hr-blk",                                   // Habits & routines' calendar (her 2026-12-02 ask, her 2026-12-03 pick "One calendar"): a habit/routine block, its height its time, same family as the Appointments block above
     ".ph-hr-cal .ph-hr-c",                          // the calendar's tick: a square box with a ✓, 18px, inside its block's diary line (her 2026-12-03 pick "✓ tick" on the synth22 mock); the block is the row it sits on

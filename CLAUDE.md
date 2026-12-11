@@ -340,7 +340,7 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   the rest of the panel). **One page she asked to be dark:** Numbers & Stars is a
   night sky (her 2026-11-16 word and 8 picks; the hand block "NUMBERS & STARS: THE
   NIGHT SKY" before `</style>`, scoped `#presPanel:has(.ph-ns)`, BUILD-NOTES "Numbers &
-  Stars night sky"). Never a precedent for another page.
+  Stars night sky"). Never a precedent for another page. **A reading's booking wears the same sky** (her 2026-12-11 "numerology appointments: black with stars, not medical, online always"): a booking whose type says numerology or astrology (`phApptIsNs`) is a black block with still stars on every calendar view, tagged Online whatever the day, with the Break card's shape (time, Edit, Cancel) and no patient file, pills, Profile or Came for; Money never counts it as a clinic visit.
 - Every teal/accent colour is a CSS variable, one source of truth — no
   one-off shades, colours never drift from screen to screen.
 - **One disclosed, deliberate exception to teal-everywhere**: the Dispense
