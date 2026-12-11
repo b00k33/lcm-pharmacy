@@ -112,7 +112,7 @@ Standing rules, same rank as the ★ rules in `CLAUDE.md`. "This file" and "furt
   for internal disease), a sometimes page lighter (`.quiet`, `phVkQuiet`) and never counted, a ✓ on a part done; **Diagnosis** = Fang Bing Ren ·
   Similar cases · Diagnosis · Summary for her; **Treat** = Acupuncture · Herbs · Care Plan · Timeline (a fertility / pregnancy plan only) · Copy for
   Cliniko; **File** = two joined bars on one row, her file (Details · Consent (2026-12-04, never locked) · Medical history only when the kind's Exam does not list it · Ren · Usual ·
-  Medicines · Checklist; IVF history left for Exam 2026-12-04) and the records (Log · Diet · Photos · Appointments · Cliniko visits · Messages · Notes · Visits). **A step
+  Medicines · Checklist; IVF history left for Exam 2026-12-04) and the records (Log · Diet · Photos · Appointments · Cliniko visits · Visit record · Folders · Messages · Notes · Visits). **A step
   opens on its first part not done** (never a quiet part, never the Care Plan or Timeline); **a part she picks stays picked for the open visit**
   (`presNavPick`, cleared by `presOpenScript`). The gold "next up" dot sits on the part's chip while its step is open, on the step's row while not.
   **Every id and old link keeps working**: `data-flow-go="pulse"` / `data-flow-prof="bloods"` / `data-pres-stage="dispense"` open the host step with
