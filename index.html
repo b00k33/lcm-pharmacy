@@ -3355,6 +3355,11 @@
     display: flex; align-items: center; justify-content: center; cursor: pointer;
   }
   #pharmacyPage .ph-stocktake-close:hover { background: rgba(255,255,255,0.28); }
+  /* the Acupreg / Lotus guided count (her 2026-12-11) wears THE LOOK: one 32px control size, 6px corners, 13px words */
+  #pharmacyPage#pharmacyPage .ph-clinstk .ph-stocktake-close { border-radius: 6px; }
+  #pharmacyPage#pharmacyPage .ph-clinstk .ph-stocktake-main-btn { min-height: 32px; padding: 0 16px; border-radius: 6px; font-size: var(--fs-13); font-weight: 600; background: var(--ph-herb); border-color: var(--ph-herb); color: #fff; }
+  #pharmacyPage#pharmacyPage .ph-clinstk .ph-stocktake-main-btn:disabled { opacity: .4; cursor: default; }
+  #pharmacyPage#pharmacyPage .ph-clinstk .ph-stocktake-nav button { min-height: 32px; height: 32px; padding: 0 12px; border-radius: 6px; font-size: var(--fs-13); }
   #pharmacyPage .ph-stocktake-body { flex: 1 1 auto; overflow-y: auto; padding: 24px 24px 8px; }
   /* her §2 (2026-08-24): pin yin is the heading on this screen, the latin name
      is the quiet line under it, and the supplier code is gone from HERE only --
@@ -51796,8 +51801,110 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const nRows = phShelfHerbs(sc).filter(h => !h.stopped).length, hist = (PHARMACY.clinStocktakes || []).filter(r => r.shelf === sc);
     // the same two cards as CBD's Stocktake page (her 2026-11-25 "why does the Lotus stocktake page look different"): What am I counting today? on the left (the herbs to check, then the counts), the clinic's own history on the right
     const histHtml = hist.length ? `<div class="ph-stocktake-hist-list">${hist.map(r => { const d = parseKey(r.date); return `<div class="ph-stocktake-hist-row"><div class="ph-stocktake-hist-main"><div class="nm">${r.kind === "formulas" ? "Formulas" : "Herbs"}</div><div class="sub">${d.getDate()} ${MON_SHORT[d.getMonth()]} ${d.getFullYear()} · ${r.checked} checked</div></div><div class="ph-stocktake-hist-adj">${r.adjusted} adjusted</div></div>`; }).join("")}</div>` : `<div class="fam-empty">No stocktakes</div>`;
-    return `<div class="ph-stocktake-page" style="--cl:${phShelfColour(sc)}"><section class="ph-widget ph-stocktake-page-main"><div class="section-head"><h2>Count today</h2><span class="rule"></span>${nRows ? `<button type="button" class="btn-save" data-clin-count-save="${sc}">Save counts</button>` : ""}</div><div class="ph-stocktake-scope"><span>Herbs<span class="s">to check</span></span><span class="n">${nRows}</span></div>` + phClinicStocktakeTbl(sc, nm, rows) + `</section><section class="ph-widget ph-stocktake-page-history"><div class="section-head"><h2>Stocktake history</h2><span class="rule"></span></div>${histHtml}</section></div>`;
+    return `<div class="ph-stocktake-page" style="--cl:${phShelfColour(sc)}"><section class="ph-widget ph-stocktake-page-main"><div class="section-head"><h2>Count today</h2><span class="rule"></span>${nRows ? `<button type="button" class="btn-save" data-clin-count-save="${sc}">Save counts</button>` : ""}</div><button type="button" class="ph-stocktake-scope" data-clin-stk-start="${sc}"${nRows ? "" : " disabled"}><span>Herbs<span class="s">to check</span></span><span class="n">${nRows}</span></button>` + phClinicStocktakeTbl(sc, nm, rows) + `</section><section class="ph-widget ph-stocktake-page-history"><div class="section-head"><h2>Stocktake history</h2><span class="rule"></span></div>${histHtml}</section></div>`;
   }
+  // her 2026-12-11 "i want the stocktake pop-up back" (the one that gives me each herb to count or skip): Acupreg and Lotus get the same guided count as CBD.
+  // One card per herb kept there, in code order: type the real grams (or Enter / "Matches" when the app's number is right), Skip, Back, Finish. Nothing is
+  // written until she saves; the write is phClinCountWrite (that clinic's shelf only, its own history, never CBD's), with Undo. A count left open resumes today.
+  let phClinStk = null;
+  const PH_CLINSTK_KEY = "lcm-clin-stk";
+  function phClinStkSave() { try { if (phClinStk) localStorage.setItem(PH_CLINSTK_KEY, JSON.stringify(phClinStk)); else localStorage.removeItem(PH_CLINSTK_KEY); } catch (e) { /* kept for this visit only */ } }
+  function phClinStkLoad(sc) { try { const o = JSON.parse(localStorage.getItem(PH_CLINSTK_KEY) || "null"); if (o && o.sc === sc && o.date === keyOf(TODAY) && Array.isArray(o.ids) && o.vals && typeof o.vals === "object") return o; } catch (e) { /* none */ } return null; }
+  const phClinStkWas = (h, sc) => phShelfUnw(h, sc) ? null : (+h[PH_SHELVES[sc].f] || 0);
+  function phClinStkOpen(sc) {
+    if (!PH_SHELVES[sc] || sc === "cbd") return;
+    if (!phClinStk || phClinStk.sc !== sc) phClinStk = phClinStkLoad(sc);
+    if (!phClinStk || phClinStk.sc !== sc) {
+      const ids = phShelfHerbs(sc).filter(h => !h.stopped).sort(phStocktakeCodeCmp).map(h => h.id);
+      if (!ids.length) { phFlashShow(`Nothing is kept at ${PH_SHELVES[sc].name} yet.`); return; }
+      phClinStk = { sc, date: keyOf(TODAY), ids, pos: 0, vals: {}, done: false };
+      phClinStkSave();
+    }
+    document.getElementById("phStocktakeBackdrop").hidden = false;
+    document.getElementById("phStocktakeModal").hidden = false;
+    phClinStkPaint();
+  }
+  function phClinStkClose() { document.getElementById("phStocktakeBackdrop").hidden = true; document.getElementById("phStocktakeModal").hidden = true; }
+  function phClinStkNext(from) {   // the next herb with no count yet, after `from`, wrapping; -1 = every herb has one
+    const c = phClinStk, n = c.ids.length;
+    for (let k = 1; k <= n; k++) { const i = (from + k) % n; if (!(c.ids[i] in c.vals)) return i; }
+    return -1;
+  }
+  function phClinStkPaint() {
+    const el = document.getElementById("phStocktakeModal"), c = phClinStk; if (!el || !c) return;
+    const sc = c.sc, nm = PH_SHELVES[sc].name;
+    c.ids = c.ids.filter(id => PHARMACY.herbs.some(x => x.id === id));
+    if (c.pos >= c.ids.length) c.pos = Math.max(0, c.ids.length - 1);
+    const done = Object.keys(c.vals).filter(id => c.ids.includes(id)).length, tot = c.ids.length, pct = tot ? Math.round(done / tot * 100) : 0;
+    const head = `<div class="ph-stocktake-head"><div class="ph-stocktake-progress-wrap"><div class="ph-stocktake-progress-label">${nm} · ${done} of ${tot} checked</div><div class="ph-stocktake-progress-bar"><div class="ph-stocktake-progress-fill" style="width:${pct}%"></div></div></div><button type="button" class="ph-stocktake-close" data-clin-stk-close="1" aria-label="Pause and close">✕</button></div>`;
+    if (c.done || !c.ids.length) {
+      const rows = c.ids.filter(id => id in c.vals).map(id => { const h = PHARMACY.herbs.find(x => x.id === id), was = phClinStkWas(h, sc); return { h, was, v: c.vals[id] }; });
+      const chg = rows.filter(r => r.was == null || r.v !== r.was);
+      el.innerHTML = `<div class="ph-stocktake-shell ph-clinstk"><div class="ph-stocktake-card">${head}<div class="ph-stocktake-body">
+        <div class="ph-stocktake-start-h">${nm} · ${rows.length} counted</div>
+        ${chg.length ? `<div class="ph-stocktake-summary-list-h">What changes</div>${chg.map(r => `<div class="ph-stocktake-adj-row"><span class="nm">${esc(phPinyinName(r.h))}</span><span class="chg">${r.was == null ? "—" : phFmtG(r.was) + "g"} → ${phFmtG(r.v)}g</span></div>`).join("")}` : `<div class="ph-stocktake-start-note">${rows.length ? "All matched" : "Nothing counted yet"}</div>`}
+        <button type="button" class="ph-stocktake-main-btn" data-clin-stk-save="1"${rows.length ? "" : " disabled"}>Save counts</button></div>
+        <div class="ph-stocktake-nav"><button type="button" data-clin-stk-review="1">← Back</button></div></div></div>`;
+      return;
+    }
+    const h = PHARMACY.herbs.find(x => x.id === c.ids[c.pos]), was = phClinStkWas(h, sc), have = c.ids[c.pos] in c.vals;
+    el.innerHTML = `<div class="ph-stocktake-shell ph-clinstk"><div class="ph-stocktake-card">${head}<div class="ph-stocktake-body">
+        ${have ? `<div class="ph-stocktake-already">Counted: ${phFmtG(c.vals[h.id])}g</div>` : ""}
+        <div class="ph-stocktake-name">${esc(phPinyinName(h))}</div>
+        <div class="ph-stocktake-latin">${phIsFormula(h) ? "<svg class=icn aria-hidden=true><use href=#i-jar></use></svg>" : "<svg class=icn aria-hidden=true><use href=#i-leaf></use></svg>"}</div>
+        <div class="ph-stocktake-recorded"><span class="l">App has</span><span class="n">${was == null ? "not weighed" : phFmtG(was) + "g"}</span></div>
+        <div class="ph-stocktake-input-wrap"><div class="ph-stocktake-input-label">${was == null ? "Grams on the shelf" : "Real count"}</div>
+          <input type="text" inputmode="decimal" class="ph-stocktake-input field-bare" id="phClinStkIn" placeholder="${was == null ? "type the grams" : phFmtG(was)}" autocomplete="off" aria-label="Grams of ${esc(phPinyinName(h))} at ${nm}"></div>
+        <button type="button" class="ph-stocktake-main-btn" id="phClinStkMain" data-clin-stk-main="1"${was == null ? " disabled" : ""}>${was == null ? "Type the grams to save" : "✓ Matches"}</button></div>
+        <div class="ph-stocktake-nav"><button type="button" data-clin-stk-back="1"${c.pos === 0 ? " disabled" : ""}>← Back</button><button type="button" data-clin-stk-skip="1">Skip</button><button type="button" data-clin-stk-finish="1">Finish</button></div></div></div>`;
+    const inp = document.getElementById("phClinStkIn"); if (inp) inp.focus();
+  }
+  function phClinStkSync() {
+    const inp = document.getElementById("phClinStkIn"), b = document.getElementById("phClinStkMain"), c = phClinStk; if (!inp || !b || !c) return;
+    const h = PHARMACY.herbs.find(x => x.id === c.ids[c.pos]), was = h ? phClinStkWas(h, c.sc) : 0, raw = inp.value.trim(), v = raw === "" ? null : Math.max(0, Math.floor(parseFloat(raw)));
+    if (v == null || !Number.isFinite(v)) { b.disabled = was == null; b.textContent = was == null ? "Type the grams to save" : "✓ Matches"; }
+    else { b.disabled = false; b.textContent = was != null && v === was ? "✓ Matches" : `Count ${phFmtG(v)} g`; }
+  }
+  function phClinStkMain() {
+    const c = phClinStk; if (!c) return;
+    const h = PHARMACY.herbs.find(x => x.id === c.ids[c.pos]); if (!h) return;
+    const inp = document.getElementById("phClinStkIn"), raw = inp ? inp.value.trim() : "", was = phClinStkWas(h, c.sc);
+    let v;
+    if (raw === "") { if (was == null) return; v = was; } else { v = Math.max(0, Math.floor(parseFloat(raw))); if (!Number.isFinite(v)) return; }
+    c.vals[h.id] = v;
+    const nx = phClinStkNext(c.pos);
+    if (nx < 0) c.done = true; else c.pos = nx;
+    phClinStkSave(); phClinStkPaint();
+  }
+  function phClinStkSaveCounts() {
+    const c = phClinStk; if (!c) return;
+    const sc = c.sc, f = PH_SHELVES[sc].f, r = phClinCountWrite(sc, c.ids.filter(id => id in c.vals).map(id => [id, c.vals[id]]), "herbs");
+    if (!r.chk) return;
+    if (savePharmacy() === false) { presSavedToast("That could not be saved — check the warning at the top and try again.", 3200); return; }
+    phClinStk = null; phClinStkSave(); phClinStkClose();
+    const undo = () => {
+      r.snaps.forEach(([h, q, unw]) => { h[f] = q; if (unw) h[f + "Unw"] = unw; phAfterQtyChange(h); });
+      PHARMACY.clinStocktakes = (PHARMACY.clinStocktakes || []).filter(x => x.id !== r.rec.id);
+      PHARMACY.log = PHARMACY.log.filter(e => !r.logIds.includes(e.id));
+      savePharmacy(); renderPharmacy();
+    };
+    renderPharmacy();
+    presSavedToast(`✓ ${r.chk} counted${r.n ? ` · ${r.n} changed` : ""} at ${PH_SHELVES[sc].name}`, { undo });
+  }
+  document.addEventListener("click", e => {
+    const t = e.target instanceof Element ? e.target : null; if (!t) return;
+    const st = t.closest("[data-clin-stk-start]"); if (st) { phClinStkOpen(st.dataset.clinStkStart); return; }
+    if (!phClinStk || !t.closest("#phStocktakeModal")) return;
+    if (t.closest("[data-clin-stk-close]")) { phClinStkClose(); return; }
+    if (t.closest("[data-clin-stk-main]")) { phClinStkMain(); return; }
+    if (t.closest("[data-clin-stk-skip]")) { const nx = phClinStkNext(phClinStk.pos); if (nx < 0 || nx === phClinStk.pos) { phClinStk.done = true; } else phClinStk.pos = nx; phClinStkSave(); phClinStkPaint(); return; }
+    if (t.closest("[data-clin-stk-back]")) { phClinStk.done = false; phClinStk.pos = Math.max(0, phClinStk.pos - 1); phClinStkSave(); phClinStkPaint(); return; }
+    if (t.closest("[data-clin-stk-finish]")) { phClinStk.done = true; phClinStkSave(); phClinStkPaint(); return; }
+    if (t.closest("[data-clin-stk-review]")) { phClinStk.done = false; const nx = phClinStkNext(phClinStk.pos); if (nx >= 0) phClinStk.pos = nx; phClinStkSave(); phClinStkPaint(); return; }
+    if (t.closest("[data-clin-stk-save]")) { phClinStkSaveCounts(); return; }
+  });
+  document.addEventListener("input", e => { if (e.target && e.target.id === "phClinStkIn") phClinStkSync(); });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "phClinStkIn") { e.preventDefault(); phClinStkMain(); } });
   function phClinicStocktakeTbl(sc, nm, rows) {
     return `<div class="ph-clin-sheet" style="--cl:${phShelfColour(sc)}"><table class="ph-table ph-clin-tbl"><thead><tr><th>${nm} stocktake</th><th class="num">Was</th><th class="num">Counted</th></tr></thead><tbody>${rows || `<tr><td colspan="3" class="ph-ost-empty">Nothing is kept at ${nm} yet</td></tr>`}</tbody></table></div>`;
   }
@@ -54412,7 +54519,11 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       { icon: "i-plus", label: "Add herb", run: () => document.getElementById("phHerbAddBtn")?.click() },
       // her 2026-12-11: Stocktake lives here now (CBD: its guided one-herb-at-a-time count; a clinic: its Count page), and the four pages that
       // sat under its old chip are in the ⋯
+<<<<<<< C:/Users/LinhQ/AppData/Local/Temp/claude/s/693535173851/scratchpad/b1.html
+      { icon: "i-clipboard", label: "Stocktake", run: () => { const b = document.getElementById("phStocktakeBtn"); if (!phClinicSolo() && b) { b.click(); return; } if (phClinicSolo()) { phClinStkOpen(phClinicSolo()); return; } phPlaceGo("stocktake", "stock"); } },
+=======
       { icon: "i-clipboard", label: "Stocktake", run: () => { const b = document.getElementById("phStocktakeBtn"); if (!phClinicSolo() && b) { b.click(); return; } phPlaceGo("stocktake", "stock"); } },
+>>>>>>> C:/Users/LinhQ/AppData/Local/Temp/claude/s/693535173851/scratchpad/tip_b2.html
       { icon: "i-clipboard", label: "Count history", ghost: true, more: true, run: () => phPlaceGo("stocktake", "stock") },
       { icon: "i-chart", label: "Statistics", ghost: true, more: true, run: () => phPlaceGo("stats", "stock") },
       { icon: "i-clipboard", label: "Dispense history", ghost: true, more: true, run: () => phPlaceGo("dispenses", "stock") },
