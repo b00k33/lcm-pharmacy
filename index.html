@@ -30644,7 +30644,9 @@
      Order board in two columns. Doubled ids: the Refill and board rules sit later in the sheet. Phone rules: PHONE REDESIGN. */
   #pharmacyPage#pharmacyPage .ph-dash-srow[data-ph-dash-herb-edit], #pharmacyPage#pharmacyPage .ph-dp-row[data-ph-dash-herb-edit],
   #pharmacyPage#pharmacyPage tr[data-ph-inv-open], #pharmacyPage#pharmacyPage tr[data-ph-sup-view],
-  #pharmacyPage#pharmacyPage .ph-osm-top[data-ph-herb-edit] { cursor: pointer; }
+  #pharmacyPage#pharmacyPage .ph-osm-top[data-ph-herb-edit], #pharmacyPage#pharmacyPage .ph-clin-tbl tr[data-ph-herb-edit] { cursor: pointer; }
+  #pharmacyPage#pharmacyPage .ph-clin-tbl tr[data-ph-herb-edit]:hover > td { background: var(--ph-herb-tint); }   /* her 2026-12-11 "i click on a formula or a herb, i cant open the side panel": an Acupreg / Lotus row opens it like CBD's */
+  #pharmacyPage#pharmacyPage .ph-clin-tbl tr[data-ph-herb-edit]:focus-visible { outline: 2px solid var(--ph-herb); outline-offset: -2px; }
   #pharmacyPage#pharmacyPage .ph-dash-srow[data-ph-dash-herb-edit]:hover, #pharmacyPage#pharmacyPage .ph-dp-row[data-ph-dash-herb-edit]:hover,
   #pharmacyPage#pharmacyPage tr[data-ph-inv-open]:hover > td, #pharmacyPage#pharmacyPage tr[data-ph-sup-view]:hover > td { background: var(--ph-herb-tint); }
   #pharmacyPage#pharmacyPage [data-ph-dash-herb-edit][role=button]:focus-visible, #pharmacyPage#pharmacyPage tr[data-ph-inv-open]:focus-visible,
@@ -50876,7 +50878,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const rows = phShelfHerbs(s).filter(h => !terms.length || terms.some(q => phRowMatchesTerm(h, q))).sort((x, y) => (phIsFormula(y) ? 1 : 0) - (phIsFormula(x) ? 1 : 0) || phByName(x, y)).map((h, i, arr) => {
       const a = phActiveSupplier(h), q = +h[f], low = phShelfLow(h, s), lowSet = +h.low > 0, uw = phShelfUnw(h, s);
       const grp = i === 0 || phIsFormula(arr[i - 1]) !== phIsFormula(h) ? `<tr class="ph-inv-grp"><td colspan="6">${phIsFormula(h) ? "Formulas" : "Herbs"}</td></tr>` : "";   // CBD's Formulas / Herbs groups
-      return grp + `<tr data-ph-row="${h.id}"${!uw && q <= low ? ' class="ph-row-short"' : ""}><td class="ph-name">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<span class="ph-dash-name">${esc(phPinyinName(h))}</span></td><td data-label="Supplier">${a ? phSupChip(a.name) : "—"}</td><td class="ph-num ph-clin-stock" data-col="${f}" data-label="${nm}">${lk(h, f, uw ? `<span title="Not weighed">—</span>` : `${phFmtG(q)}g`, `${nm} stock of ${esc(h.name)}`)}</td><td data-label="Level">${uw ? "" : phStockBarPct(q, low)}</td><td class="ph-num" data-label="Low at">${lk(h, lowF, `${phFmtG(low)}g${lowSet ? "" : ' <span class="ph-sub">auto</span>'}`, `${nm} low line of ${esc(h.name)}`)}</td><td class="ph-act"><button type="button" class="ph-load-btn" data-ph-pp-move="${h.id}" title="Move stock between clinics">Move</button>${phPkCan() ? ` <button type="button" class="ph-load-btn" data-ph-herb-label="${h.id}" title="Print this herb's name label">Label</button>` : ""}</td></tr>`;
+      return grp + `<tr data-ph-row="${h.id}" data-ph-herb-edit="${h.id}" role="button" tabindex="0" aria-label="Open ${esc(phPinyinName(h))}"${!uw && q <= low ? ' class="ph-row-short"' : ""}><td class="ph-name">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<span class="ph-dash-name">${esc(phPinyinName(h))}</span></td><td data-label="Supplier">${a ? phSupChip(a.name) : "—"}</td><td class="ph-num ph-clin-stock" data-col="${f}" data-label="${nm}">${lk(h, f, uw ? `<span title="Not weighed">—</span>` : `${phFmtG(q)}g`, `${nm} stock of ${esc(h.name)}`)}</td><td data-label="Level">${uw ? "" : phStockBarPct(q, low)}</td><td class="ph-num" data-label="Low at">${lk(h, lowF, `${phFmtG(low)}g${lowSet ? "" : ' <span class="ph-sub">auto</span>'}`, `${nm} low line of ${esc(h.name)}`)}</td><td class="ph-act"><button type="button" class="ph-load-btn" data-ph-pp-move="${h.id}" title="Move stock between clinics">Move</button>${phPkCan() ? ` <button type="button" class="ph-load-btn" data-ph-herb-label="${h.id}" title="Print this herb's name label">Label</button>` : ""}</td></tr>`;
     }).join("");
     const free = (PHARMACY.herbs || []).filter(h => !phHasShelf(h, s) && !h.stopped).sort(phByName);
     // her 2026-12-05 "i need the pills in the inventory list ... purchase price and selling price": the shelf's Black Pearl pills, one
@@ -54408,6 +54410,13 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     // word without silently losing it.
     inventory: () => [   // a function: the Twin jars count is read on every render, not once at load
       { icon: "i-plus", label: "Add herb", run: () => document.getElementById("phHerbAddBtn")?.click() },
+      // her 2026-12-11: Stocktake lives here now (CBD: its guided one-herb-at-a-time count; a clinic: its Count page), and the four pages that
+      // sat under its old chip are in the ⋯
+      { icon: "i-clipboard", label: "Stocktake", run: () => { const b = document.getElementById("phStocktakeBtn"); if (!phClinicSolo() && b) { b.click(); return; } phPlaceGo("stocktake", "stock"); } },
+      { icon: "i-clipboard", label: "Count history", ghost: true, more: true, run: () => phPlaceGo("stocktake", "stock") },
+      { icon: "i-chart", label: "Statistics", ghost: true, more: true, run: () => phPlaceGo("stats", "stock") },
+      { icon: "i-clipboard", label: "Dispense history", ghost: true, more: true, run: () => phPlaceGo("dispenses", "stock") },
+      { icon: "i-clipboard", label: "Movements", ghost: true, more: true, run: () => phPlaceGo("log", "stock") },
       // Twin jars (her 2026-11-01 data-check pick): only while a supplier code sits on two jars
       ...(() => { const n = phTwinPairs().reduce((a, p) => a + p.herbs.length - 1, 0); return n ? [{ icon: "i-jar", label: `Twin jars · ${n}`, ghost: true, run: () => phTwinOpen() }] : []; })(),
     ],
@@ -54888,10 +54897,12 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   const PH_PLACES = {
     patients: { label: "Patients", main: "prescriptions", pages: [["prescriptions", "Patient profile"], ["communications", "Communications"], ["intake", "Intake review"], ["photos", "Photos"]] },
     guide: { label: "Guide", main: "families", gd: 1, pages: [["families", "Fang Bing Ren"], ["tourcases", "Cases"], ["compare", "Compare"], ["tongue", "Diagnostic tools"]] },
-    stock: { label: "Herbs & stock", main: "dashboard", pages: [["dashboard", "Dashboard"], ["restock", "Order"], ["stocktake", "Stocktake"], ["inventory", "Inventory"], ["refill", "Formula refill"]], wide: ["refill"],
-      under: { stats: "stocktake", dispenses: "stocktake", log: "stocktake", suppliers: "restock" },
-      subs: { stocktake: [["stocktake", "Count"], ["stats", "Statistics"], ["dispenses", "Dispense history"], ["log", "Movements"]], restock: [["restock", "To order"], ["suppliers", "Suppliers"]] },
-      more: [["stats", "Stock statistics"], ["dispenses", "Dispense history"], ["log", "Stock movements"], ["suppliers", "Suppliers"]] }
+    // her 2026-12-11 "i only want dashboard, order, inventory. i want stock take to be put somewhere else": three chips; Stocktake, Count,
+    // Statistics, Dispense history and Movements sit under Inventory (its ⋯ and its Stocktake button), and their own row shows only while one is open
+    stock: { label: "Herbs & stock", main: "dashboard", pages: [["dashboard", "Dashboard"], ["restock", "Order"], ["inventory", "Inventory"], ["refill", "Formula refill"]], wide: ["refill"],
+      under: { stocktake: "inventory", stats: "inventory", dispenses: "inventory", log: "inventory", suppliers: "restock" },
+      subs: { inventory: [["stocktake", "Count"], ["stats", "Statistics"], ["dispenses", "Dispense history"], ["log", "Movements"]], restock: [["restock", "To order"], ["suppliers", "Suppliers"]] },
+      more: [["stocktake", "Stocktake"], ["stats", "Stock statistics"], ["dispenses", "Dispense history"], ["log", "Stock movements"], ["suppliers", "Suppliers"]] }
   };
   // the chip's count = the sidebar badge it always was (same read, same 100 cut-off); the badges stay in the hidden old rows
   const PH_PLACE_BADGE = { communications: "phCommNavBadge", intake: "phIntakeNavBadge", dashboard: "phDashFuBadge", refill: "phRefillBadge", restock: "phSideBadge" };
@@ -54957,7 +54968,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const moreOn = (P.more || []).some(p => p[0] === pc.chip);
     const more = P.more && !web && !P.under ? `<select class="ph-ltr-qual ph-pbar-more${moreOn ? " on" : ""}" data-ph-pbar-sel="1" aria-label="More pages"><option value="">More</option>${P.more.map(([id, label]) => `<option value="${id}"${pc.chip === id ? " selected" : ""}>${esc(label)}</option>`).join("")}</select>` : "";
     phPlaceBarSeeSoon();
-    const grp = P.under ? (P.under[pc.chip] || pc.chip) : "", sb = P.subs && !web ? P.subs[grp] : null;
+    const grp = P.under ? (P.under[pc.chip] || pc.chip) : "", sb = P.subs && !web && !(pc.place === "stock" && pc.chip === "inventory") ? P.subs[grp] : null;   // Inventory itself shows no second row (her 2026-12-11)
     const sub = sb ? `<nav class="ph-place-bar ph-place-sub" aria-label="${esc(P.label)} pages"><div class="ph-tng2-seg wrap"><span class="ph-tng2-wr">${sb.map(([id, label]) => `<button type="button" class="ph-ltr-qual${pc.chip === id ? " on" : ""}" data-ph-pbar="${id}" aria-pressed="${pc.chip === id}">${esc(label)}</button>`).join("")}</span></div></nav>` : "";
     return `<nav class="ph-place-bar" aria-label="${esc(P.label)}"><div class="ph-tng2-seg wrap"><span class="ph-tng2-wr">${pages.map(chip).join("")}${more}</span></div></nav>${sub}`;
   }
@@ -82735,7 +82746,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   }
   // keyboard: a row is a div[role=button]; Enter / Space open it like a tap
   document.addEventListener("keydown", e => {
-    if ((e.key === "Enter" || e.key === " ") && e.target && e.target.matches && e.target.matches("[data-ph-dash-patient-open][role=button], [data-ph-appt-pop][role=button], [data-ph-apptcal-day][role=button], [data-ph-c22-life][role=button], [data-ph-c22-stk][role=button], .ph-tgz-zl[role=button], [data-ph-dash-herb-edit][role=button], tr[data-ph-inv-open][role=button], tr[data-ph-sup-view][role=button]")) { e.preventDefault(); e.target.click(); }
+    if ((e.key === "Enter" || e.key === " ") && e.target && e.target.matches && e.target.matches("[data-ph-dash-patient-open][role=button], [data-ph-appt-pop][role=button], [data-ph-apptcal-day][role=button], [data-ph-c22-life][role=button], [data-ph-c22-stk][role=button], .ph-tgz-zl[role=button], [data-ph-dash-herb-edit][role=button], tr[data-ph-inv-open][role=button], tr[data-ph-herb-edit][role=button], tr[data-ph-sup-view][role=button]")) { e.preventDefault(); e.target.click(); }
   });
   // the Dashboard at Acupreg / Lotus reads as CBD's: filters as one joined bar, then one white table of this clinic's herbs that need it (empty first, then the least left), then the pickups going out from here
   let phClinDashF = "all";   // view state: all | low | zero
