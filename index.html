@@ -59383,8 +59383,20 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const gym = p => p.by.fit.map(it => phLifeGym(p.d.key, it)).join("") + (p.stp != null ? phLifeStp(p.stp) : "");
     const meal = p => p.by.meal.map(it => chip(p.d, it)).join("");
     const nt = it => Object.assign({}, it, { s: null });   // a column is narrow beside the Today side: the name first, the time in its tip card
-    const herb = p => p.by.herb.slice().sort((a, b) => (a.s == null ? 1e9 : a.s) - (b.s == null ? 1e9 : b.s)).map(it => {   // one chip per dose, in dose order: ✓ when taken, the time small; today's takes that dose (the Herbs page's own tick), another day's opens its card
-      return `<button type="button" class="lf-ch${it.x.d ? " done" : ""}" ${phHbAct(p.d.key, it.x)} title="${phLifeTip(it)}"><span class="t">${it.x.d ? "✓ " : ""}${esc(phHbChip(it.x))}</span></button>`; }).join("");
+    // her 2026-12-11 "morning dose and evening dose, and that's it": the doses of every formula are filed by when they are taken, one chip
+    // for the morning and one for the evening (an afternoon chip only when a dose really sits 12 to 5). A dose with no time: the first is the
+    // morning's, any other the evening's. One tap on the chip takes every dose in it (one Undo); a day she cannot tick opens the first card
+    const herb = p => {
+      const slotOf = it => it.s != null ? (it.s < 720 ? 0 : it.s < 1020 ? 1 : 2) : it.x.hi === 0 ? 0 : 2, S = [[], [], []];
+      p.by.herb.forEach(it => S[slotOf(it)].push(it));
+      return S.map((E, si) => {
+        if (!E.length) return "";
+        const done = E.every(it => it.x.d), tms = E.map(it => it.s).filter(v => v != null), tm = tms.length ? Math.min(...tms) : null;
+        const nm = [...new Set(E.map(it => it.x.t))].join(" + "), lab = ["Morning", "Afternoon", "Evening"][si];
+        const act = phHbEdit(p.d.key) ? `data-ph-hb-slot="${esc(E.map(it => phHbKey(p.d.key, it.x.hb, it.x.hi)).join(";"))}" aria-pressed="${done}"` : `data-ph-c22-life="${esc(p.d.key + "|" + E[0].x.id)}"`;
+        return `<button type="button" class="lf-ch${done ? " done" : ""}" ${act} title="${esc(nm + " · " + lab)}"><span class="t">${done ? "✓ " : ""}${lab}</span>${tm != null ? `<small>${esc(phApptCalClock(tm))}</small>` : ""}</button>`;
+      }).join("");
+    };
     const care = p => p.by.care.map(it => chip(p.d, nt(it))).join("");
     const slp = p => p.by.sleep.map(it => chip(p.d, nt(it))).join("");
     const rest = p => (p.pts ? `<button type="button" class="lf-ch pt" data-ph-apptcal-day="${p.d.key}" title="${p.pts} patients">Clinic<b>${p.pts}</b></button>` : "") + p.by.other.map(it => chip(p.d, nt(it))).join("");
@@ -70308,6 +70320,28 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       phHbWrite((d, now) => phHbPut(d, "hbk", late ? { id: key, at, late } : { id: key, at }, now), `✓ Taken · ${lbl}`, () => phHbWrite((d, now) => phHbPut(d, "hbk", { id: key, at, del: 1 }, now)));
     }
   }
+  // one Herbs box (a morning or an evening) holds a dose of every formula: one tap takes all the untaken ones, or, when all are
+  // taken, takes them all back; one write, one Undo
+  function phHbTickSlot(spec) {
+    const tk = keyOf(new Date()), L = [];
+    String(spec || "").split(";").forEach(key => {
+      const p = key.split("|"), k = p[0], sid = p[1], i = +p[2], r = phHbRowOf(sid);
+      if (r && phHbEdit(k) && i >= 0 && i < r.n && phHbDoseDay(r, k)) L.push({ key, k, r, i, was: phHbTaken(k, sid, i) });
+    });
+    if (!L.length) return;
+    const k = L[0].k, past = k !== tk, todo = L.filter(x => !x.was), undoing = !todo.length;
+    const lbl = `Herbs${past ? ` · ${DOW_SHORT[parseKey(k).getDay()]}` : ""}`;
+    phHbPopKey = "";
+    if (undoing) {
+      const put = del => (d, now) => L.forEach(x => phHbPut(d, "hbk", Object.assign({}, x.was, { id: x.key, del: del ? 1 : undefined }), now));
+      phHbWrite(put(true), `Not taken · ${lbl}`, () => phHbWrite(put(false)));
+      return;
+    }
+    const mk = x => { let at = new Date().toISOString(), late = 0; if (past) { const d = parseKey(k), m = phC22Min(x.r.times[x.i]); d.setHours(0, m != null ? m : 720, 0, 0); at = d.toISOString(); late = 1; } return late ? { id: x.key, at, late } : { id: x.key, at }; };
+    const recs = todo.map(mk);
+    phHbWrite((d, now) => recs.forEach(v => phHbPut(d, "hbk", v, now)), `✓ Taken · ${lbl}`,
+      () => phHbWrite((d, now) => recs.forEach(v => phHbPut(d, "hbk", Object.assign({}, v, { del: 1 }), now))));
+  }
   // today's doses all taken back at once (the Week column's Herbs box, every dose taken: one tap, one Undo)
   function phHbClearDay(k) {
     if (!phHbEdit(k)) return;
@@ -70596,6 +70630,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const T = e.target;
     if (!T || !T.closest) return;
     let el;
+    if ((el = T.closest("[data-ph-hb-slot]"))) { phHbTickSlot(el.dataset.phHbSlot); return; }
     if ((el = T.closest("[data-ph-hb-tk]"))) { phHbTick(el.dataset.phHbTk); return; }
     if ((el = T.closest("[data-hab-hb-clr]"))) { phHbClearDay(el.dataset.habHbClr); return; }
     if ((el = T.closest("[data-ph-hb-chg]"))) { const pb = el.closest(".ph-c22-pb"), w = pb && pb.parentNode.querySelector(".ph-hb-chgw"); if (w) { pb.hidden = true; w.hidden = false; const i = w.querySelector("input"); if (i) i.focus(); } return; }   // Change: the one-line picker takes the buttons' place

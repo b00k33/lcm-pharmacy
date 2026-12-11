@@ -24741,3 +24741,8 @@ Her words: "split herbs into one chip per dose", "i want to be able to change wh
 - Week / Today grid: the `.ph-apptpage-side` column is only emitted when it has content, and a CSS rule gives the calendar the full width (no 64px column).
 - Booking card now floats beside its block (nothing to dock into). Fast chip now sits in the Show menu at every width.
 - Dormant code kept for now (`phTb*`, `phAps*`); the Habits Today box still ticks fasting/meals through `[data-ph-tb]`. Clean-up is a later follow-up.
+
+## 2026-12-11: Life / Week Herbs row = morning and evening only (her pick)
+- Her words: "morning dose and evening dose, and that's it". `phApptCalLifeHtml` `herb()` now files every formula's doses by time into one chip per slot (Morning before 12, Afternoon only for a dose timed 12 to 5, Evening after). A dose with no time: the first is Morning, any other Evening. No more "Dose 1 / Dose 2" chips.
+- One tap on a chip (today and this week's earlier days) takes every dose in it via the new `phHbTickSlot` (one write, one Undo; all taken = takes them back). Other days open the first dose's card. The Herbs page and the habit calendar still tick per dose.
+- Open question for her: is the second formula still taken, or replaced? If replaced, retire it with Change.
