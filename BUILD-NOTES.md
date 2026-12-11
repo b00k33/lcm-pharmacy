@@ -24669,3 +24669,8 @@ Her words: "remove rest day".
 Her words: "i want work calendar view to prioritise appointments; the health and wellness week view is what shows the gym etc".
 - On the Appointments page her Me layer (Travel, Lunch, gym, the habits panel, fasting bars) now starts **Off** on every visit (`phApptMeLv`, read by `phMeLevel` while `PHARMACY.activeTab === "appointments"`); Show > Me > Events / All turns it on for that visit only, and the saved level is not touched. The Week page in Health & wellness (the same calendar in its lens) still reads the saved level and shows her things as before. The Life tab on the Appointments page is unchanged.
 - Tested in the sandbox at 1366 x 900: opens with bookings only (no habits panel, no Travel / Lunch); Show > Me > Events brings the panel and blocks back; `lcm-me-layer` stays unset.
+
+## 2026-12-11 · Inventory and Stocktake open on her phone
+Her words: "i want to be able to manage my herbal inventory from my mobile". Newest word: it narrows her 2026-12-05 "the website opens only phone pages" (Inventory and Stocktake already had a phone layout; the website only hid them).
+- `PH_WEB_TABS` now lists `inventory` and `stocktake`, so on the website and a phone the Herbs & stock bar is Dashboard | Order | Stocktake | Inventory | Formula refill, and Inventory (search, Table / Shelf, filters, stock and status per herb, add a herb) and Stocktake (count, history) open instead of bouncing to Appointments. Statistics, Dispense history, Movements and Suppliers stay laptop-only.
+- Tested in the sandbox at 375 x 812 with the website's phone mode (`lcm-site-test`): both pages open, no sideways scroll (scrollWidth 375), made-up stock.
