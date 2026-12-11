@@ -24623,3 +24623,8 @@ Her words: "carry on with the next page" (the My book audit). Fasting and Habits
 - The Today | Week | Life | List bar is now first in the toolbar on every view (CSS `order:-1`), so it stays in one spot; the date and arrows follow, the right group (days, search, Show) stays right. List's card padding now matches the other views.
 - Today's day page: the dashed "Free" boxes are gone; the Life strip keeps the gym and steps only (meals, self care and sleep are already rows in the agenda under it).
 - Checked at 1220 (tap, style, voice, space audits empty apart from the old toolbar clinic-dot flake) and 360 (phone bar unchanged).
+
+## 2026-12-11 Make: each herb row says how much and how short (her "i dont understand short ... i want to easily see how much and how short")
+- The Left column on the formula Make page (and the dispense herb table) now reads "<need> of <have> g" for the batch typed in the grams box, with a green OK chip, or a red "−N g" chip when the shelf is short. A short row takes the pale red; one line under the herbs says "N herbs short for this batch" and lists which, by how much. It follows the grams box and the + / − steps live.
+- It replaces the old low-stock-line wording in this table only; Inventory's low-stock marks are untouched. A herb not kept at the clinic reads "<need> of 0 g". Colours are the app's tokens (win green, low-stock red and its tint), no new hexes.
+- Checked at 1220 and 360 on a made-up formula (tap / style / voice / space: only the table's old controls listed, as before; none from the new cells).
