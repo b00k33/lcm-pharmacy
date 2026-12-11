@@ -24674,3 +24674,8 @@ Her words: "i want work calendar view to prioritise appointments; the health and
 Her words: "i want to be able to manage my herbal inventory from my mobile". Newest word: it narrows her 2026-12-05 "the website opens only phone pages" (Inventory and Stocktake already had a phone layout; the website only hid them).
 - `PH_WEB_TABS` now lists `inventory` and `stocktake`, so on the website and a phone the Herbs & stock bar is Dashboard | Order | Stocktake | Inventory | Formula refill, and Inventory (search, Table / Shelf, filters, stock and status per herb, add a herb) and Stocktake (count, history) open instead of bouncing to Appointments. Statistics, Dispense history, Movements and Suppliers stay laptop-only.
 - Tested in the sandbox at 375 x 812 with the website's phone mode (`lcm-site-test`): both pages open, no sideways scroll (scrollWidth 375), made-up stock.
+
+## 2026-12-11 · Inventory on a phone: simple and full screen
+Her words: "improve view so its mobile friendly and simple and takes up all screen" (the phone Inventory, live in build 20261211-152400).
+- Phone only (max-width 640): the four count tiles under the bar are gone (the chips under the search say the same); Shelf and Print labels (laptop jobs) and the listing's Print button are gone; the Zero / Low / Stopping / Overstock chips are one swipe row with no scrollbar; the table and the Low listing run edge to edge (`#phInvWidget` takes the page's 12px side padding back; no card inside a card). The "60g low" tail is dropped from a low row (the LOW pill says it).
+- Tested in the sandbox at 375 x 812 in the website's phone mode on made-up stock: no sideways scroll (scrollWidth 375), the list starts 125px from the top (was 178 + 144px of head). Laptop unchanged.
