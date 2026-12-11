@@ -24797,3 +24797,10 @@ Her words (2026-12-11, on a reading she had booked at 9:00 on a Saturday, drawn 
 - **Kept:** `.ph-bk-card.ns` joins tap-audit's KEEP beside `.ph-appt-block` (a booking's block; it has no Profile button, so the audit read it as a chip).
 - Tested in the sandbox with made-up bookings at 1220 and 360: Today + week, Week, List, the card open, the phone day grid. Tap, style, voice and space audits empty; title bar empty at 360 (Appointments has no title bar on a computer). Left, named: style `offColours` 1 = the card's and the List's colour dot in the night colour (a calendar data colour); space at 360 = the Me drawer the audit opens (not this build). No patient file was made by opening or adding a reading.
 - NOT done: the List's and Day page's "n patients" words still count a reading (they count a Break too); a reading has no Numbers & Stars › Readings row of its own; the booking form has no Numerology pick (type the word in the type box).
+## 2026-12-12 · Treat page, reduced
+Her words (synth22 + ask28, mock treat-reduced-mock-2026-12-12.html): "i need to dramatically reduce the function of treatment plans"; approved with 1-2 word chips and "Same as last visit" shortened.
+- The Treat page's session line is the phase as a plain label + "Session 7" (`phTpVisitTableHtml`); Current ▾, Change phase, the cycle chip, Herbs only today, the time and "7 of 8 visits" are gone (a herbs-only patient keeps its "Herbs only" / "Turn on acupuncture" chips).
+- Gone too: the Care Plan row in the Treat strip (`cpHtml`, and the `P("plan", …)` part), the "Plan ahead" chip, and the band's Then row (next session, Book it, copy the date). The band is Save draft + Done · Copy for Halaxy (`data-space-keep`).
+- "Same as last visit" reads **Repeat**.
+- Nothing is deleted: phases, plans, session plans and the Care Plan page are all still saved and still open from elsewhere; they are just not on Treat. The other places a plan shows (Complaints plan dots, Appointments, the file) are not touched yet.
+- Tested in the sandbox at 1340, 1220 and 360 with a made-up patient: the audits show the same lines as the unchanged build.
