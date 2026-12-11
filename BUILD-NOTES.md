@@ -24647,3 +24647,9 @@ Her words: "carry on" (Herbs & stock, streamlined) and "improve the visuals too"
 - **Bench** (`phOnePickups`, `phDashOneHtml`): the Dashboard no longer opens the first pickup's slip on its own. The bench column stays empty until a bag in the cabinet is tapped (then the slip, or the weighing bench, opens as before); a Close chip on the slip puts it away (`data-one-slipx`). With nothing open the Pickup cabinet takes the whole row (`.one-bench:empty`).
 - **Shelf look**: a stocked bottle steps back (60%) so the low ones, the ones on the order list and the one picked stand out; hover or focus brings it back to full.
 - Tested in the sandbox at 1340 x 810 on made-up stock and two made-up pickups: shelf, cabinet and bench open / close; audits empty. The phone Dashboard path is unchanged apart from reading an empty slip as "nothing open".
+
+## 2026-12-11 · Appointments week: her own blocks and the washes step back
+Her words: "reduce visual clutter" (the Week calendar with her Travel, Lunch and the fasting bar).
+- Her own blocks in the calendar (`.ph-c22-life.wd`: Travel, Lunch, Train to work) were solid boxes the weight of a patient; they are now a dashed outline in the line colour with soft text, no fill. The on-call and rest-day washes behind the columns are half as strong (`.ph-apptcal-zone`, `.ph-apptcal-off`). Bookings, the fasting bar and the now line are untouched.
+- Tested in the sandbox at 1366 x 900 on made-up bookings: the bookings now lead the week; the only audit lines are the made-up services' colours (not mine).
+- Not done (candidates): the Habits grid in the left panel, the all-day row's "+N" chips, the number of booking colours.
