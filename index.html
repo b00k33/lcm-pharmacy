@@ -43064,6 +43064,21 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage#pharmacyPage#pharmacyPage .ph-pres-panel .ph-vhd .hrx button.ph-pres-menubtn { width: 32px; height: 32px; min-height: 32px; border: 1px solid var(--ph-line); border-radius: 50%; background: #fff; color: var(--ph-ink); }
   #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .hrx .ph-pres-menu { top: 38px; z-index: 40; color: var(--ph-ink); }
   #pharmacyPage .ph-vhd .ph-rxold > summary .a, #pharmacyPage .ph-vhd .ph-rxold.none { display: none; }
+  /* her 2026-12-12 Treat bar: formula name + state, Repeat last, New, History, Schedule, ⋯ */
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxnm { display: inline-flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0; box-sizing: border-box; height: 32px; padding: 0 10px; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-herb-tint); color: var(--ph-ink); font: 600 var(--fs-13)/1 var(--font-body); white-space: nowrap; overflow: hidden; }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxnm b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxnm .st { font: 400 var(--fs-11-5)/1 var(--font-body); color: var(--ph-soft); }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxb { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; height: 32px; min-height: 32px; margin: 0; padding: 0 12px; border: 1px solid var(--ph-line); border-radius: 6px; background: #fff; color: var(--ph-ink); font: 600 var(--fs-13)/1 var(--font-body); white-space: nowrap; cursor: pointer; }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxb:hover { background: var(--ph-herb-tint); }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxb.pri { border-color: var(--ph-herb); background: var(--ph-herb); color: #fff; }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxb.pri:hover { filter: brightness(1.08); }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxhist .ph-rxold-m { min-width: 300px; max-width: 380px; padding: 4px; }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxold-m > .rh { display: flex; align-items: center; gap: 10px; min-height: 32px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; font: 400 var(--fs-13)/1.2 var(--font-body); color: var(--ph-ink); }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxold-m > .rh:hover { background: var(--ph-herb-tint); }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxold-m > .rh span:first-child { flex: none; width: 54px; color: var(--ph-soft); }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxold-m > .rh b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxold-m > .rh span:last-child:not(:first-child) { flex: none; color: var(--ph-soft); }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd.snug2 .ph-rxnm .st { display: none; }
   #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxold-m > button.ph-ltr-qual.dup { display: none; }
   /* tight, step 1: the kind chips without their pictures */
   #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd.snug1 > .kinds { gap: 4px; padding-left: 4px; padding-right: 4px; }
@@ -86845,6 +86860,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       }
       const presTabNew = e.target.closest("[data-pres-tab-new]");
       if (presTabNew) { presStartNew(undefined, presTabNew.dataset.presTabNew); return; }
+      const presRepeat = e.target.closest("[data-pres-repeat]");
+      if (presRepeat) { presRepeatLast(presRepeat.dataset.presRepeat); return; }
       // her 2026-08-22 spec: Calculate updates the figures and marks its
       // node done -- that's it. It used to force presLabelOpen open too,
       // which made the Label preview column jump every time she pressed it;
@@ -191436,9 +191453,58 @@ Please let me know if you have any questions.`;
           ${phTpMenuOpen ? presMenuHtml(t) : ""}
         </span>`;
   }
-  // the head's own bar (her 2026-11-29 one-line heading): oldest to newest, the open one solid, ✓ = dispensed; with more than three, the newest two
-  // (the open one always among them) and the rest under Older, newest first; then +, Schedule and ⋯
+  // her 2026-12-12 "formula logging so i can view the history ... repeat formula or make a new one": the Treat bar is the open formula's name and
+  // state, Repeat last, New, History, Schedule and ⋯ (a fertility patient also gets Switch, for alternating between their formulas). The old
+  // date tabs, Older, "+" and the "· 5 / · 6" numbers are gone
+  const presRxHasIngs = s => !!s && (s.ingredients || []).some(i => i && i.herb && !i.addOn);
+  // the formula Repeat copies: the patient's last dispensed one, else their newest with herbs
+  function presRxLast(name) {
+    const all = (schedPresForPatient(name) || []).filter(presRxHasIngs);
+    const disp = all.filter(s => s.lastDispensedAt).sort((a, b) => new Date(b.lastDispensedAt) - new Date(a.lastDispensedAt))[0];
+    return disp || all.sort((a, b) => (presScriptCreatedAt(b) || 0) - (presScriptCreatedAt(a) || 0))[0] || null;
+  }
+  // Repeat last: a new prescription for today with the last one's herbs, grams, dose and notes; nothing of its dispense carries over. It opens
+  // on Dispense like any prescription, so the herbs, grams and amounts stay editable
+  function presRepeatLast(name) {
+    const guard = presGuardScript();
+    if (guard) { presGuardResume = () => presRepeatLast(name); presGuardShow(guard); return; }
+    const src = presRxLast(name); if (!src) return;
+    const c = JSON.parse(JSON.stringify(src));
+    ["lastDispensedAt", "lastDispensedGrams", "lastDispenseLogId", "pendingDispensedAt", "pendingDispensedNotes", "pendingDispensedItems", "pendingSubbed", "pendingBtl", "leftUnloggedOn", "fuReviewNote", "fuReviewDate", "fuCheckInDate", "editedAt"].forEach(k => { delete c[k]; });
+    c.id = uid(); c.createdAt = Date.now();
+    c.ingredients = (c.ingredients || []).filter(i => i && !i.addOn);
+    c.totalGrams = phRound2(c.ingredients.reduce((a, i) => a + (i.grams || 0), 0));
+    const prev = presOpenId;
+    PRESC.items.unshift(c); savePresc();
+    presOpenScript(c.id); presStage = "dispense"; presStageForId = c.id;
+    presRenderPanelSmooth();
+    presSavedToast(`Repeated · ${presActualFormula(c) || "formula"} · ${c.ingredients.length} herbs`, { undo: () => {
+      PRESC.items = PRESC.items.filter(x => x.id !== c.id); savePresc();
+      if (prev && PRESC.items.some(x => x.id === prev)) { presOpenScript(prev); presStage = "dispense"; presStageForId = prev; }
+      presRenderPanelSmooth();
+    } });
+  }
+  // her formula log for the patient, newest first, no cap: date, formula, grams (every row is a dispense)
+  function presRxHistoryHtml(name) {
+    const key = String(name || "").trim().toLowerCase();
+    const rows = (PHARMACY.log || []).filter(e => (!e.kind || e.kind === "dispense") && String(e.patient || "").trim().toLowerCase() === key)
+      .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.at || 0) - (a.at || 0))
+      .map(e => {
+        const clash = e.patient && e.what && phPatientKey(e.what) === phPatientKey(e.patient);
+        const what = clash && Array.isArray(e.items) && e.items.length ? e.items.map(i => i.name).filter(Boolean).join(", ") : e.what;
+        return `<div class="rh"><span>${esc(presBandDay(e.date))}</span><b>${esc(phFixText ? phFixText(what || "") : what || "")}</b><span>${e.grams ? phFmtG(e.grams) + " g" : ""}</span></div>`;
+      });
+    return `<details class="ph-rxold ph-rxhist"><summary>History</summary><div class="ph-rxold-m">${rows.length ? rows.join("") : `<div class="rh"><span>None yet</span></div>`}</div></details>`;
+  }
   function presHeadRxHtml(t) {
+    const pn = presPatientFor(t), allP = presRxOldestFirst(pn), st = presRxState(t);
+    const fnm = presActualFormula(t) || "Formula";
+    const sttxt = st === "pend" ? "Not logged" : st === "ok" ? `Dispensed ${presBandDay(new Date(t.lastDispensedAt))}` : "Not dispensed";
+    const others = allP.filter(s => s.id !== t.id).reverse();
+    const sw = phFertPt(pn) && others.length ? `<details class="ph-rxold"><summary>Switch ▾</summary><div class="ph-rxold-m">${others.map(s => { const at = presScriptCreatedAt(s); return `<button type="button" class="ph-ltr-qual" data-pres-open="${s.id}">${esc((presActualFormula(s) || "Formula") + (at ? " · " + presBandDay(new Date(at)) : ""))}</button>`; }).join("")}</div></details>` : "";
+    return `<span class="ph-rxnm" title="${esc(fnm)} · ${esc(sttxt)}"><b>${esc(fnm)}</b><span class="st">${esc(sttxt)}</span></span>${sw}${presRxLast(pn) ? `<button type="button" class="ph-rxb pri" data-pres-repeat="${esc(pn)}" title="New prescription for today with the last formula's herbs, grams and dose">Repeat last</button>` : ""}<button type="button" class="ph-rxb" data-pres-tab-new="${esc(t.name)}" title="New, empty prescription">New</button>${presRxHistoryHtml(pn)}${presSchedBtnHtml(t)}${presRxMenuHtml(t)}`;
+  }
+  function presHeadRxHtmlOld(t) {
     const all = presRxOldestFirst(presPatientFor(t));
     const day = s => { const at = presScriptCreatedAt(s); return at ? presBandDay(new Date(at)) : "no date"; };
     const seg = s => {

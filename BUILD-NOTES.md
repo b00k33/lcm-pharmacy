@@ -24808,3 +24808,10 @@ Her words (synth22 + ask28, mock treat-reduced-mock-2026-12-12.html): "i need to
 ## 2026-12-12: Visit summary Formula row = only what was dispensed that day (her pick)
 - Her words: "formula should only show if it was dispensed during treatment on the date". `phCnScripts` now returns only scripts dispensed today (or handed out, not yet logged). The fallback to the open / newest script is gone, so a script written but not dispensed no longer prints. One builder (`phCnParts`), so the card, Essentials, All and every copy button follow.
 - With no formula the Zanda Essentials copy keeps its bare "Herbs" heading (her earlier "a part not taken keeps its heading").
+
+## 2026-12-12: Treat bar = formula name, Repeat last, New, History, Schedule (her pick "B")
+- Her words: "i just want to prescribe formulas for patients, and in future visits, repeat formula or make a new one ... most important is the formula logging so i can view the history". `presHeadRxHtml` (desktop Treat bar) now draws the open formula's name + state, a primary Repeat last, New, History, Schedule and the ⋯. The date tabs, Older, "+" and the "· 5 / · 6" numbers are gone (old builder kept as `presHeadRxHtmlOld`, dormant). The phone band (`presScriptSwitcherHtml`) is unchanged.
+- Repeat last (`presRepeatLast`): copies the patient's last dispensed script (`presRxLast`: newest dispensed with herbs, else newest with herbs) into a new script for today: herbs, grams, dose, notes, formula name; add-ons and every dispense / follow-up field are left out. It opens on Dispense, editable like any prescription; toast with Undo removes it again.
+- History (`presRxHistoryHtml`): a popover of the patient's dispense log, newest first, no cap: date, formula, grams. Reads PHARMACY.log, the same record Visit history uses.
+- Switch ▾ appears only for fertility patients (`phFertPt`), listing their other prescriptions (formula + date) for alternating.
+- At a tight head width (`snug2`) the state words ("Dispensed 27 Oct") hide and the chip keeps the name.
