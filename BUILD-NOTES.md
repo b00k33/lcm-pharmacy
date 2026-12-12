@@ -24821,3 +24821,10 @@ Her words (after the Treat page): "yes reduce the other plan places too"; her pi
 - **Appointments**: the booking popup's small "plan" source tag is gone (`phApptBriefSrcHtml`); the details still fill in, and the "case" tag stays.
 - **File > Folders keeps its plan dots** (her pick). **The Care Plan page is unchanged** and still opens from the file (her pick: leave it).
 - Tested in the sandbox at 1340, 1220 and 360 with a made-up patient: the audits show the same lines as the unchanged build.
+
+## 2026-12-12 · Dashboard shelves: the repeats cut
+Her words: "reduce repetitive chips/features" (her screenshot of the Lotus Herbs & stock Dashboard: "10 low" chip, "1 on list" chip, "Order list" button, a red "Low" chip on every card).
+- `phOneStepTag` no longer draws a "Low" tag on each bottle card: the red grams, the "n low" chip above and the Empty / 0 g words already say it. The "On list" / "Ordered" tag (with its day) stays: it says what the grams cannot.
+- The Shelves header lost its "Order list" button: the "n low" / "n on list" / "n ordered" chips are the doors to the Order list steps, and the top Order tab reaches the page.
+- Tested in the sandbox (CBD clinic, 8 seeded herbs): header reads "3 low 1 on list", no button; cards show grams only and the on-list card keeps its tag. Tap, style, voice, space and title-bar audits empty at 1220, 1024 and 360; no overflow at 360. Not tested on her devices. Saved on session-a; not live.
+- Left as they were (not asked): the Empty bottles "Low at 5" dot, "0 g · 0 d" on refill jars, the Pickup cabinet "+ Plan" and "1 to dispense".
