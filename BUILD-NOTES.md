@@ -24828,3 +24828,7 @@ Her words: "reduce repetitive chips/features" (her screenshot of the Lotus Herbs
 - The Shelves header lost its "Order list" button: the "n low" / "n on list" / "n ordered" chips are the doors to the Order list steps, and the top Order tab reaches the page.
 - Tested in the sandbox (CBD clinic, 8 seeded herbs): header reads "3 low 1 on list", no button; cards show grams only and the on-list card keeps its tag. Tap, style, voice, space and title-bar audits empty at 1220, 1024 and 360; no overflow at 360. Not tested on her devices. Saved on session-a; not live.
 - Left as they were (not asked): the Empty bottles "Low at 5" dot, "0 g · 0 d" on refill jars, the Pickup cabinet "+ Plan" and "1 to dispense".
+
+## 2026-12-12: side bar colours = two groups (her pick "C")
+- Her words: "I just want the personal stuff to be grouped together and the professional stuff grouped together". Order is now Work, Guide, Herbs & stock, a thin line (`.ph-sb-sep`), Me. Work is teal (unchanged), Guide and Herbs & stock are outlined, Me is gold (was cream). The brown and the second gold are gone. The open own-record card wears the same gold and no longer shows the "Open file" chip.
+- Phone drawer and web build unchanged (the divider is hidden there); it also hides while Find a page filters.
