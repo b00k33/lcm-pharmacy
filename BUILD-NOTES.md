@@ -24815,3 +24815,9 @@ Her words (synth22 + ask28, mock treat-reduced-mock-2026-12-12.html): "i need to
 - History (`presRxHistoryHtml`): a popover of the patient's dispense log, newest first, no cap: date, formula, grams. Reads PHARMACY.log, the same record Visit history uses.
 - Switch ▾ appears only for fertility patients (`phFertPt`), listing their other prescriptions (formula + date) for alternating.
 - At a tight head width (`snug2`) the state words ("Dispensed 27 Oct") hide and the chip keeps the name.
+## 2026-12-12 · The other plan places, reduced
+Her words (after the Treat page): "yes reduce the other plan places too"; her picks per place, ask28.
+- **Complaints**: each complaint row keeps only its Done / Fixed chip (`phEpLineHtml`): no "Plan 2 of 3" or "3 visits · last 12 Dec" line and no dots. The tick, the Treated today band and the saved episode data are unchanged.
+- **Appointments**: the booking popup's small "plan" source tag is gone (`phApptBriefSrcHtml`); the details still fill in, and the "case" tag stays.
+- **File > Folders keeps its plan dots** (her pick). **The Care Plan page is unchanged** and still opens from the file (her pick: leave it).
+- Tested in the sandbox at 1340, 1220 and 360 with a made-up patient: the audits show the same lines as the unchanged build.
