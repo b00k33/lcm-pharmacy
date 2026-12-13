@@ -24915,3 +24915,9 @@ Her batch: the Guide's Cases tabs made no sense ("my cases come from, huang huan
 - Also fixed on the study page: the Cun Guan Chi table broke a word in half ("Slipp ery"), so a word on all three now reads once across; the phone card stretched past a short case.
 - Checked on made-up patients at 1280 and 360: tap, style, voice and space audits empty on the list, its bar, the New menu and a study page. Left: (1) space lists the patient case's Better / Same / Worse as a button row without words on a phone (the row's label is in the first column, her approved table); (2) title bar audit lists eight offsets on the Guide's folder tabs, the same eight as before this build. `tap-audit.js` KEEP gained the study page's session heads (table cells).
 - Not checked: her own data through the new list (only made-up patients), and the website (the page is laptop-only, so no publish is needed).
+
+## Herbs: one formula a dose (2026-12-13)
+Her word on the AM card ("Took all" over three formulas): "i only need one formula per dose, only need to record that". The card is
+now pick-one, "Took all" and the n-of-3 counts are gone, every count is by dose (AM / PM), not formula x dose. See CURRENT-STATE
+"Herbs (her own doses)". Ticks stored as before (`d.hbk` by formula); a replaced pick is soft-deleted in the same save, with Undo.
+Saved, not live until her "push live".

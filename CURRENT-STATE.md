@@ -1948,11 +1948,16 @@ views:
 - **Treat > Taking** (her own record) is the only place to add, change or stop a formula. Table: Formula · Dose ("3 spoons, AM
   and PM") · Today (AM | PM) · 7 days · Left · Dispense / Edit. + Formula = name + AM | PM + Add, More for the dose, days, start,
   supply. Edit: a typed formula's fields + Stop; a dispensed one's Change to + Switch, or Stop (a later dispense brings it back).
-- **Calendar** (grid row above the day, the phone's own line over the hours, the Today day card, habit calendar, Week): an "AM
-  herbs k/n" and a "PM herbs k/n" chip. A tap opens the formulas by name (A-Z), a tick each, plus Took all. A chip takes nothing
-  by itself.
-- **Habits & routines**: a row per formula above the week (name, dose line, last 7 days, AM | PM). The Herbs habit's votes and
-  table count the same ticks.
+- **A dose is ONE formula** (her 2026-12-13 "i only need one formula per dose, only need to record that"): the day's doses are AM
+  and PM; picking a formula replaces whatever that dose held; a dose is done when any one is recorded (`phHbHas`, `phHbCount`), the
+  others are not missed. Older days holding several keep them all.
+- **Calendar** (grid row above the day, the phone's own line over the hours, the Today day card, habit calendar, Week): "AM herbs" /
+  "PM herbs", then "✓ AM <formula>". A tap opens the pick-one list (A-Z, `phHbPopHtml`): tap = recorded and closed, another
+  replaces it, the picked one again clears it; "Taking" opens the page.
+- **Habits & routines**: above the week, "Herbs · n of 2 today" with the last 7 days (0, 1 or 2), then a row per formula (the days
+  it was the one taken, AM | PM). Treat > Taking shows the same day dots beside its heading. Habit votes count days.
+- **Meals**: a meal's Had it records a dose only when there is just one formula to choose from.
+- **Names** read one way: one typed all in capitals or all small shows in Title Case (`phHbCase`).
 - **Every formula she takes**: each formula dispensed to her at its newest dispense (a newer dispense replaces only the SAME
   formula, `phHbNk`), then the ones she types (`d.hbx`); none of either = her record's own script. A row leaves a fortnight after
   it runs out (run-out unknown: 4 weeks; typed with no supply: only by Stop; `phHbStays`).
