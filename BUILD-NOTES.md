@@ -24956,3 +24956,6 @@ Saved, not live until her "push live".
 ## 2026-12-13: a shared case photo is wide, not long (her pick)
 - Her words: "i want my photo wide not long". The Share preview and Photo now draw every session side by side in one block (`phCsmShareHtml(s)`, `sh.per` = columns per block). The PDF keeps two sessions per A4 landscape page (`phCsmShareSheet(2)` draws its own pages with the same parts and typed changes).
 - With more than about two sessions the preview scrolls sideways.
+
+## 2026-12-13: Cases tabs = one Practitioners tab (her pick)
+- Her words: change the practitioner's name tab to "Practitioners". The tabs are now All · Patients · Study tours · Practitioners · Events (Books when there are some); the per-person tabs are gone. Every practitioner case sits under Practitioners, its name still shown in From. The From picker on a case page is unchanged.
