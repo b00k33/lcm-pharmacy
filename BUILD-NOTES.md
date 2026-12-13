@@ -24962,3 +24962,9 @@ Saved, not live until her "push live".
 
 ## 2026-12-13: case summary has a Medication row (her ask)
 - Her words: "include medication". The Case Study Summary now has a Medication row under Medical history: the case's own current medicines (name + dose, `rec.meds`), "+" opens the Medicines & supplements page. Share has a Medication chip (on by default, greyed when there are none). A patient case shows the list with no "+".
+
+## 2026-12-13: Study tour cases have a Table view (her ask)
+- Her words: "i wish study tour shows similar to case page table view". Guide > Cases > Study tours gains **Table** beside Shelf / List / Timetable / Summary: the case list stays on the left, the picked case is laid out like the Case Study Summary (Medical history, Diagnosis, Overall, Came for, Signs, Tongue, Pulse, Abdomen, Formula; one column per session), with a Formulas panel (tap one to see the signs it covers).
+- The case's own words show in italic where it has them; otherwise "Present".
+- Limits: Medical history / Diagnosis / Came for are read from the case's free text; Came for only fills when a sign matches the complaint words. Tongue and pulse are words, not the drawing / boxes.
+- `phTctData`, `phTctRank`, `phTcCaseTableHtml`; CSS `.ph-tct`.
