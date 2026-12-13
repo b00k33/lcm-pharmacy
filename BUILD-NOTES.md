@@ -25031,3 +25031,11 @@ Her words (a batch with screenshots): text spilling between rows; history, medic
 - New rows: **Diagnosis** on top (the same box and save as the treatment chart), **Signs** (count, to Fang Bing Ren) and **History** (medications, medical history).
 - **Same as last** for Formula (a new editable prescription, nothing dispensed, never a second copy that day) and Points (into today's draft, with Undo; never over another plan's draft).
 - Complaint names wrap instead of being cut. The phone list is unchanged.
+
+## Design audit, 13 Dec night: seven small slips
+- One table look: the column-name font line had a double slash, so the browser dropped it (13px regular). Now 10.5px 700.
+- Cases: the list fold button has 6px corners (was a circle); the group mark is on the type scale; the search box is white with a line.
+- Cases on a phone: a Date or delete column with nothing in it is not drawn, so the complaint gets the width.
+- Week on a phone: the laptop's one-row head no longer lies over Priorities (now inside `@media (min-width: 641px)`).
+- Today's outline sits under the phone's bottom bar (z-index 20, was 40).
+- Left: the Guide's two tab heights, message chips read while their group opens, framed boxes and the Ren fold on Came for (hers to decide). The "no line" frame lines in sheet-audit come from a 1x headless window drawing 1.5px as 1px.
