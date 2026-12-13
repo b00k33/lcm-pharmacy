@@ -25004,3 +25004,12 @@ Her words (a batch with screenshots): text spilling between rows; history, medic
 - A study file with `src: "mtd"` is an MTD case: under MTD and All only. From shows `by` (the presenter), else "MTD". On an MTD case a From name sets the presenter and keeps it MTD; MTD picked again clears it; Seminar, Lecture, Study tour or Book moves it out (the name goes, as before). A practitioner case moved to MTD keeps its name as presenter. An MTD presenter's name is offered in From on MTD cases only.
 - The tab shows once one exists. **+ New case** on it makes an MTD case; MTD is also in the New-from row on the other tabs (how the first one is made). Code: `PH_CS_*`, `phCsPeople`, `phCsFromSel`, `phCsmSetFrom`, `phCsRows`, `phCsModeBar`, `phCsClick`.
 - Tested in a scratch copy with made-up data at 1220 and 360 (tab, New case, From, delete the last one). Tap, style, voice and space audits empty on the list; title bar: the Study head reads the same off lines at 1220 as before this change, empty at 360; space at 360 lists the study page's two "+" rows, as before. Patient pages untouched, patient sweep not run. Not tried on her own records.
+
+## 2026-12-13: diagnosis and complaint boxes find conditions (her "yes, build all three")
+- Her words: "i struggle with adding diagnosis and complaints in patient files e.g. burning mouth syndrome is a diagnosis but i had to add it as typed".
+- Cause: the Diagnosis box searched only muscle/joint terms and patterns; complaint boxes only body signs.
+- One search: Diagnosis, both complaint boxes, "Add complaint" and the new-patient sheet now also search her conditions and the disease names.
+- `PH_DX_MORE`: everyday names and short forms. No short form that means two things.
+- Her words are offered again (`phDxHers`, read from the files, nothing new stored). Left out: sentences, anything holding a patient's name, family rows, patient-typed or imported history, the pain map's line.
+- Enter takes a found condition only when she typed its own name; otherwise her words stay.
+- The complaint table's Diagnosis column is wider in narrow panels.

@@ -38604,6 +38604,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage .ph-cc-list .ph-cc-mline .ph-cc-main-name { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 #pharmacyPage#pharmacyPage .ph-cc-tbl td.cpl { overflow-wrap: anywhere; }
 #pharmacyPage .ph-cc-tbl col.snc { width: 176px; }
+/* in a narrow panel (the first visit's) the Diagnosis box was 40px: Since gives up room to it (her 2026-12-13 "i struggle with adding diagnosis") */
+@media (min-width: 641px) { #pharmacyPage .ph-cc-tblwrap { container-type: inline-size; } @container (max-width: 560px) { #pharmacyPage#pharmacyPage .ph-cc-tbl col.cpl { width: 30%; } #pharmacyPage#pharmacyPage .ph-cc-tbl col.dx { width: 34%; } #pharmacyPage#pharmacyPage .ph-cc-tbl col.snc { width: 108px; } } }
 @media (min-width: 641px) { #pharmacyPage#pharmacyPage .ph-cc-tbl td.snc .ph-cc-sncwrap { display: flex; flex-wrap: wrap; row-gap: 2px; white-space: normal; min-width: 0; }
   #pharmacyPage#pharmacyPage .ph-cc-tbl td.snc .ph-cc-sncwrap > * { white-space: nowrap; } }   /* a phone's table scrolls sideways (640px), so its date stays beside the chip */
 #pharmacyPage#pharmacyPage .ph-cc-tbl td.nt .ph-cc-main-note { width: 100%; box-sizing: border-box; height: 32px; margin: 0; padding: 0 10px; border: 1px solid var(--ph-line); border-radius: 6px; background: #fff; font: 400 var(--fs-13) var(--font-body); color: var(--ph-ink); }
@@ -146790,13 +146792,15 @@ Difficult to sweat|no_sweat_tend:r`;
     const q = String((el && el.value) || "").trim(); if (phDxNorm(q).length < 2) return [];
     const p = phDxLoad(); if (p && p.then) p.then(() => { if (phDxm.el === el && el.isConnected) phDxmPaint(el); });
     const hits = phDxFind(q).filter(e => e.k === "c"), nq = phDxNorm(q);
-    const own = hits.filter(e => !e.dis).slice(0, 8).map(e => e.n), dis = hits.filter(e => e.dis).slice(0, 8).map(e => e.n);
-    const mine = own.concat(dis).some(n => phDxNorm(n) === nq) ? [] : [q];
+    const own = hits.filter(e => !e.dis && !e.hers).slice(0, 8).map(e => e.n), dis = hits.filter(e => e.dis).slice(0, 8).map(e => e.n);
+    const hers = hits.filter(e => e.hers).slice(0, 6).map(e => e.n);
+    const mine = own.concat(dis, hers).some(n => phDxNorm(n) === nq) ? hers : hers.concat(q);
     return [["Conditions", own], ["Disease names", dis], ["Your words", mine]].filter(g => g[1].length);
   }
   function phDxmGroups(kind, el) {
     if (kind === "hx") return phHxFindGroups(el);
     if (kind === "hl") return [["How long", PH_CX_HL_PICKS]];   // her synth22 2026-12-09 pick 2: How long's quick picks, as chips
+    if (kind === "cx") return [];   // "Add complaint": only what her typing finds (phDxmPaint adds the conditions)
     if (!phDxmGroupsMemo) {
       const by = PH_DXM_AREAS.map(a => [a[0], []]), whole = [];
       PH_PM_DX_TERMS.forEach(t => { const i = PH_DXM_AREAS.findIndex(a => a[1].test(t)); (i < 0 ? whole : by[i][1]).push(t); });
@@ -146820,11 +146824,25 @@ Difficult to sweat|no_sweat_tend:r`;
     // her letters at the start of a word first (pat: Patellar, not tendinopathy); inside a word only when no word starts with them
     const ws = t => t.toLowerCase().split(/[\s\/(),'-]+/).some(w => w.startsWith(q)), all = phDxmGroups(el.dataset.dxm, el);
     const hit = !q || el.dataset.dxm === "hx" || el.dataset.dxm === "hl" ? null : all.some(g => g[1].some(ws)) ? ws : t => t.toLowerCase().includes(q);   // Find a condition: already found by its words
-    const groups = all.map(([h, ts]) => [h, hit ? ts.filter(hit) : ts]).filter(g => g[1].length);
+    let groups = all.map(([h, ts]) => [h, hit ? ts.filter(hit) : ts]).filter(g => g[1].length);
+    // her 2026-12-13 "one search for both": a Diagnosis box also searches her conditions, her own words and the disease names.
+    // An exact name leads; with no exact name and no muscle / pattern match nothing is lit, so Enter keeps what she typed
+    let keepHers = false;
+    if (["cc", "pm", "cx"].includes(el.dataset.dxm) && phDxNorm(q).length >= 2) {
+      const p = phDxLoad(); if (p && p.then) p.then(() => { if (el.isConnected && document.activeElement === el) phDxmPaint(el); });
+      const have = new Set(groups.flatMap(g => g[1]).map(phDxNorm)), found = phDxFind(q).filter(e => e.k === "c" && !have.has(e.nn));
+      const names = f => found.filter(f).slice(0, 6).map(e => e.n);
+      const more = [["Conditions", names(e => !e.dis && !e.hers)], ["Your words", names(e => e.hers)], ["Disease names", names(e => e.dis)]].filter(g => g[1].length);
+      // a match by another word ("BMS") is listed first; only her typing the condition's own name lets Enter take it
+      const match = found.find(e => e.rank === 0 && !e.hers && more.some(g => g[1].includes(e.n))), named = !!match && match.nn === phDxNorm(q);
+      keepHers = !named && !groups.length;
+      if (match) { const lead = more.find(g => g[1].includes(match.n)); groups = (named || !groups.length ? [lead].concat(groups) : groups.concat([lead])).concat(more.filter(g => g !== lead)); }
+      else groups = groups.concat(more);
+    }
     if (!groups.length) { phDxmClose(); return; }
     if (phDxm.el !== el) phDxm.hl = -1;
     phDxm.el = el; phDxm.opts = groups.flatMap(g => g[1]);
-    if (q && phDxm.hl < 0 && el.dataset.dxm !== "hl") phDxm.hl = 0;   // How long: Enter keeps what she typed
+    if (q && phDxm.hl < 0 && el.dataset.dxm !== "hl" && !keepHers) phDxm.hl = 0;   // How long: Enter keeps what she typed
     phDxm.hl = Math.min(phDxm.hl, phDxm.opts.length - 1);
     let host = el.parentElement; while (host && host.id !== "pharmacyPage" && getComputedStyle(host).position !== "fixed") host = host.parentElement;
     host = host || document.getElementById("pharmacyPage");
@@ -146862,6 +146880,7 @@ Difficult to sweat|no_sweat_tend:r`;
     phDxmClose();
     el.value = el.dataset.dxMulti ? [String(el.defaultValue || "").trim(), t].filter((x, k, a) => x && a.indexOf(x) === k && !(k === 1 && String(el.defaultValue || "").split(/;\s*/).includes(t))).join("; ") : t; phDxmQuiet = true; phDxmPicked = { t: el.value, at: Date.now() };
     try { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); } finally { phDxmQuiet = false; }
+    if (el.dataset.dxm === "cx") el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));   // a picked complaint is added, as Enter adds a typed one
   }
   document.addEventListener("focusin", e => { const el = e.target; if (el && el.matches && el.matches("#pharmacyPage input[data-dxm]") && !(el.value === phDxmPicked.t && Date.now() - phDxmPicked.at < 1500)) phDxmPaint(el); });
   document.addEventListener("input", e => { const el = e.target; if (!phDxmQuiet && el && el.matches && el.matches("#pharmacyPage input[data-dxm]")) { phDxm.hl = -1; phDxmPaint(el); } });
@@ -147235,17 +147254,32 @@ Difficult to sweat|no_sweat_tend:r`;
     // Light before Sleep: Postpartum Insomnia), A–Z between equals
     return all.filter(o => o.score === top).sort((a, b) => a.r[1].length - b.r[1].length || a.r[1].localeCompare(b.r[1])).slice(0, 8);
   }
+  // the complaint boxes search conditions too (her 2026-12-13): signs first, unless what she typed IS a condition's name
+  function phCcDxMix(inp, repaint) {
+    const q = inp.value.trim(), signs = phCcSecSignOptions(q);
+    if (phDxNorm(q).length < 2) return signs;
+    const p = phDxLoad(); if (p && p.then) p.then(() => { if (inp.isConnected && document.activeElement === inp) repaint(inp); });
+    const have = new Set(signs.map(o => phDxNorm(phSymLab(o.r[1]))));
+    // Enter takes a sign, or a condition only when she typed its own name; otherwise nothing is lit and Enter keeps her words
+    const found = phDxFind(q).filter(e => e.k === "c" && !have.has(e.nn)).slice(0, 6), dx = found.map(e => ({ dx: e.n }));
+    const match = found.length && found[0].rank === 0 && !found[0].hers, named = match && found[0].nn === phDxNorm(q);
+    // a condition matched by another name ("burning mouth") leads the list but is not lit: Enter keeps her words
+    const out = match ? dx.concat(signs) : signs.concat(dx);
+    out.noLit = !named && (match || !signs.length);
+    return out;
+  }
   function phCcSecMenuPaint(inp) {
     const box = inp.closest(".ph-cc-add"); if (!box) return;
     const old = box.querySelector(".ph-cc3-menu"); if (old) old.remove();
-    const opts = phCcSecSignOptions(inp.value); box._secOpts = opts;
+    const opts = phCcDxMix(inp, phCcSecMenuPaint); box._secOpts = opts;
     if (!opts.length) return;
+    if (phCcSecMenuHl === -2) phCcSecMenuHl = opts.noLit ? -1 : 0;
     if (phCcSecMenuHl >= opts.length) phCcSecMenuHl = 0;
     // her 2026-10-16 ask: a match showing must never block typing her own words -- a quiet last
     // row adds the literal text instead of a sign (Enter still takes the top match, as "+ Add"
     // always has; this is the escape hatch for a mouse/touch tap with no keyboard override)
     const typed = inp.value.trim();
-    box.insertAdjacentHTML("beforeend", `<div class="ph-cc3-menu ph-cc-secmenu" role="listbox">${opts.map((o, k) => `<button type="button" role="option" class="${k === phCcSecMenuHl ? "hl" : ""}" data-cc-secpick="${esc(o.r[0])}">${esc(phSymLab(o.r[1]))}</button>`).join("")}${typed ? `<button type="button" role="option" class="alt" data-cc-secaddtyped="1">+ Add "${esc(typed)}" as typed</button>` : ""}</div>`);
+    box.insertAdjacentHTML("beforeend", `<div class="ph-cc3-menu ph-cc-secmenu" role="listbox">${opts.map((o, k) => `<button type="button" role="option" class="${k === phCcSecMenuHl ? "hl" : ""}" ${o.dx ? `data-cc-secdx="${esc(o.dx)}">${esc(o.dx)}` : `data-cc-secpick="${esc(o.r[0])}">${esc(phSymLab(o.r[1]))}`}</button>`).join("")}${typed ? `<button type="button" role="option" class="alt" data-cc-secaddtyped="1">+ Add "${esc(typed)}" as typed</button>` : ""}</div>`);
   }
   function phCcSecMenuClose() { const m = document.querySelector("#pharmacyPage .ph-cc-secmenu"); if (m) m.remove(); }
   // tick the sign (if it has no answer yet -- never flip an existing Yes back off from a pick),
@@ -147293,10 +147327,11 @@ Difficult to sweat|no_sweat_tend:r`;
     // Enter picks the top one; "+ Add as typed" is the quiet last row for when nothing fits. No Care Plan type is listed ("this should be
     // only for bing"), and an empty box lists nothing
     const typed = inp.value.trim();
-    const opts = phCcSecSignOptions(inp.value).concat(typed ? [{ words: typed }] : []); box._opts = opts;
+    const mix = phCcDxMix(inp, phCcMenuPaint), opts = mix.concat(typed ? [{ words: typed }] : []); box._opts = opts;
+    if (phCcMenuHl === -2) phCcMenuHl = mix.noLit ? -1 : 0;
     if (!opts.length) return;
     if (phCcMenuHl >= opts.length) phCcMenuHl = 0;
-    box.insertAdjacentHTML("beforeend", `<div class="ph-cc3-menu" role="listbox">${opts.map((o, k) => o.words ? `<button type="button" role="option" class="alt${k === phCcMenuHl ? " hl" : ""}" data-cc-addwords="1">+ Add "${esc(o.words)}" as typed</button>` : `<button type="button" role="option" class="${k === phCcMenuHl ? "hl" : ""}" data-cc-addsign="${esc(o.r[0])}">${esc(phSymLab(o.r[1]))}</button>`).join("")}</div>`);
+    box.insertAdjacentHTML("beforeend", `<div class="ph-cc3-menu" role="listbox">${opts.map((o, k) => o.words ? `<button type="button" role="option" class="alt${k === phCcMenuHl ? " hl" : ""}" data-cc-addwords="1">+ Add "${esc(o.words)}" as typed</button>` : o.dx ? `<button type="button" role="option" class="${k === phCcMenuHl ? "hl" : ""}" data-cc-adddx="${esc(o.dx)}">${esc(o.dx)}</button>` : `<button type="button" role="option" class="${k === phCcMenuHl ? "hl" : ""}" data-cc-addsign="${esc(o.r[0])}">${esc(phSymLab(o.r[1]))}</button>`).join("")}</div>`);
   }
   // scoped to EXCLUDE .ph-cc-secmenu: that one also carries .ph-cc3-menu (shared base look), so
   // the un-scoped selector used to grab the SECONDARY dropdown by mistake whenever only it was
@@ -147362,6 +147397,8 @@ Difficult to sweat|no_sweat_tend:r`;
     if ((el = T.closest("[data-cc-sec-prec]"))) { phCcSincePrec = el.dataset.ccSecPrec.split(":")[1]; phCcRefresh(true); return true; }
     // picking a Fang Bing Ren sign from the secondary-complaint search: add it as a complaint AND
     // tick the sign (phCcSecPickSign handles both)
+    if ((el = T.closest("[data-cc-adddx]"))) { phCcAddWords(el.dataset.ccAdddx); return true; }
+    if ((el = T.closest("[data-cc-secdx]"))) { const t = el.dataset.ccSecdx; phCcSecMenuClose(); phCcSecAddPick(t); return true; }
     if ((el = T.closest("[data-cc-secpick]"))) { const key = el.dataset.ccSecpick; phCcSecMenuClose(); phCcSecPickSign(key, phSignLabel(key)); return true; }
     // her 2026-10-16 ask: a match showing must never block her own words -- the menu's own last
     // row adds the literal typed text with no sign tick, same as a plain "+ Add" with no match
@@ -147383,7 +147420,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (T.closest("[data-cc-add-done]")) {
       const box = T.closest(".ph-cc-add"), inp = box && box.querySelector("[data-cc-sec-in]"), v = inp ? inp.value.trim() : "", opts = (box && box._secOpts) || [];
       phCcSecMenuClose(); phCcAddOpen = false;
-      if (v) { if (opts[phCcSecMenuHl]) phCcSecPickSign(opts[phCcSecMenuHl].r[0], opts[phCcSecMenuHl].r[1]); else phCcSecAdd(v); }
+      if (v) { const o = opts[phCcSecMenuHl]; if (o && o.dx) phCcSecAddPick(o.dx); else if (o) phCcSecPickSign(o.r[0], o.r[1]); else phCcSecAdd(v); }
       phCcRefresh(true); return true;
     }
     if (T.closest("[data-cc-case-change]")) {
@@ -147463,11 +147500,11 @@ Difficult to sweat|no_sweat_tend:r`;
   });
   document.addEventListener("input", e => {
     const el = e.target;
-    if (el && el.matches && el.matches("[data-cc-add-in]") && el.closest("#pharmacyPage")) { phCcMenuHl = 0; phCcMenuPaint(el); }
-    else if (el && el.matches && el.matches("[data-cc-sec-in]") && el.closest("#pharmacyPage")) { phCcSecMenuHl = 0; phCcSecMenuPaint(el); }
+    if (el && el.matches && el.matches("[data-cc-add-in]") && el.closest("#pharmacyPage")) { phCcMenuHl = -2; phCcMenuPaint(el); }
+    else if (el && el.matches && el.matches("[data-cc-sec-in]") && el.closest("#pharmacyPage")) { phCcSecMenuHl = -2; phCcSecMenuPaint(el); }
     else if (el && el.matches && (el.matches("[data-cc-main-since]") || el.matches("[data-cc-sec-since]") || el.matches("[data-cc-main-since-y]") || el.matches("[data-cc-sec-since-y]"))) el.classList.remove("bad");
   });
-  document.addEventListener("focusin", e => { const el = e.target; if (el && el.matches && el.matches("[data-cc-add-in]") && el.closest("#pharmacyPage")) { phCcMenuHl = 0; phCcMenuPaint(el); } });
+  document.addEventListener("focusin", e => { const el = e.target; if (el && el.matches && el.matches("[data-cc-add-in]") && el.closest("#pharmacyPage")) { phCcMenuHl = -2; phCcMenuPaint(el); } });
   // keys, only inside the card: Enter adds a symptom / takes the top menu match, arrows move in
   // the menu, Esc closes the menu (stopImmediatePropagation: the page-level Esc, registered later
   // in this file, would otherwise close the whole script page too)
@@ -147483,7 +147520,8 @@ Difficult to sweat|no_sweat_tend:r`;
         e.preventDefault();
         // a highlighted search match wins (the chief-complaint box's own convention); no match
         // typed still adds as free text, exactly as "+ Add" always has
-        if (opts[phCcSecMenuHl]) phCcSecPickSign(opts[phCcSecMenuHl].r[0], opts[phCcSecMenuHl].r[1]);
+        if (opts[phCcSecMenuHl] && opts[phCcSecMenuHl].dx) phCcSecAddPick(opts[phCcSecMenuHl].dx);
+        else if (opts[phCcSecMenuHl]) phCcSecPickSign(opts[phCcSecMenuHl].r[0], opts[phCcSecMenuHl].r[1]);
         else phCcSecAdd(T.value.trim());
       }
       else if (e.key === "Escape") {
@@ -147497,7 +147535,7 @@ Difficult to sweat|no_sweat_tend:r`;
       const box = T.closest(".ph-cc3-add"), opts = (box && box._opts) || [];
       if (e.key === "ArrowDown") { e.preventDefault(); phCcMenuHl = Math.min(phCcMenuHl + 1, opts.length - 1); phCcMenuPaint(T); }
       else if (e.key === "ArrowUp") { e.preventDefault(); phCcMenuHl = Math.max(phCcMenuHl - 1, 0); phCcMenuPaint(T); }
-      else if (e.key === "Enter" && opts[phCcMenuHl]) { e.preventDefault(); const o = opts[phCcMenuHl]; if (o.words) phCcAddWords(T.value); else phCcAddSign(o.r[0]); }
+      else if (e.key === "Enter" && T.value.trim()) { e.preventDefault(); const o = opts[phCcMenuHl]; if (!o || o.words) phCcAddWords(T.value); else if (o.dx) phCcAddWords(o.dx); else phCcAddSign(o.r[0]); }
       else if (e.key === "Escape" && box && box.querySelector(".ph-cc3-menu")) { e.preventDefault(); e.stopImmediatePropagation(); phCcMenuClose(); T.value = ""; }
     }
   });
@@ -147733,7 +147771,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   const phEpBarHtml = EP => {
     const b = (a, l) => `<button type="button" class="ph-ltr-qual" data-ep-set="${a}">${l}</button>`;
-    return `<div class="ph-ep-hd"><b>Treated today</b><span class="n">${EP.k} of ${EP.keys.length}</span><span class="ph-tng2-seg" role="group" aria-label="Treated today">${b("same", "Same as last visit")}${b("all", "All")}${b("none", "None")}</span><input type="text" class="ph-ep-add" data-ep-add="1" maxlength="60" placeholder="Add complaint" autocomplete="off" spellcheck="false" aria-label="Add a complaint"><button type="button" class="ph-cx-chip ph-ep-save" data-ep-save="1">Save visit</button></div>`;
+    return `<div class="ph-ep-hd"><b>Treated today</b><span class="n">${EP.k} of ${EP.keys.length}</span><span class="ph-tng2-seg" role="group" aria-label="Treated today">${b("same", "Same as last visit")}${b("all", "All")}${b("none", "None")}</span><input type="text" class="ph-ep-add" data-ep-add="1" data-dxm="cx" maxlength="60" placeholder="Add complaint" autocomplete="off" spellcheck="false" aria-label="Add a complaint"><button type="button" class="ph-cx-chip ph-ep-save" data-ep-save="1">Save visit</button></div>`;
   };
   function phEpTickHtml(EP, key, label) {
     const on = EP.tk.has(key);
@@ -151049,6 +151087,63 @@ Difficult to sweat|no_sweat_tend:r`;
     const nn = phDxNorm(n), alt = syn.map(phDxNorm);
     return Object.assign({ n, k, nn, alt, s: " " + [nn].concat(alt).join(" ") + " " }, extra || {});
   }
+  // her 2026-12-13 "burning mouth syndrome is a diagnosis but i had to add it as typed": everyday names, short forms and the
+  // common ones the disease file lacks. "Name|other words;..."; a name already in her lists just gains the words
+  const PH_DX_MORE = [
+    "Burning Mouth Syndrome|burning mouth;burning tongue;glossodynia;BMS", "Oral Lichen Planus", "Altered Taste|dysgeusia", "Metallic Taste", "Excess Saliva|sialorrhoea;hypersalivation",   // no short form that means two things (PND, ED, HS, SPD, AMA are left out)
+    "Mouth Ulcers|aphthous ulcers;canker sores", "Dry Mouth|xerostomia", "Halitosis|bad breath", "Globus|plum pit qi;lump in throat", "Post-Nasal Drip", "Blocked Ears", "Geographic Tongue",
+    "Oral Candidiasis|oral thrush", "Dry Eye Syndrome|dry eyes", "Anosmia|loss of smell", "Meniere Disease|menieres disease", "Hay Fever|hayfever;allergic rhinitis", "Temporomandibular Joint Dysfunction|TMJ disorder;TMD", "Bruxism|jaw clenching;teeth grinding",
+    "Recurrent Implantation Failure|RIF;implantation failure", "Thin Endometrium|thin lining", "Chemical Pregnancy", "Secondary Infertility", "Advanced Maternal Age", "Poor Egg Quality", "Diminished Ovarian Reserve|DOR;low AMH", "Premature Ovarian Insufficiency|POF;POI;premature ovarian failure",
+    "Recurrent Pregnancy Loss|RPL;recurrent miscarriage", "Threatened Miscarriage", "Hypothalamic Amenorrhoea", "Male Infertility|male factor infertility;male factor", "Sperm DNA Fragmentation", "IVF Support",
+    "Oligomenorrhoea|irregular periods;infrequent periods", "Intermenstrual Bleeding|mid-cycle spotting;spotting between periods", "Mittelschmerz|ovulation pain", "Mastalgia|breast pain;breast tenderness", "Low Libido", "Menstrual Migraine", "Vaginal Dryness", "Hot Flushes|hot flashes",
+    "Perimenopause", "Menopause|menopausal", "Dyspareunia|painful intercourse", "Pelvic Pain", "Pelvic Girdle Pain|symphysis pubis dysfunction", "Nausea and Vomiting of Pregnancy|NVP;morning sickness", "Labour Preparation|birth preparation", "Postnatal Recovery|postpartum recovery",
+    "Bloating", "Functional Dyspepsia|indigestion", "Nausea", "Abdominal Pain", "Anal Fissure", "Food Intolerance", "Candida Overgrowth", "Leaky Gut", "Histamine Intolerance", "Ulcerative Colitis|UC",
+    "Shoulder Pain", "Hip Pain", "Post-Herpetic Neuralgia|postherpetic neuralgia;shingles pain", "Rheumatoid Arthritis|RA", "Osteoarthritis|OA", "De Quervain Disease|de quervains tenosynovitis", "Tennis Elbow|lateral epicondylalgia;lateral epicondylitis",
+    "Hormonal Acne", "Perioral Dermatitis", "Melasma", "Warts", "Chilblains", "Topical Steroid Withdrawal|TSW", "Excessive Sweating|hyperhidrosis", "Night Sweats", "Hidradenitis Suppurativa",
+    "Nightmares", "Burnout", "Grief", "Brain Fog", "Irritability", "Poor Memory", "Jet Lag", "Stress", "Fatigue|tiredness", "Cough", "Oedema|edema;fluid retention", "Pruritus|itching", "Major Depressive Disorder|MDD", "Restless Legs Syndrome|RLS",
+    "Urinary Incontinence", "Overactive Bladder|OAB", "Erectile Dysfunction", "Hypertension|HTN;high blood pressure", "Weight Gain", "Cancer Support", "Palpitations", "Long COVID|post covid;post-covid;postcovid", "Postural Orthostatic Tachycardia Syndrome|POTS",
+  ];
+  // what she has typed before as a diagnosis or condition, in any patient's file, offered again (read from the files each time, so
+  // nothing new is stored and words already typed count). Short entries only: a sentence is a note, not a name
+  let phDxHersMemo = null, phDxHersAt = 0, phDxHersMondo = false;
+  function phDxHers() {
+    if (phDxHersMemo && Date.now() - phDxHersAt < 4000 && phDxHersMondo === !!phDxMondo) return phDxHersMemo;
+    phDxHersMondo = !!phDxMondo;
+    const known = new Set(PH_PM_DX_TERMS.concat(PH_PAT_DEFS.map(p => p.name)).map(phDxNorm));
+    phDxOwn().concat(phDxMondo || []).forEach(e => { known.add(e.nn); e.alt.forEach(a => known.add(a)); });
+    // nothing that could be about a person is offered in another patient's file: a whole entry is dropped if it reads as a
+    // sentence or holds a patient's name; family rows, rows a patient or an import wrote, and the pain map's own line are not read
+    const names = new Set();
+    Object.keys((PHARMACY && PHARMACY.patients) || {}).forEach(k => phDxNorm(k).split(" ").forEach(w => { if (w.length > 2) names.add(w); }));
+    const SENT = /\b(i|im|ive|my|me|her|his|she|he|they|their|mum|mom|dad|wife|husband|partner|son|daughter|sister|brother|since|when|after|before|had|has|have|was|were|is|are|at|left|works|work|told|says|said|dr|mr|mrs)\b/;
+    const out = new Map();
+    const add = v => {
+      const whole = String(v || "").trim();
+      if (!whole || whole.length > 80 || /\d{3}|[@?!:]|\n/.test(whole) || SENT.test(phDxNorm(whole))) return;
+      const parts = whole.split(/[;,]/).map(x => x.trim().replace(/\s+/g, " ")).filter(Boolean);
+      if (parts.some(x => { const w = phDxNorm(x).split(" "); return w.length > 4 || w.some(t => names.has(t)); })) return;
+      parts.forEach(x => {
+        const nn = phDxNorm(x);
+        if (nn.length < 3 || x.length > 40 || !/[a-z]/.test(nn) || known.has(nn) || out.has(nn)) return;
+        out.set(nn, x.charAt(0).toUpperCase() + x.slice(1));
+      });
+    };
+    const walk = (o, depth) => {
+      if (!o || typeof o !== "object" || depth > 5) return;
+      for (const k in o) {
+        const v = o[k];
+        if (typeof v === "string") { if (k === "dx") add(v); continue; }
+        if (!v || typeof v !== "object" || v.del) continue;
+        if (k === "dxHers") add(v.text);
+        else if (k === "historyOther") Object.values(v).forEach(r => r && !r.del && !r.src && !r.fam && add(r.n));
+        else if (k === "complaint") { if (!v.mainFbrKey) add(v.mainText); (v.secondary || []).forEach(s => s && !s.fbrKey && s.id !== "pain-auto" && add(s.text)); }
+        walk(v, depth + 1);
+      }
+    };
+    walk((PHARMACY && PHARMACY.patients) || {}, 0);
+    phDxHersAt = Date.now();
+    return phDxHersMemo = [...out.values()].map(w => phDxEntry(w, "c", { hers: 1 }));
+  }
   function phDxOwn() {
     if (phDxOwnList) return phDxOwnList;
     const out = PH_DX_HX.map(r => phDxEntry(r[0], "c", { pk: r[1] || "", fk: r[2] || "" }));
@@ -151058,6 +151153,12 @@ Difficult to sweat|no_sweat_tend:r`;
     PH_BLD_MARKERS.forEach(m => { const al = m[0] === "hb" ? "|hemoglobin;Hb" : m[0] === "vitd" ? "|vit d" : m[0] === "e2" ? "|estradiol;E2" : m[0] === "prl" ? "|PRL" : m[0] === "crea" ? "|kidney function" : m[0] === "chol" ? "|cholesterol" : ""; out.push(phDxEntry(m[1] + al, "b", { bk: m[0], u: m[2] })); });
     PH_DX_BLOOD.forEach(r => { const e = phDxEntry(r[0], "b", { u: r[1] }); e.bk = "c:" + e.n.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30); out.push(e); });
     PH_DX_SCAN.forEach(r => out.push(phDxEntry(r[0], "i", { sk: r[1] })));
+    PH_DX_MORE.forEach(w => {
+      const e = phDxEntry(w, "c"), had = out.find(x => x.k === "c" && (x.nn === e.nn || e.alt.includes(x.nn) || x.alt.includes(e.nn)));
+      if (!had) { out.push(e); return; }
+      had.alt = [...new Set(had.alt.concat(e.alt, e.nn === had.nn ? [] : [e.nn]))];
+      had.s = " " + [had.nn].concat(had.alt).join(" ") + " ";
+    });
     return phDxOwnList = out;
   }
   // the disease names, asked for the first time she searches; a name her own words already cover is left out
@@ -151079,11 +151180,13 @@ Difficult to sweat|no_sweat_tend:r`;
   function phDxFind(q) {
     const nq = phDxNorm(q); if (nq.length < 2) return [];
     const toks = nq.split(" ");
-    const hit = (nq.length < 3 || !phDxMondo ? phDxOwn() : phDxOwn().concat(phDxMondo)).filter(e => toks.every(t => e.s.includes(" " + t)));
+    // "dry eyes" finds Dry Eye Syndrome: a plural finds its singular
+    const has = (e, t) => e.s.includes(" " + t) || (t.length > 3 && t.endsWith("s") && e.s.includes(" " + t.slice(0, -1) + " "));
+    const hit = (nq.length < 3 || !phDxMondo ? phDxOwn() : phDxOwn().concat(phDxMondo)).concat(phDxHers()).filter(e => toks.every(t => has(e, t)));
     const rank = e => e.nn === nq || e.alt.includes(nq) ? 0 : (e.nn + " ").startsWith(nq) ? 1 : toks.every(t => (" " + e.nn).includes(" " + t)) ? 2 : 3;
     return hit.map(e => ({ e, r: rank(e) })).sort((a, b) => (a.r ? 1 : 0) - (b.r ? 1 : 0) || (a.e.dis ? 1 : 0) - (b.e.dis ? 1 : 0) || a.r - b.r || a.e.nn.length - b.e.nn.length || phAz(a.e.n, b.e.n)).map(x => Object.assign({ rank: x.r }, x.e));
   }
-  function phDxByName(k, n) { const nn = phDxNorm(n); return phDxOwn().concat(phDxMondo || []).find(e => e.k === k && e.nn === nn) || null; }
+  function phDxByName(k, n) { const nn = phDxNorm(n); return phDxOwn().concat(phDxMondo || [], phDxHers()).find(e => e.k === k && e.nn === nn) || null; }
   function phDxWiki(n) { return `<a class="ph-sl-wk" href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(n)}" target="_blank" rel="noopener noreferrer" aria-label="Look up ${esc(n)} on Wikipedia" title="Wikipedia">Wiki</a>`; }
 
   // ---- the picks: view state for this open list (what it added, her answers, boxes still empty) ----
@@ -193229,7 +193332,16 @@ Please let me know if you have any questions.`;
     const all = fams.concat(tpl, gy, dx).filter((c, i, a) => a.findIndex(d => d.text.toLowerCase() === c.text.toLowerCase()) === i);
     if (!x) return fams;
     const hit = all.filter(c => c.text.toLowerCase().includes(x));
-    return hit.sort((a, b) => (b.text.toLowerCase().startsWith(x) - a.text.toLowerCase().startsWith(x)) || phAz(a.text, b.text)).slice(0, 10);
+    const own = hit.sort((a, b) => (b.text.toLowerCase().startsWith(x) - a.text.toLowerCase().startsWith(x)) || phAz(a.text, b.text)).slice(0, 8);
+    if (x.length < 2) return own;
+    // and the conditions, her words and the disease names (her 2026-12-13 "one search"); an exact name leads
+    const p = phDxLoad(); if (p && p.then) p.then(() => { if (phNp && document.activeElement && document.activeElement.matches && document.activeElement.matches("[data-np-q]")) phNpPaint("q"); });
+    const found = phDxFind(x).filter(e => e.k === "c").slice(0, 8), dis = found.map(e => ({ text: e.n, fam: phCcGuessIds(e.n)[0] || "" }));
+    const named = found.length && !found[0].hers && found[0].nn === phDxNorm(x);
+    const list = named || (found.length && found[0].rank === 0 && !own.length) ? dis.concat(own) : own.concat(dis);
+    const out = list.filter((c, i, a) => a.findIndex(d => phDxNorm(d.text) === phDxNorm(c.text)) === i).slice(0, 12);
+    out.typedFirst = !named && !own.length;   // Enter takes the first chip: her own words, unless she typed a condition's name
+    return out;
   }
   function phNpSignHits(q) {
     const x = String(q || "").trim().toLowerCase();
@@ -193248,7 +193360,7 @@ Please let me know if you have any questions.`;
       const list = phNpConds(S.q);
       const picked = S.text ? `<div class="ph-np-row"><span class="k">Chief complaint</span><button type="button" class="ph-np-chip on" data-np-unpick="1" title="Pick another">${esc(S.text)} ✕</button></div>` : "";
       const since = `<div class="ph-np-row"><span class="k">Since</span><select class="ph-np-in sel" data-np-since="1" aria-label="Since"><option value="">—</option>${PH_SINCE_OPTS.map(([l]) => `<option${S.since === l ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`;
-      const search = S.text ? "" : `<input type="search" class="ph-np-in q" data-np-q="1" value="${esc(S.q || "")}" placeholder="Search conditions" aria-label="Search conditions" autocomplete="off" data-np-focus="1"><div class="ph-np-list">${list.map(c => `<button type="button" class="ph-np-chip" data-np-pick="${esc(c.text)}|${esc(c.fam)}">${esc(c.text)}</button>`).join("") || `<button type="button" class="ph-np-chip" data-np-pick="${esc(S.q)}|${esc(phCcGuessIds(S.q)[0] || "")}">+ ${esc(S.q)}</button>`}</div>`;
+      const search = S.text ? "" : `<input type="search" class="ph-np-in q" data-np-q="1" value="${esc(S.q || "")}" placeholder="Search conditions" aria-label="Search conditions" autocomplete="off" data-np-focus="1"><div class="ph-np-list">${(() => { const chips = list.map(c => `<button type="button" class="ph-np-chip" data-np-pick="${esc(c.text)}|${esc(c.fam)}">${esc(c.text)}</button>`); if (String(S.q || "").trim() && !list.some(c => phDxNorm(c.text) === phDxNorm(S.q))) chips[list.typedFirst ? "unshift" : "push"](`<button type="button" class="ph-np-chip" data-np-pick="${esc(S.q)}|${esc(phCcGuessIds(S.q)[0] || "")}">+ ${esc(S.q)}</button>`); return chips.join(""); })()}</div>`;
       return `<div class="ph-lk-card ph-np">${hd("New patient · 1 of 2", "Chief complaint")}${who}${picked}${search}${since}<div class="ph-np-foot"><button type="button" class="ph-np-btn" data-np-x="1">Later</button><button type="button" class="ph-np-btn go" data-np-next="1">Next ›</button></div></div>`;
     }
     const words = (PH_CC_SIGNS[S.fam] || []).map(w => w.charAt(0).toUpperCase() + w.slice(1));
