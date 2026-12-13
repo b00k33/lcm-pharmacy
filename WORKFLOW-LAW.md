@@ -286,6 +286,7 @@ download"; 2026-11-30 "link wikipedia so i cna use it to search conditions and d
 note inline, a group of one question on one line with its name -- not the older sentence-case card head; the "Other condition" remove button is 32px like every other icon-only circle. The other card heads in this
 panel (Supplements, Blood tests, Patient details, IVF history, Fang Bing Ren sidebar) still read the older way: carrying the chart
 theme to them is later work, her word first.
+**Since 2026-12-13 (her approved mock "one table", first visit) a first visit OPENS on the Complaints table; the steps below are the folded Ren line under it, one tap. The steps themselves are unchanged.**
 **Today's visit is a steps table where the Ren card was open (her 2026-11-19 "this looks poorly designed. soo wide, no visual
 workflow / i prefer table formats", pick B of `mocks/first-visit-table-mock-2026-11-19.html`; then "move the energy to the ren section
 and merge it with the fang bing ren energy filtering diagnostics"; memory project_lcm_first_visit_tables_2026_11_19; BUILD-NOTES

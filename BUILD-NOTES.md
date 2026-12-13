@@ -25025,3 +25025,9 @@ Her words (a batch with screenshots): text spilling between rows; history, medic
 
 ## 2026-12-13: herb study table, pictures out of the rows (her ask)
 - **Herb study page is a plain table now:** group, sign, Ren, Bing, 32px rows like the case table. No picture column: a sign's moving picture opens from its words (▸ marks it), a lecture photo from its own chip, the Pulse / Abdomen chart from the group name, the film from a chip on the Film row.
+
+## 2026-12-13: Complaints matches the mock (her "close the complaints gaps")
+- **Complaints now matches the approved mock.** A first visit opens on the table; the guided steps are the folded Ren line, one tap. A first complaint typed on the empty card brings the table at once.
+- New rows: **Diagnosis** on top (the same box and save as the treatment chart), **Signs** (count, to Fang Bing Ren) and **History** (medications, medical history).
+- **Same as last** for Formula (a new editable prescription, nothing dispensed, never a second copy that day) and Points (into today's draft, with Undo; never over another plan's draft).
+- Complaint names wrap instead of being cut. The phone list is unchanged.
