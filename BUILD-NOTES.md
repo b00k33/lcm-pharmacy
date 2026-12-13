@@ -24959,3 +24959,6 @@ Saved, not live until her "push live".
 
 ## 2026-12-13: Cases tabs = one Practitioners tab (her pick)
 - Her words: change the practitioner's name tab to "Practitioners". The tabs are now All · Patients · Study tours · Practitioners · Events (Books when there are some); the per-person tabs are gone. Every practitioner case sits under Practitioners, its name still shown in From. The From picker on a case page is unchanged.
+
+## 2026-12-13: case summary has a Medication row (her ask)
+- Her words: "include medication". The Case Study Summary now has a Medication row under Medical history: the case's own current medicines (name + dose, `rec.meds`), "+" opens the Medicines & supplements page. Share has a Medication chip (on by default, greyed when there are none). A patient case shows the list with no "+".
