@@ -24844,3 +24844,9 @@ Her words: "reduce repetitive chips/features" (her screenshot of the Lotus Herbs
 - Her words: "i want to record the case and name it". A study's Details page has a Case box: Name and Notes (`medicalHistoryNotes`, so Open file's case wording shows there too). A new study opens with the name ready to type; the list, the file head and the Open study block show it as typed.
 - A typed name ends in an invisible mark (U+2063), so it can never be the same key as a patient's. `phTitle` / `phDispName` leave a marked name as typed. Photos of a study move with a rename.
 - Tested on a signed-out copy with a made-up study: name, notes, reload, no patient record made; tap, style and space audits empty on Details at 1220 and 360 (voice flags only the name itself, which is data). Rename with photos and two devices not tested. Saved on session-a; not live.
+
+## 2026-12-13 Photo popup fits the screen
+
+Her "picture too big. make it fit screen": a tall photo in the Guide's picture sheet (`.ph-lp-big`) ran off the foot of the screen.
+The photo box is now the same height as every other picture there (`--px-h`), each photo whole inside it (several sit side by side).
+Checked with made-up pictures at 1366, 1220 and 360: the sheet ends inside the screen; space audit empty. CSS only.
