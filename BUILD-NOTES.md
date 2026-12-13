@@ -24858,3 +24858,10 @@ Checked with made-up pictures at 1366, 1220 and 360: the sheet ends inside the s
 - Counts: Wen Dan Tang 1 (Pregnant: Ban Xia), Ban Xia 3, Huang Qi Gui Zhi Wu Wu Tang 21, the most (four rows at 1220, one sideways row on the phone). A sign with no picture (Huang Qin Tang's low energy with a sunken, lax pulse) is an empty frame with its words.
 - The cautions are still my reading of her notes (PH_FBR_AVOID's own comment), hers to correct.
 - Tested on a signed-out sandbox copy, no patient data: Wen Dan Tang, Ban Xia, Gui Zhi Fu Ling Wan, Huang Qin Tang, Ma Huang and three more, on the card and in Pictures; taps and the big sheet; tap, style, voice and space audits empty at 1220 and 360; title bar empty at 360, at 1220 only the Guide's own folder tabs (the same five on the build before this change); no console errors. Saved on session-a; not live.
+
+## 2026-12-13 Design audit: four small slips
+- The lit side tab (Appointments / Patients, `#phBkTabs button.on`) drew white words on nothing: the strip hangs off `<body>`, where `--ph-herb` is not set. It now falls back to the app's teal.
+- Phone, her own record: "Health & wellness" on the bottom bar ran into "Complaints". It wraps inside its own slot; wording unchanged.
+- A Fang Bing Ren answer bar that wraps (Came for, Level) now fills each row (THE LOOK, Chip box).
+- "Loading photos…" on the record's photos was 16px; it is the app's quiet empty line.
+- Checked with a made-up patient at 1220 and 360 (a file copy in headless Edge, Inter loaded, scale 2): no new tap, style, voice, title bar or space lines. What is left is unchanged from before this build. CSS and one line of markup. Not live.
