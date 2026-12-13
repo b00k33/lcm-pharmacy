@@ -24928,3 +24928,6 @@ that holds today (hour grid Work and Personal, habit calendar, Health week, phon
 `--ph-herb-deep` outline with its day head in navy; the other days have a light `--ph-line` wash and their chips at .82 (the mock's
 .45 was unreadable; a done chip first reaches 4.5:1 at about .82). Wrap class `has-td`; a week without today is left as before.
 Phone week: a herb chip says AM or PM (green once picked) instead of a leaf alone. Saved, not live until her "push live".
+
+## A patient case never swaps the stored charts (2026-12-13, found the same day)
+The patient case (`phCsmPt`) holds the stored record (`phPatientPeek`), and the chart pop-up kept its **Edit** button: tapping it on a visit ran `phCsmMakeLive`, which replaced or removed the patient's current tongue / abdomen / pulse chart and saved (reproduced on a made-up patient). Now a patient case has no Edit, and `phCsmMakeLive`, `phCsmSave` and `phCsmExamEdit` all return at once for `s.pt`. **Rule for the study page: anything that writes `s.rec` checks `s.pt` first.**
