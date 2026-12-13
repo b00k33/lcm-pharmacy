@@ -579,6 +579,30 @@
   .ph-level-pct { font-size: var(--fs-11); font-variant-numeric: tabular-nums; color: var(--ph-soft); flex: 0 0 auto; min-width: 30px; }
   .ph-level-pct.zero, .ph-level-pct.crit { color: var(--ph-ink); font-weight: 700; }
   .ph-level-pct.warn { color: var(--ph-ink); font-weight: 700; }
+  .ph-level-pct { white-space: nowrap; } .ph-level-pct small { font-size: inherit; font-weight: 400; color: var(--ph-soft); }
+  #pharmacyPage .ph-level-pct.zero, #pharmacyPage .ph-level-pct.crit { color: var(--ph-zero); }
+  /* Low numbers: her one check of hers against worked out (the app's own sheet) */
+  #pharmacyPage .ph-low-sheet { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #pharmacyPage .ph-low-sheet .ph-lk-card { position: relative; width: min(620px, 100%); max-height: 100%; display: flex; flex-direction: column; background: var(--ph-white); }
+  #pharmacyPage .ph-low-sheet h3 small { font: 400 var(--fs-13)/1 var(--font-body); color: var(--ph-soft); }
+  #pharmacyPage .ph-low-sheet .bd { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  #pharmacyPage .ph-low-r { display: grid; grid-template-columns: minmax(0, 1fr) 62px 96px 116px; align-items: center; gap: 8px; min-height: 41px; border-top: 1px solid var(--ph-line); font: 600 var(--fs-13)/1.2 var(--font-body); }
+  #pharmacyPage .ph-low-r.hd { min-height: 41px; border-top: 0; font-size: var(--fs-11-5); color: var(--ph-soft); }
+  #pharmacyPage .ph-low-r .nm { min-width: 0; overflow-wrap: break-word; }
+  #pharmacyPage .ph-low-r .wk { text-align: right; font-weight: 400; color: var(--ph-soft); }
+  #pharmacyPage .ph-low-r small { font-size: var(--fs-11-5); font-weight: 400; color: var(--ph-faint); }
+  #pharmacyPage .ph-low-n { width: 100%; height: 32px; min-height: 0; margin: 0; padding: 0 8px; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); color: var(--ph-ink); font: 600 var(--fs-13)/1 var(--font-body); white-space: nowrap; cursor: pointer; }
+  #pharmacyPage .ph-low-n.on { background: var(--ph-herb); border-color: var(--ph-herb); color: #fff; }
+  #pharmacyPage .one-none { font: 400 var(--fs-13)/32px var(--font-body); color: var(--ph-faint); }
+  #pharmacyPage .one-hh [data-one-all] { margin-left: auto; }
+  @media (max-width: 640px) {
+    /* a phone: the name keeps its room, the week sits under it */
+    #pharmacyPage .ph-low-r { grid-template-columns: minmax(0, 1fr) 84px 112px; grid-template-areas: "nm a b" "wk a b"; row-gap: 0; column-gap: 6px; padding: 4px 0; }
+    #pharmacyPage .ph-low-r > :nth-child(1) { grid-area: nm; align-self: end; }
+    #pharmacyPage .ph-low-r > :nth-child(2) { grid-area: wk; align-self: start; text-align: left; font-size: var(--fs-11-5); }
+    #pharmacyPage .ph-low-r > :nth-child(3) { grid-area: a; }
+    #pharmacyPage .ph-low-r > :nth-child(4) { grid-area: b; }
+  }
   .ph-level-pct.negative { color: var(--ph-ink); font-weight: 700; }
   .ph-level-none { color: var(--ph-faint); font-size: var(--fs-11); }
   /* Stock Statistics graphs (her ask 2026-08-05) -- inline SVG, no chart library,
@@ -49065,17 +49089,20 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // % actually visible on screen instead of only living in a hover title —
   // used on both the main Inventory table and the Restock "To order" rows so
   // the two screens read the same way.
-  const phStockBarPct = (qty, low) => {
+  // the bar carries its numbers, stock / low number (her 2026-12-13 "the bars are visual and i also need numbers"), and reads red at
+  // or under the low number, never the calm colour. Pills come in boxes (their caller passes the low line + 1)
+  const phStockBarPct = (qty, low, unit = "g") => {
     if (qty != null && qty < 0) return `<span class="ph-level-cell" title="${phFmtG(qty)}g — a confirmed dispense took this past zero">
       <span class="ph-stockbar negative"><span class="ph-stockbar-fill" style="width:100%"></span></span>
       <span class="ph-level-pct negative"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${phFmtG(qty)}g</span></span>`;
     if (low == null || low <= 0) return `<span class="ph-level-cell ph-level-none">—</span>`;
-    const q = qty || 0;
+    if (qty == null) return `<span class="ph-level-cell ph-level-none" title="Not counted">— / ${phFmtG(unit === "g" ? low : low - 1)} ${unit}</span>`;
+    const q = qty || 0, grams = unit === "g", line = grams ? low : low - 1, u = grams ? " g" : " " + unit;
     const pct = Math.max(0, Math.min(100, Math.round((q / low) * 100)));
-    const cls = q <= 0 ? "zero" : pct < 30 ? "crit" : pct < 60 ? "warn" : "ok";
-    return `<span class="ph-level-cell" title="${phFmtG(q)}g of ${phFmtG(low)}g low-stock mark">
+    const cls = q <= 0 ? "zero" : q <= line ? "crit" : "ok";
+    return `<span class="ph-level-cell" title="${phFmtG(q)}${u} · low at ${phFmtG(line)}${u}">
       <span class="ph-stockbar ${cls}"><span class="ph-stockbar-fill" style="width:${pct}%"></span></span>
-      <span class="ph-level-pct ${cls}">${pct}%</span></span>`;
+      <span class="ph-level-pct ${cls}">${phFmtG(q)}${u} <small>/ ${phFmtG(line)}${u}</small></span></span>`;
   };
   // the dosage preset at the top of the prescription list (her ask) — the
   // starting dosage for any prescription that hasn't saved its own
@@ -51358,7 +51385,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         kind: `<td class="ph-kind-cell" data-col="kind">Pills</td>`, supplier: `<td class="ph-sup-cell" data-col="supplier">${phSupChip(phPillSup(p))}</td>`,
         costFlag: `<td class="ph-num" data-col="costFlag">${money(p.price)}</td>`, bottleCost: `<td class="ph-num" data-col="bottleCost">${money(p.buy)}</td>`,
         qty: `<td class="ph-num" data-col="qty">${bx(st)}</td>${phShelfCol("ac") ? `<td class="ph-num" data-col="${PH_SHELVES.ac.f}"></td>` : ""}${phPPCol() ? `<td class="ph-num" data-col="${PH_SHELVES.pp.f}">${bx(phPillSt(p, "pp"))}</td>` : ""}`,
-        level: `<td data-col="level">${st.q == null ? "" : phStockBarPct(phPillBoxes(st.q), ln + 1)}</td>`, low: `<td class="ph-num" data-col="low">${phPillBx(ln)}</td>`
+        level: `<td data-col="level">${st.q == null ? "" : phStockBarPct(phPillBoxes(st.q), ln + 1, "bx")}</td>`, low: `<td class="ph-num" data-col="low">${phPillBx(ln)}</td>`
       };
       return `<tr class="ph-inv-pill${phPillIsLow(st, st.q) ? " ph-row-short" : ""}" data-pill-inv="${esc(p.id)}" data-pill-sh="${sh}" role="button" tabindex="0" aria-label="Open ${esc(p.n)}">${phBulkMode ? `<td class="ph-bulk-cell" data-col="sel"></td>` : ""}<td class="ph-code" data-col="code"></td><td class="ph-name" data-col="name"><span class="ph-inv-nm">${esc(p.n)}</span></td><td class="ph-abbr-cell" data-col="abbr"></td><td class="ph-latin-cell" data-col="latin"></td>${colOrder.map(k => m[k] || `<td data-col="${k}"></td>`).join("")}<td class="rtn-actions" data-col="actions"></td></tr>`;
     }).join("");
@@ -51367,12 +51394,12 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const s = phClinicSolo(), host = document.getElementById("phStock"), w = document.getElementById("phInvWidget");
     if (!host || !s) return;
     if (w) w.classList.add("ph-inv-solo");
-    const f = PH_SHELVES[s].f, lowF = "low", nm = PH_SHELVES[s].name, terms = phSearchTerms();
+    const f = PH_SHELVES[s].f, lowF = s === "ac" ? "lowAC" : "lowPP", nm = PH_SHELVES[s].name, terms = phSearchTerms();
     const lk = (h, field, shown, aria) => phCellEdit && phCellEdit.id === h.id && phCellEdit.field === field
       ? `<input type="text" inputmode="decimal" class="ph-qty-input" data-ph-edit="${h.id}:${field}" value="${h[field] == null || (field === f && phShelfUnw(h, s)) ? "" : esc(String(h[field]))}" placeholder="—" aria-label="${aria}">`
       : `<button type="button" class="ph-qty-lock" data-ph-unlock="${h.id}:${field}" title="Click to edit">${shown}</button>`;
     const rows = phShelfHerbs(s).filter(h => !terms.length || terms.some(q => phRowMatchesTerm(h, q))).sort((x, y) => (phIsFormula(y) ? 1 : 0) - (phIsFormula(x) ? 1 : 0) || phByName(x, y)).map((h, i, arr) => {
-      const a = phActiveSupplier(h), q = +h[f], low = phShelfLow(h, s), lowSet = +h.low > 0, uw = phShelfUnw(h, s);
+      const a = phActiveSupplier(h), q = +h[f], low = phShelfLow(h, s), lowSet = +h[lowF] > 0 || +h.low > 0, uw = phShelfUnw(h, s);
       const grp = i === 0 || phIsFormula(arr[i - 1]) !== phIsFormula(h) ? `<tr class="ph-inv-grp"><td colspan="6">${phIsFormula(h) ? "Formulas" : "Herbs"}</td></tr>` : "";   // CBD's Formulas / Herbs groups
       return grp + `<tr data-ph-row="${h.id}" data-ph-herb-edit="${h.id}" role="button" tabindex="0" aria-label="Open ${esc(phPinyinName(h))}"${!uw && q <= low ? ' class="ph-row-short"' : ""}><td class="ph-name">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<span class="ph-dash-name">${esc(phPinyinName(h))}</span></td><td data-label="Supplier">${a ? phSupChip(a.name) : "—"}</td><td class="ph-num ph-clin-stock" data-col="${f}" data-label="${nm}">${lk(h, f, uw ? `<span title="Not weighed">—</span>` : `${phFmtG(q)}g`, `${nm} stock of ${esc(h.name)}`)}</td><td data-label="Level">${uw ? "" : phStockBarPct(q, low)}</td><td class="ph-num" data-label="Low at">${lk(h, lowF, `${phFmtG(low)}g${lowSet ? "" : ' <span class="ph-sub">auto</span>'}`, `${nm} low line of ${esc(h.name)}`)}</td><td class="ph-act"><button type="button" class="ph-load-btn" data-ph-pp-move="${h.id}" title="Move stock between clinics">Move</button>${phPkCan() ? ` <button type="button" class="ph-load-btn" data-ph-herb-label="${h.id}" title="Print this herb's name label">Label</button>` : ""}</td></tr>`;
     }).join("");
@@ -51382,7 +51409,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const money = v => v > 0 ? "$" + phRound2(+v) : "—";
     const pillRows = !PH_PILL_SHELVES.includes(s) ? "" : (PHARMACY.pills || []).filter(p => phPillSt(p, s).q != null && (!terms.length || terms.some(q => (p.n || "").toLowerCase().includes(String(q).toLowerCase())))).sort((x, y) => phAz(x.n, y.n)).map((p, i) => {
       const st = phPillSt(p, s), nB = phPillBoxes(st.q), ln = phPillLowB(st);
-      return (i ? "" : `<tr class="ph-inv-grp"><td colspan="6">Pills</td></tr>`) + `<tr class="ph-inv-pill${phPillIsLow(st, st.q) ? " ph-row-short" : ""}" data-pill-inv="${esc(p.id)}" tabindex="0"><td class="ph-name"><span class="ph-dash-name">${esc(p.n)}</span></td><td data-label="Supplier">${phSupChip(phPillSup(p))}</td><td class="ph-num" data-label="${nm}">${phPillBx(nB)}</td><td data-label="Level">${phStockBarPct(nB, ln + 1)}</td><td class="ph-num" data-label="Low at">${phPillBx(ln)}</td><td class="ph-act ph-pill-pr"><span><i>Buy</i> ${money(p.buy)}</span><span><i>Sell</i> ${money(p.price)}</span></td></tr>`;
+      return (i ? "" : `<tr class="ph-inv-grp"><td colspan="6">Pills</td></tr>`) + `<tr class="ph-inv-pill${phPillIsLow(st, st.q) ? " ph-row-short" : ""}" data-pill-inv="${esc(p.id)}" tabindex="0"><td class="ph-name"><span class="ph-dash-name">${esc(p.n)}</span></td><td data-label="Supplier">${phSupChip(phPillSup(p))}</td><td class="ph-num" data-label="${nm}">${phPillBx(nB)}</td><td data-label="Level">${phStockBarPct(nB, ln + 1, "bx")}</td><td class="ph-num" data-label="Low at">${phPillBx(ln)}</td><td class="ph-act ph-pill-pr"><span><i>Buy</i> ${money(p.buy)}</span><span><i>Sell</i> ${money(p.price)}</span></td></tr>`;
     }).join("");
 
     const add = `<div class="ph-clin-add"><select id="phClinAddSel" aria-label="Add a herb to ${nm}"><option value="">Add a herb to ${nm}…</option>${free.map(h => `<option value="${esc(h.id)}">${esc(phPinyinName(h))}</option>`).join("")}</select><input type="number" min="0" step="10" id="phClinAddG" class="field-bare" placeholder="grams" aria-label="Grams at ${nm}"><button type="button" class="btn-save" data-ph-clin-add="${s}">Add</button><button type="button" class="ph-clin-chip${phClinPick && phClinPick.s === s ? " on" : ""}" data-ph-clin-multi="${s}" aria-pressed="${phClinPick && phClinPick.s === s ? "true" : "false"}">Add several</button></div>`;
@@ -55012,6 +55039,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       // her 2026-12-11: Stocktake lives here now (CBD: its guided one-herb-at-a-time count; a clinic: its Count page), and the four pages that
       // sat under its old chip are in the ⋯
       { icon: "i-clipboard", label: "Stocktake", run: () => { const b = document.getElementById("phStocktakeBtn"); if (!phClinicSolo() && b) { b.click(); return; } if (phClinicSolo()) { phClinStkOpen(phClinicSolo()); return; } phPlaceGo("stocktake", "stock"); } },
+      { icon: "i-chart", label: "Low numbers", ghost: true, keep: true, run: () => phLowOpen() },
       { icon: "i-clipboard", label: "Count history", ghost: true, more: true, run: () => phPlaceGo("stocktake", "stock") },
       { icon: "i-chart", label: "Statistics", ghost: true, more: true, run: () => phPlaceGo("stats", "stock") },
       { icon: "i-clipboard", label: "Dispense history", ghost: true, more: true, run: () => phPlaceGo("dispenses", "stock") },
@@ -83491,7 +83519,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const rows = shown.map(h => {
       const q = +h[f] || 0, low1 = phShelfLow(h, sc), onList = h.ordS && h.ordS[sc];
       return `<tr class="ph-row-short"><td class="c-herb">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<b>${esc(phPinyinName(h))}</b></td><td data-label="Kind">${phIsFormula(h) ? "Formula" : "Herb"}</td><td class="num" data-label="Left">${phFmtG(q)}g</td><td data-label="Level">${phStockBarPct(q, low1)}</td><td class="c-act">${onList ? `<span class="ph-sub">On order list</span>` : `<button type="button" class="ph-load-btn" data-clin-dash-order="${sc}:${esc(h.id)}">Order</button>`}</td></tr>`;
-    }).join("") + shownPl.map(x => `<tr class="ph-row-short"><td class="c-herb"><b>${esc(phPillName(x.p))}</b></td><td data-label="Kind">Pills</td><td class="num" data-label="Left">${phPillBx(x.N.nB)}</td><td data-label="Level">${phStockBarPct(x.N.nB, x.ln + 1)}</td><td class="c-act">${x.st.ord ? `<span class="ph-sub">On order list</span>` : `<button type="button" class="ph-load-btn" data-pill-ord="${x.sh}:${x.p.id}:add">Order</button>`}</td></tr>`).join("");
+    }).join("") + shownPl.map(x => `<tr class="ph-row-short"><td class="c-herb"><b>${esc(phPillName(x.p))}</b></td><td data-label="Kind">Pills</td><td class="num" data-label="Left">${phPillBx(x.N.nB)}</td><td data-label="Level">${phStockBarPct(x.N.nB, x.ln + 1, "bx")}</td><td class="c-act">${x.st.ord ? `<span class="ph-sub">On order list</span>` : `<button type="button" class="ph-load-btn" data-pill-ord="${x.sh}:${x.p.id}:add">Order</button>`}</td></tr>`).join("");
     const table = `<div class="ph-ost-card"><div class="ph-ost-scroll"><table class="ph-ost-tbl ph-clin-tbl"><thead><tr><th class="c-herb">Herb</th><th>Kind</th><th class="num">Left</th><th>Level</th><th class="c-act">Next</th></tr></thead><tbody>${rows || `<tr><td class="ph-ost-empty" colspan="5">${list.length ? "Nothing low at " + nm : "Nothing is kept at " + nm + " yet"}</td></tr>`}</tbody></table></div></div>`;
     // her 2026-12-05 pick: the pickups and postage on top (the cabinet's days with bags, phRmCabHtml), then one line a herb
     return `<div class="ph-clin-dash" style="--cl:${phShelfColour(sc)}">${phRmCabHtml(phRmJobs(sc), schedPrepOpenId ? "sp:" + schedPrepOpenId : null, true)}<div class="ph-clin-dash-tools">${bar}</div>${table}</div>`;
@@ -83849,7 +83877,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     }).sort((a, b) => (b.low - a.low) || ((a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d)) || (a.lv - b.lv) || phByName(a.h, b.h));
     const list = rows.map(x => {
       const nm = phRfcTitle(phPinyinName(x.h)), l = `${phFmtG(x.q)} g${x.d != null ? ` · ${x.d} d` : ""}`;
-      return { nm, f: true, html: `<button type="button" class="one-c${phOneMkPick === x.h.id ? " pick" : ""}" draggable="true" data-twice-keep data-one-make="${x.h.id}" title="${esc(nm)} · ${esc(l)}${x.h.mkOn ? " · make " + esc(phMeDayShort(x.h.mkOn)) : ""}">${x.h.mkOn ? `<i class="one-mkd" data-twice-keep>${esc(phMeDayShort(x.h.mkOn))}</i>` : ""}${phFJarSvg(x.lv, x.low)}<span class="one-tag"><i data-twice-keep>${esc(nm)}</i><b${x.low ? ` class="lo"` : ""}>${esc(l)}</b></span></button>` };
+      return { nm, f: true, keep: x.low || !!x.h.mkOn || phOneMkPick === x.h.id, html: `<button type="button" class="one-c${phOneMkPick === x.h.id ? " pick" : ""}" draggable="true" data-twice-keep data-one-make="${x.h.id}" title="${esc(nm)} · ${esc(l)}${x.h.mkOn ? " · make " + esc(phMeDayShort(x.h.mkOn)) : ""}">${x.h.mkOn ? `<i class="one-mkd" data-twice-keep>${esc(phMeDayShort(x.h.mkOn))}</i>` : ""}${phFJarSvg(x.lv, x.low)}<span class="one-tag"><i data-twice-keep>${esc(nm)}</i><b${x.low ? ` class="lo"` : ""}>${esc(l)}</b></span></button>` };
     });
     return { n: rows.filter(x => x.low).length, list };
   }
@@ -83894,7 +83922,12 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const sup = h => { const n = phNxSup(h); return n === "your supplier" ? "No supplier" : n; };
     const shelf = s => phShelfHerbs(s).filter(h => !h.stopped && phStOn(h, s) !== "asneeded" && !phOneIsJar(h) && !phShelfUnw(h, s)).forEach(h => { const q = +h[PH_SHELVES[s].f] || 0, lo = phShelfLow(h, s), on = !!(h.ordS && h.ordS[s]); if (q <= lo || on) add(sup(h), { h, q, lo, cl: s, on, raw: phNxSup(h) }); });
     if (sc) shelf(sc);
-    else phDashTRows().filter(r => r.next === "order" && (r.h.ordered || !r.snz) && !phOneIsJar(r.h)).forEach(r => add(sup(r.h), { h: r.h, q: +r.h.qty || 0, lo: +r.h.low || 0, cl: "cbd", on: !!(r.h.order || r.h.ordered), raw: phNxSup(r.h) }));
+    else {
+      const seen = new Set();
+      phDashTRows().filter(r => r.next === "order" && (r.h.ordered || !r.snz) && !phOneIsJar(r.h)).forEach(r => { seen.add(r.h.id); add(sup(r.h), { h: r.h, q: +r.h.qty || 0, lo: +r.h.low || 0, cl: "cbd", on: !!(r.h.order || r.h.ordered), raw: phNxSup(r.h) }); });
+      // every other CBD herb at or under its low number
+      phShelfHerbs("cbd").filter(h => !seen.has(h.id) && !h.stopped && !h.asNeeded && (h.ordered || !phOrderIsSnoozed(h)) && h.qty != null && !phOneIsJar(h) && +h.low > 0 && +h.qty <= +h.low).forEach(h => add(sup(h), { h, q: +h.qty || 0, lo: +h.low, cl: "cbd", on: !!(h.order || h.ordered), raw: phNxSup(h) }));
+    }
     if (all) ["ac", "pp"].forEach(shelf);
     const sign = (t, n, btn) => `<div class="one-sg"><div class="one-sgb"><b>${esc(t)}</b><span>${esc(n)}</span></div>${btn || ""}</div>`;
     const cell = x => { const nm = phRfcTitle(phPinyinName(x.h)), low = x.q <= x.lo, cn = PH_SHELVES[x.cl].name;
@@ -83909,18 +83942,106 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     pl.forEach(x => cnt[x.st.ordd ? "ordered" : x.st.ord ? "list" : "low"]++);
     return { n, on: cnt.list + cnt.ordered, cnt, list };
   }
+  // ==== LOW NUMBERS FROM HER DISPENSING (her 2026-12-13: "calculate what low inventory numbers should be based on the dispensing
+  // rate", "an 8 numerology number e.g. 17 35 44 etc or 28 280", "use summer stats", "order herbs every 2-3 months", "3 months") ====
+  // Weekly use = last complete summer (Dec-Feb) at CBD. A herb she orders covers 13 weeks, a formula she makes 4; never under the
+  // biggest single draw (a batch). She checks once (hers or worked out) and nothing changes until Save. h.lowWas keeps her own
+  // number, h.lowPick which one she chose, h.lowSet what Save wrote (a different h.low since = a number she typed: hers now)
+  function phLowWindow() {
+    const y = TODAY.getMonth() >= 2 ? TODAY.getFullYear() : TODAY.getFullYear() - 1;
+    return { from: `${y - 1}-12-01`, to: `${y}-03-01`, label: `Summer ${y - 1}–${String(y).slice(2)}` };
+  }
+  const phLowHer = n => n % 9 === 8 || n === 28 || n === 280 || n === 2800;   // her numbers: the digits make 8, plus 28 / 280 / 2800
+  const phLowUp = n => { let k = Math.max(8, Math.ceil(n - 1e-6)); while (!phLowHer(k)) k++; return k; };
+  function phLowRows() {
+    const w = phLowWindow(), use = new Map();
+    PHARMACY.log.forEach(e => {
+      if (!(!e.kind || e.kind === "dispense" || e.kind === "refill") || phLogShelf(e) !== "cbd" || !(e.date >= w.from && e.date < w.to)) return;
+      const one = new Map();
+      (Array.isArray(e.items) ? e.items : []).forEach(i => { const h = (i.code && findHerbByCode(i.code, i.name)) || findHerbByName(i.name); if (h) one.set(h, (one.get(h) || 0) + (+i.grams || 0)); });
+      one.forEach((g, h) => { const u = use.get(h) || { g: 0, max: 0 }; u.g += g; u.max = Math.max(u.max, g); use.set(h, u); });
+    });
+    const out = [];
+    use.forEach((u, h) => {
+      if (!(u.g > 0) || h.stopped || h.phaseOut || h.asNeeded || h.low === 0) return;   // a low of 0 = never order again
+      const wk = u.g / 13, work = phLowUp(Math.max(wk * (phOneIsJar(h) ? 4 : 13), u.max));
+      const cur = h.low ?? null, saved = h.lowSet !== undefined && cur === h.lowSet;
+      out.push({ h, id: h.id, wk, work, mine: saved ? h.lowWas ?? null : cur, typed: h.lowSet !== undefined && !saved });
+    });
+    return out.sort((a, b) => phByName(a.h, b.h));
+  }
+  let phLowSt = null;
+  function phLowOpen() {
+    const rows = phLowRows();
+    phLowSt = { rows, pick: new Map(rows.map(r => [r.id, r.typed || r.h.lowPick === "mine" ? "mine" : "work"])) };
+    phLowPaint();
+  }
+  function phLowPaint() {
+    let host = document.getElementById("phLowHost");
+    if (!phLowSt) { if (host) host.remove(); return; }
+    const top = host && host.querySelector(".bd") ? host.querySelector(".bd").scrollTop : 0;
+    if (!host) { host = document.createElement("div"); host.id = "phLowHost"; host.className = "ph-hr-sheet ph-low-sheet"; document.getElementById("pharmacyPage").appendChild(host); }
+    const P = phLowSt, b = (r, k, n) => `<button type="button" class="ph-low-n${P.pick.get(r.id) === k ? " on" : ""}" data-low-pick="${esc(r.id)}" data-low-k="${k}" aria-pressed="${P.pick.get(r.id) === k}" aria-label="${k === "mine" ? "Your number" : "Worked out"} ${n == null ? "none" : n + " g"}, ${esc(phPinyinName(r.h))}">${n == null ? "none" : n + " g"}</button>`;
+    const body = P.rows.map(r => `<div class="ph-low-r"><span class="nm" title="${esc(phPinyinName(r.h))}">${esc(phPinyinName(r.h))}</span><span class="wk">${r.wk < 10 ? Math.round(r.wk * 10) / 10 : Math.round(r.wk)} g</span><span>${b(r, "mine", r.mine)}</span><span>${b(r, "work", r.work)}</span></div>`).join("");
+    host.innerHTML = `<div class="ph-lk-backdrop" data-low-x="1"></div><div class="ph-lk-card" role="dialog" aria-modal="true" aria-label="Low numbers">
+      <div class="ph-lk-card-hd"><h3>Low numbers <small>${phLowWindow().label}</small></h3><span class="ac"><button type="button" class="ph-hub-chip" data-low-x="1">Cancel</button><button type="button" class="ph-fast-btn solid" data-low-save="1">Save</button></span></div>
+      <div class="ph-low-r hd"><span class="nm">Name</span><span class="wk">A week</span><span><button type="button" class="ph-low-n" data-low-all="mine">All yours</button></span><span><button type="button" class="ph-low-n" data-low-all="work">All worked out</button></span></div>
+      <div class="bd">${body || `<small>Nothing dispensed in ${phLowWindow().label}</small>`}</div></div>`;
+    host.querySelector(".bd").scrollTop = top;
+  }
+  function phLowRepaint() { renderPhStock(); if (PHARMACY.activeTab === "dashboard") renderPhDashboardPage(); }
+  function phLowSave() {
+    const P = phLowSt, before = [], KEYS = ["low", "lowAC", "lowPP", "lowWas", "lowPick", "lowSet"];
+    if (!P) return;
+    let changed = 0;
+    P.rows.forEach(r => {
+      const h = PHARMACY.herbs.find(x => x.id === r.id);
+      if (!h) return;
+      const p = P.pick.get(h.id), v = p === "mine" ? r.mine : r.work, differs = (h.low ?? null) !== (v ?? null);
+      if (!differs && h.lowPick === p && h.lowSet === (h.low ?? null)) return;
+      const snap = { id: h.id }; KEYS.forEach(k => { snap[k] = h[k]; }); before.push(snap);
+      if (differs) {
+        // Acupreg and Lotus read CBD's number when they have none of their own: give them the one they had first
+        if (!(h.lowAC > 0)) h.lowAC = h.low > 0 ? h.low : PH_AC_LOW;
+        if (!(h.lowPP > 0)) h.lowPP = h.low > 0 ? h.low : PH_PP_LOW;
+        changed++;
+      }
+      h.lowWas = r.mine; h.lowPick = p;
+      if (differs) h.low = v;
+      h.lowSet = h.low ?? null;
+    });
+    phLowSt = null; phLowPaint();
+    if (!before.length) return;
+    savePharmacy(); phLowRepaint();
+    presSavedToast(changed ? `✓ ${changed} low number${changed === 1 ? "" : "s"}` : "✓ Saved", { ms: 12000, undo: () => {
+      before.forEach(s => { const h = PHARMACY.herbs.find(x => x.id === s.id); if (h) KEYS.forEach(k => { if (s[k] === undefined) delete h[k]; else h[k] = s[k]; }); });
+      savePharmacy(); phLowRepaint();
+    } });
+  }
+  document.addEventListener("click", e => {
+    const T = e.target instanceof Element ? e.target : null; if (!T) return;
+    if (!phLowSt || !T.closest("#phLowHost")) return;
+    let el;
+    if ((el = T.closest("[data-low-pick]"))) { phLowSt.pick.set(el.dataset.lowPick, el.dataset.lowK); phLowPaint(); }
+    else if ((el = T.closest("[data-low-all]"))) { const k = el.dataset.lowAll; phLowSt.rows.forEach(r => phLowSt.pick.set(r.id, k)); phLowPaint(); }
+    else if (T.closest("[data-low-save]")) phLowSave();
+    else if (T.closest("[data-low-x]")) { phLowSt = null; phLowPaint(); }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && phLowSt) { phLowSt = null; phLowPaint(); } });
+  let phOneAllJars = false;   // her 2026-12-13 "i want it to show low formulas and low herbs": the shelves; this opens every jar again
   // ONE shelf (her 2026-12-06 "One App Look"): her refill jars, then each supplier's low bottles, on the same planks; a sign starts each group
   function phOneShelves(sc) {
     const r = phOneRefills(sc), o = phOneOrders(sc), sign = (t, n) => `<div class="one-sg"><div class="one-sgb"><b>${t}</b><span>${n}</span></div></div>`;
     // the three steps, each a door to the Order list at that step
     const c = o.cnt, chip = (k, n, w) => `<button type="button" class="ph-dash-pc one-stc st-${k}" data-ph-tab="restock" data-one-osb="${k === "list" ? "toorder" : k}">${n} ${w}</button>`;
     const chips = o.n ? `<span class="one-stcs">${c.low ? chip("low", c.low, "low") : ""}${c.list ? chip("list", c.list, "on list") : ""}${c.ordered ? chip("ordered", c.ordered, "ordered") : ""}</span>` : r.n ? "" : `<span>All stocked</span>`;
-    return `<section class="one-sec one-shv"><div class="one-hd"><h2>Shelves</h2>${chips}</div>${(() => { const all = r.list.concat(o.list).sort((a, b) => phAz(a.nm, b.nm)), half = (t, L) => { return `<div class="one-half"><div class="one-hh"><b>${t}</b></div><div class="one-shelf" style="--r:${Math.max(4, Math.ceil(L.length / 6))};--rp:${Math.max(2, Math.ceil(L.length / 3))}">${L.map(i => i.html).join("")}</div></div>`; };
+    return `<section class="one-sec one-shv"><div class="one-hd"><h2>Shelves</h2>${chips}</div>${(() => { const every = r.list.concat(o.list), all = every.filter(i => phOneAllJars || i.keep !== false).sort((a, b) => phAz(a.nm, b.nm)), half = (t, L) => { const more = t === "Formulas" && every.some(i => i.keep === false) ? `<button type="button" class="ph-dash-pc" data-one-all="1" aria-pressed="${phOneAllJars}">${phOneAllJars ? "Low only" : "All jars"}</button>` : ""; return `<div class="one-half"><div class="one-hh"><b>${t}</b>${more}</div>${L.length ? "" : `<span class="one-none">All stocked</span>`}<div class="one-shelf" style="--r:${Math.max(4, Math.ceil(L.length / 6))};--rp:${Math.max(2, Math.ceil(L.length / 3))}">${L.map(i => i.html).join("")}</div></div>`; };
       return `<div class="one-shv2">${half("Formulas", all.filter(i => i.f))}${half("Single herbs", all.filter(i => !i.f))}</div>`; })()}${phOneEmpties(sc)}</section>`;
   }
   // her 2026-12-07 synth22 item 4 ("how can i select the herb and have it bring the sidebar", "on this page i want to easily add herb to order
   // or edit herb details"; mock C): a bottle on the shelves (a supplier's herb or a Black Pearl box) opens the side bar: its stock at each
   // clinic, + Order (On list ✓, a tap takes it off) and Edit. Order moved here from the bottle, so she sees the stock before ordering.
+  document.addEventListener("click", e => { if (e.target instanceof Element && e.target.closest("#phDashboardWrap [data-one-all]")) { phOneAllJars = !phOneAllJars; renderPhDashboardPage(); } });
   document.addEventListener("click", e => { const el = e.target instanceof Element && e.target.closest("#phDashboardWrap [data-one-osb]"); if (el) { phOsbNext = el.dataset.oneOsb; if (PHARMACY.activeTab === "restock") phOsbSide = phOsbNext; } }, true);
   let phOneHb = null;   // { k: "h" | "p", id, cl }
   const phOneHbIs = (k, id, cl) => !!phOneHb && phOneHb.k === k && phOneHb.id === id && phOneHb.cl === cl;
@@ -98165,7 +98286,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const plCell = (x, k, stage) => k === "herb" ? plHb(x)
       : k === "sup" ? esc(phPillSup(x.p))
       : k === "stock" ? (x.N.q == null ? "—" : phPillBx(x.N.nB))
-      : k === "level" ? phStockBarPct(x.N.nB, x.ln + 1)
+      : k === "level" ? phStockBarPct(x.N.nB, x.ln + 1, "bx")
       : k === "stage" ? plStage(x, stage)
       : k === "low" ? phPillBx(x.ln)
       : k === "order" ? plOrder(x)

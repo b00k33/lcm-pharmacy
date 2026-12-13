@@ -24975,3 +24975,11 @@ Saved, not live until her "push live".
 - "Me" shows as its picture alone only when the date is long (a week across two months) or, with its to-do count, picture + count.
 - Crossing 640px (turning the phone) redraws the page.
 - Below about 340px wide (not one of her devices) the row and title are still tight.
+
+## 2026-12-13: low-stock numbers worked out from dispensing (her ask, approved)
+- **Low numbers worked out from summer dispensing.** Inventory's top bar has **Low numbers**: CBD herbs and made formulas used last summer (Dec to Feb), with "a week", "yours" and "worked out". Herbs cover 13 weeks (an order every 2 to 3 months), formulas she makes 4; never under the biggest single draw; rounded up so the digits make 8 (or 28 / 280 / 2800). She picks, then Save; one Undo. Worked out only when she taps it.
+- `h.low` is the chosen number, `h.lowWas` her own, `h.lowPick` which one, `h.lowSet` what Save wrote: a number typed by hand afterwards counts as hers and is pre-picked. "none" can be picked; a low of 0 (never order) is left out; a snoozed order stays off the shelf; a herb never counted shows "— / low". Acupreg and Lotus keep their numbers (they are given CBD's old one first if they had none).
+- Stopped, phasing-out and as-needed herbs are left alone; a herb with no summer use keeps its number.
+- Inventory level shows **stock / low** and is red at or under the line. Dashboard shelves show only low formulas and low herbs; **All jars** opens the rest.
+- Fixed: editing a clinic's "Low at" wrote CBD's number.
+- `phLowWindow`, `phLowRows`, `phLowOpen`, `phLowSave`; `.ph-low-sheet`.
