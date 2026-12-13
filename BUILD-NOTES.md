@@ -25050,3 +25050,6 @@ Her pick "Yes, build it": several hundred MTD seminar cases would have filled th
 
 ## Cases: the date a case was shared (2026-12-14)
 Her "include case date when it was shared". A study may carry `shared` (YYYY-MM-DD, or "" when not known); the Cases list shows and sorts by it in place of the last-edit day, and the column reads Date. Set on the filed practitioner and MTD cases (data, not code). Not run: the five audits (one column head changed).
+
+## Cases: a year alone (2026-12-14)
+Her "use year" for cases with no day: `shared` may be four digits, shown as written (`phCsDate`).
