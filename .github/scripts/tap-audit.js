@@ -20,6 +20,7 @@
   // the agreed exceptions (CLAUDE.md TAPPABLE THINGS "Kept", BUILD-NOTES "Chip audit sweep"): data marks, pictures, rows, cells
   const KEEP = [
     "#phCsm .csm-cell > button", "#phCsm .csm-grid .csm-fl", "#phCsm .csm-addrow button", "#phCsm .csm-hd input", "#phCsm .csm-hd .csm-x", "#phCsm .csm-cv .csm-add", "#phCsm .csm-f", "#phCsm .csm-col.csm-hd",   // her 2026-12-13 "Yes, build it" (Case Study Summary mock): the table's cells and the formula rows, one line each
+    "#phCsmSh .csm-cell > button",   // the Share preview draws the same table: nothing in it taps
     ".ph-pres-panel .ph-cx .gline .ph-cx-gl",   // her 2026-12-08 pick "Keep it whole": on a phone a complaint's Goal wraps whole onto as many lines as it needs, never cut
     ".ph-fbc .ph-fbr-ccl .ph-fbr-cci",   // her 2026-12-08 pick A (Diagnosis, Came for): a list row, one complaint a line with its whole name, wrapping on a phone
     ".ph-flow-body:has(> #presPartBar [data-flow-prof='patient']) > #presPartBar button", ".ph-flow-body:has(> #presPartBar > .ph-stps) > #presPartBar button", ".ph-bnd-name",   // the patient binder (her 2026-11-27 pick "B · Front sheet"): divider tabs on the sheet's top edge (32px, the open one 38px, 8px top corners; a phone keeps plain chips) and the name heading the sheet (a 20px title that taps to rename)

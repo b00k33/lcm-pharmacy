@@ -24939,3 +24939,14 @@ the day, the habit calendar, Health week, patient blocks and the Today card; one
 four-id selectors so the older per-surface colours lose without being unpicked. Done = same colour + green round tick (the text "✓ "
 prefixes came out of the chip builders, or it showed twice). `style-audit.js` counts the category fills as data marks.
 - **Personal week: AM and PM, calmer chips, the fasting bar (2026-12-13).** The computer's habit calendar is split into AM and PM bands and keeps its hour rows: what has no clock time (its AM / PM pick, or the herb dose) opens AM and closes PM, one line a habit all week; anything with neither sits under Any. A herb chip reads the formula without "AM" / "PM". Chips have no fill: a category dot, the green tick when done. The green fast line runs down each day with its hours where it ended.
+
+## Cases: practitioner's name, Share, charts over the case; tongue Fit page (2026-12-13)
+Her approved plan, four changes and Photo.
+- **Name, not "Colleague":** `study.by` (else a friend source's author) heads its own tab and fills the From column; From and + New case list the names already on cases, + Name adds one; a Sources event shown as a Practitioner has a name box.
+- **Share:** study files only. Preview `#phCsmSh` (parts as toggles, History and Notes off, text editable in place; an edited row label changes in every block), then PDF through `phPrintDoc` (A4 landscape, a block a page) or Photo (`phCsmSharePng`: the preview drawn to PNG, Inter fetched as data). Never on it: case name, practitioner, dates, notes, exact age. Free text is not checked for names: read the preview.
+- **Charts over the case:** tongue, pulse and abdomen open in `#phCsmEx` over the case page (the exam page itself), Esc / Back to the same spot.
+- **Tongue Fit page:** one date column = shots side by side, sized to the panel (240px floor).
+- **Work week's running fast:** its done part had been 0px wide (another part's `.dn` rule), and today's outline covered half the bar.
+Audits at 1280 and 360 on the case, its chart sheets, the Share preview, Cases and New case, Photos Fit page: tap, voice, space empty; style: only the tongue's colour dots and the fasting bar (data marks). Left, as before this build: the Guide's title bar sits 3px off centre; the Sources event form's 2px boxes. tap-audit and style-audit name the preview's table cells. Full patient sweep not run (one layout rule on a patient page).
+Known: Ctrl+P on the Share preview prints the app (use its PDF); a very long case makes a tall photo.
+Saved, not live until her "push live".
