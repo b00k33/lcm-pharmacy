@@ -45624,8 +45624,11 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage .ph-st tr:hover .ph-st-x, #pharmacyPage#pharmacyPage .ph-st tr:focus-within .ph-st-x, #pharmacyPage#pharmacyPage .ph-st tr:focus .ph-st-x { visibility: visible; }
 #pharmacyPage#pharmacyPage .ph-st-none { font: 400 var(--fs-13) var(--font-body); padding: 4px 2px; }
 #pharmacyPage#pharmacyPage .ph-st { container-type: inline-size; }
-#pharmacyPage#pharmacyPage .ph-st th:nth-child(1) { width: 24%; }
-#pharmacyPage#pharmacyPage .ph-st th:nth-child(2) { width: 30%; }
+#pharmacyPage#pharmacyPage .ph-study .ph-band-sub { display: none; }
+#pharmacyPage#pharmacyPage .ph-st-case textarea { width: 100%; min-height: 96px; field-sizing: content; resize: vertical; }
+#pharmacyPage#pharmacyPage .ph-st-case input { width: 100%; }
+#pharmacyPage#pharmacyPage .ph-st th:nth-child(1) { width: 34%; }
+#pharmacyPage#pharmacyPage .ph-st th:nth-child(2) { width: 26%; }
 #pharmacyPage#pharmacyPage .ph-st th:nth-child(4) { width: 112px; }
 #pharmacyPage#pharmacyPage .ph-st th:nth-child(5) { width: 56px; }
 @container (max-width: 520px) { #pharmacyPage#pharmacyPage .ph-st :is(th, td):is(:nth-child(3), :nth-child(4)) { display: none; } #pharmacyPage#pharmacyPage .ph-st th:nth-child(1) { width: 40%; } #pharmacyPage#pharmacyPage .ph-st th:nth-child(2) { width: auto; } }
@@ -49727,11 +49730,11 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // HU TANG" shouts formula, "Bai Zhu" is a single herb, patients read as
   // names. Display only: the stores, edit fields and matching keep the typed
   // data untouched, and every resolver is already case-insensitive.
-  const phTitle = s => String(s == null ? "" : s).toLowerCase()
+  const phTitle = s => String(s == null ? "" : s).indexOf("⁣") >= 0 ? String(s) : String(s == null ? "" : s).toLowerCase()
     .replace(/(^|[^a-z0-9])([a-z])/g, (m, a, b) => a + b.toUpperCase());
   // isF: true = formula (CAPS), false = herb/patient (Title Case), null/absent
   // = decide from the name itself (same Tang/San/Wan rule the stores use)
-  const phDispName = (s, isF) =>
+  const phDispName = (s, isF) => String(s == null ? "" : s).indexOf("⁣") >= 0 ? String(s) :
     (isF == null ? presIsFormula({ name: String(s == null ? "" : s) }) : isF)
       ? String(s == null ? "" : s).toUpperCase() : phTitle(s);
   // her universal rule (2026-09-02): latin names are STORED but never SHOWN --
@@ -121651,6 +121654,38 @@ Difficult to sweat|no_sweat_tend:r`;
     renderPhGdBody();
     presSavedToast(gone.name + " deleted", { undo: () => { const now = PHARMACY.studies || (PHARMACY.studies = []); now.splice(i, 0, gone); savePharmacy(); renderPhGdBody(); } });
   }
+  // ---- her 2026-12-13 "i want to record the case and name it": a study's own name and notes, on its Details page. A typed name carries an
+  // invisible mark (U+2063), so it can never be the same key as a patient's, even a patient later called the same
+  function phStLabel(name) { return String(name || "").replace(/⁣/g, ""); }
+  async function phStRename(s, label) {
+    const clean = phStLabel(label).replace(/\s+/g, " ").trim().slice(0, 60); if (!clean) return false;
+    if (clean === phStLabel(s.name)) return true;
+    const next = clean + "⁣", from = phPatientKey(s.name), to = phPatientKey(next);
+    if ((PHARMACY.studies || []).some(x => x !== s && phPatientKey(phStLabel(x.name)) === phPatientKey(clean))) { presSavedToast("Name used"); return false; }
+    s.name = next; (s.scripts || []).forEach(t => { t.name = next; });
+    if (savePharmacy() === false) { presSavedToast(PH_PAT_SAVE_FAIL); return false; }
+    if (from !== to) { try { for (const p of await phRenPhotoGetAllForPatient(from)) { p.patientKey = to; await phRenPhotoPut(p); } } catch (e) {} }   // its photos follow the name
+    return true;
+  }
+  function phStOpenNow() { return (PHARMACY.studies || []).find(s => (s.scripts || []).some(t => t.id === presOpenId)) || null; }
+  let phStNoteT = null;
+  document.addEventListener("input", e => {
+    const box = e.target; if (!box || !box.matches || !box.matches("[data-st-notes]")) return;
+    const s = phStOpenNow(); if (!s) return;
+    s.rec.medicalHistoryNotes = box.value; clearTimeout(phStNoteT); phStNoteT = setTimeout(savePharmacy, 1200);
+  });
+  document.addEventListener("change", e => {
+    const box = e.target; if (!box || !box.matches || !box.matches("[data-st-name], [data-st-notes]")) return;
+    const s = phStOpenNow(); if (!s) return;
+    if (box.matches("[data-st-notes]")) { clearTimeout(phStNoteT); s.rec.medicalHistoryNotes = box.value; if (savePharmacy() === false) presSavedToast(PH_PAT_SAVE_FAIL); return; }
+    const was = phStLabel(s.name);
+    phStRename(s, box.value).then(ok => {
+      if (!ok) { box.value = was; return; }
+      const at = document.activeElement && document.activeElement.id;   // she may already be in Notes
+      renderPresPanel(); phSbOpenPaint();
+      const back = at && document.getElementById(at); if (back && back.matches("textarea, input")) { back.focus(); back.setSelectionRange(back.value.length, back.value.length); }
+    });
+  });
   document.addEventListener("input", e => {
     const box = e.target; if (!box || !box.matches || !box.matches("[data-st-q]")) return;
     const q = box.value.trim().toLowerCase();
@@ -122890,7 +122925,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const T = e.target; let el;
     if (phGdTab !== "tourcases" && !(T && T.closest && T.closest(".ph-sim"))) return false;   // a patient's Similar cases shows the same case: its controls work there too
     if ((el = T.closest("[data-st-case]"))) { phStOpenCase(el.dataset.stCase); return true; }
-    if (T.closest("[data-st-new]")) { phStOpen(phStNew(null), "details"); return true; }
+    if (T.closest("[data-st-new]")) { phStOpen(phStNew(null), "details"); setTimeout(() => { const i = document.getElementById("phStName"); if (i) { i.focus(); i.select(); } }, 250); return true; }
     if ((el = T.closest("[data-st-del]"))) { phStRemove(el.dataset.stDel); return true; }
     if ((el = T.closest("[data-st-go]"))) { phStOpen((PHARMACY.studies || []).find(s => s.id === el.dataset.stGo), "fbr"); return true; }
     if (phGdTcMenu && !T.closest("[data-tc-menu-wrap], [data-tc-menu]")) { phGdTcMenu = false; renderPhGdBody(); }
@@ -127790,6 +127825,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phPdPageHtml(t, hxName, returning) {
     const rec = phPatientPeek(hxName) || phPatientRec(hxName), key = phPatientKey(hxName);
     const ess = phBndVals(rec, t.name), st = phIsStudy(hxName);
+    const caseCard = () => `<section class="ph-pd-card ph-st-case"><h4>Case</h4>${f("Name", "phStName", `<input type="text" id="phStName" class="field-bare" data-st-name value="${esc(phStLabel(hxName))}" autocomplete="off" maxlength="60">`)}${f("Notes", "phStNotes", `<textarea id="phStNotes" class="field-bare" data-st-notes>${esc(rec.medicalHistoryNotes || "")}</textarea>`)}</section>`;
     const f = (lab, forId, inner, cls, k) => `<div class="ph-pd-f${cls ? " " + cls : ""}${k && !ess[k] ? " miss" : ""}"${k ? ` data-bnd-k="${k}"` : ""}>${k ? phBndFlagHtml(lab.replace(/\s*<span.*$/, "")) : ""}<label${forId ? ` for="${forId}"` : ""}>${lab}</label><div class="ph-pd-v">${inner}</div></div>`;
     // her 2026-12-08 pick: an optional box with nothing in it is a "+" chip under its card's filled boxes; a tap opens the box
     // ([data-pd-add]), and a box left empty folds back to its chip (phPdAddsTidy). fo() = one optional box, addsHtml() = the chips so far
@@ -127838,7 +127874,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const careCard = `<section class="ph-pd-card care"><h4>Care team</h4>${PH_CARE_FIELDS.filter(([k]) => k !== "clinic" || ivfOnNow).map(([k, lab]) => fo(lab, `presCare_${k}`, `<input type="text" id="presCare_${k}" class="field-bare" data-pres-care="${k}" value="${esc(care[k] || "")}" placeholder="Add" autocomplete="off" maxlength="80">`, care[k])).join("")}${addsHtml()}</section>`;
     // Cover left this page 2026-10-30 (her pick): the fund and rebate are set in Compose's rebate list, the note rides on the fund cell's hover
     const foot = presPfHeaderGridHtml(t);
-    return `${presPfwStartHtml(t)}<div class="ph-op-col ph-op-record"><div class="ph-pd-wrap bnd"><div class="ph-pd${mineFile ? " mine" : ""}" data-pd-name="${esc(hxName)}">${hero}<div class="ph-pd-cards"><div class="ph-bnd-col l">${st ? body : contact + careCard}</div><div class="ph-bnd-col r">${st ? "" : body + phPdApptsHtml(hxName)}</div></div>${phPdOnFileHtml(t, hxName, key)}${foot ? `<div class="ph-pd-foot">${foot}</div>` : ""}</div></div></div>`;
+    return `${presPfwStartHtml(t)}<div class="ph-op-col ph-op-record"><div class="ph-pd-wrap bnd"><div class="ph-pd${mineFile ? " mine" : ""}" data-pd-name="${esc(hxName)}">${hero}<div class="ph-pd-cards"><div class="ph-bnd-col l">${st ? caseCard() : contact + careCard}</div><div class="ph-bnd-col r">${body}${st ? "" : phPdApptsHtml(hxName)}</div></div>${phPdOnFileHtml(t, hxName, key)}${foot ? `<div class="ph-pd-foot">${foot}</div>` : ""}</div></div></div>`;
   }
   // the Cliniko look (her synth22 pick 9, 2026-11-01): Patient details' right column -- the next booking, the last five, and
   // Book another; Open shows that booking on the calendar with its card open (phApptDeepLink, the C22 door)

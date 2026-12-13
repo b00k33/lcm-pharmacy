@@ -3003,4 +3003,4 @@ half inside it).
 - **Tongue, Pulse, Abdomen, Photos:** see their paragraphs above.
 
 ## Study files (Guide > Cases, 2026-12-12)
-A case worked through with the patient file's tools without being a patient. Guide > Cases > **Study files**: Study · Complaint · Formula (the source case's) · Updated, search, + New study, × with Undo. **Open file** on a case starts or reopens its study. The file is the patient file with a Study tag and no consent, contact, booking, message or dispense parts; **Case C..** in the Open study block returns to the case. Data: `PHARMACY.studies`, kept apart from patients and prescriptions.
+A case worked through with the patient file's tools without being a patient. Guide > Cases > **Study files**: Study · Complaint · Formula (the source case's) · Updated, search, + New study, × with Undo. The file's Details page has a Case box (Name, Notes). **Open file** on a case starts or reopens its study. The file is the patient file with a Study tag and no consent, contact, booking, message or dispense parts; **Case C..** in the Open study block returns to the case. Data: `PHARMACY.studies`, kept apart from patients and prescriptions.
