@@ -25013,3 +25013,9 @@ Her words (a batch with screenshots): text spilling between rows; history, medic
 - Her words are offered again (`phDxHers`, read from the files, nothing new stored). Left out: sentences, anything holding a patient's name, family rows, patient-typed or imported history, the pain map's line.
 - Enter takes a found condition only when she typed its own name; otherwise her words stay.
 - The complaint table's Diagnosis column is wider in narrow panels.
+
+## 2026-12-13: one table look for cases, herb study and Complaints (her ask, mock approved)
+- **One table look across the case, herb and Complaints screens.** One CSS block (`--tbl-row`, `--tbl-pad`, `--tbl-radius`, `--tbl-shadow`, `.ph-tbl`) styles the Case table, the Study tour Table, the herb study table and Complaints: change it once, all change.
+- **Case table:** the title is the main complaint (the name moved into the ⋯ menu); order is Condition, Came for, Formula, Points, then Signs, Tongue, Pulse, Abdomen, Notes and History folded (tap the label). Share keeps its content and gains no complaint title; its heading is "Case".
+- **Herb study page** (Study, Group Area, Cover Off, Pictures off): one table, picture | sign | Ren | Bing, with a Film row, lecture photos on their sign, "Not for" at the foot. Weak leftover signs fold under Other. The Pictures button and the other views are as before.
+- **Complaints:** on a return visit the last two visits sit left of Today; Overall, Formula, Points, Tongue, Pulse and Abdomen rows read each visit from where each page stores it. **How often** (return visit) and **Done / Fixed** are behind a tap on the complaint name. Treated today is a tick on the row. No record shapes changed. The phone list is unchanged.
