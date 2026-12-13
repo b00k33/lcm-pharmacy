@@ -1627,6 +1627,8 @@ Her word 2026-11-05: "include this page in the guide section"; BUILD-NOTES "The 
 ## Guide — Compare (formulas side by side)
 **Tell apart (2026-11-29; BUILD-NOTES "Tell apart"):** a pair of formulas she mixes up gets ONE box (`PH_APART`, `phApartPairHtml`): the two names, "Both · <heading>" with the shared signs, then what only one has ("—" where she wrote nothing). It sits on both formula cards under the toolbar, above the Key signs (that card's name solid), and on Compare above the table when exactly those two are picked. Words only: no weight added or changed. Pairs: Zhen Wu Tang · Wu Ling San (Both · Water Metabolism: Swelling, Puffy Tongue, Teeth Marks; Wu Ling San only: Consumptive Thirst, Dry Mouth). A new pair is one entry.
 
+**Not for on a formula card (her 2026-12-13 "show contraindications on the picture page too"; BUILD-NOTES "Formula card: Not for"):** the Polaroid strip ends in NOT FOR, on the card and in Pictures: one caution Polaroid a `PH_FBR_AVOID` fact (every one: this page is the reference; a patient's own cautions stay Fang Bing Ren's red warning mark and "Rules out"), then every minus-weight sign (`phKsFamNeg`), strongest first.
+
 The Compare tab (her 2026-11-02 picks, BUILD-NOTES "Compare formulas") holds **one picked set of formulas** (`phCmp.ids`, view state,
 never saved): Family ▾ loads a herb's whole family (`PH_REN_FAM_GROUPS`), and its first choice **Single herbs** loads the people on
 their own (`PH_FS_PEOPLE`, each the head of a family, A to Z) and opens on Ren (`data-cmp-ren`; her 2026-11-05 words, LIVE in build 20261105-185500; a set of only single herbs shows no Herbs table, on screen or in Copy: `phCmpPplOnly`,

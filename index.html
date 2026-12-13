@@ -39883,6 +39883,10 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage .ph-gdf .gf-pc .ph .x { position: absolute; left: 4px; top: 4px; z-index: 1; width: 20px; height: 20px; border-radius: 50%; background: var(--ph-zero, #B3261E); color: #fff; font: 700 13px/20px var(--font-body); text-align: center; }
   #pharmacyPage .ph-gdf .gf-pc.stack { box-shadow: 5px 5px 0 -1px #F1EBDA, 5px 5px 3px -1px rgba(60, 40, 15, .28), 0 1px 1px rgba(0, 0, 0, .12), 0 6px 12px -4px rgba(60, 40, 15, .35); }
   #pharmacyPage .ph-gdf .gf-pc.neg .cap u { color: var(--ph-zero, #B3261E); }
+  /* Not for (her 2026-12-13 "show contraindications on the picture page too"): a caution is a warning sign on a pale red ground; it opens nothing */
+  #pharmacyPage .ph-gdf .gf-pc.av { cursor: default; }
+  #pharmacyPage .ph-gdf .gf-pc.av .ph { display: flex; align-items: center; justify-content: center; background: var(--ph-zero-tint, #FDECEA); box-shadow: inset 0 0 0 1px rgba(198, 40, 40, .18); }
+  #pharmacyPage .ph-gdf .gf-pc.av .ph svg { width: 40px; height: 40px; color: var(--ph-zero, #B3261E); }
   #pharmacyPage .ph-gdf .gf-pol.pics { margin-bottom: 18px; }
   #pharmacyPage .ph-lp-big { display: flex; gap: 8px; height: var(--px-h); overflow: hidden; background: #20262A; }
   #pharmacyPage .ph-lp-big img { display: block; flex: 1 1 0; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -115312,7 +115316,8 @@ or changing anything in Cliniko.
     }
     if ((el = T.closest(".gf-pol.pics [data-pol-i]"))) {
       const box = el.closest(".gf-pol"), fam = box.dataset.polFam, card = el.closest(".gf-card"), I = [...box.querySelectorAll("[data-pol-i]")].map(b => +b.dataset.polI);
-      phPxList = I.map(i => ({ k: "ks", fam, i })); phPxAt = Math.max(0, I.indexOf(+el.dataset.polI)); phPxPaint(0, card ? getComputedStyle(card).getPropertyValue("--deep").trim() : "");
+      const A = phKsFamGroups(fam).length, N = phKsFamNeg(fam);   // a Not for sign (i past the Key and Strong groups) carries its own group
+      phPxList = I.map(i => i < A ? { k: "ks", fam, i } : { k: "kg", g: N[i - A] }); phPxAt = Math.max(0, I.indexOf(+el.dataset.polI)); phPxPaint(0, card ? getComputedStyle(card).getPropertyValue("--deep").trim() : "");
       return true;
     }
     if ((el = T.closest("[data-pol-i]"))) {
@@ -141123,15 +141128,40 @@ Difficult to sweat|no_sweat_tend:r`;
   // the strip (her picks "B Pinned", "Key only", "Top, always open", "Every formula"): her lecture photos on their own row first, then the Key signs; the Pictures view
   // (her "view images only") adds the Strong signs and leaves the rest of the card off. A drawn Polaroid's tap lights its lines (or, in Pictures, opens it big);
   // a photo's tap opens its photos big in the Guide's picture sheet.
+  // ---- Not for (her 2026-12-13 "show contraindications on the picture page too"): the formula's signs that count against it (a minus weight, one Polaroid
+  // a picture, twins one, the strongest first) and its cautions (PH_FBR_AVOID, every one: this page is the reference, not one patient) ----
+  function phKsFamNeg(id) {
+    const F = PH_FORMULAS[id] || {}, T = phKsIdx().tw, out = [], at = new Map(), seen = new Map();
+    [["r", F.ren || {}], ["b", F.bing || {}]].forEach(([sd, t]) => Object.keys(t).forEach(k => {
+      if (!(t[k] < 0)) return;
+      const tk = sd === "r" ? T.r2b.get(k) : T.b2r.get(k), g = at.get(k) || (tk && at.get(tk));
+      if (g) { if (!g.keys.includes(k)) g.keys.push(k); g.sd.add(sd); g.w = Math.min(g.w, t[k]); return; }
+      const ng = { keys: [k], sd: new Set([sd]), w: t[k], neg: true }; out.push(ng); at.set(k, ng); if (tk) at.set(tk, ng);
+    }));
+    return out.filter(g => { const d = phKsDesc(g.keys[0]); if (phKsNone(d)) return true; const s = phKsSigOf(d), a = seen.get(s); if (!a) { seen.set(s, g); return true; } g.keys.forEach(k => { if (!a.keys.includes(k)) a.keys.push(k); }); g.sd.forEach(x => a.sd.add(x)); a.w = Math.min(a.w, g.w); return false; })
+      .sort((a, b) => a.w - b.w || phAz(phSignLabel(a.keys[0]), phSignLabel(b.keys[0])));
+  }
+  // a caution's words, one Polaroid a fact: "Pregnant" over "Ban Xia" (the whole line is its hover)
+  function phGdfAvoidGroups(id) {
+    const by = new Map();
+    PH_FBR_AVOID.filter(a => a.ids.includes(id)).forEach(a => {
+      const i = a.text.indexOf(":"), subj = a.text.slice(0, i).replace(/\s+from\s.*$/, "").trim(), w = a.text.slice(i + 1).trim().replace(/^(avoid|caution with)\s+/i, "").replace(/\s*\(.*\)\s*$/, "");
+      const e = by.get(a.fact) || by.set(a.fact, { subj, words: [], texts: [] }).get(a.fact);
+      e.words.push(w.charAt(0).toUpperCase() + w.slice(1)); e.texts.push(a.text);
+    });
+    return [...by.values()];
+  }
   function phGdfPolHtml(id, pics) {
     if (!phGdpCache) phGdpLoad();
     const all = phKsFamGroups(id), on = phGdfPolOn && phGdfPolOn.id === id ? phGdfPolOn.i : -1, P = phGdpGroups(id);
     let t = 0;
     const drawn = (g, gi) => {
-      const labs = phKsGrpLabs(g);
-      return `<button type="button" class="gf-pc${gi === on ? " on" : ""}" style="--r:${PH_POL_TILT[t++ % PH_POL_TILT.length]}deg" data-pol-i="${gi}" data-pol-keys="${esc(g.keys.join(" "))}" title="${esc(labs.join(" · "))}" aria-label="${esc(labs.join(" · "))}" aria-pressed="${gi === on}">`
-        + `<span class="ph">${phKsSvgHtml(g.keys[0], true)}${phPolW(g.w)}</span><span class="cap"><u>${phKsSdHtml(g)}<b class="sj">${esc(phPolSubj(labs))}</b></u><s>${esc(phPolWords(labs))}</s></span></button>`;
+      const labs = phKsGrpLabs(g), lab = (g.neg ? "Not for: " : "") + labs.join(" · "), none = g.neg && phKsNone(phKsDesc(g.keys[0]));
+      return `<button type="button" class="gf-pc${g.neg ? " neg" : ""}${gi === on ? " on" : ""}" style="--r:${PH_POL_TILT[t++ % PH_POL_TILT.length]}deg" data-pol-i="${gi}" data-pol-keys="${esc(g.keys.join(" "))}" title="${esc(lab)}" aria-label="${esc(lab)}" aria-pressed="${gi === on}">`
+        + `<span class="ph">${none ? "" : phKsSvgHtml(g.keys[0], true)}${g.neg ? '<span class="x" aria-hidden="true">✕</span>' : ""}${phPolW(g.w)}</span><span class="cap"><u>${phKsSdHtml(g)}<b class="sj">${esc(phPolSubj(labs))}</b></u><s>${esc(phPolWords(labs))}</s></span></button>`;
     };
+    const avoid = a => `<div class="gf-pc av neg" style="--r:${PH_POL_TILT[t++ % PH_POL_TILT.length]}deg" role="img" title="${esc(a.texts.join(" · "))}" aria-label="${esc("Not for: " + a.texts.join(" · "))}">`
+      + `<span class="ph"><svg aria-hidden="true"><use href="#i-warn"/></svg></span><span class="cap"><u><b class="sj">${esc(a.subj)}</b></u><s>${esc(a.words.join(" · "))}</s></span></div>`;
     const photo = (p, pi) => {
       const labs = p.keys.map(phSignLabel), neg = p.w < 0, n = p.rs.length, src = [...new Set(p.rs.map(r => r.src).filter(Boolean))].join("; ");
       return `<button type="button" class="gf-pc lp${n > 1 ? " stack" : ""}${neg ? " neg" : ""}" style="--r:${PH_POL_TILT[t++ % PH_POL_TILT.length]}deg" data-lp-i="${pi}" title="${esc(labs.join(" · ") + (src ? " · " + src : ""))}" aria-label="${esc((neg ? "Not for: " : "") + labs.join(" · ") + (n > 1 ? " · " + n + " photos" : ""))}">`
@@ -141140,12 +141170,14 @@ Difficult to sweat|no_sweat_tend:r`;
     };
     const seen = new Set(P.flatMap(p => p.keys)), fresh = i => !all[i].keys.some(k => seen.has(k));   // a sign with her photo shows once, as the photo
     const keyI = all.map((g, i) => i).filter(i => all[i].w >= 5 && fresh(i)), strI = pics ? all.map((g, i) => i).filter(i => all[i].w === 4 && fresh(i)) : [];
-    if (!keyI.length && !strI.length && !P.length) return "";
+    const N = phKsFamNeg(id), negI = N.map((g, j) => j).filter(j => !N[j].keys.some(k => seen.has(k))), AV = phGdfAvoidGroups(id);   // after Key and Strong: data-pol-i = all.length + j
+    if (!keyI.length && !strI.length && !P.length && !negI.length && !AV.length) return "";
     const row = h => `<div class="gf-pol-row">${h}</div>`, sub = (lab, n) => `<div class="gf-pol-h"><b>${lab}</b><span>${n}</span></div>`;
     let h = "";
     if (P.length) h += sub("Seen · lecture photos", P.length) + row(P.map(photo).join(""));
     if (keyI.length) h += sub("Key signs", keyI.length) + row(keyI.map(i => drawn(all[i], i)).join(""));
     if (strI.length) h += sub("Strong signs", strI.length) + row(strI.map(i => drawn(all[i], i)).join(""));
+    if (AV.length || negI.length) h += sub("Not for", AV.length + negI.length) + row(AV.map(avoid).join("") + negI.map(j => drawn(N[j], all.length + j)).join(""));
     return `<div class="gf-pol${pics ? " pics" : ""}" data-pol-fam="${esc(id)}">${h}</div>`;
   }
   function phGdfPolHl(card, keys) {
@@ -141300,7 +141332,7 @@ Difficult to sweat|no_sweat_tend:r`;
         h: `<div class="ph-ks-card"><div class="ph-ks-bigwrap ph-lp-big">${p.rs.map(r => `<img src="${r.url}" alt="" title="${esc(r.src || "")}">`).join("")}</div></div>` };
     }
     const g = phPxKsGroup(it); if (!g) return null;
-    return { t: phKsGrpLabs(g).join(" · "), sd: phKsSdHtml(g), w: `<span class="gf-dots" title="${g.w >= 5 ? "Key" : "Strong"}">${[0, 1, 2, 3, 4].map(i => `<i${i < g.w ? ' class="f"' : ""}></i>`).join("")}</span>`,
+    return { t: (g.neg ? "Not for: " : "") + phKsGrpLabs(g).join(" · "), sd: phKsSdHtml(g), w: `<span class="gf-dots" title="${g.neg ? "Against" : g.w >= 5 ? "Key" : "Strong"}">${[0, 1, 2, 3, 4].map(i => `<i${i < Math.abs(g.w) ? ' class="f"' : ""}></i>`).join("")}</span>`,
       h: `<div class="ph-ks-card"><div class="ph-ks-bigwrap">${phKsSvgHtml(g.keys[0], false).replace("xMidYMid slice", "xMidYMid meet")}</div></div>` };
   }
   // a tile in the strip: the picture's one still frame
