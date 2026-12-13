@@ -24968,3 +24968,10 @@ Saved, not live until her "push live".
 - The case's own words show in italic where it has them; otherwise "Present".
 - Limits: Medical history / Diagnosis / Came for are read from the case's free text; Came for only fills when a sign matches the complaint words. Tongue and pulse are words, not the drawing / boxes.
 - `phTctData`, `phTctRank`, `phTcCaseTableHtml`; CSS `.ph-tct`.
+
+## 2026-12-13: phone calendar, the date no longer sits under the arrows (her ask)
+- Her words: "fix the date overlap on the phone". With Work | Personal added, the one-row toolbar was about 130px wider than a 360px phone and the date button shrank to nothing.
+- At 640px and under, **Work | Personal now sits in the top bar** beside "Appointments"; the date is never squashed.
+- "Me" shows as its picture alone only when the date is long (a week across two months) or, with its to-do count, picture + count.
+- Crossing 640px (turning the phone) redraws the page.
+- Below about 340px wide (not one of her devices) the row and title are still tight.
