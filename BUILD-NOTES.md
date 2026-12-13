@@ -25022,3 +25022,6 @@ Her words (a batch with screenshots): text spilling between rows; history, medic
 
 ## 2026-12-13: herb study table, one picture a row
 - **A group chart only fills an empty picture cell** on the herb study table, so a row never stacks two pictures.
+
+## 2026-12-13: herb study table, pictures out of the rows (her ask)
+- **Herb study page is a plain table now:** group, sign, Ren, Bing, 32px rows like the case table. No picture column: a sign's moving picture opens from its words (▸ marks it), a lecture photo from its own chip, the Pulse / Abdomen chart from the group name, the film from a chip on the Film row.
