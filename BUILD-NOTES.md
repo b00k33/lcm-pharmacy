@@ -24938,3 +24938,4 @@ are another shade of blue". One function, `phCat(x)` (food | move | rtn | appt),
 the day, the habit calendar, Health week, patient blocks and the Today card; one CSS block at the end of the main sheet colours them with
 four-id selectors so the older per-surface colours lose without being unpicked. Done = same colour + green round tick (the text "✓ "
 prefixes came out of the chip builders, or it showed twice). `style-audit.js` counts the category fills as data marks.
+- **Personal week: AM and PM, calmer chips, the fasting bar (2026-12-13).** The computer's habit calendar is split into AM and PM bands and keeps its hour rows: what has no clock time (its AM / PM pick, or the herb dose) opens AM and closes PM, one line a habit all week; anything with neither sits under Any. A herb chip reads the formula without "AM" / "PM". Chips have no fill: a category dot, the green tick when done. The green fast line runs down each day with its hours where it ended.
