@@ -24989,3 +24989,12 @@ Saved, not live until her "push live".
 - Tap a row's name: a habit or routine (meals too) opens the Habits page's own form over the week; a thing with no repeat opens as its own item; Fasting opens its goal and days; Herbs opens her Herbs step; a fitness-only row opens Fitness. Day blocks still mark done.
 - A paused habit opens as its item, never the habit form (saving there would drop it from Paused). A paused Fasting opens the Habits page.
 - Two items sharing one name share a row: the one on more days opens.
+
+## 2026-12-13 · Case Study Summary: rows fit, facts stay, photos, updates on their symptom
+Her words (a batch with screenshots): text spilling between rows; history, medication and diagnosis on one screen while sliding to later sessions; "i wantt o see patient actual tongue photo"; see the symptom and read extra notes on updates; "i like the pulse how it is"; "tongue photo with text, or diagram (if photo is absent)".
+- Tongue / Abdomen / history / symptom rows size to their words; computer session columns fill the view in whole columns (never under 276px).
+- Medical history, Medication, Diagnosis stay put while the sessions slide. With no medicines listed, the history medicine notes show (in Share only with History on). A diagnosis stored twice shows once; the record is not changed.
+- Symptom names wrap in full. A follow-up heading joins a came-for or sign row only on a single whole-word match; "Move to" in the cell popup joins by hand (rec.caseMarks.move), with undo. A teal dot marks a cell with notes; the popup shows them.
+- Tongue shows that date's photo with the words, the drawing where there is none. The Share copy keeps the drawing, never the photo.
+- Formula not repeated for bracket / punctuation / capital differences; patient points tidied for display; "+ Symptom" focus ring and returns when left empty; Enter saves it once.
+- Pulse unchanged. Tested in the sandbox with made-up data at 1220 and 360: tap and title-bar audits empty; voice flags only the record's own long text; space at 360 flags the Better / Same / Worse bar as before. Not tried on her devices; Share PDF / Photo output not generated.
