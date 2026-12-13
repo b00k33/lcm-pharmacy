@@ -122239,7 +122239,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // Formulas panel; it writes nothing
   function phCsmHtml(s, sh) {
     const list = phCsmList(s), n = list.length, rows = phCsmRows(s), r = s.rec || {}, ph = !sh && phCsmPhone();
-    const from0 = sh ? sh.from : 0, cols = sh ? Math.min(2, n - from0) : n;
+    const from0 = sh ? sh.from : 0, cols = sh ? Math.min(sh.per || 2, n - from0) : n;   // a shared copy: per = sessions across (all for the preview and Photo, 2 for the PDF's A4 pages)
     const ed = (k, v, cls) => `<span class="${cls || "csm-w"}" contenteditable="plaintext-only" spellcheck="false" data-csm-sh="${esc(k)}">${esc(sh.ed[k] != null ? sh.ed[k] : v || "")}</span>`;
     if (!list.some(x => x.id === phCsmSel)) phCsmSel = list[n - 1].id;
     const at = list.findIndex(x => x.id === phCsmSel);
@@ -122619,9 +122619,11 @@ Difficult to sweat|no_sweat_tend:r`;
     return { h: phHxItems(r).length > 0, dx: !!String((s.sum && s.sum.dx) || "").trim(), sym: phCsmRows(s).length > 0 || some(x => x.overall),
       t: exam("t"), p: exam("p"), a: exam("a"), f: some((x, i) => (x.f != null ? x.f : i ? "" : fromF)), pts: some(x => x.pts), n: some((x, i) => (i ? x.notes : r.medicalHistoryNotes)) };
   }
-  function phCsmShareHtml(s) {
+  function phCsmShareHtml(s, per) {
     const sh = phCsmShare, n = phCsmList(s).length, has = phCsmShareHas(s), pages = [];
-    for (let i = 0; i < n; i += 2) pages.push(phCsmHtml(s, { on: sh.on, ed: sh.ed, has, from: i }));   // two sessions a block: a block fits an A4 page across
+    // her 2026-12-13 "i want my photo wide not long": every session side by side in one block; only the PDF (per = 2) breaks two to an A4 page
+    const step = per || Math.max(1, n);
+    for (let i = 0; i < n; i += step) pages.push(phCsmHtml(s, { on: sh.on, ed: sh.ed, has, from: i, per: step }));
     const parts = PH_CSM_PARTS.map(([k, lb]) => { const on = !!(sh.on[k] && has[k]); return `<button type="button" data-csm-part="${k}" class="${on ? "on" : ""}" aria-pressed="${on}"${has[k] ? "" : " disabled"}>${lb}</button>`; }).join("");
     return `<div class="csm-bar"><button type="button" class="csm-chip" data-csm-shback>‹ Back</button><h1>Share</h1><div class="csm-seg csm-parts" role="group" aria-label="Parts">${parts}</div><span class="csm-sp"></span><button type="button" class="csm-chip" data-csm-photo>Photo</button><button type="button" class="csm-chip pri" data-csm-pdf>PDF</button></div><div class="csm-shbody"><div class="csm-share">${pages.join("")}</div></div>`;
   }
@@ -122682,8 +122684,12 @@ Difficult to sweat|no_sweat_tend:r`;
     if (el && e.key === "Enter" && el.dataset.csmSh.indexOf("n:") !== 0) { e.preventDefault(); el.blur(); host.focus({ preventScroll: true }); }
   }
   // the preview as it stands, with the editing marks and every label that is not on screen taken off
-  function phCsmShareSheet() {
-    const box = document.querySelector("#phCsmSh .csm-share"); if (!box) return null;
+  function phCsmShareSheet(per) {
+    let box = document.querySelector("#phCsmSh .csm-share"); if (!box) return null;
+    if (per) {   // the PDF's pages: the same parts and her typed changes, drawn again two sessions across
+      const s = phCsmStudy(), tmp = document.createElement("div"); if (!s) return null;
+      tmp.innerHTML = phCsmShareHtml(s, per); box = tmp.querySelector(".csm-share"); if (!box) return null;
+    }
     const c = box.cloneNode(true);
     c.removeAttribute("style");   // the phone preview's scale: the PDF and the photo stay full size
     [c, ...c.querySelectorAll("*")].forEach(el => [...el.attributes].forEach(a => { if (/^(contenteditable|spellcheck|title|aria-label|tabindex|role|inert)$|^data-csm-/.test(a.name)) el.removeAttribute(a.name); }));
@@ -122712,7 +122718,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // PDF: the app's own print door, A4 landscape (Save as PDF). Each block is scaled to one page, so nothing is cut off
   function phCsmSharePdf() {
-    const s = phCsmStudy(), sheet = phCsmShareSheet(); if (!s || s.pt || !sheet) return;
+    const s = phCsmStudy(), sheet = phCsmShareSheet(2); if (!s || s.pt || !sheet) return;
     const title = phCsmShareTitle(s);
     const fit = `<script>(() => { const fit = () => document.querySelectorAll(".csm-page").forEach(p => { p.style.zoom = 1; const b = p.getBoundingClientRect(), z = Math.min(1, 1120 / b.width, 790 / b.height); p.style.zoom = Math.max(.5, Math.floor(z * 1000) / 1000); }); addEventListener("load", () => { fit(); document.fonts.ready.then(fit); }); })();<\/script>`;
     phPrintDoc(phCsmShareDoc(sheet, title, `@import url('${PH_CSM_INTER}');`, "#pharmacyPage#pharmacyPage #phCsmSh .csm-page{padding:9mm}") + fit, title, "width=1200,height=850");

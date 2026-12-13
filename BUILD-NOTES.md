@@ -24952,3 +24952,7 @@ Known: Ctrl+P on the Share preview prints the app (use its PDF); a very long cas
 Saved, not live until her "push live".
 - **Personal week: each name once, coloured blocks (2026-12-13).** The habit calendar writes a name once down the left and gives each day a block: filled in the category colour when done, outlined when to do, blank when not on; no tick. Top to bottom: Any, AM, Times (fasting first, then clock order), PM; bookings, birthdays and one-offs above. A block shows a time only when that day differs. Fasting is one row of bars against the goal (the line down the side and the chips with names are gone). Replaces the AM / PM layout of this morning's note.
 - **A routine has a time, a habit does not (2026-12-13).** The habit / routine form: a routine needs a Start time to save (the Start box is nudged) and offers no Part of day; a habit shows name, days, AM / PM and no time boxes. One that already has a time keeps its boxes so it can be cleared.
+
+## 2026-12-13: a shared case photo is wide, not long (her pick)
+- Her words: "i want my photo wide not long". The Share preview and Photo now draw every session side by side in one block (`phCsmShareHtml(s)`, `sh.per` = columns per block). The PDF keeps two sessions per A4 landscape page (`phCsmShareSheet(2)` draws its own pages with the same parts and typed changes).
+- With more than about two sessions the preview scrolls sideways.
