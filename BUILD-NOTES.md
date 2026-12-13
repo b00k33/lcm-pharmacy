@@ -24942,7 +24942,7 @@ prefixes came out of the chip builders, or it showed twice). `style-audit.js` co
 
 ## Cases: practitioner's name, Share, charts over the case; tongue Fit page (2026-12-13)
 Her approved plan, four changes and Photo.
-- **Name, not "Colleague":** `study.by` (else a friend source's author) heads its own tab and fills the From column; From and + New case list the names already on cases, + Name adds one; a Sources event shown as a Practitioner has a name box.
+- **Name, not "Colleague":** `study.by` (else a friend source's author) heads its own tab and fills the From column; + New case lists the names already on cases, From also lists her team and Sources people, + Name adds one; a Sources event shown as a Practitioner has a name box.
 - **Share:** study files only. Preview `#phCsmSh` (parts as toggles, History and Notes off, text editable in place; an edited row label changes in every block), then PDF through `phPrintDoc` (A4 landscape, a block a page) or Photo (`phCsmSharePng`: the preview drawn to PNG, Inter fetched as data). Never on it: case name, practitioner, dates, notes, exact age. Free text is not checked for names: read the preview.
 - **Charts over the case:** tongue, pulse and abdomen open in `#phCsmEx` over the case page (the exam page itself), Esc / Back to the same spot.
 - **Tongue Fit page:** one date column = shots side by side, sized to the panel (240px floor).
