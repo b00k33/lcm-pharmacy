@@ -24872,3 +24872,9 @@ Her words: "this part of app is laggy, improve it" (Guide > Fang Bing Ren: scrol
 - The walnut room's candle glow is no longer `background-attachment: fixed` (the only fixed background in the file; it repainted the page at every scroll step): it is one screen tall at the top and scrolls with the page.
 - The 3D body's wheel-zoom is hung on its `.p3-stage` at first hover, not on `document` as a may-cancel listener.
 - Test copy, laptop: tap to highlight 16 ms (was about 95 to 160), 9 of 9 taps show the right card, a closed family still opens. Scrolling gain not timed. Not done: the two touch-drag listeners, smaller picture batches, the `:has()` rules.
+## 2026-12-13 · Work | Personal on the calendar
+Her words: "i often need a work view and a personal view. on sundays i need a personal view or wen i am home from work, i just want to take care of personal things. show mock"; she approved the mock (`mocks/work-personal-calendar-mock-2026-12-13.html`).
+- A **Work | Personal** switch at the head of the Appointments calendar. Personal (`phPersOn`): her own layer is on (`phMeLevel` returns all), patients' bookings are grey "Work" spans with no names (joined when 90 minutes or less apart, `phPersSpans`), her own booking stays a block, and the clinic washes and colleagues' blocks are off.
+- It opens Personal on Sundays and, on a workday with bookings, once the last one has ended (`phApptPers`); a day with no bookings on a weekday opens Work. Her tap holds for the rest of that day.
+- Not built from the mock: the phone's Sunday tick list (the phone shows the same Personal calendar).
+- Tested in the sandbox with made-up bookings on a Sunday: opens Personal, no names on the page, Work brings them back; audits empty in Personal at 1220 and 360.
