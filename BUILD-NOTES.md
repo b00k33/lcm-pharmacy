@@ -24866,3 +24866,9 @@ Checked with made-up pictures at 1366, 1220 and 360: the sheet ends inside the s
 - "Loading photos…" on the record's photos was 16px; it is the app's quiet empty line.
 - Checked with a made-up patient at 1220 and 360 (a file copy in headless Edge, Inter loaded, scale 2): no new tap, style, voice, title bar or space lines. What is left is unchanged from before this build. CSS and one line of markup. Not live.
 - Same night: Similar's sign chips stood 33px on a wrapped bar; 32 now (`.ph-cmp-cs .tc-lnp .gf-seg button`).
+## 2026-12-13 · Fang Bing Ren lag
+Her words: "this part of app is laggy, improve it" (Guide > Fang Bing Ren: scrolling and tapping a formula); she approved the plan.
+- A tap on a formula moves the highlight in the list (`sel` / `aria-pressed`) and redraws the list only when a family book opened; the card is drawn one frame later (80 ms fallback for a hidden window).
+- The walnut room's candle glow is no longer `background-attachment: fixed` (the only fixed background in the file; it repainted the page at every scroll step): it is one screen tall at the top and scrolls with the page.
+- The 3D body's wheel-zoom is hung on its `.p3-stage` at first hover, not on `document` as a may-cancel listener.
+- Test copy, laptop: tap to highlight 16 ms (was about 95 to 160), 9 of 9 taps show the right card, a closed family still opens. Scrolling gain not timed. Not done: the two touch-drag listeners, smaller picture batches, the `:has()` rules.

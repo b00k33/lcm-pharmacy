@@ -39773,7 +39773,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   @media (min-width: 641px) {
     /* the room reaches the screen's edges (her 2026-11-25 "push the colours and themes to the edge of the screen"): the walnut is the whole content
        area's ground, from under the top bar's own light band to the right and bottom edges; the candle's glow stays near the top as the page scrolls. Only while the Guide is on screen: its hidden page stays in the DOM */
-    .ph-shell-content:has(:where(#phGuideWrap:not([hidden])) .ph-gd-room) { background: radial-gradient(circle at 55% 20%, rgba(255, 196, 112, .30), rgba(255, 170, 80, .10) 20%, transparent 42%) fixed, repeating-linear-gradient(90deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 11px), linear-gradient(180deg, #2E2018, #1B120D); box-shadow: inset 0 0 80px rgba(0, 0, 0, .45); }
+    .ph-shell-content:has(:where(#phGuideWrap:not([hidden])) .ph-gd-room) { background: radial-gradient(circle at 55% 20%, rgba(255, 196, 112, .30), rgba(255, 170, 80, .10) 20%, transparent 42%) 0 0 / 100% 100vh no-repeat, repeating-linear-gradient(90deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 11px), linear-gradient(180deg, #2E2018, #1B120D); box-shadow: inset 0 0 80px rgba(0, 0, 0, .45); }
     #pharmacyPage .ph-gd-room { background: none; }
     /* the top row joins the room (her 2026-11-25 "add a reading room element to the whole page including top row"): a darker walnut band with a brass
        line under it, the page title on cream; the chips, search and Learned pill keep THE LOOK */
@@ -115300,9 +115300,19 @@ or changing anything in Cliniko.
     }
     if ((el = T.closest("[data-gdf-pick]"))) {
       phGdfSel = el.dataset.gdfPick; phGdfQuiz = null; phGdfPop = null; phGdfEdOpen = null; phGdfSrcOpen = null; if (phGdfCmp === phGdfSel) phGdfCmp = "";
-      phGdfPaintAll(); phGdfTurn(id, phGdfSel);
-      const card = document.getElementById("phGdfCard");
-      if (card && window.innerWidth <= 1000 && card.getBoundingClientRect().top > window.innerHeight * .75) card.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      // the list is only redrawn when a family book opened; otherwise the highlight just moves (a redraw of the list was most of the wait)
+      const mo = document.getElementById("phGdfMo"), want = phGdfSel;
+      if (mo && !phGdfFamJust && mo.querySelector(`[data-gdf-pick="${CSS.escape(want)}"]`)) mo.querySelectorAll("[data-gdf-pick]").forEach(b => { const on = b.dataset.gdfPick === want; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", String(on)); });
+      else phGdfPaintMosaic();
+      // the card follows one frame later, so the tap shows at once (the timeout covers a hidden window, where frames do not run)
+      let done = false;
+      const draw = () => {
+        if (done || want !== phGdfSel) return; done = true;
+        phGdfPaintCard(); phGdfPaintProg(); phGdfTurn(id, want);
+        const card = document.getElementById("phGdfCard");
+        if (card && window.innerWidth <= 1000 && card.getBoundingClientRect().top > window.innerHeight * .75) card.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      };
+      requestAnimationFrame(() => setTimeout(draw, 0)); setTimeout(draw, 80);
       return true;
     }
     if ((el = T.closest("[data-gdf-mode]"))) { phGdfMode = el.dataset.gdfMode; phGdfQuiz = null; phGdfPop = null; phGdfEdOpen = null; phGdfSrcOpen = null; phGdfPaintCard(); return true; }
@@ -171834,7 +171844,7 @@ Difficult to sweat|no_sweat_tend:r`;
     }
     return false;
   }
-  document.addEventListener("wheel", e => {
+  const p3Wheel = e => {
     const st = e.target && e.target.closest ? e.target.closest(".m3d .p3-stage") : null;
     if (!st || e.target.closest(".p3-co,.p3-zoomkit")) return;
     const c = p3Ctx(st.closest(".m3d")); if (!c) return;
@@ -171842,7 +171852,12 @@ Difficult to sweat|no_sweat_tend:r`;
     const sr = st.getBoundingClientRect(), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
     p3SetZoom(c, c.S.zoom * Math.exp(-dy * .0016), e.clientX - sr.left, e.clientY - sr.top);
     const h = c.box.querySelector(".p3-hint"); if (h) { h.style.opacity = 0; c.S.hintGone = true; }
-  }, { passive: false });
+  };
+  // on the 3D stage itself, hung on it the first time the pointer reaches it: a page-wide wheel listener that may cancel made every scroll wait
+  document.addEventListener("pointerover", e => {
+    const st = e.target && e.target.closest ? e.target.closest(".m3d .p3-stage") : null;
+    if (st && !st.phWheel) { st.phWheel = true; st.addEventListener("wheel", p3Wheel, { passive: false }); }
+  }, { passive: true });
   document.addEventListener("dblclick", e => {
     const st = e.target && e.target.closest ? e.target.closest(".m3d .p3-stage") : null;
     if (!st || e.target.closest(".p3-co,.ph-pm-spot,.p3-zoomkit")) return;
