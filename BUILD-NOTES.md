@@ -24908,3 +24908,10 @@ there's no connection"), and "taking herbs is am and pm only, no fixed time". Bu
 and `phHbTimeSet` removed, the calendar draws one `hb.AM` / `hb.PM` item a day with no time (`phHbDayItems`), the one-tap
 morning / evening chip (2026-12-11) is gone. Also: the visit-chart head's step number is now the side tab's (`s.n`; it counted
 the Health & wellness place, so "5 Treat" beside "4 Treat"). Saved, not live until her "push live".
+
+## Cases as one list, patients as cases, the side tabs' names (2026-12-13)
+Her batch: the Guide's Cases tabs made no sense ("my cases come from, huang huang study tours, patients, colleagues"), the timetable belongs to the tour, events (seminars, lectures) wanted, Organise unused, the study file's layout for patients too ("all patients since june to now"), and "work opens calendar not work". Plan mocked, then "Yes, build it". What it is now: CURRENT-STATE "Cases, one list by source" and "Sidebar".
+- Code: `PH_CS_*`, `phCsRows`, `phCsListHtml`, `phCsModeBar` (now `phTcModeBar`), `phCsClick`, `phCsPatients`, `phCsmPt` (a patient drawn by the study page; `list.pt` keeps unmarked cells blank), `phCsmMark` (writes `rec.caseMarks`, never `rec.tri`). Views "list / st / find / grid" all draw the one list.
+- Also fixed on the study page: the Cun Guan Chi table broke a word in half ("Slipp ery"), so a word on all three now reads once across; the phone card stretched past a short case.
+- Checked on made-up patients at 1280 and 360: tap, style, voice and space audits empty on the list, its bar, the New menu and a study page. Left: (1) space lists the patient case's Better / Same / Worse as a button row without words on a phone (the row's label is in the first column, her approved table); (2) title bar audit lists eight offsets on the Guide's folder tabs, the same eight as before this build. `tap-audit.js` KEEP gained the study page's session heads (table cells).
+- Not checked: her own data through the new list (only made-up patients), and the website (the page is laptop-only, so no publish is needed).
