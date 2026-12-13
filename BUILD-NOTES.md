@@ -24983,3 +24983,9 @@ Saved, not live until her "push live".
 - Inventory level shows **stock / low** and is red at or under the line. Dashboard shelves show only low formulas and low herbs; **All jars** opens the rest.
 - Fixed: editing a clinic's "Low at" wrote CBD's number.
 - `phLowWindow`, `phLowRows`, `phLowOpen`, `phLowSave`; `.ph-low-sheet`.
+
+## 2026-12-13: a name on the Personal week opens its editor (her pick A)
+- Her words: "i wish there was a faster way to edit the routine/habits instead of leaving this page to find my habits page", then "go with A".
+- Tap a row's name: a habit or routine (meals too) opens the Habits page's own form over the week; a thing with no repeat opens as its own item; Fasting opens its goal and days; Herbs opens her Herbs step; a fitness-only row opens Fitness. Day blocks still mark done.
+- A paused habit opens as its item, never the habit form (saving there would drop it from Paused). A paused Fasting opens the Habits page.
+- Two items sharing one name share a row: the one on more days opens.
