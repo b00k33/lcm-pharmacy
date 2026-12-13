@@ -86,6 +86,12 @@ no time, no meal line. Since her "bigger, improve visual" picks (same day): `.pi
 its height in `phC22LifeHtml` (`pkP` / `pkB` / `pkT`); a run's middle / last cell and a once-only meal show it too.
 tap-audit.js KEEPs `.ph-c22-life` beside `.ph-appt-block`.
 
+**Calendar colour = category (her 2026-12-13, over the Cliniko colours below on the calendar itself):** food / meals / supplements /
+herbs green `#D3EFDC`; fitness / rehab / steps blue `#C6D8FA`; routines (hair wash, teeth, self care, sleep, any other routine) sky
+`#D6F0FB`; appointments, birthdays and her other one-off events white with a 1px navy (`--ph-herb-deep` `#0B3B4B`) outline. Done keeps
+the colour and puts a `#17A34A` round tick before the name. `phCat(x)` names the category; CSS "COLOUR = CATEGORY" (`--cat-*`). A
+no-show and numerology keep their own looks; the Cliniko colours below still colour the appointment card's square and the List.
+
 The app opens here. It mirrors Cliniko's day view: solid blocks coloured from `PH_CLINIKO_TYPE_COLOURS` (her Settings →
 Appointment types, 21 types read live; words white or dark, whichever measures higher, `phCkInkByContrast`, her yes), a time
 gutter; the page scrolls, no inner scroller (except "Whole day" below). **Cliniko look (her picks 2026-11-01):** the colours

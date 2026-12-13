@@ -24931,3 +24931,10 @@ Phone week: a herb chip says AM or PM (green once picked) instead of a leaf alon
 
 ## A patient case never swaps the stored charts (2026-12-13, found the same day)
 The patient case (`phCsmPt`) holds the stored record (`phPatientPeek`), and the chart pop-up kept its **Edit** button: tapping it on a visit ran `phCsmMakeLive`, which replaced or removed the patient's current tongue / abdomen / pulse chart and saved (reproduced on a made-up patient). Now a patient case has no Edit, and `phCsmMakeLive`, `phCsmSave` and `phCsmExamEdit` all return at once for `s.pt`. **Rule for the study page: anything that writes `s.rec` checks `s.pt` first.**
+
+## Calendar colour = category (2026-12-13)
+Her "too many colors give colors based on categories" / "food supplements herbs etc are green, fitness exercise etc are blue, routines
+are another shade of blue". One function, `phCat(x)` (food | move | rtn | appt), puts `cat-*` on grid blocks, the chips above and below
+the day, the habit calendar, Health week, patient blocks and the Today card; one CSS block at the end of the main sheet colours them with
+four-id selectors so the older per-surface colours lose without being unpicked. Done = same colour + green round tick (the text "✓ "
+prefixes came out of the chip builders, or it showed twice). `style-audit.js` counts the category fills as data marks.
