@@ -25019,3 +25019,6 @@ Her words (a batch with screenshots): text spilling between rows; history, medic
 - **Case table:** the title is the main complaint (the name moved into the ⋯ menu); order is Condition, Came for, Formula, Points, then Signs, Tongue, Pulse, Abdomen, Notes and History folded (tap the label). Share keeps its content and gains no complaint title; its heading is "Case".
 - **Herb study page** (Study, Group Area, Cover Off, Pictures off): one table, picture | sign | Ren | Bing, with a Film row, lecture photos on their sign, "Not for" at the foot. Weak leftover signs fold under Other. The Pictures button and the other views are as before.
 - **Complaints:** on a return visit the last two visits sit left of Today; Overall, Formula, Points, Tongue, Pulse and Abdomen rows read each visit from where each page stores it. **How often** (return visit) and **Done / Fixed** are behind a tap on the complaint name. Treated today is a tick on the row. No record shapes changed. The phone list is unchanged.
+
+## 2026-12-13: herb study table, one picture a row
+- **A group chart only fills an empty picture cell** on the herb study table, so a row never stacks two pictures.
