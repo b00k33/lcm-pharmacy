@@ -25047,3 +25047,6 @@ Her pick "Yes, build it": several hundred MTD seminar cases would have filled th
 - Back up carries them (`lap`) and their photos. Photos taken on a computer are not sent to the cloud, as before.
 - Laptop copy only (`phWebOnly()` skips the load). They are NOT on any other device: Back up is their second copy.
 - Tested on a separate local origin with 600 made-up cases: none in the stored copy, back after a reload, an edit kept, delete and Undo, a second-tab reload, Restore's add; a save took about 25 ms. No screen changed, so the five audits were not run.
+
+## Cases: the date a case was shared (2026-12-14)
+Her "include case date when it was shared". A study may carry `shared` (YYYY-MM-DD, or "" when not known); the Cases list shows and sorts by it in place of the last-edit day, and the column reads Date. Set on the filed practitioner and MTD cases (data, not code). Not run: the five audits (one column head changed).
