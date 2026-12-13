@@ -24921,3 +24921,10 @@ Her word on the AM card ("Took all" over three formulas): "i only need one formu
 now pick-one, "Took all" and the n-of-3 counts are gone, every count is by dose (AM / PM), not formula x dose. See CURRENT-STATE
 "Herbs (her own doses)". Ticks stored as before (`d.hbk` by formula); a replaced pick is soft-deleted in the same save, with Undo.
 Saved, not live until her "push live".
+
+## Calendar: today stands out (2026-12-13)
+Her word on the week view: "i can see all days but the sunday doesnt stand out"; her pick C of the mock. In a view of several days
+that holds today (hour grid Work and Personal, habit calendar, Health week, phone week): today's column is white in a 2px
+`--ph-herb-deep` outline with its day head in navy; the other days have a light `--ph-line` wash and their chips at .82 (the mock's
+.45 was unreadable; a done chip first reaches 4.5:1 at about .82). Wrap class `has-td`; a week without today is left as before.
+Phone week: a herb chip says AM or PM (green once picked) instead of a leaf alone. Saved, not live until her "push live".
