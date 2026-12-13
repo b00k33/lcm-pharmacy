@@ -24878,3 +24878,8 @@ Her words: "i often need a work view and a personal view. on sundays i need a pe
 - It opens Personal on Sundays and, on a workday with bookings, once the last one has ended (`phApptPers`); a day with no bookings on a weekday opens Work. Her tap holds for the rest of that day.
 - Not built from the mock: the phone's Sunday tick list (the phone shows the same Personal calendar).
 - Tested in the sandbox with made-up bookings on a Sunday: opens Personal, no names on the page, Work brings them back; audits empty in Personal at 1220 and 360.
+## 2026-12-13 · Work | Personal, review fixes
+- The phone bar has the Work | Personal switch too (before, Personal could turn on there with no way back).
+- In Personal no patient name is left on the page: Today's page and the Today side list are not drawn, the IVF work line is off, and a remembered or tapped List / Life counts as Work (`phApptCalEnsureView` falls back to the calendar; tapping List or Life sets Work).
+- A grey Work span swallows the tap (no quick-add over a booking) and includes the other clinic's bookings.
+- Tested in the sandbox with made-up bookings at 1340 and 360: no names in Personal (Today and Week), a real tap on a span opens nothing, audits empty on the week.

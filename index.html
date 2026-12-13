@@ -41208,7 +41208,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   /* her 2026-12-07 two halves: the cabinet left, the bench (a slip, its Prepare, or the Make bench) right */
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-row.one-halves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   #pharmacyPage#pharmacyPage #phDashboardWrap .one-row.one-halves > .one-bench:empty { display: none; }
-  #pharmacyPage#pharmacyPage .ph-apptcal-daycol .ph-apptcal-busy { position: absolute; left: 2px; right: 2px; z-index: 1; box-sizing: border-box; padding: 4px 6px; border-radius: 6px; background: #EDF0F2; color: var(--ph-soft, #5D6B73); font: 600 11.5px/1.2 var(--font-body); pointer-events: none; }
+  #pharmacyPage#pharmacyPage .ph-apptcal-daycol .ph-apptcal-busy { position: absolute; left: 2px; right: 2px; z-index: 1; box-sizing: border-box; padding: 4px 6px; border-radius: 6px; background: #EDF0F2; color: var(--ph-soft, #5D6B73); font: 600 11.5px/1.2 var(--font-body); pointer-events: auto; cursor: default; }
   #pharmacyPage#pharmacyPage #phAppointmentsWrap .ph-apptcal-daycol .ph-c22-life.wd { background: transparent !important; box-shadow: none !important; border: 1px dashed var(--ph-line, #C3CED4) !important; }
   #pharmacyPage#pharmacyPage #phAppointmentsWrap .ph-apptcal-daycol .ph-c22-life.wd, #pharmacyPage#pharmacyPage #phAppointmentsWrap .ph-apptcal-daycol .ph-c22-life.wd * { color: var(--ph-soft, #5D6B73) !important; }
   #pharmacyPage#pharmacyPage #phAppointmentsWrap :is(.ph-apptcal-zone, .ph-apptcal-off) { opacity: .5; }
@@ -57594,6 +57594,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   let phApptCalView = null;
   function phApptCalEnsureView() {
     if (phApptCalView == null) phApptCalView = window.innerWidth <= 640 ? "grid" : PHARMACY.apptCalView === "list" || PHARMACY.apptCalView === "grid" || PHARMACY.apptCalView === "life" ? PHARMACY.apptCalView : "grid";
+    if (PHARMACY.activeTab === "appointments" && phApptCalView !== "grid" && phApptPers()) return "grid";   // Personal is the calendar: a List or Life would show names
     return phApptCalView;
   }
   // option 3's Lens (her pick 2026-10-01): one chip lights the bookings that
@@ -60992,7 +60993,14 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   }
   // ---- the grid's layer: her things, plus C22's own events until she brings them in ----
   let phApptMeLv = "off";   // the Work calendar's own Me layer, this visit only (her 2026-12-11)
-  let phApptPersSet = null;   // { v, day }: her own tap on Work | Personal, for that day
+  var phApptPersSet = null;   // { v, day }: her own tap on Work | Personal, for that day
+  function phPersSegHtml() {
+    if (phLens === "week" || PHARMACY.activeTab !== "appointments") return "";
+    const on = phApptPers();
+    return `<div class="ph-msg-seg ph-apptcal-viewseg ph-atb-seg ph-pers-seg" role="group" aria-label="Work or personal">${[["w", "Work", !on], ["p", "Personal", on]].map(([v, l, sel]) => `<button type="button" class="ph-msg-seg-opt${sel ? " on" : ""}" data-ph-pers="${v}" aria-pressed="${sel}">${l}</button>`).join("")}</div>`;
+  }
+  // a tap, a press or a double tap on a grey Work span goes no further: it must never read as a free time
+  ["pointerdown", "click", "dblclick"].forEach(t => document.addEventListener(t, e => { if (e.target && e.target.closest && e.target.closest(".ph-apptcal-busy")) { e.stopPropagation(); if (t !== "pointerdown") e.preventDefault(); } }, true));
   const phPersMine = a => !!a && phPatientKey(a.patient) === phPatientKey(phMeProfile());
   function phApptPers() {
     const d = new Date(), k = keyOf(d);
@@ -61003,10 +61011,10 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const end = Math.max(...L.map(a => (phC22Min(a.time) || 0) + phApptMins(a)));
     return d.getHours() * 60 + d.getMinutes() >= end;
   }
-  const phPersOn = () => PHARMACY.activeTab === "appointments" && phApptCalEnsureView() === "grid" && phApptPers();
+  const phPersOn = () => PHARMACY.activeTab === "appointments" && phApptPers();
   // the bookings of one day as grey spans: joined when 90 minutes or less apart
   function phPersSpans(blocks) {
-    const L = blocks.filter(b => !b.a.oth && !phPersMine(b.a)).map(b => ({ s: b.start, e: b.end != null ? b.end : b.start + phApptMins(b.a) })).sort((a, b) => a.s - b.s), out = [];
+    const L = blocks.filter(b => !phPersMine(b.a)).map(b => ({ s: b.start, e: b.end != null ? b.end : b.start + phApptMins(b.a) })).sort((a, b) => a.s - b.s), out = [];
     L.forEach(x => { const p = out[out.length - 1]; if (p && x.s - p.e <= 90) p.e = Math.max(p.e, x.e); else out.push({ s: x.s, e: x.e }); });
     return out.map(x => `<div class="ph-apptcal-busy" data-space-keep style="top:${phApptCalY(x.s)}px;height:${Math.max(18, phApptCalY(x.e) - phApptCalY(x.s))}px">Work</div>`).join("");
   }
@@ -80552,7 +80560,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         </div></details>
         <button type="button" class="ph-atb-chev" data-ph-apptcal-nav="1" aria-label="Next" title="Next">›</button>
         <button type="button" class="ph-atb-today" data-ph-apptcal-nav="0" aria-label="Today" title="Today">${new Date().getDate()}</button>
-        ${phC22MeChipHtml()}
+        ${phPersSegHtml()}${phC22MeChipHtml()}
         <button type="button" class="ph-atb-srchbtn" data-ph-apptcal-srch="1" aria-label="Search patient" title="Search patient"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
         <label class="ph-atb-search"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" class="ph-tl-search ph-apptcal-search" data-ph-apptcal-q="1" value="${esc(phApptCalQ)}" placeholder="Search patient" aria-label="Search appointments"><button type="button" class="ph-atb-srchx" data-ph-apptcal-srch="0" aria-label="Close search" title="Close search"><svg aria-hidden="true"><use href="#i-x"/></svg></button></label>
       </div>`;
@@ -80671,7 +80679,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const vSeg = (lab, attr, on) => `<button type="button" class="ph-msg-seg-opt${on ? " on" : ""}" ${attr} aria-pressed="${on}">${lab}</button>`;
     const bkT = phBkTodayGet();   // LCM AS BOOKS: Today = today's page beside the week
     const ahead = phApptList().filter(a => a.date >= todayKey).length;
-    const persSeg = phLens === "week" || PHARMACY.activeTab !== "appointments" ? "" : `<div class="ph-msg-seg ph-apptcal-viewseg ph-atb-seg ph-pers-seg" role="group" aria-label="Work or personal">${vSeg("Work", `data-ph-pers="w"`, !phApptPers())}${vSeg("Personal", `data-ph-pers="p"`, phApptPers())}</div>`;
+    const persSeg = phPersSegHtml();
     const viewBarHtml = persSeg + (phLens === "week" && lifeV ? "" : `<div class="ph-msg-seg ph-apptcal-viewseg ph-atb-seg" role="group" aria-label="View">${vSeg("Today", `data-ph-apptcal-days="${phBkDaysGet()}" data-bk-v="today"`, phBkSpreadOn(dcNow, lView || lifeV))}${vSeg("Week", `data-ph-apptcal-days="7" data-bk-v="week"`, !lView && !lifeV && dcNow === 7 && !bkT)}${phC22On() && window.innerWidth > 900 ? vSeg("Life", `data-ph-apptcal-view="life"`, lifeV) : ""}${vSeg(`List${ahead ? ` <small class="ph-bk-n">${ahead}</small>` : ""}`, `data-ph-apptcal-view="list" title="${ahead} booked ahead"`, lView)}</div>`);
     const showMenuHtml = `<details class="ph-atb-dd ph-atb-show"><summary class="ph-atb-box" aria-label="Show">Show ▾</summary><div class="ph-atb-menu" role="menu">
       ${phC22MeChipHtml()}${phApsRail() ? "" : phFastChipHtml()}${phOthChipHtml()}${phFeedSyncHtml()}
@@ -80707,11 +80715,11 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       ${phApptPracChipsHtml(days)}
       ${phIvfTodayWorkBandHtml()}
       ${phFlashHtml()}
-      ${view === "list" ? phApptCalListHtml(days, selKey) : lifeV && window.innerWidth > 900 ? `<div class="ph-apptpage rail${phApsFold ? " folded" : ""}">${n === 7 ? phHabSideHtml() : ""}<div class="ph-apptpage-cal">${phApptCalLifeHtml(days)}</div></div>` : window.innerWidth > 900 && phBkSpreadOn(dcNow, lView)
+      ${view === "list" ? phApptCalListHtml(days, selKey) : lifeV && window.innerWidth > 900 ? `<div class="ph-apptpage rail${phApsFold ? " folded" : ""}">${n === 7 ? phHabSideHtml() : ""}<div class="ph-apptpage-cal">${phApptCalLifeHtml(days)}</div></div>` : window.innerWidth > 900 && phBkSpreadOn(dcNow, lView) && !phPersOn()
         // LCM AS BOOKS: Today, the open book (today's page left, the week right)
         ? `<div class="ph-apptpage ph-bk-spread${dcNow === 1 ? " ph-bk-one" : ""}"><div class="ph-bk-day">${phBkDayHtml(days)}</div><div class="ph-apptpage-cal">${gridHtml}</div></div>` : (window.innerWidth > 900
         // desktop: her toolbar beside the grid, on every week (HER TOOLBAR AND BODY); a tapped booking opens its popup
-        ? `<div class="ph-apptpage rail${phApsFold ? " folded" : ""}">${c22 && n === 7 ? phHabSideHtml() : ""}<div class="ph-apptpage-cal">${gridHtml}</div>${(() => { const sideH = (c22 && n === 7 ? "" : phApsHtml()) + (n === 1 && c22 ? phHabDayCardHtml() : ""); return sideH ? `<div class="ph-apptpage-side">${sideH}</div>` : ""; })()}</div>`
+        ? `<div class="ph-apptpage rail${phApsFold ? " folded" : ""}">${c22 && n === 7 ? phHabSideHtml() : ""}<div class="ph-apptpage-cal">${gridHtml}</div>${(() => { const sideH = (phPersOn() || (c22 && n === 7) ? "" : phApsHtml()) + (n === 1 && c22 ? phHabDayCardHtml() : ""); return sideH ? `<div class="ph-apptpage-side">${sideH}</div>` : ""; })()}</div>`
         : gridHtml)}
     </div>`;
   }
@@ -86702,6 +86710,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       const apptCalView = e.target.closest("[data-ph-apptcal-view]");
       if (apptCalView) {
         phApptCalView = apptCalView.dataset.phApptcalView === "list" ? "list" : apptCalView.dataset.phApptcalView === "life" ? "life" : "grid";
+        if (phApptCalView !== "grid") phApptPersSet = { v: false, day: keyOf(new Date()) };   // List and Life are Work views
         PHARMACY.apptCalView = phApptCalView;
         savePharmacy(); renderPharmacy();
         return;
@@ -133340,6 +133349,7 @@ Difficult to sweat|no_sweat_tend:r`;
     return out.sort((a, b) => a.name.localeCompare(b.name));
   }
   function phIvfTodayWorkBandHtml() {
+    if (phPersOn()) return "";   // Personal shows no patient names
     const rows = phIvfTodayWorkRows();
     if (!rows.length) return "";
     // her 2026-11-19 pick: one slim line, each patient a chip that opens her (was a band + a card each)
