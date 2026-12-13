@@ -24998,3 +24998,9 @@ Her words (a batch with screenshots): text spilling between rows; history, medic
 - Tongue shows that date's photo with the words, the drawing where there is none. The Share copy keeps the drawing, never the photo.
 - Formula not repeated for bracket / punctuation / capital differences; patient points tidied for display; "+ Symptom" focus ring and returns when left empty; Enter saves it once.
 - Pulse unchanged. Tested in the sandbox with made-up data at 1220 and 360: tap and title-bar audits empty; voice flags only the record's own long text; space at 360 flags the Better / Same / Worse bar as before. Not tried on her devices; Share PDF / Photo output not generated.
+
+## 2026-12-13: Cases has an MTD tab (her ask)
+- Her words: "add case studies from my mtd seminar ... i need a category for just MTD cases". This build is the category only; no cases were added.
+- A study file with `src: "mtd"` is an MTD case: under MTD and All only. From shows `by` (the presenter), else "MTD". On an MTD case a From name sets the presenter and keeps it MTD; MTD picked again clears it; Seminar, Lecture, Study tour or Book moves it out (the name goes, as before). A practitioner case moved to MTD keeps its name as presenter. An MTD presenter's name is offered in From on MTD cases only.
+- The tab shows once one exists. **+ New case** on it makes an MTD case; MTD is also in the New-from row on the other tabs (how the first one is made). Code: `PH_CS_*`, `phCsPeople`, `phCsFromSel`, `phCsmSetFrom`, `phCsRows`, `phCsModeBar`, `phCsClick`.
+- Tested in a scratch copy with made-up data at 1220 and 360 (tab, New case, From, delete the last one). Tap, style, voice and space audits empty on the list; title bar: the Study head reads the same off lines at 1220 as before this change, empty at 360; space at 360 lists the study page's two "+" rows, as before. Patient pages untouched, patient sweep not run. Not tried on her own records.

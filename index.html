@@ -122921,9 +122921,13 @@ Difficult to sweat|no_sweat_tend:r`;
     });
     phCsmT = setTimeout(write, 700); box._csmWrite = () => { clearTimeout(phCsmT); write(); };
   }
-  function phCsmSetFrom(v) {   // a name is a practitioner (kind "friend" + by); any other kind drops the name
-    const name = v.indexOf("by:") === 0 ? phCsCanon(v.slice(3), phCsmStudy()) : "";
-    if (phCsmSave(st => { st.src = name ? "friend" : v; if (name) st.by = name; else delete st.by; })) phCsmPaint();
+  function phCsmSetFrom(v) {   // a name is a practitioner (kind "friend" + by); any other kind drops the name. An MTD case stays MTD when named
+    const s = phCsmStudy(), mtd = !!s && s.src === "mtd", name = v.indexOf("by:") === 0 ? phCsCanon(v.slice(3), s, mtd) : "";
+    if (phCsmSave(st => {
+      if (name) { st.by = name; if (!mtd) st.src = "friend"; return; }
+      if (v !== "mtd" || mtd) delete st.by;   // picking MTD keeps the name as presenter; MTD again clears it
+      st.src = v;
+    })) phCsmPaint();
   }
   async function phCsmChange(e) {
     const box = e.target, d = box.dataset;
@@ -123124,9 +123128,9 @@ Difficult to sweat|no_sweat_tend:r`;
   // All · Patients · Study tours · Practitioners (her 2026-12-13: one tab, the name stays in From) · Events (seminars, lectures) · Books (only when there are some). A row is a study file, a patient seen
   // since 1 June 2026 (read from her profile, never copied) or a saved case. Study tours keeps the Shelf, the day list, the Timetable and Summary.
   const PH_CS_SINCE = "2026-06-01";
-  const PH_CS_SEGS = [["all", "All"], ["pt", "Patients"], ["tour", "Study tours"], ["friend", "Practitioners"], ["event", "Events"], ["book", "Books"]];
-  const PH_CS_ONE = { pt: "Patient", clinic: "My clinic", tour: "Study tour", seminar: "Seminar", lecture: "Lecture", book: "Book" };
-  const PH_CS_PICK = ["seminar", "lecture", "tour", "book"];
+  const PH_CS_SEGS = [["all", "All"], ["pt", "Patients"], ["tour", "Study tours"], ["friend", "Practitioners"], ["event", "Events"], ["mtd", "MTD"], ["book", "Books"]];
+  const PH_CS_ONE = { pt: "Patient", clinic: "My clinic", tour: "Study tour", seminar: "Seminar", lecture: "Lecture", mtd: "MTD", book: "Book" };
+  const PH_CS_PICK = ["seminar", "lecture", "tour", "book", "mtd"];
   const phCsSegOf = kind => (kind === "seminar" || kind === "lecture" ? "event" : kind === "clinic" ? "pt" : kind);
   let phCsFrom = "all", phCsQ = "", phCsCc = "", phCsFm = "", phCsAll = false, phCsNew = false;
   // case number -> the source it belongs to (a tour first: its days hold the cases)
@@ -123156,18 +123160,18 @@ Difficult to sweat|no_sweat_tend:r`;
     src.forEach((x, n) => { if (cases.has(n)) out.push(phCsAuthor(x)); });
     return phCsOnce(out);
   }
-  // the names From offers: on a study already, friend-source authors, Team, the Sources page's people
-  function phCsPeople(skip) {
-    return phCsOnce([].concat((PHARMACY.studies || []).filter(s => s !== skip).map(s => s.by), phTcSources().map(x => phCsAuthor(x)), phTeamList().map(p => p && p.name),
+  // the names From offers: on a study already, friend-source authors, Team, the Sources page's people. An MTD case's presenter is offered on MTD cases only
+  function phCsPeople(skip, mtd) {
+    return phCsOnce([].concat((PHARMACY.studies || []).filter(s => s !== skip && (mtd || s.src !== "mtd")).map(s => s.by), phTcSources().map(x => phCsAuthor(x)), phTeamList().map(p => p && p.name),
       (PHARMACY.sourceLib || []).filter(b => phLibType(b) === "person").map(b => b.title)));
   }
   // a typed name takes the spelling already in use
-  const phCsCanon = (v, skip) => { const n = phCsClean(v); return n && (phCsPeople(skip).find(x => x.toLowerCase() === n.toLowerCase()) || n); };
-  // From on a study: the practitioners, + Name, then the other kinds; nothing picked reads "From"
+  const phCsCanon = (v, skip, mtd) => { const n = phCsClean(v); return n && (phCsPeople(skip, mtd).find(x => x.toLowerCase() === n.toLowerCase()) || n); };
+  // From on a study: the practitioners, + Name, then the other kinds; nothing picked reads "From". On an MTD case a name is its presenter
   function phCsFromSel(s) {
-    const w = phCsStudyWho(s, phCsCaseSrc()), who = w.who.toLowerCase(), blank = w.kind === "friend" ? !who : PH_CS_PICK.indexOf(w.kind) < 0;
+    const w = phCsStudyWho(s, phCsCaseSrc()), mtd = w.kind === "mtd", who = (mtd ? phCsClean(s.by) : w.who).toLowerCase(), blank = w.kind === "friend" ? !who : PH_CS_PICK.indexOf(w.kind) < 0;
     const opt = (v, lab, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(lab)}</option>`;
-    return `<select class="csm-chip csm-src" data-csm-src aria-label="From">${blank ? `<option value="" selected hidden>${esc(PH_CS_ONE[w.kind] || "From")}</option>` : ""}${phCsPeople().map(n => opt("by:" + n, n, n.toLowerCase() === who)).join("")}${opt("+", "+ Name")}${PH_CS_PICK.map(k => opt(k, PH_CS_ONE[k], w.kind === k)).join("")}</select>`;
+    return `<select class="csm-chip csm-src" data-csm-src aria-label="From">${blank ? `<option value="" selected hidden>${esc(PH_CS_ONE[w.kind] || "From")}</option>` : ""}${phCsPeople(null, mtd).map(n => opt("by:" + n, n, n.toLowerCase() === who)).join("")}${opt("+", "+ Name")}${PH_CS_PICK.map(k => opt(k, PH_CS_ONE[k], w.kind === k && !(mtd && who))).join("")}</select>`;
   }
   // "+ Name": the chip becomes a box; Escape, or leaving it empty, puts the chip back
   function phCsNameBox(el, key) {
@@ -123199,7 +123203,7 @@ Difficult to sweat|no_sweat_tend:r`;
       const r = s.rec || {}, w = phCsStudyWho(s, src), c = w.c, cx = r.complaint || {}, fam = cx.main ? phCcFam(cx.main) : null;
       const live = s.sum && s.sum.list ? s.sum.list.map(x => x.f).filter(Boolean).pop() : "";
       const label = phStLabel(s.name), cc = String(cx.mainText || (fam ? fam.label : "")), fm = live || (c && !/^not recorded/i.test(c.formula || "") ? phTcFms(c).join(" + ") : "");
-      out.push({ seg: phCsSeg(w.kind, w.who), from: w.who || PH_CS_ONE[w.kind] || "", go: `data-st-go="${esc(s.id)}"`, label, find: label, cc, fm, at: s.at ? keyOf(new Date(s.at)) : "", del: s.id });
+      out.push({ seg: phCsSeg(w.kind, w.who), from: (w.kind === "mtd" && phCsClean(s.by)) || w.who || PH_CS_ONE[w.kind] || "", go: `data-st-go="${esc(s.id)}"`, label, find: label, cc, fm, at: s.at ? keyOf(new Date(s.at)) : "", del: s.id });
     });
     const names = phCsNames(), lastFm = new Map();
     (PHARMACY.log || []).forEach(e => { if (!e || e.kind !== "dispense" || !(e.formula || e.what)) return; const k = phPatientKey(e.patient), was = lastFm.get(k); if (!was || was.d <= e.date) lastFm.set(k, { d: e.date, f: e.formula || e.what }); });
@@ -123227,21 +123231,21 @@ Difficult to sweat|no_sweat_tend:r`;
     const books = phTourCases().length && [...phCsCaseSrc().values()].some(s => s.kind === "book");
     const on = phGdTcMode === "pt" ? "pt" : phGdTcView === "list" ? phCsFrom : phCsFrom === "all" ? "tour" : phCsFrom;
     const pract = phCsWhoList().length || (PHARMACY.studies || []).some(s => s.src === "friend");
-    const segs = PH_CS_SEGS.filter(([k]) => (k !== "friend" || pract) && (k !== "book" || books || (PHARMACY.studies || []).some(s => s.src === "book")));
+    const segs = PH_CS_SEGS.filter(([k]) => (k !== "friend" || pract) && (k !== "mtd" || (PHARMACY.studies || []).some(s => s.src === "mtd")) && (k !== "book" || books || (PHARMACY.studies || []).some(s => s.src === "book")));
     const sub = on === "tour" && phGdTcMode !== "pt" && phGdTcView !== "list" ? `<span class="gf-sp"></span><div class="gf-seg" role="group" aria-label="Study tour view">${[["shelf", "Shelf"], ["day", "List"], ["table", "Table"], ["tt", "Timetable"], ["pat", "Summary"]].map(([k, lb]) => `<button type="button" data-tc-go="${k}" class="${phGdTcView === k ? "on" : ""}" aria-pressed="${phGdTcView === k}">${lb}</button>`).join("")}</div>` : "";
     return `<div class="ph-cmp ph-tc-flat ph-cs-bar" style="margin-bottom:12px"><div class="ph-cmp-bar" style="background:none;border:0;padding:0"><div class="gf-seg tcd-vseg gd-tabs" role="group" aria-label="Where the case came from">${segs.map(([k, lb]) => { const is = on.toLowerCase() === k.toLowerCase(); return `<button type="button" data-cs-from="${esc(k)}" class="${is ? "on" : ""}" aria-pressed="${is}">${esc(lb)}</button>`; }).join("")}</div>${sub}</div></div>`;
   }
   function phCsListHtml() {
     const rows = phCsRows();
     if (phCsFrom.indexOf("by:") === 0) phCsFrom = "friend";
-    if (phCsFrom === "friend" && !rows.some(phCsInTab)) phCsFrom = "all";   // its last case went
+    if ((phCsFrom === "friend" || phCsFrom === "mtd") && !rows.some(phCsInTab)) phCsFrom = "all";   // its last case went
     const here = rows.filter(phCsInTab);
     const ccs = [...new Set(here.map(r => r.cc).filter(Boolean))].sort(phAz), fms = [...new Set(here.flatMap(phCsFms))].sort(phAz);
     if (phCsCc && ccs.indexOf(phCsCc) < 0) phCsCc = "";
     if (phCsFm && fms.indexOf(phCsFm) < 0) phCsFm = "";
     const sel = (key, label, list, cur) => `<select class="gf-chip ph-cs-sel" data-cs-${key} aria-label="${label}"><option value="">${label}</option>${list.map(v => `<option value="${esc(v)}"${cur === v ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>`;
     const names = phCsFrom === "all" || phCsFrom === "pt" ? `<div class="gf-seg" role="group" aria-label="Name">${[["ini", "Initials", !phGdPtFull], ["full", "Full name", phGdPtFull]].map(([v, lb, on]) => `<button type="button" data-tc-pt-names="${v}" class="${on ? "on" : ""}" aria-pressed="${on}">${lb}</button>`).join("")}</div>` : "";
-    const add = phCsNew ? `<div class="gf-seg ph-cs-newfrom" role="group" aria-label="New case from">${phCsWhoList().map(n => `<button type="button" data-cs-new="friend" data-cs-by="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" data-cs-newname>+ Name</button>${["seminar", "lecture"].map(k => `<button type="button" data-cs-new="${k}">${PH_CS_ONE[k]}</button>`).join("")}<button type="button" data-tc-import="1" title="Load cases from a file">Import</button></div><input type="file" accept=".json,application/json" data-tc-importf hidden>` : "";
+    const add = phCsNew ? `<div class="gf-seg ph-cs-newfrom" role="group" aria-label="New case from">${phCsWhoList().map(n => `<button type="button" data-cs-new="friend" data-cs-by="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" data-cs-newname>+ Name</button>${["seminar", "lecture", "mtd"].map(k => `<button type="button" data-cs-new="${k}">${PH_CS_ONE[k]}</button>`).join("")}<button type="button" data-tc-import="1" title="Load cases from a file">Import</button></div><input type="file" accept=".json,application/json" data-tc-importf hidden>` : "";
     return `<div class="ph-gdf"><div class="ph-tc" style="grid-column:1 / -1;padding:6px 18px 16px;min-width:0"><div class="tcd-top">${phCsModeBar()}</div><div class="ph-st${window.innerWidth <= 640 ? " ph-cs-ph" : ""}"><div class="ph-st-tools"><input type="search" class="field-bare gf-fld" data-cs-q placeholder="Search" aria-label="Search cases" value="${esc(phCsQ)}">${sel("cc", "Condition", ccs, phCsCc)}${sel("fm", "Formula", fms, phCsFm)}<span class="ph-cs-sp"></span>${names}${add}<button type="button" class="gf-btn pri" data-cs-add aria-expanded="${phCsNew}">+ New case</button></div><div class="ph-cs-body">${phCsBodyHtml(rows)}</div></div></div></div>`;
   }
   function phCsClick(T) {
@@ -123250,7 +123254,7 @@ Difficult to sweat|no_sweat_tend:r`;
       phCsFrom = el.dataset.csFrom; phCsAll = false; phCsNew = false; phCsCc = ""; phCsFm = ""; phGdTcMode = "tour"; phGdTcSrcF = ""; phGdTcPageOpen = false;
       phGdTcView = phCsFrom === "tour" ? "shelf" : "list"; renderPhGdBody(); return true;
     }
-    if (T.closest("[data-cs-add]")) { phCsNew = !phCsNew; renderPhGdBody(); return true; }
+    if (T.closest("[data-cs-add]")) { if (phCsFrom === "mtd") phCsNewCase("mtd"); else phCsNew = !phCsNew; renderPhGdBody(); return true; }
     if (T.closest("[data-cs-all]")) { phCsAll = true; renderPhGdBody(); return true; }
     if ((el = T.closest("[data-cs-new]"))) { phCsNewCase(el.dataset.csNew, el.dataset.csBy); return true; }
     if ((el = T.closest("[data-cs-newname]"))) { phCsNameBox(el, "csNewby"); return true; }
