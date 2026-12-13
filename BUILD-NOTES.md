@@ -24865,3 +24865,4 @@ Checked with made-up pictures at 1366, 1220 and 360: the sheet ends inside the s
 - A Fang Bing Ren answer bar that wraps (Came for, Level) now fills each row (THE LOOK, Chip box).
 - "Loading photos…" on the record's photos was 16px; it is the app's quiet empty line.
 - Checked with a made-up patient at 1220 and 360 (a file copy in headless Edge, Inter loaded, scale 2): no new tap, style, voice, title bar or space lines. What is left is unchanged from before this build. CSS and one line of markup. Not live.
+- Same night: Similar's sign chips stood 33px on a wrapped bar; 32 now (`.ph-cmp-cs .tc-lnp .gf-seg button`).
