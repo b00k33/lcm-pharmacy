@@ -52,7 +52,7 @@
   // Clear ticks; the title bar's button group; the side bar's clinic switch; a page title that is its own switch; the Bloods Guide links when they wrap on a phone), the dispense sheet's + Add row and label block, and Visit
   // record's Adverse / Referral pair (already one line); the File page's "+" chips for its empty optional boxes (her 2026-12-08 pick:
   // each chip is its box's own name, on the card's one Add line)
-  const KEEP = [{ kind: "btnRow", re: /ph-bnd-tools|ph-pd-adds|span.gline|ph-mc-acts|ph-fbc-sec|ph-tbm-bar|#lcmSwitch|ph-shell-titlebar|span.g.iron/ }, { kind: "uneven", re: /ph-sheet-herbs/ }, { kind: "hollow", re: /ph-label-block/ }, { kind: "loneRows", re: /ph-vr-two/ }];
+  const KEEP = [{ kind: "hollow", re: /csm-k/ }, { kind: "btnRow", re: /csm-cell|csm-addrow/ }, { kind: "labelAbove", re: /csm-(all|col)/ }, { kind: "btnRow", re: /ph-bnd-tools|ph-pd-adds|span.gline|ph-mc-acts|ph-fbc-sec|ph-tbm-bar|#lcmSwitch|ph-shell-titlebar|span.g.iron/ }, { kind: "uneven", re: /ph-sheet-herbs/ }, { kind: "hollow", re: /ph-label-block/ }, { kind: "loneRows", re: /ph-vr-two/ }];
   const CONTROL = "input:not([type=hidden]), select, textarea, button, [role=button], summary, img, svg, canvas, video, progress, meter";
   const cs = el => W.getComputedStyle(el);
   const label = el => (el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "")).slice(0, 70);
