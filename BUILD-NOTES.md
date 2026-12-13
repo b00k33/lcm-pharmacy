@@ -25053,3 +25053,6 @@ Her "include case date when it was shared". A study may carry `shared` (YYYY-MM-
 
 ## Cases: a year alone (2026-12-14)
 Her "use year" for cases with no day: `shared` may be four digits, shown as written (`phCsDate`).
+
+## 2026-12-14: Cases list, the column heads are the filters
+- **Cases list: the column heads are the filters.** Condition and Formula boxes gone; Complaint, Formula and From heads filter (From = practitioner). Phone: Complaint head plus one From box, no Formula pick. Tested with made-up cases; tap, style, voice, space audits empty at 1220 and 360.

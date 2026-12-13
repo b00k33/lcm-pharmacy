@@ -45890,6 +45890,15 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage .ph-st-tools input { width: 280px; min-width: 0; flex: 0 1 280px; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-st-tools input[data-cs-q] { height: 32px; box-sizing: border-box; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); }
 #pharmacyPage#pharmacyPage .ph-st-tools button { flex: none; }
+/* her 2026-12-14: a column head is the filter */
+#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-st table.ph-cs-t thead th { font-size: var(--fs-13) !important; letter-spacing: 0; text-transform: none; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-st .ph-cs-t th select.ph-cs-hd { appearance: none; -webkit-appearance: none; width: auto; max-width: 100%; height: 32px; margin: 0; padding: 0 16px 0 6px; border: 0; border-radius: 6px; box-shadow: none; font: inherit; font-size: inherit !important; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; field-sizing: content; text-overflow: ellipsis; background: transparent url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%278%27 height=%275%27%3E%3Cpath d=%27M0 0h8L4 5z%27 fill=%27%231F5F73%27/%3E%3C/svg%3E") no-repeat right 5px center; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-st .ph-cs-t th:has(select.ph-cs-hd) { padding-left: 6px; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-st .ph-cs-t th select.ph-cs-hd.on { background-color: var(--ph-herb); color: #fff; text-transform: none; letter-spacing: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%278%27 height=%275%27%3E%3Cpath d=%27M0 0h8L4 5z%27 fill=%27%23fff%27/%3E%3C/svg%3E"); }
+#pharmacyPage#pharmacyPage .ph-st .ph-cs-t th select.ph-cs-hd option { background: #fff; color: var(--ph-ink); text-transform: none; letter-spacing: 0; }
+#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-st.ph-cs-ph .ph-cs-t th:has(select.ph-cs-hd) { padding-left: 2px; padding-right: 0; }
+#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-st.ph-cs-ph .ph-cs-t th select.ph-cs-hd { padding: 0 12px 0 4px; background-position: right 1px center; }
+#pharmacyPage#pharmacyPage .ph-st .ph-cs-t td.none { text-align: center; }
 #pharmacyPage#pharmacyPage .ph-st table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 var(--fs-13) var(--font-body); }
 #pharmacyPage#pharmacyPage .ph-st th { background: var(--ph-herb-tint); color: var(--ph-herb); font: 700 var(--fs-10-5) var(--font-body); letter-spacing: .08em; text-transform: uppercase; text-align: left; padding: 8px 10px; }
 #pharmacyPage#pharmacyPage .ph-st td { height: 32px; padding: 4px 10px; border-bottom: 1px solid var(--ph-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -123476,7 +123485,7 @@ Difficult to sweat|no_sweat_tend:r`;
   const PH_CS_ONE = { pt: "Patient", clinic: "My clinic", tour: "Study tour", seminar: "Seminar", lecture: "Lecture", mtd: "MTD", book: "Book" };
   const PH_CS_PICK = ["seminar", "lecture", "tour", "book", "mtd"];
   const phCsSegOf = kind => (kind === "seminar" || kind === "lecture" ? "event" : kind === "clinic" ? "pt" : kind);
-  let phCsFrom = "all", phCsQ = "", phCsCc = "", phCsFm = "", phCsAll = false, phCsNew = false;
+  let phCsFrom = "all", phCsQ = "", phCsCc = "", phCsFm = "", phCsWhoF = "", phCsAll = false, phCsNew = false;
   // case number -> the source it belongs to (a tour first: its days hold the cases)
   function phCsCaseSrc() {
     const m = new Map(), rank = { tour: 0, seminar: 1, friend: 2, book: 3, clinic: 4 };
@@ -123563,13 +123572,25 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   const phCsDate = d => d.length === 4 ? d : new Date(d + "T12:00:00").toLocaleDateString("en-AU", d.slice(0, 4) === keyOf(TODAY).slice(0, 4) ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "2-digit" });
   const phCsFms = r => String(r.fm || "").split(" + ").map(x => x.trim()).filter(Boolean);
-  const phCsPass = (r, q) => phCsInTab(r) && (!phCsCc || r.cc === phCsCc) && (!phCsFm || phCsFms(r).indexOf(phCsFm) >= 0) && q.every(w => (r.find + " " + r.cc + " " + r.fm + " " + r.from).toLowerCase().indexOf(w) >= 0);
+  const phCsPass = (r, q, skip) => phCsInTab(r) && (skip === "cc" || !phCsCc || r.cc === phCsCc) && (skip === "fm" || !phCsFm || phCsFms(r).indexOf(phCsFm) >= 0) && (skip === "who" || !phCsWhoF || r.from === phCsWhoF) && q.every(w => (r.find + " " + r.cc + " " + r.fm + " " + r.from).toLowerCase().indexOf(w) >= 0);
+  // a column's head is its filter (her 2026-12-14: no Condition / Formula chips saying the columns again): the list offers
+  // what the other filters leave, the head reads the pick, All puts it back
+  function phCsHead(k, rows, q) {
+    const label = { cc: "Complaint", fm: "Formula", who: "From" }[k], cur = { cc: phCsCc, fm: phCsFm, who: phCsWhoF }[k], of = { cc: r => [r.cc], fm: phCsFms, who: r => [r.from] }[k];
+    const list = [...new Set(rows.filter(r => phCsPass(r, q, k)).flatMap(of).concat(cur).filter(Boolean))].sort(phAz);
+    return `<select class="ph-cs-hd${cur ? " on" : ""}" data-cs-${k} aria-label="${label}">${cur ? "" : `<option value="" selected hidden>${label}</option>`}<option value="">All</option>${list.map(v => `<option value="${esc(v)}"${cur === v ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>`;
+  }
+  function phCsPhoneFrom(rows) {
+    if (window.innerWidth > 640) return "";   // wider, From is a column head
+    const q = (phCsQ + " " + phGdSearch).toLowerCase().split(/\s+/).filter(Boolean);
+    return phCsHead("who", rows, q).replace("ph-cs-hd", "gf-chip ph-cs-sel ph-cs-hd");
+  }
   function phCsBodyHtml(rows) {
+    if (window.innerWidth <= 640) phCsFm = "";   // a phone has no Formula head, so no pick it could not show or clear
     const q = (phCsQ + " " + phGdSearch).toLowerCase().split(/\s+/).filter(Boolean), hit = rows.filter(r => phCsPass(r, q)), show = phCsAll ? hit : hit.slice(0, 60), ph = window.innerWidth <= 640;   // a phone drops Formula and From (the tabs say From)
-    if (!hit.length) return `<div class="ph-st-none">No cases</div>`;
     const hasAt = !ph || show.some(r => r.at), hasX = !ph || show.some(r => r.del), wide = show.some(r => String(r.label).length > 6);
-    return `<table class="ph-cs-t"><colgroup>${ph ? `<col style="width:${wide ? "28%" : "56px"}"><col>${hasAt ? `<col style="width:64px">` : ""}` : `<col style="width:16%"><col style="width:27%"><col style="width:32%"><col style="width:13%"><col style="width:12%">`}${hasX ? `<col style="width:${ph ? 40 : 44}px">` : ""}</colgroup><thead><tr><th>Case</th><th>Complaint</th>${ph ? "" : "<th>Formula</th><th>From</th>"}${hasAt ? `<th>Date</th>` : ""}${hasX ? "<th></th>" : ""}</tr></thead><tbody>${show.map(r =>
-      `<tr tabindex="0" ${r.go}><td><b>${esc(r.label)}</b></td><td title="${esc(r.cc)}">${esc(r.cc)}</td>${ph ? "" : `<td title="${esc(r.fm)}">${esc(r.fm)}</td><td>${esc(r.from)}</td>`}${hasAt ? `<td>${r.at ? esc(phCsDate(r.at)) : ""}</td>` : ""}${hasX ? `<td class="x">${r.del ? `<button type="button" class="gf-chip ph-st-x" data-st-del="${esc(r.del)}" aria-label="Delete ${esc(r.label)}" title="Delete">×</button>` : ""}</td>` : ""}</tr>`).join("")}</tbody></table>${hit.length > show.length ? `<button type="button" class="gf-btn ph-cs-more" data-cs-all>All ${hit.length}</button>` : ""}`;
+    return `<table class="ph-cs-t"><colgroup>${ph ? `<col style="width:${wide ? "28%" : "56px"}"><col>${hasAt ? `<col style="width:64px">` : ""}` : `<col style="width:16%"><col style="width:27%"><col style="width:32%"><col style="width:13%"><col style="width:12%">`}${hasX ? `<col style="width:${ph ? 40 : 44}px">` : ""}</colgroup><thead><tr><th>Case</th><th>${phCsHead("cc", rows, q)}</th>${ph ? "" : `<th>${phCsHead("fm", rows, q)}</th><th>${phCsHead("who", rows, q)}</th>`}${hasAt ? `<th>Date</th>` : ""}${hasX ? "<th></th>" : ""}</tr></thead><tbody>${show.map(r =>
+      `<tr tabindex="0" ${r.go}><td><b>${esc(r.label)}</b></td><td title="${esc(r.cc)}">${esc(r.cc)}</td>${ph ? "" : `<td title="${esc(r.fm)}">${esc(r.fm)}</td><td>${esc(r.from)}</td>`}${hasAt ? `<td>${r.at ? esc(phCsDate(r.at)) : ""}</td>` : ""}${hasX ? `<td class="x">${r.del ? `<button type="button" class="gf-chip ph-st-x" data-st-del="${esc(r.del)}" aria-label="Delete ${esc(r.label)}" title="Delete">×</button>` : ""}</td>` : ""}</tr>`).join("") || `<tr><td class="none" colspan="${2 + (ph ? 0 : 2) + (hasAt ? 1 : 0) + (hasX ? 1 : 0)}">No cases</td></tr>`}</tbody></table>${hit.length > show.length ? `<button type="button" class="gf-btn ph-cs-more" data-cs-all>All ${hit.length}</button>` : ""}`;
   }
   // where a case came from: the one row of tabs over every Cases view; a study tour's four views beside it
   function phCsModeBar() {
@@ -123588,15 +123609,16 @@ Difficult to sweat|no_sweat_tend:r`;
     const ccs = [...new Set(here.map(r => r.cc).filter(Boolean))].sort(phAz), fms = [...new Set(here.flatMap(phCsFms))].sort(phAz);
     if (phCsCc && ccs.indexOf(phCsCc) < 0) phCsCc = "";
     if (phCsFm && fms.indexOf(phCsFm) < 0) phCsFm = "";
-    const sel = (key, label, list, cur) => `<select class="gf-chip ph-cs-sel" data-cs-${key} aria-label="${label}"><option value="">${label}</option>${list.map(v => `<option value="${esc(v)}"${cur === v ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>`;
+    if (phCsWhoF && !here.some(r => r.from === phCsWhoF)) phCsWhoF = "";
+    const body = phCsBodyHtml(rows), from = phCsPhoneFrom(rows);   // a phone has no From column
     const names = phCsFrom === "all" || phCsFrom === "pt" ? `<div class="gf-seg" role="group" aria-label="Name">${[["ini", "Initials", !phGdPtFull], ["full", "Full name", phGdPtFull]].map(([v, lb, on]) => `<button type="button" data-tc-pt-names="${v}" class="${on ? "on" : ""}" aria-pressed="${on}">${lb}</button>`).join("")}</div>` : "";
     const add = phCsNew ? `<div class="gf-seg ph-cs-newfrom" role="group" aria-label="New case from">${phCsWhoList().map(n => `<button type="button" data-cs-new="friend" data-cs-by="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" data-cs-newname>+ Name</button>${["seminar", "lecture", "mtd"].map(k => `<button type="button" data-cs-new="${k}">${PH_CS_ONE[k]}</button>`).join("")}<button type="button" data-tc-import="1" title="Load cases from a file">Import</button></div><input type="file" accept=".json,application/json" data-tc-importf hidden>` : "";
-    return `<div class="ph-gdf"><div class="ph-tc" style="grid-column:1 / -1;padding:6px 18px 16px;min-width:0"><div class="tcd-top">${phCsModeBar()}</div><div class="ph-st${window.innerWidth <= 640 ? " ph-cs-ph" : ""}"><div class="ph-st-tools"><input type="search" class="field-bare gf-fld" data-cs-q placeholder="Search" aria-label="Search cases" value="${esc(phCsQ)}">${sel("cc", "Condition", ccs, phCsCc)}${sel("fm", "Formula", fms, phCsFm)}<span class="ph-cs-sp"></span>${names}${add}<button type="button" class="gf-btn pri" data-cs-add aria-expanded="${phCsNew}">+ New case</button></div><div class="ph-cs-body">${phCsBodyHtml(rows)}</div></div></div></div>`;
+    return `<div class="ph-gdf"><div class="ph-tc" style="grid-column:1 / -1;padding:6px 18px 16px;min-width:0"><div class="tcd-top">${phCsModeBar()}</div><div class="ph-st${window.innerWidth <= 640 ? " ph-cs-ph" : ""}"><div class="ph-st-tools"><input type="search" class="field-bare gf-fld" data-cs-q placeholder="Search" aria-label="Search cases" value="${esc(phCsQ)}">${from}<span class="ph-cs-sp"></span>${names}${add}<button type="button" class="gf-btn pri" data-cs-add aria-expanded="${phCsNew}">+ New case</button></div><div class="ph-cs-body">${body}</div></div></div></div>`;
   }
   function phCsClick(T) {
     let el;
     if ((el = T.closest("[data-cs-from]"))) {
-      phCsFrom = el.dataset.csFrom; phCsAll = false; phCsNew = false; phCsCc = ""; phCsFm = ""; phGdTcMode = "tour"; phGdTcSrcF = ""; phGdTcPageOpen = false;
+      phCsFrom = el.dataset.csFrom; phCsAll = false; phCsNew = false; phCsCc = ""; phCsFm = ""; phCsWhoF = ""; phGdTcMode = "tour"; phGdTcSrcF = ""; phGdTcPageOpen = false;
       phGdTcView = phCsFrom === "tour" ? "shelf" : "list"; renderPhGdBody(); return true;
     }
     if (T.closest("[data-cs-add]")) { if (phCsFrom === "mtd") phCsNewCase("mtd"); else phCsNew = !phCsNew; renderPhGdBody(); return true; }
@@ -123619,11 +123641,12 @@ Difficult to sweat|no_sweat_tend:r`;
   });
   document.addEventListener("input", e => {   // the list's own search: the rows alone redraw, so the box keeps her cursor
     const el = e.target && e.target.closest ? e.target.closest("[data-cs-q]") : null; if (!el) return;
-    phCsQ = el.value; phCsAll = false; const b = document.querySelector("#phGdBody .ph-cs-body"); if (b) b.innerHTML = phCsBodyHtml(phCsRows());
+    phCsQ = el.value; phCsAll = false; const b = document.querySelector("#phGdBody .ph-cs-body"), rows = phCsRows(); if (b) b.innerHTML = phCsBodyHtml(rows);
+    const f = document.querySelector("#phGdBody .ph-st-tools select[data-cs-who]"); if (f) f.outerHTML = phCsPhoneFrom(rows);
   });
   document.addEventListener("change", e => {
     const t = e.target; if (!t || !t.closest) return;
-    if (t.closest("[data-cs-cc]")) phCsCc = t.value; else if (t.closest("[data-cs-fm]")) phCsFm = t.value; else return;
+    if (t.closest("[data-cs-cc]")) phCsCc = t.value; else if (t.closest("[data-cs-fm]")) phCsFm = t.value; else if (t.closest("[data-cs-who]")) phCsWhoF = t.value; else return;
     phCsAll = false; renderPhGdBody();
   });
   // a patient as a case: a column a visit, everything read from her profile; only the marks she taps here are kept (rec.caseMarks)
