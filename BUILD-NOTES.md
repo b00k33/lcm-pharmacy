@@ -24893,3 +24893,10 @@ Her words: "for case studies, i want to dramatically simplify the page. fit ever
 - Ways in: the Study files row, + New study, a case's Open file, **Summary** in the side bar's Open study block. The patient-style file is **⋯ › Full file**.
 - Audits: the page's table cells, table row heads and formula rows are listed as cells in tap-audit, style-audit and space-audit. Tap, style, voice and space empty at 1280 and 360, panel and menus open; the title-bar audit reads the app's shell bar, which this page does not use.
 - Tested on a test copy with made-up studies: two sessions, marks and scores, a tongue edited in each session, delete and Undo, a study opened from a saved case; no patient record or appointment is made. Not tested on her own study.
+
+## 2026-12-13 · Personal habit calendar, and Sunday
+
+- **Personal on the computer is a habit calendar** (`phApptCalHabitHtml`, `phHabCalOn`; her synth22 2026-12-13, mocked, then "Yes, build it"): days across, the hours that hold something down the side, one short block per item, no hour grid and no side panel. A tap on today or an earlier day ticks it (the card's own Done door; herbs tick all of a time's doses, `phLifeHerbs`, shared with the Life view); a later day opens its card. Travel and the train to work are left out. Birthdays and her own booking stay. The Life tab is off in Personal. Phones are unchanged.
+- **Sunday:** Personal and the Health & wellness Week always hold seven days; the Life view keeps a Sunday that has events, like the grid.
+- A comment had swallowed the Health & wellness lens's own day count and Today reset (`phLensSync`); restored.
+- Checked on an invented record at 1220: tap, voice and space audits empty on the habit calendar; style lists one line, the ticked block's success green (`--ph-win`). The Health & wellness Week's tap audit still lists its existing Steps boxes and arrows. Title bar audit found no bar to check. Phone width: opens without errors, habit calendar off.

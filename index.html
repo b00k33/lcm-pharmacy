@@ -9207,6 +9207,14 @@
   #pharmacyPage .ph-life .lf-sr { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
   #pharmacyPage .ph-life .lf-sr .lf-gym { min-height: 32px; flex-direction: row; align-items: center; gap: 8px; padding: 0 10px; border-radius: 6px; font-weight: 600; }
   #pharmacyPage .ph-life .lf-sr .lf-ch { width: auto; }
+  /* HABIT CALENDAR (her synth22, 2026-12-13): the Personal week, times down the side, one short block per habit */
+  #pharmacyPage .ph-life.lf-cal .lf-g { grid-template-columns: 56px repeat(var(--lf-n, 7), minmax(0, 1fr)); }
+  #pharmacyPage .ph-life.lf-cal .lf-tm { padding: 8px 6px; border-top: 1px solid var(--ph-line); font: 400 var(--fs-11-5)/1.2 var(--font-body); color: var(--ph-faint); white-space: nowrap; }
+  #pharmacyPage .ph-life.lf-cal .lf-g > .lf-tm:first-child { border-top: 0; }
+  #pharmacyPage .ph-life.lf-cal .lf-c { padding: 4px; border-left: 1px solid var(--ph-line); border-top: 1px solid var(--ph-line); }
+  #pharmacyPage .ph-life.lf-cal .lf-c.td { background: var(--ph-paper); }
+  #pharmacyPage .ph-life.lf-cal .lf-ch { justify-content: flex-start; border-color: transparent; background: color-mix(in srgb, var(--g, var(--ph-herb)) 26%, var(--ph-white)); }
+  #pharmacyPage .ph-life.lf-cal .lf-ch.done { border-color: var(--ph-win); background: var(--ph-win); }
   /* side column: one quiet card -- header, gauges in a row, actions in a 2x2 */
   #pharmacyPage .ph-un .un-act { display: block; padding: 7px 6px; border: 1px solid var(--ph-herb); border-radius: 10px; background: #fff; color: var(--ph-ink); font: 600 var(--fs-12)/1.2 var(--font-body, inherit); text-align: center; text-decoration: none; cursor: pointer; }
   #pharmacyPage .ph-un .un-act:hover { background: var(--ph-herb-tint); }
@@ -58359,6 +58367,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const offset = Math.round((anchorMon - todayMon) / (7 * 86400000));
     const week = phDashWeekDays(offset);
     if (n === 7) {
+      if (phPersOn() || phLens === 'week') return week;   // her own week is all seven days (her 2026-12-13 "where is sunday?")
       // Week used to always show the full Mon-Sun regardless of "My days at
       // this clinic" (Settings), unlike the 5/6-day views just below -- a
       // real gap for a clinic worked ONE day a week (her Acupreg login,
@@ -58373,7 +58382,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       return week.filter(d => {
         const dow = parseKey(d.key).getDay();
         if (cfg.includes(dow) || phOthFor(d.key).length) return true;   // + a day holding the other clinic's bookings (BOTH CLINICS ON ONE CALENDAR)
-        if (dow !== 0 || cfg.length < 5 || !phC22On() || phApptCalEnsureView() !== "grid" || !phC22ItemsFor(d.key).length) return false;
+        if (dow !== 0 || cfg.length < 5 || !phC22On() || phApptCalEnsureView() === "list" || !phC22ItemsFor(d.key).length) return false;
         d.c22 = true;
         return true;
       });
@@ -59650,7 +59659,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const SLO = { b: 0, l: 1, d: 2 }, by = { fit: [], meal: [], herb: [], care: [], sleep: [], other: [] };
     phC22ItemsFor(dayKey, true).forEach(it => { const k = phLifeKind(it.x); if (k) by[k].push(it); });
     by.meal.sort((a, b) => SLO[phMealSlot(a.x)] - SLO[phMealSlot(b.x)]);
-    by.meal = by.meal.map(it => { const sl = phMealSlot(it.x), had = it.x.d || !!phMealHad(dayKey, sl); return Object.assign({}, it, { x: Object.assign({}, it.x, { d: had ? 1 : 0 }), s: null, lab: PH_LIFE_SLN[sl] }); });
+    by.meal = by.meal.map(it => { const sl = phMealSlot(it.x), had = it.x.d || !!phMealHad(dayKey, sl); return Object.assign({}, it, { x: Object.assign({}, it.x, { d: had ? 1 : 0 }), s: null, at: it.s, lab: PH_LIFE_SLN[sl] }); });
     const pts = phApptFor(dayKey).filter(a => a.service !== "Break" && a.patient && !phApptIsNs(a.service)).length + phOthFor(dayKey).length;
     return { by, pts, stp: dayKey <= keyOf(new Date()) ? phStpOf(dayKey) : null };
   }
@@ -59664,6 +59673,46 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const p = phLifeDay(k), g = p.by.fit.map(it => phLifeGym(k, it)).join("") + (p.stp != null ? phLifeStp(p.stp) : "");
     return g ? `<div class="ph-life lf-strip"><div class="lf-sr">${g}</div></div>` : "";   // her 2026-12-11 "less busy": Today's page keeps the gym + steps; meals / care / sleep are already rows in the agenda under it
   }
+  // every dose of a day, filed as morning / afternoon / evening: one tap takes them all (a day she cannot tick opens the first card)
+  function phLifeHerbs(dayKey, items) {
+    const slotOf = it => it.s != null ? (it.s < 720 ? 0 : it.s < 1020 ? 1 : 2) : it.x.hi === 0 ? 0 : 2, S = [[], [], []];
+    items.forEach(it => S[slotOf(it)].push(it));
+    return S.map((E, si) => {
+      if (!E.length) return null;
+      const done = E.every(it => it.x.d), tms = E.map(it => it.s).filter(v => v != null);
+      const act = phHbEdit(dayKey) ? `data-ph-hb-slot="${esc(E.map(it => phHbKey(dayKey, it.x.hb, it.x.hi)).join(";"))}" aria-pressed="${done}"` : `data-ph-c22-life="${esc(dayKey + "|" + E[0].x.id)}"`;
+      return { done, act, tm: tms.length ? Math.min(...tms) : null, lab: ["Morning", "Afternoon", "Evening"][si], nm: [...new Set(E.map(it => it.x.t))].join(" + ") };
+    }).filter(Boolean);
+  }
+  // HABIT CALENDAR: Personal on the computer is her habits and her life, nothing else. Rows are the hours that hold something;
+  // a tap on today or an earlier day ticks (the same write as the card's Done), a later day opens the card. Travel and the train
+  // to work are left out; patients never show
+  const phHabCalOn = () => window.innerWidth > 900 && !phLens && phPersOn() && phC22On() && phApptCalEnsureView() === "grid";
+  function phApptCalHabitHtml(days) {
+    const tk = keyOf(new Date()), rows = new Map();
+    const put = (s, di, html) => {
+      const h = s == null ? -1 : Math.floor(s / 60);
+      if (!rows.has(h)) rows.set(h, days.map(() => []));
+      rows.get(h)[di].push({ s: s || 0, html });
+    };
+    const chip = (col, done, act, tip, lab) => `<button type="button" class="lf-ch${done ? " done" : ""}" style="--g:${col}" ${act} title="${esc(tip)}"><span class="t">${done ? "✓ " : ""}${esc(lab)}</span></button>`;
+    days.forEach((d, di) => {
+      phC22BdayList(d.key).forEach(b => put(null, di, phC22BdayChipHtml(d.key, b)));
+      phApptFor(d.key).filter(a => a.service !== "Break" && a.patient && phPersMine(a)).forEach(a => put(phApptListMin(a.time), di, chip("var(--ph-herb)", false, `data-ph-appt-pop="${esc(a.id)}"`, `${a.service || "Appointment"} · ${phCkTime12(a.time)}`, a.service || "Appointment")));
+      const p = phLifeDay(d.key);
+      ["fit", "meal", "care", "sleep", "other"].forEach(k => p.by[k].forEach(it => {
+        const x = it.x, s = it.at != null ? it.at : it.s;
+        if (!x.trip && /\b(travel|train|commute)\b/i.test(String(x.t || ""))) return;
+        const tick = x.me && !x.fw && !x.fp && !x.trip && d.key <= tk;
+        const act = tick ? `data-ph-me-done="${esc(d.key + "|" + x.me)}" aria-pressed="${!!x.d}"` : `data-ph-c22-life="${esc(d.key + "|" + x.id)}"`;
+        put(s, di, chip(phC22Col(x), x.d, act, x.t + (s != null ? " · " + phApptCalClock(s) : ""), phLifeLab(it)));
+      }));
+      phLifeHerbs(d.key, p.by.herb).forEach(h => put(h.tm, di, chip(PH_HB_COL, h.done, h.act, h.nm + " · " + h.lab, h.tm == null ? { Morning: "AM", Afternoon: "Midday", Evening: "PM" }[h.lab] + " herbs" : "Herbs")));
+    });
+    const head = `<div class="lf-tm"></div>` + days.map(d => `<div class="lf-h${d.today ? " td" : ""}${d.past ? " pa" : ""}" role="button" tabindex="0" data-ph-apptcal-day="${d.key}" aria-label="Day summary · ${esc(phApptDayLabel(d.key))}"><span>${esc(d.dow)}</span><b>${d.dnum}</b></div>`).join("");
+    const body = [...rows.keys()].sort((a, b) => a - b).map(h => `<div class="lf-tm">${h < 0 ? "" : (h % 12 || 12) + (h < 12 ? " am" : " pm")}</div>` + rows.get(h).map((L, i) => `<div class="lf-c${days[i].today ? " td" : ""}">${L.sort((a, b) => a.s - b.s).map(x => x.html).join("")}</div>`).join("")).join("");
+    return `<div class="ph-apptcal-wrap ph-life lf-cal" style="--lf-n:${days.length}"><div class="lf-g">${head}${body}</div></div>`;
+  }
   function phApptCalLifeHtml(days) {
     const n = days.length;
     const per = days.map(d => Object.assign({ d }, phLifeDay(d.key)));
@@ -59675,17 +59724,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     // her 2026-12-11 "morning dose and evening dose, and that's it": the doses of every formula are filed by when they are taken, one chip
     // for the morning and one for the evening (an afternoon chip only when a dose really sits 12 to 5). A dose with no time: the first is the
     // morning's, any other the evening's. One tap on the chip takes every dose in it (one Undo); a day she cannot tick opens the first card
-    const herb = p => {
-      const slotOf = it => it.s != null ? (it.s < 720 ? 0 : it.s < 1020 ? 1 : 2) : it.x.hi === 0 ? 0 : 2, S = [[], [], []];
-      p.by.herb.forEach(it => S[slotOf(it)].push(it));
-      return S.map((E, si) => {
-        if (!E.length) return "";
-        const done = E.every(it => it.x.d), tms = E.map(it => it.s).filter(v => v != null), tm = tms.length ? Math.min(...tms) : null;
-        const nm = [...new Set(E.map(it => it.x.t))].join(" + "), lab = ["Morning", "Afternoon", "Evening"][si];
-        const act = phHbEdit(p.d.key) ? `data-ph-hb-slot="${esc(E.map(it => phHbKey(p.d.key, it.x.hb, it.x.hi)).join(";"))}" aria-pressed="${done}"` : `data-ph-c22-life="${esc(p.d.key + "|" + E[0].x.id)}"`;
-        return `<button type="button" class="lf-ch${done ? " done" : ""}" ${act} title="${esc(nm + " · " + lab)}"><span class="t">${done ? "✓ " : ""}${lab}</span>${tm != null ? `<small>${esc(phApptCalClock(tm))}</small>` : ""}</button>`;
-      }).join("");
-    };
+    const herb = p => phLifeHerbs(p.d.key, p.by.herb).map(h => `<button type="button" class="lf-ch${h.done ? " done" : ""}" ${h.act} title="${esc(h.nm + " · " + h.lab)}"><span class="t">${h.done ? "✓ " : ""}${h.lab}</span>${h.tm != null ? `<small>${esc(phApptCalClock(h.tm))}</small>` : ""}</button>`).join("");
     const care = p => p.by.care.map(it => chip(p.d, nt(it))).join("");
     const slp = p => p.by.sleep.map(it => chip(p.d, nt(it))).join("");
     const rest = p => (p.pts ? `<button type="button" class="lf-ch pt" data-ph-apptcal-day="${p.d.key}" title="${p.pts} patients">Clinic<b>${p.pts}</b></button>` : "") + p.by.other.map(it => chip(p.d, nt(it))).join("");
@@ -71806,7 +71845,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         if (wrap.parentNode === slot && phLens === lens) return;
         if (!phLensHome) phLensHome = { p: wrap.parentNode, n: wrap.nextSibling };
         if (!phLens) phLensKeep = [phApptCalView, phApptCalDayCount, phBkToday];
-        phLens = lens; phApptCalView = lens === "week" && phC22On() ? "life" : "grid"; phApptCalDayCount   // her 2026-12-11: Health & wellness opens on its Week as Life, health things only (phApptCalLifeHtml); the Appointments page itself keeps her own view = window.innerWidth > 900 ? 7 : 3; phBkToday = false;   // the phone: three days
+        phLens = lens; phApptCalView = lens === "week" && phC22On() ? "life" : "grid"; phApptCalDayCount = window.innerWidth > 900 ? 7 : 3; phBkToday = false;   // her 2026-12-11: Health & wellness opens on its Week as Life, health things only (phApptCalLifeHtml); the Appointments page itself keeps her own view; the phone: three days
         slot.appendChild(wrap); wrap.hidden = false; wrap.dataset.lens = lens;
         renderPhAppointmentsPage();
         setTimeout(phPinApptZones, 250);   // once the page around it has settled: the room is what its page leaves
@@ -80814,7 +80853,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const bkT = phBkTodayGet();   // LCM AS BOOKS: Today = today's page beside the week
     const ahead = phApptList().filter(a => a.date >= todayKey).length;
     const persSeg = phPersSegHtml();
-    const viewBarHtml = persSeg + (phLens === "week" && lifeV ? "" : `<div class="ph-msg-seg ph-apptcal-viewseg ph-atb-seg" role="group" aria-label="View">${vSeg("Today", `data-ph-apptcal-days="${phBkDaysGet()}" data-bk-v="today"`, phBkSpreadOn(dcNow, lView || lifeV))}${vSeg("Week", `data-ph-apptcal-days="7" data-bk-v="week"`, !lView && !lifeV && dcNow === 7 && !bkT)}${phC22On() && window.innerWidth > 900 ? vSeg("Life", `data-ph-apptcal-view="life"`, lifeV) : ""}${vSeg(`List${ahead ? ` <small class="ph-bk-n">${ahead}</small>` : ""}`, `data-ph-apptcal-view="list" title="${ahead} booked ahead"`, lView)}</div>`);
+    const viewBarHtml = persSeg + (phLens === "week" && lifeV ? "" : `<div class="ph-msg-seg ph-apptcal-viewseg ph-atb-seg" role="group" aria-label="View">${vSeg("Today", `data-ph-apptcal-days="${phBkDaysGet()}" data-bk-v="today"`, phBkSpreadOn(dcNow, lView || lifeV))}${vSeg("Week", `data-ph-apptcal-days="7" data-bk-v="week"`, !lView && !lifeV && dcNow === 7 && !bkT)}${phC22On() && window.innerWidth > 900 && !phPersOn() ? vSeg("Life", `data-ph-apptcal-view="life"`, lifeV) : ""}${vSeg(`List${ahead ? ` <small class="ph-bk-n">${ahead}</small>` : ""}`, `data-ph-apptcal-view="list" title="${ahead} booked ahead"`, lView)}</div>`);
     const showMenuHtml = `<details class="ph-atb-dd ph-atb-show"><summary class="ph-atb-box" aria-label="Show">Show ▾</summary><div class="ph-atb-menu" role="menu">
       ${phC22MeChipHtml()}${phApsRail() ? "" : phFastChipHtml()}${phOthChipHtml()}${phFeedSyncHtml()}
       ${phApsRail() && !(c22 && n === 7) ? `<button type="button" role="menuitem" data-ph-aps-fold="1">${phApsFold ? "Show the Today side" : "Hide the Today side"}</button>` : ""}
@@ -80849,7 +80888,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       ${phApptPracChipsHtml(days)}
       ${phIvfTodayWorkBandHtml()}
       ${phFlashHtml()}
-      ${view === "list" ? phApptCalListHtml(days, selKey) : lifeV && window.innerWidth > 900 ? `<div class="ph-apptpage rail${phApsFold ? " folded" : ""}">${n === 7 ? phHabSideHtml() : ""}<div class="ph-apptpage-cal">${phApptCalLifeHtml(days)}</div></div>` : window.innerWidth > 900 && phBkSpreadOn(dcNow, lView) && !phPersOn()
+      ${view === "list" ? phApptCalListHtml(days, selKey) : phHabCalOn() ? `<div class="ph-apptpage-cal">${phApptCalHabitHtml(days)}</div>` : lifeV && window.innerWidth > 900 ? `<div class="ph-apptpage rail${phApsFold ? " folded" : ""}">${n === 7 ? phHabSideHtml() : ""}<div class="ph-apptpage-cal">${phApptCalLifeHtml(days)}</div></div>` : window.innerWidth > 900 && phBkSpreadOn(dcNow, lView) && !phPersOn()
         // LCM AS BOOKS: Today, the open book (today's page left, the week right)
         ? `<div class="ph-apptpage ph-bk-spread${dcNow === 1 ? " ph-bk-one" : ""}"><div class="ph-bk-day">${phBkDayHtml(days)}</div><div class="ph-apptpage-cal">${gridHtml}</div></div>` : (window.innerWidth > 900
         // desktop: her toolbar beside the grid, on every week (HER TOOLBAR AND BODY); a tapped booking opens its popup
