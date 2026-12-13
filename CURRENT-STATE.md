@@ -1942,26 +1942,23 @@ come in once (Bring in). No cheer lines, no cycle advice.
   the grid, its card, the Me drawer and her Meals page (worked out on read, `phFastNightOf`, nothing saved).
 
 ## Herbs (her own doses)
-Her own prescription's doses at clock times SHE types, nothing pre-filled ("i need a herbal schedule").
-- **Every formula she takes**: each formula dispensed to her (My profile's record) at its newest dispense (a newer dispense replaces
-  only the SAME formula, matched by name, `phHbNk`), then the ones she types with **+ Formula** (bought, patent pills, another
-  practitioner's: `d.hbx`, name · amount + unit · times a day · days · from · supply); a newer dispense of the same formula replaces
-  a typed one too; none of either = her record's own script. A row leaves a fortnight after it runs out (a dispense whose run-out
-  cannot be worked out: after 4 weeks; typed with no supply: only by Remove; `phHbStays`); no Stop. Times carry over only within the same formula (`phHbTimes`).
-  Dose, days, "runs out" come from the script and its dispense's follow-up (`phHbRows`, derived on read). Data in her Me row, entry
-  by entry (`d.hbt` times, `d.hbk` doses taken, `d.hbx` typed formulas).
-- **Herbs step** (Body group): ONE table, Formula · Dose · Times (none = one quiet "–" field that opens them: her "not specific dose
-  times") · Today · 7 days · Left · Dispense (dispensed) or Edit (typed: its fields + Remove with Undo). + Formula = a name (her
-  prescriptions + the formula list as a native list) + times a day + Add, More ▾ for the rest. Rail: "N taking". Days left green,
-  ran out amber on every surface.
-- **Elsewhere**: Me drawer Herbs (a tick per dose today); each dose a leaf mark at its time on the day's right edge (`phHbMarkHtml`, a
-  20px circle that takes no lane, her 2026-11-02 pick; filled teal once taken; today's tap = taken with Undo, another day's opens
-  its card; untimed folds above the day); the Herbs page opens from the Me drawer (it left the Appointments top bar 2026-11-02). Due = a gold glow
-  until ticked; a late tick counts any time that day; a fasting day keeps them. Code: "HERBS · HER OWN DOSES" (`phHb*`). **No herb green** (her 2026-11-28 "Yes, remove them"): the tracker's formula icon and 7-day dots, the Today rail's doses badge, its dose buttons and the Me drawer's leaf draw in the app teal; a dose's card title takes the teal too (`PH_HB_COL` = #165C74).
-- **A dose rides on the meal before it** (her pick 2026-10-29, the Me audit; `phHbMealOf`): the last meal planned at or before the
-  dose's time (8:00 → Breakfast, 16:00 → Lunch; a dose before the first meal rides on that meal; untimed = none). That meal's card
-  lists it with the same tick (`phMealHbHtml`, today only); the meal's Had it ticks it in the same save (the toast adds "· dose
-  taken", its Undo and the card's own Undo put the dose back). This week's Herbs column folds until a dose is taken.
+AM and PM only, no clock times (her 2026-12-13). ONE list (`phHbRows`), ONE set of ticks (`d.hbk`, dose 0 = AM, 1 = PM), three
+views:
+- **Treat > Taking** (her own record) is the only place to add, change or stop a formula. Table: Formula · Dose ("3 spoons, AM
+  and PM") · Today (AM | PM) · 7 days · Left · Dispense / Edit. + Formula = name + AM | PM + Add, More for the dose, days, start,
+  supply. Edit: a typed formula's fields + Stop; a dispensed one's Change to + Switch, or Stop (a later dispense brings it back).
+- **Calendar** (grid row above the day, the phone's own line over the hours, the Today day card, habit calendar, Week): an "AM
+  herbs k/n" and a "PM herbs k/n" chip. A tap opens the formulas by name (A-Z), a tick each, plus Took all. A chip takes nothing
+  by itself.
+- **Habits & routines**: a row per formula above the week (name, dose line, last 7 days, AM | PM). The Herbs habit's votes and
+  table count the same ticks.
+- **Every formula she takes**: each formula dispensed to her at its newest dispense (a newer dispense replaces only the SAME
+  formula, `phHbNk`), then the ones she types (`d.hbx`); none of either = her record's own script. A row leaves a fortnight after
+  it runs out (run-out unknown: 4 weeks; typed with no supply: only by Stop; `phHbStays`).
+- **Once a day** = AM, unless the typed row says PM, a time she once typed was 12:00 or later (`d.hbt`, read only), or the
+  script says night / evening. **3+ times a day** (old entries): AM = the first dose, PM = all the others; no tick is deleted.
+- **Due**: AM glows gold from 6 am, PM from 5 pm. **A dose rides on a meal** (`phHbMealOf`): AM on the first planned meal before
+  noon, PM on the last from noon; that meal's Had it ticks it. Me drawer and the Today toolbar: the same ticks.
 
 ## Meals + the Diet log
 C22's meal prep lives in LCM. Her Breakfast / Lunch / Dinner event (`phMealSlot` reads the title) holds its meal: the foods that repeat

@@ -24900,3 +24900,11 @@ Her words: "for case studies, i want to dramatically simplify the page. fit ever
 - **Sunday:** Personal and the Health & wellness Week always hold seven days; the Life view keeps a Sunday that has events, like the grid.
 - A comment had swallowed the Health & wellness lens's own day count and Today reset (`phLensSync`); restored.
 - Checked on an invented record at 1220: tap, voice and space audits empty on the habit calendar; style lists one line, the ticked block's success green (`--ph-win`). The Health & wellness Week's tap audit still lists its existing Steps boxes and arrows. Title bar audit found no bar to check. Phone width: opens without errors, habit calendar off.
+
+## Herbs: AM and PM, one list, three views (2026-12-13)
+Her words: taking herbs on two pages confused her ("on calendar page i cant indicate what herbs im taking and in the habits page
+there's no connection"), and "taking herbs is am and pm only, no fixed time". Built from the approved mock: see CURRENT-STATE
+"Herbs (her own doses)". Changed: `r.n` is now 1 or 2 slots (`r.slots`), `phHbTaken` for PM reads dose indexes 1-5, time inputs
+and `phHbTimeSet` removed, the calendar draws one `hb.AM` / `hb.PM` item a day with no time (`phHbDayItems`), the one-tap
+morning / evening chip (2026-12-11) is gone. Also: the visit-chart head's step number is now the side tab's (`s.n`; it counted
+the Health & wellness place, so "5 Treat" beside "4 Treat"). Saved, not live until her "push live".
