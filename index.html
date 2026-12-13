@@ -47996,6 +47996,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
       return false;
     }
     try { phIdTomb(); } catch (e) {}
+    try { phLapGuard(PHARMACY.studies); } catch (e) {}
+    phLapKeep();   // the seminar cases that changed, to this laptop's own store (whether or not the main write fits)
     try {
       localStorage.setItem(PHARMACY_KEY, phGuideSaveStr());
       phIdSnapTake();
@@ -48082,6 +48084,122 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     phGuideSay(adopt ? "The Guide is back from the backup." : `The Guide now lives on this PC: ${n} case${n === 1 ? "" : "s"} moved.`);
     phGuideRepaint();
   }
+  // ---- Seminar cases on this laptop only (her 2026-12-14 "Yes, build it") ----
+  // A study marked `lap` lives in this browser's IndexedDB (lcm-lap-studies), never in the synced store: her seminar cases would fill the
+  // origin's storage. It still sits in PHARMACY.studies, so Study lists, opens and edits it like any other; the list's `toJSON` leaves it
+  // out of every save and sync (as the June tour cases do). Each case is its own record, owned by the login: a save writes only the ones
+  // that changed, and a delete marks the record gone (never removes it). Back up carries them ("lap"); Restore only adds or updates.
+  var PH_LAP_DB = "lcm-lap-studies";
+  var phLapMem = new Map(), phLapSaved = new Map(), phLapDbP = null;
+  function phLapOwner() { try { return localStorage.getItem("lcm-data-owner") || "main"; } catch (e) { return "main"; } }
+  function phLapDb() {
+    return phLapDbP || (phLapDbP = new Promise((res, rej) => {
+      const q = indexedDB.open(PH_LAP_DB, 1);
+      q.onupgradeneeded = () => { q.result.createObjectStore("s", { keyPath: "k" }); };
+      q.onsuccess = () => res(q.result);
+      q.onerror = () => { phLapDbP = null; rej(q.error); };
+    }));
+  }
+  function phLapPut(rows) {
+    return phLapDb().then(db => new Promise((res, rej) => {
+      const tx = db.transaction("s", "readwrite");
+      rows.forEach(r => tx.objectStore("s").put(r));
+      tx.oncomplete = () => { res(true); try { if (phLapBc) phLapBc.postMessage(rows.map(r => r.k)); } catch (e) {} };
+      tx.onerror = tx.onabort = () => rej(tx.error);
+    }));
+  }
+  function phLapRows() {
+    return phLapDb().then(db => new Promise((res, rej) => {
+      const q = db.transaction("s", "readonly").objectStore("s").getAll();
+      q.onsuccess = () => res(q.result || []);
+      q.onerror = () => rej(q.error);
+    }));
+  }
+  // another tab of this browser wrote some cases: take its copies, so an older one here never goes back over them
+  var phLapBc = window.BroadcastChannel ? new BroadcastChannel("lcm-lap") : null;
+  async function phLapHear(keys) {
+    if (phWebOnly() || !Array.isArray(keys)) return;
+    let rows; try { rows = await phLapRows(); } catch (e) { return; }
+    const owner = phLapOwner(), want = new Set(keys), list = PHARMACY.studies || (PHARMACY.studies = []);
+    rows.forEach(r => {
+      if (r.owner !== owner || !want.has(r.k) || !r.s || !r.s.id) return;
+      const id = r.s.id, i = list.findIndex(s => s.id === id);
+      if (r.gone) { phLapMem.delete(id); phLapSaved.delete(id); if (i >= 0 && list[i].lap) list.splice(i, 1); return; }
+      phLapMem.set(id, r.s); phLapSaved.set(id, JSON.stringify(r.s));
+      try { phStudySig.set(id, phStSigOf(r.s)); } catch (e) {}
+      if (i >= 0) list[i] = r.s; else list.push(r.s);
+    });
+    phLapGuard(list);
+    try { if (PHARMACY.activeTab === "guide" && typeof renderPhGdBody === "function") renderPhGdBody(); } catch (e) {}
+  }
+  if (phLapBc) phLapBc.onmessage = e => { phLapHear(e.data); };
+  // keeps the laptop cases out of anything written from this list
+  function phLapGuard(list) {
+    if (!Array.isArray(list) || Object.prototype.hasOwnProperty.call(list, "toJSON") || !list.some(s => s && s.lap)) return;
+    Object.defineProperty(list, "toJSON", { configurable: true, value: function () { return this.filter(s => !(s && s.lap)); } });
+  }
+  // a freshly read PHARMACY gets the laptop cases back (never on a save: that would undo a delete)
+  function phLapAttach(p) {
+    if (!p) return;
+    if (phLapMem.size) {
+      const list = Array.isArray(p.studies) ? p.studies : (p.studies = []), have = new Set(list.map(s => s.id));
+      phLapMem.forEach((s, id) => { if (!have.has(id)) list.push(s); });
+    }
+    phLapGuard(p.studies);
+  }
+  // called by every successful save: writes the cases that changed
+  function phLapKeep() {
+    const rows = [], owner = phLapOwner();
+    (PHARMACY.studies || []).forEach(s => {
+      if (!s || !s.lap) return;
+      phLapMem.set(s.id, s);
+      const j = JSON.stringify(s);
+      if (phLapSaved.get(s.id) === j) return;
+      phLapSaved.set(s.id, j);
+      rows.push({ k: owner + "|" + s.id, owner, s: JSON.parse(j) });
+    });
+    if (!rows.length) return Promise.resolve(true);
+    return phLapPut(rows).catch(() => {
+      rows.forEach(r => phLapSaved.delete(r.s.id));
+      phShowSaveError("NOT saved — a seminar case could not be written to this device. The change is still on screen; redo the edit.");
+      return false;
+    });
+  }
+  // her own delete (with Undo): the record stays, marked gone
+  function phLapDrop(s) {
+    if (!s || !s.lap) return;
+    phLapMem.delete(s.id); phLapSaved.delete(s.id);
+    const owner = phLapOwner();
+    phLapPut([{ k: owner + "|" + s.id, owner, s: JSON.parse(JSON.stringify(s)), gone: Date.now() }]).catch(() => {});
+  }
+  // a Back up file's seminar cases: added where missing, updated where the file's is newer; nothing is removed
+  async function phLapImport(list) {
+    if (!Array.isArray(list) || !list.length) return true;
+    try {
+      const owner = phLapOwner(), have = new Map((await phLapRows()).filter(r => r.owner === owner).map(r => [r.s.id, r]));
+      const rows = list.filter(s => { if (!s || !s.id || !s.rec) return false; const h = have.get(s.id); return !h || h.gone || (s.at || 0) > (h.s.at || 0); })
+        .map(s => ({ k: owner + "|" + s.id, owner, s: Object.assign({}, s, { lap: 1 }) }));
+      if (rows.length) await phLapPut(rows);
+      return true;
+    } catch (e) { return false; }
+  }
+  async function phLapBoot() {
+    if (phWebOnly() || !window.indexedDB) return;
+    let rows; try { rows = await phLapRows(); } catch (e) { return; }
+    const owner = phLapOwner();
+    rows.forEach(r => {
+      if (r.owner !== owner || r.gone || !r.s || !r.s.id) return;
+      phLapMem.set(r.s.id, r.s); phLapSaved.set(r.s.id, JSON.stringify(r.s));
+    });
+    if (!phLapMem.size) return;
+    phLapAttach(PHARMACY);
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    try { if (PHARMACY.activeTab === "guide" && typeof renderPhGdBody === "function") renderPhGdBody(); } catch (e) {}
+  }
+  const phLoadPharmacyLapBase = loadPharmacy;
+  loadPharmacy = function () { const p = phLoadPharmacyLapBase(); try { phLapAttach(p); } catch (e) {} return p; };
+  window.__lcmLapImport = phLapImport;   // the sign-in screen's Import
+  setTimeout(phLapBoot, 0);
   let PHARMACY = loadPharmacy();
   setTimeout(() => { phGuideBoot().catch(() => { }); }, 0);
   // closing or hiding writes the Guide at once (2026-11-28 audit); joined one tick late, so it runs after every other flush has saved
@@ -122443,6 +122561,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const l = PHARMACY.studies || [], i = l.findIndex(s => s.id === id); if (i < 0) return;
     const gone = l.splice(i, 1)[0];
     if (savePharmacy() === false) { l.splice(i, 0, gone); presSavedToast(PH_PAT_SAVE_FAIL); return; }
+    phLapDrop(gone);
     renderPhGdBody();
     presSavedToast(gone.name + " deleted", { undo: () => { const now = PHARMACY.studies || (PHARMACY.studies = []); now.splice(i, 0, gone); savePharmacy(); renderPhGdBody(); } });
   }
@@ -202736,7 +202855,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     // the Boundaries page (kept on this device only, never a daybook key): the file carries its copy too, as a sibling key
     let boundaries = null;
     try { const o = phBdyRead(); if (o && Object.keys(o.rows).length) boundaries = o; } catch (e) { }
-    const json = JSON.stringify({ app: "LCM - Linh Chinese Medicine", exported: new Date().toISOString(), data, renPhotos, ...(me ? { me } : {}), ...(guide ? { guide } : {}), ...(boundaries ? { boundaries } : {}) }, null, 1);
+    const json = JSON.stringify({ app: "LCM - Linh Chinese Medicine", exported: new Date().toISOString(), data, renPhotos, ...(me ? { me } : {}), ...(guide ? { guide } : {}), ...(phLapMem.size ? { lap: [...phLapMem.values()] } : {}), ...(boundaries ? { boundaries } : {}) }, null, 1);
     const fname = `LCM-pharmacy-${keyOf(new Date())}${suffix ? "-" + suffix : ""}.json`;
     if (photoLost) setTimeout(() => presSavedToast(photoLost < 0 ? "Photos could not be read: this backup has none" : `${photoLost} photo${photoLost === 1 ? "" : "s"} could not be read: not in this backup`), 600);
     try { localStorage.setItem(PH_EXPORT_AT_KEY, new Date().toISOString()); } catch (e) {}
@@ -202833,13 +202952,13 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     if (!phMeWrite({ d: phMeMerge(S.d, me), rev: S.rev, who: S.who, dirty: Date.now() })) { const er = new Error("quota: lcm-me"); er.name = "QuotaExceededError"; throw er; }
     return S;
   }
-  function phApplyRestoredData(data, sourceLabel, photos, me, guide, boundaries) {
+  function phApplyRestoredData(data, sourceLabel, photos, me, guide, boundaries, lap) {
     // no more one-shot full overwrite behind a confirm() -- stage it, and let
     // the panel show WHAT changes per section before anything is touched
     const norm = {};
     Object.keys(data).forEach(k => { const v = data[k]; if (v != null) norm[k] = typeof v === "string" ? v : JSON.stringify(v); });
     // me = her own things from a backup file, every part given its maps (phMeNormData); an on-device backup carries none
-    phPendingRestore = { bdy: phBdyClean(boundaries), guide: guide && typeof guide === "object" && !Array.isArray(guide) ? guide : null, norm, label: sourceLabel, photos: Array.isArray(photos) ? photos : [], me: me && typeof me === "object" && !Array.isArray(me) ? phMeNormData(me) : null };
+    phPendingRestore = { bdy: phBdyClean(boundaries), guide: guide && typeof guide === "object" && !Array.isArray(guide) ? guide : null, lap: Array.isArray(lap) ? lap : [], norm, label: sourceLabel, photos: Array.isArray(photos) ? photos : [], me: me && typeof me === "object" && !Array.isArray(me) ? phMeNormData(me) : null };
     phRenderRestorePanel();
   }
   function phRestoreChooserHtml() {
@@ -202991,6 +203110,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
         ]);
         if (!photosOk) phFlashShow("Photos didn't finish restoring in time — the rest of the restore completed; run Restore again if any photos are still missing.");
       }
+      if (ch.inventory && !(await phLapImport(pending.lap))) phFlashShow("Seminar cases didn't restore - run Restore again.");
       // a restore may legitimately shrink a section -- tell the sync layer's
       // shrink bodyguard this ONE push is deliberate, not a bad read
       window.__lcmAllowShrinkOnce = true;
@@ -203109,7 +203229,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       if (!data || typeof data !== "object" || !Object.keys(data).some(k => k.startsWith("daybook"))) {
         return phFlashShow("That doesn't look like an LCM - Linh Chinese Medicine backup file.");
       }
-      phApplyRestoredData(data, `the file "${f.name}"`, Array.isArray(backup.renPhotos) ? backup.renPhotos : [], backup.me, backup.guide, backup.boundaries);
+      phApplyRestoredData(data, `the file "${f.name}"`, Array.isArray(backup.renPhotos) ? backup.renPhotos : [], backup.me, backup.guide, backup.boundaries, backup.lap);
     });
   });
 
@@ -206179,6 +206299,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       try { keys.forEach(function (k) { _setItem.call(localStorage, k, typeof data[k] === "string" ? data[k] : JSON.stringify(data[k])); }); }
       finally { suppress = false; }
       try { if (typeof phBdyMerge === "function") phBdyMerge(backup.boundaries, true); } catch (e) { /* the pharmacy still comes in */ }
+      if (window.__lcmLapImport) window.__lcmLapImport(backup.lap);   // the seminar cases, to this laptop's own store
       // seed the cloud from this backup, then boot cleanly on the imported data
       sb.from("settings").upsert({ data: gather() }, { onConflict: "owner" }).select("updated_at").then(function (r) {
         if (r.error) return screenImport("Couldn't save to the cloud — check your connection and try again.");

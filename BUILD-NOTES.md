@@ -25039,3 +25039,11 @@ Her words (a batch with screenshots): text spilling between rows; history, medic
 - Week on a phone: the laptop's one-row head no longer lies over Priorities (now inside `@media (min-width: 641px)`).
 - Today's outline sits under the phone's bottom bar (z-index 20, was 40).
 - Left: the Guide's two tab heights, message chips read while their group opens, framed boxes and the Ren fold on Came for (hers to decide). The "no line" frame lines in sheet-audit come from a 1x headless window drawing 1.5px as 1px.
+
+## Seminar cases on this laptop only (2026-12-14)
+Her pick "Yes, build it": several hundred MTD seminar cases would have filled the origin's storage.
+- A study marked `lap: 1` lives in IndexedDB `lcm-lap-studies` (store `s`, one record a case, owned by the login), never in `daybook-pharmacy`, so never in the cloud sync. It still sits in `PHARMACY.studies`, so Cases lists, opens and edits it like any other; the list's `toJSON` leaves it out of anything written.
+- Code: `phLapAttach` (a fresh read gets them back), `phLapGuard` (on a save), `phLapKeep` (writes the changed ones), `phLapDrop` (her delete: the record is marked gone, never removed), `phLapImport` (Restore: add or newer only).
+- Back up carries them (`lap`) and their photos. Photos taken on a computer are not sent to the cloud, as before.
+- Laptop copy only (`phWebOnly()` skips the load). They are NOT on any other device: Back up is their second copy.
+- Tested on a separate local origin with 600 made-up cases: none in the stored copy, back after a reload, an edit kept, delete and Undo, a second-tab reload, Restore's add; a save took about 25 ms. No screen changed, so the five audits were not run.
