@@ -51816,6 +51816,27 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     if (phStatusFilter.size && ![...phStatusFilter].includes(k)) return false;
     return true;
   }
+  // how often a jar left the CBD shelf (dispense or batch): 12 months first, 24 months to break ties; one pass, cached per log size and day
+  let phUseScoreMap = null, phUseScoreSig = "";
+  function phUseScore(h) {
+    const sig = `${PHARMACY.log.length}:${PHARMACY.herbs.length}:${keyOf(TODAY)}`;
+    if (!phUseScoreMap || phUseScoreSig !== sig) {
+      const y1 = new Date(TODAY.getFullYear() - 1, TODAY.getMonth(), TODAY.getDate()), y2 = new Date(TODAY.getFullYear() - 2, TODAY.getMonth(), TODAY.getDate());
+      const m = new Map();
+      PHARMACY.log.forEach(e => {
+        if (!(!e.kind || e.kind === "dispense" || e.kind === "refill") || phLogShelf(e) !== "cbd") return;
+        const d = parseKey(e.date); if (d < y2) return;
+        const seen = new Set();
+        (Array.isArray(e.items) ? e.items : []).forEach(i => {
+          const ih = (i.code && findHerbByCode(i.code, i.name)) || findHerbByName(i.name);
+          if (!ih || seen.has(ih)) return; seen.add(ih);
+          m.set(ih, (m.get(ih) || 0) + (d >= y1 ? 1000 : 0) + 1);
+        });
+      });
+      phUseScoreMap = m; phUseScoreSig = sig;
+    }
+    return phUseScoreMap.get(h) || 0;
+  }
   function phCompareRows(a, b) {
     const k = phSort, d = phSortDir;
     const get = h => k === "status" ? PH_STATUS_RANK[phHerbStatusKey(h)]
@@ -53737,7 +53758,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
     const invWidget = document.getElementById("phInvWidget");
     if (invWidget) invWidget.classList.toggle("ph-inv-sheet", !mobileCompact);
     if (!mobileCompact) phSheetWApply();
-    const rows = PHARMACY.herbs.filter(phRowPasses).sort(phCompareRows);
+    // Count first (her pick 2026-12-14): the never-counted filter reads busiest first -- uses in the last 12 months, then 24 -- so the jars that matter get counted first
+    const phCountFirst = phStatusFilter.size === 1 && phStatusFilter.has("untracked");
+    const rows = PHARMACY.herbs.filter(phRowPasses).sort(phCountFirst ? ((a, b) => phUseScore(b) - phUseScore(a) || phByName(a, b)) : phCompareRows);
     // her mockup 13 point 8: on the phone the list is a card with a pale green
     // header band -- label on the left, the count on the right. It lives INSIDE
     // #phStock (which carries the card styling) so the band and the rows read as
@@ -54383,7 +54406,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
         // with no count were unreachable on desktop entirely: hidden from the
         // default filter AND with no control left to change it. Same tile
         // helper, same [data-ph-inv-tile] handler, nothing new underneath.
-        tile(untrackedN, "Never counted", "untracked", "clipboard", statusOn("untracked")),
+        tile(untrackedN, "Count first", "untracked", "clipboard", statusOn("untracked")),
       ])));
     }
     if (phListingOpen === "stopped" && !stopped.length) phListingOpen = null;   // last one resumed

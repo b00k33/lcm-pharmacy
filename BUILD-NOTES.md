@@ -25072,3 +25072,8 @@ Her "use year" for cases with no day: `shared` may be four digits, shown as writ
 - **Tongue strip (`phTngCmpHtml`):** Natural · Last, Natural · Today, Sublingual · Today (her standing "older left"); the chart only when the patient has no photo of their own (`ownPh`), so it stays beside the healthy tongue. Desktop: three equal columns; an empty Last is hidden. Phone: two across in order. Abdomen Last / Today switches put Last first.
 - **Prostatitis:** new sign `dx_prostatitis` (Urinary group, men only, body area 5, search words); `PH_FBR_PROSTATITIS_DRAFT` gives Shen Qi Wan 4, Zhu Ling Tang 3, Gui Zhi Jia Long Gu Mu Li Tang 2 (her pick: all three), empty cells only, Draft.
 - **Tested** (sandbox, made-up data): Work and Personal colours; tongue with 0, 1, 2 photos and the healthy tongue; 1220 and 360; Study search finds all three formulas; tap, style, voice and title-bar audits clean (colour swatch dots were already flagged). NOT tested: a real device; Abdomen switches by eye.
+
+## synth22 2026-12-14, wave B: Count first
+- Inventory's "Never counted" tile is now "Count first", and that filter lists jars busiest first: uses that left the CBD shelf (dispense or batch) in the last 12 months, then 24 months, then A–Z. `phUseScore(h)` is one cached pass over the log, keyed on log size, herb count and day.
+- Her data (done in her tab with her yes, not in code): 47 never-counted jars with no use in 2 years set to Stopped, and 7 to Phasing out. So the never-counted group is now the 55 jars to count.
+- Checks: sandbox at 1220 and 360, all four audits empty, order verified with test dispenses.
