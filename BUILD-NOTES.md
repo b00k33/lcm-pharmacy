@@ -25117,3 +25117,10 @@ Her words (a case screenshot): the whole case ranked one formula higher but she 
 
 ## 2026-12-14: Today page, Personal and Work
 - **Today is cards: fasting clock, habits and to-dos (Personal); patients to tick and clinic to-dos (Work).** Week, List and Life unchanged; phone shows it for Personal, with a Day grid button. Other-clinic bookings included; a linked booking still opens the calendar. Made-up data; audits empty at 1220 and 360.
+
+## 2026-12-14: design audit (late)
+- **Life and journal page heads:** from 901px her pages are padded 14px, so the head's controls (Month, Show $, Code, Team, People, Review, Numbers & Stars) no longer hang 18px below the head's line.
+- **Study on a phone:** the "Learned n of N" count was white on white; ink words now, 6px corners.
+- **Order on a phone:** the four steps fit 360px ("Arrived" was cut off).
+- **Stocktake:** the two count tiles keep their height on a phone; an empty history is one line; no "0 past stocktakes" in the title bar.
+- Checks: audits re-run on the Herbs, Guide and own-record pages at 1220 and 360, no new finding. Left as they were: the Guide folder tabs' heights, a tall Fang Bing Ren row, MSK account panels inside the sheet, two-line title bars on Stocktake and Statistics at 1220, short rows that could share a line.
