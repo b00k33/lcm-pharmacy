@@ -46040,6 +46040,9 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-nm { display: flex; align-items: center; gap: 6px; padding: 0 var(--tbl-pad); font-weight: 600; white-space: nowrap; border-right: 1px solid var(--ph-line); position: sticky; left: 104px; z-index: 1; background: var(--ph-white); }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-nm > span:last-child { min-width: 0; overflow-wrap: anywhere; }
   #pharmacyPage #phCsm .csm-grid > .csm-nm { white-space: normal; line-height: 1.2; }
+  #pharmacyPage #phCsm .csm-grid > .csm-nm.about { flex-wrap: wrap; align-content: center; row-gap: 1px; padding-top: 4px; padding-bottom: 4px; }
+  #pharmacyPage #phCsm .csm-nm small { font-size: var(--fs-11-5); font-weight: 400; color: var(--ph-faint); }
+  #pharmacyPage #phCsm .csm-nm .csm-goal { flex-basis: 100%; }
   #pharmacyPage #phCsm .csm-nm .csm-fl:focus { outline: 2px solid var(--ph-herb); outline-offset: -1px; }
   /* history, medication, diagnosis: held beside the labels and wrapped to the width in view while the sessions slide under */
   #pharmacyPage #phCsm .csm-grid > .csm-cv { position: sticky; left: 324px; justify-self: start; width: var(--csm-see, 100%); max-width: 100%; min-height: 23px; box-sizing: border-box; }
@@ -123148,11 +123151,13 @@ Difficult to sweat|no_sweat_tend:r`;
     }
     const head = line("32px"); put("1 / span 2", head, "csm-k csm-top", "");
     const overall = symOn ? line(ph ? "minmax(min-content,auto)" : "34px") : 0; if (overall) label(overall, "Overall");
+    const cdRow = !sh && s.pt && list.some(x => x.cd) ? line("32px") : 0; if (cdRow) label(cdRow, "Cycle day");
     const symAt = {};
     const symLine = x => {
       symAt[x.k] = line(sh ? "minmax(21px,auto)" : "minmax(min-content,auto)");
       const hit = matched.find(y => y.row === x.k);
-      put(2, symAt[x.k], "csm-nm" + (hit ? " hit" : cur ? " dim" : ""), (hit ? badge(hit.k) : "") + (sh ? ed("s:" + x.k, x.label, "csm-lb") : `<span>${esc(x.label)}</span>`), sh ? "" : `title="${esc(x.label)}"`);
+      const ab = !sh && s.pt ? (s.about || {})[x.k] : null, said = ab ? (ab.how ? `<small class="csm-how">${esc(ab.how)}</small>` : "") + (ab.goal ? `<small class="csm-goal">${esc(ab.goal)}</small>` : "") : "";
+      put(2, symAt[x.k], "csm-nm" + (said ? " about" : "") + (hit ? " hit" : cur ? " dim" : ""), (hit ? badge(hit.k) : "") + (sh ? ed("s:" + x.k, x.label, "csm-lb") : `<span>${esc(x.label)}</span>`) + said, sh ? "" : `title="${esc(x.label)}"`);
     };
     if (came.length) { const first = lines.length + 1; came.forEach(symLine); put(1, first + " / span " + came.length, "csm-k csm-grp", "Came for"); }
     const wordRow = (k, lb) => { if (sh && !(sh.on[k] && sh.has[k])) return 0; const at1 = line("minmax(min-content,auto)"); label(at1, lb, k === "n" ? fold("n") : ""); return at1; };
@@ -123215,6 +123220,7 @@ Difficult to sweat|no_sweat_tend:r`;
         const vals = rows.map(y => phCsmVal(list, y.k, i)), up = vals.filter(v => v === "better" || v === "gone").length, down = vals.filter(v => v === "worse" || v === "new").length;
         put(c, overall, "csm-col csm-all", (sh ? (x.overall ? `<span class="csm-w">${PH_CSM_WORD[x.overall] || ""}</span>` : "") : `<span class="csm-seg">${["better", "same", "worse"].map(v => `<button type="button" data-csm-all="${v}" data-csm-sid="${esc(x.id)}" class="${x.overall === v ? "on" + (v === "worse" ? " bad" : "") : ""}">${PH_CSM_WORD[v]}</button>`).join("")}</span>`) + `${up ? `<span class="csm-cnt" title="${up} better or gone"><i></i>${up}</span>` : ""}${down ? `<span class="csm-cnt bad" title="${down} worse or new"><i></i>${down}</span>` : ""}`);
       }
+      if (cdRow) put(c, cdRow, "csm-col csm-brief", `<span>${x.cd || ""}</span>`);
       if (sgRow) {
         let text = !i && signs.length ? "Present" : "";
         if (i) {
@@ -123955,6 +123961,26 @@ Difficult to sweat|no_sweat_tend:r`;
     phCsAll = false; renderPhGdBody();
   });
   // a patient as a case: a column a visit, everything read from her profile; only the marks she taps here are kept (rec.caseMarks)
+  // the cycle day a visit fell on, from her period log; nothing three weeks past an unlogged period
+  function phCsmCycleDay(rec, day) {
+    if (!rec || !phCycleOn(rec)) return 0;
+    let start = ""; phBbtCycleStarts(rec).forEach(k => { if (k <= day) start = k; });
+    const f = start ? phCycFacts(rec, start) : null, c = f ? phTpCycleCompute({ lmp: start, cycleLen: f.len, flowDays: f.flowDays }, parseKey(day)) : null;
+    return !c || c.day > f.len + 21 ? 0 : c.day;
+  }
+  // how long and the goal of each complaint, as Complaints shows them; an automatic goal that only says the complaint again is left out
+  function phCsmAbout(name, rec, cx, pst, pains) {
+    const out = {}, put = (text, since, goal) => {
+      const k = "c:" + String(text || "").trim().toLowerCase(); if (out[k]) return;
+      const g = goal && goal.text && (goal.hers || String(goal.text).toLowerCase().indexOf(String(text).trim().toLowerCase()) < 0) ? String(goal.text) : "";
+      const how = since ? phCcRel(since) || String(since).trim() : "";
+      out[k] = { how, goal: g };
+    };
+    cx.forEach(it => { if (it.track !== "bar" && !(pst && pst.hide.has(it.key))) put(it.text, it.since, phCxGoal(name, it)); });
+    pains.forEach(p => put(p.text, p.since, phCxPainGoal(name, p, cx[0])));
+    ((rec.complaint && rec.complaint.secondary) || []).forEach(x => { if (x && String(x.text || "").trim()) put(x.text, x.since, x.goal ? { text: x.goal, hers: true } : null); });
+    return out;
+  }
   function phCsmPt(key) {
     const rec = key && phPatientPeek(key); if (!rec) return null;
     const name = phCsNames().get(key) || key, today = keyOf(TODAY);
@@ -124015,7 +124041,7 @@ Difficult to sweat|no_sweat_tend:r`;
       const bare = f => String(f || "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|（[^）]*）/g, "").replace(/[^\p{L}\p{N}+]+/gu, "");
       const given = ds.map(e => (phPatientKey(e.formula || e.what) === key ? "" : e.formula || e.what)), have = new Set(given.map(bare).filter(Boolean));
       const rc = rec.recheck && rec.recheck.date === d && ["better", "same", "worse"].indexOf(rec.recheck.change) >= 0 ? rec.recheck.change : "";
-      return { id: d, date: d, overall: "overall" in m ? m.overall : a.map(y => y.outcome).filter(Boolean).pop() || rc, st, seen, sc: Object.assign({}, m.sc || {}, sc), x, words,
+      return { id: d, date: d, cd: phCsmCycleDay(rec, d), overall: "overall" in m ? m.overall : a.map(y => y.outcome).filter(Boolean).pop() || rc, st, seen, sc: Object.assign({}, m.sc || {}, sc), x, words,
         f: [...new Map(given.concat(v.flatMap(y => String(y.hb || "").split(";")).filter(f => !have.has(bare(f)))).map(f => String(f || "").trim()).filter(Boolean).map(f => [bare(f), f])).values()].join(" · "),
         pts: uniq(a.flatMap(y => [].concat(y.points || [], (y.mskAreas || []).flatMap(q => (q && q.pts) || []))).concat(v.map(y => y.pt), drawn).flatMap(t => String(phAcuPointsFix(t) || "").split(", "))), notes: uniq(a.map(y => y.comments).concat(v.map(y => y.pl))) };
     });
@@ -124025,7 +124051,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const dxAll = String(dxSaid).split(";").concat([cc0.dx], (cc0.secondary || []).map(x => x && x.dx), pains.map(p => p.pain.p && p.pain.p.dx)).map(t => String(t || "").trim().replace(/\.+$/, "")).filter(Boolean);
     const dxOnce = [...new Map(dxAll.map(t => [t.toLowerCase(), t])).values()];
     const track = {}; Object.keys(rowOf).forEach(k => { if (!track[rowOf[k]]) track[rowOf[k]] = k; });
-    return phCsmJoin({ id: "pt:" + key, pt: true, key, name, rec, cvLab, track, own, hidden: cx.filter(it => pst && pst.hide.has(it.key)).map(it => String(it.text || "").trim().toLowerCase()), pains: pains.map(p => p.text), painAt: pains.reduce((m, p) => { m[p.key] = { pid: p.pain.pid, idx: p.pain.idx }; return m; }, {}), sum: { dx: dxOnce.filter(t => !dxOnce.some(o => o !== t && o.toLowerCase().indexOf(t.toLowerCase()) >= 0)).join("; "), extra: marks.extra || [], live: "", list } });
+    return phCsmJoin({ id: "pt:" + key, pt: true, key, name, rec, cvLab, track, own, about: phCsmAbout(name, rec, cx, pst, pains), hidden: cx.filter(it => pst && pst.hide.has(it.key)).map(it => String(it.text || "").trim().toLowerCase()), pains: pains.map(p => p.text), painAt: pains.reduce((m, p) => { m[p.key] = { pid: p.pain.pid, idx: p.pain.idx }; return m; }, {}), sum: { dx: dxOnce.filter(t => !dxOnce.some(o => o !== t && o.toLowerCase().indexOf(t.toLowerCase()) >= 0)).join("; "), extra: marks.extra || [], live: "", list } });
   }
   // a mark on a patient case is kept on her record, beside the facts it was read from; on a study, in its own sum
   // her 2026-12-14 "improve the syncing": on a patient's table, Better / Same / Worse / Gone and /10 are written where Complaints

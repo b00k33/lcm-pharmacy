@@ -25092,3 +25092,6 @@ Her "use year" for cases with no day: `shared` may be four digits, shown as writ
 
 ## 2026-12-14: case summary and profile audit
 - **Case summary writes to the profile.** Better/Same/Worse/Gone and /10 tapped on a patient table go to that visit's Complaints tracking (pain /10 to the pain map store). Also read in: pain complaints, the written Diagnosis and per-complaint Dx, pain-area and unsaved points, today's re-check as Overall; a complaint stands in for its own sign. "+ Symptom" ticks a sign only when the word names one. Not synced: Overall taps, "New", free words. Reviewed and tested with made-up patients.
+
+## 2026-12-14: cycle day, how long and goals on the case summary
+- **Patient case summary: Cycle day row; how long and goal under each complaint.** Read from the profile; an automatic goal that only says the complaint again is left out. Tested with a made-up patient; no new audit finding on the table.
