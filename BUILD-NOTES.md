@@ -25114,3 +25114,6 @@ Her words (a case screenshot): the whole case ranked one formula higher but she 
 
 ## 2026-12-14: switching calendars answers at once
 - **Calendar view buttons light on the tap and only the calendar page redraws.** View and day count have their own small key, so choosing a view no longer writes or syncs the whole store; Personal and List no longer build the hidden clinic grid; a one-day Personal Today shows today. Checked on a made-up store: clicks return in under 45 ms; no new audit finding at 1220 or 360.
+
+## 2026-12-14: Today page, Personal and Work
+- **Today is cards: fasting clock, habits and to-dos (Personal); patients to tick and clinic to-dos (Work).** Week, List and Life unchanged; phone shows it for Personal, with a Day grid button. Other-clinic bookings included; a linked booking still opens the calendar. Made-up data; audits empty at 1220 and 360.
