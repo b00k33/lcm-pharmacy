@@ -25086,3 +25086,6 @@ Her "use year" for cases with no day: `shared` may be four digits, shown as writ
 
 ## 2026-12-14: Case button on each profile
 - **Profile: Case opens the case summary table.** On the Open patient card (and the rail head), beside Book; it is the same table as Study > Cases > Patients, read from the profile. Not on the phone band. Tested with a made-up patient.
+
+## 2026-12-14: case summary shows the tracked improvements and today
+- **Case summary (patient): tracking now shows.** Better, Same, Worse, Gone and /10 from Complaints land on that day's visit; signs that changed stay on show, the rest fold; today's booking is a visit; one formula once; the table opens on the latest visits. Tested with a made-up patient.

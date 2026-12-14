@@ -122930,7 +122930,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const tri = s.rec.tri ? phTriToday(s.pt ? Object.assign({}, s.rec, { tri: phCsmCopy(s.rec.tri) }) : s.rec) : null;
     ["d", "p"].forEach(side => Object.keys((tri && tri[side]) || {}).forEach(k => { if (tri[side][k] === true) put(k, "Signs", phSignLabel(k)); }));
     ((s.sum && s.sum.extra) || []).forEach(x => put(x.k, "Signs", x.label));
-    phCsmList(s).forEach(x => Object.keys(x.st || {}).forEach(k => put(k, "Signs", k.indexOf("c:") === 0 ? k.slice(2) : k.indexOf("cv:") === 0 ? (s.cvLab || {})[k] || k.slice(3) : phSignLabel(k))));
+    phCsmList(s).forEach(x => Object.keys(x.st || {}).forEach(k => put(k, s.pt && k.indexOf("c:") === 0 ? "Came for" : "Signs", k.indexOf("c:") === 0 ? k.slice(2) : k.indexOf("cv:") === 0 ? (s.cvLab || {})[k] || k.slice(3) : phSignLabel(k))));
     return rows.filter(r => r.g === "Came for").concat(rows.filter(r => r.g !== "Came for"));
   }
   const phCsmTitleRows = rows => rows.filter(r => r.g === "Came for").slice(0, 2);
@@ -123157,7 +123157,13 @@ Difficult to sweat|no_sweat_tend:r`;
     const wordRow = (k, lb) => { if (sh && !(sh.on[k] && sh.has[k])) return 0; const at1 = line("minmax(min-content,auto)"); label(at1, lb, k === "n" ? fold("n") : ""); return at1; };
     const fRow = wordRow("f", "Formula"), pRow = wordRow("pts", "Points");
     let sgRow = 0;   // the folded Signs line (0 = open, or none)
-    if (signs.length || !sh) {
+    const moved = !sh && s.pt && !open("sg") ? signs.filter(y => list.some((x, i) => { const v = phCsmVal(list, y.k, i); return v && v !== "present"; })) : [];
+    if (moved.length) {
+      const first = lines.length + 1, rest = signs.length - moved.length;
+      moved.forEach(symLine);
+      if (rest) { const more = line("32px"); put(2, more, "csm-nm csm-soft", "+ " + rest + " more", tap("sg")); list.forEach((x, i) => put(i + 3, more, "csm-col", "")); }
+      put(1, first + " / span " + (moved.length + (rest ? 1 : 0)), "csm-k csm-grp", "Signs", fold("sg"));
+    } else if (signs.length || !sh) {
       if (!open("sg")) {
         sgRow = line("minmax(min-content,auto)");
         if (ph) put("1 / span 2", sgRow, "csm-k", "Signs", fold("sg"));
@@ -123331,7 +123337,8 @@ Difficult to sweat|no_sweat_tend:r`;
       host.addEventListener("keydown", phCsmKey);
       host.addEventListener("focusout", e => { const i = e.target; if (i.dataset.csmSymname != null && !i.value.trim()) setTimeout(() => { if (document.activeElement !== i) phCsmSymBack(i); }); });
     }
-    host.hidden = false; phCsmPaint();
+    const shut = host.hidden || !host.querySelector(".csm-grid"); host.hidden = false; phCsmPaint();
+    const g = shut && s.pt ? host.querySelector(".csm-grid") : null; if (g) g.scrollLeft = g.scrollWidth;
   }
   // a new case: its name box is in the menu, so the menu opens on it
   function phCsmFocusName() { const m = document.querySelector("#phCsm [data-csm-more]"); if (!m) return; m.click(); const i = document.querySelector("#phCsm .csm-pop .csm-name"); if (i) { i.focus(); i.select(); } }
@@ -123946,15 +123953,33 @@ Difficult to sweat|no_sweat_tend:r`;
     [tng, abd, pul].forEach(l => l.forEach(d => dates.add(d.date)));
     disp.forEach(e => dates.add(e.date)); acu.forEach(a => dates.add(a.date)); ck.forEach(v => dates.add(v.d));
     (phRenPhotosFor(key) || []).forEach(r => { if (r.kind === "tongue" && r.objectUrl) dates.add(phRenDateKeyOf(r)); });   // once loaded
-    phApptList().forEach(a => { if (a && a.service !== "Break" && !phApptIsNs(a.service) && a.date < today && phPatientKey(a.patient) === key) dates.add(a.date); });
+    phApptList().forEach(a => { if (a && a.service !== "Break" && !phApptIsNs(a.service) && a.date <= today && phPatientKey(a.patient) === key) dates.add(a.date); });
+    Object.keys(phCxDays(rec)).forEach(d => dates.add(d));
     const days = [...dates].filter(d => d && d <= today).sort(); if (!days.length) days.push(today);
     const marks = rec.caseMarks || {}, md = marks.d || {};
     const uniq = arr => [...new Set(arr.map(x => String(x || "").trim()).filter(Boolean))].join(" · ");
     const cvLab = {};
+    // her 2026-12-14 "it doesnt show from her file the improvements": the Better / Same / Worse / Gone and /10 she taps on Complaints
+    // are read into the visit of that day. A sign that is a complaint's own words fills the complaint's row
+    const WORD = { g: "gone", b: "better", s: "same", w: "worse" }, rowOf = {}, own = {};
+    const rowKey = t => "c:" + String(t || "").trim().toLowerCase();
+    phFbrCcList(name).forEach(c => { const rk = rowKey(c.text); rowOf[c.main ? "main" : "s:" + c.id] = rk; c.keys.forEach(x => { if (!own[x[1]]) own[x[1]] = rk; }); });
+    ((rec.complaint && rec.complaint.secondary) || []).forEach(x => { if (x && String(x.text || "").trim() && !rowOf["s:" + x.id]) rowOf["s:" + x.id] = rowKey(x.text); });
+    const tracked = (d, st, sc) => {
+      const day = phCxDays(rec)[d]; if (!day) return;
+      Object.keys(rowOf).forEach(k => {
+        const e = phCxEntry(day, k); if (!e) return;
+        const hist = phCxHist(rec, k), he = hist.find(x => x.day === d), v = WORD[e.r] || (he || e.vd ? phCxVdOf(rec, k, d, hist) : "");
+        if (he) { const n = phCxVal(he, hist, "ten"); if (n != null) sc[rowOf[k]] = n; }
+        if (v) st[rowOf[k]] = v; else if (he) st[rowOf[k]] = "present";
+      });
+      Object.keys(day.sx || {}).forEach(k => { const v = WORD[day.sx[k].v]; if (!v || !phSignKind(k)) return; const rk = own[k] || k; if (rk === k || !st[rk]) st[rk] = v; });
+    };
     const list = days.map(d => {
       const a = acu.filter(x => x.date === d), v = ck.filter(x => x.d === d), ds = disp.filter(e => e.date === d), m = md[d] || {}, st = {}, x = {};
       v.forEach(y => (y.s || []).forEach(([l]) => { const k = "cv:" + String(l).toLowerCase(); cvLab[k] = l; st[k] = "present"; }));
       const seen = Object.keys(st);   // the headings this visit's notes hold, before her own marks
+      const sc = {}; tracked(d, st, sc);
       Object.assign(st, m.st || {});
       const t = tng.find(y => y.date === d), b = abd.find(y => y.date === d), p = pul.find(y => y.date === d);
       if (t) x.tongueExam = t.tng;
@@ -123964,8 +123989,8 @@ Difficult to sweat|no_sweat_tend:r`;
       // the same formula written again with only brackets, punctuation or capitals changed is the dispensed one
       const bare = f => String(f || "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|（[^）]*）/g, "").replace(/[^\p{L}\p{N}+]+/gu, "");
       const given = ds.map(e => (phPatientKey(e.formula || e.what) === key ? "" : e.formula || e.what)), have = new Set(given.map(bare).filter(Boolean));
-      return { id: d, date: d, overall: "overall" in m ? m.overall : a.map(y => y.outcome).filter(Boolean).pop() || "", st, seen, sc: m.sc || {}, x, words,
-        f: uniq(given.concat(v.map(y => y.hb).filter(f => !have.has(bare(f))))),
+      return { id: d, date: d, overall: "overall" in m ? m.overall : a.map(y => y.outcome).filter(Boolean).pop() || "", st, seen, sc: Object.assign(sc, m.sc || {}), x, words,
+        f: [...new Map(given.concat(v.flatMap(y => String(y.hb || "").split(";")).filter(f => !have.has(bare(f)))).map(f => String(f || "").trim()).filter(Boolean).map(f => [bare(f), f])).values()].join(" · "),
         pts: uniq(a.map(y => y.points).concat(v.map(y => y.pt)).map(phAcuPointsFix)), notes: uniq(a.map(y => y.comments).concat(v.map(y => y.pl))) };
     });
     list.pt = true;
