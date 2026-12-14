@@ -25102,3 +25102,12 @@ Her words (a case screenshot): the whole case ranked one formula higher but she 
 - The whole-case match is unchanged. The complaint figure reads the came-for words (PH_CSM_CC) into sign keys and takes the formula's own weights: first complaint x3, second x2, the rest x1. A gone complaint drops out. Words it cannot read are listed as "Not read"; with the first one unread the card says "Other complaints".
 - Listed formulas are only those that already match the case. Share copy unchanged (no panel).
 - Tested in the sandbox with made-up data at 1220 and 360; every key in the table is a sign some formula weights. Not tried on her devices. Saved on session-a; not live.
+
+## synth22 2026-12-14, wave D: shorter labels across the app (her yes to all)
+- 518 visible-text changes, reviewed by her on the page mocks/wave-d-labels-2026-12-14.html (kept local): sentences and hints removed, headings and buttons shortened, example placeholders cut, and one name for one thing. Only visible text changed: no id, data value, class, key or compared string.
+- Her three app-wide picks:
+  - "Appointment" replaces "booking". The trip Booking field, the pregnancy Booking visit and the Cliniko online-booking name keep "booking".
+  - The herb status words match the Inventory bar: Zero, Phasing, Stopping, Count first.
+  - The "Patterns · Diagnosis" label is now "Diagnosis".
+- Reviewer restores: the import counts, the photo relay received time, the "Notes go · photos stay" delete warning, the Protocol ▸/▾ state and "Musculoskeletal ›". The MSK "Open Treatment" button reads "Treatment ›".
+- Checks: the sandbox boots with no errors. The four audits ran on every Herbs & stock tab, the calendar, the patient steps, Study and Settings at 1220 and 360; the only flags left are identical on the base (Guide rowAlign, Statistics title-bar row, the Exam colour swatch).
