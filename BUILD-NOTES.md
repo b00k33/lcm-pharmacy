@@ -25059,3 +25059,9 @@ Her "use year" for cases with no day: `shared` may be four digits, shown as writ
 
 ## 2026-12-14: Cases list, Case says only what Complaint does not
 - **Cases list: Case no longer repeats the complaint.** A name that is just the complaint reads blank; "who, complaint" reads as who. Saved names, search and Delete are unchanged. Tested with made-up cases; tap, style, voice, space audits empty at 1220 and 360.
+
+## Complaint table: exam rows get room (her words, 2026-12-14: "these sections are hard to read when the box is so narrow, not visually pleasant")
+
+- **Where:** `phCxTblHtml`, helper `xv()`; CSS `.ph-cxv` / `tr.xv`. Return visits only; the first visit and the phone/card layout are unchanged.
+- **What:** Formula, Points, Tongue, Pulse and Abdomen no longer put earlier visits in the narrow score columns. Earlier visits share one wide cell (Complaint to the last past visit), a dated line each, older first; today keeps its column under the Today heading. Signs and History follow the same shape. Column heads now show the date on a second line so it is not cut.
+- **Tested** (made-up patient, sandbox): 1220, 1373 and 1600 wide, a recorded value today, a past complaint ("Past 1" and "Again" still there); tap, style, voice and title-bar audits empty at 1220. NOT tested: viewing an earlier visit from the Today menu; a real device.

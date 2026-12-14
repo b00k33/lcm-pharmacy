@@ -45503,6 +45503,17 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cxt-go { color: var(--ph-herb); font: 600 var(--fs-10-5) var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cxt-val { color: var(--ph-ink); font: 400 var(--fs-13)/1.3 var(--font-body); }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt button:is(.ph-cxt-go, .ph-cxt-val) { cursor: pointer; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt tr.xv > td.lab { padding-inline: 4px; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt tr.xv > td.lab .ph-cxt-go { white-space: nowrap; letter-spacing: .03em; }
+/* a narrow card with room to spare: "For" shows its whole figure */
+@container phcxt (min-width: 680px) and (max-width: 860px) {
+  #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt.vis col.c-hl { width: 64px; }
+}
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cxv { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 8px; align-items: baseline; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cxv > .dt0 { font: 400 var(--fs-11-5) var(--font-body); color: var(--ph-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cxv > .v { min-width: 0; overflow-wrap: anywhere; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cxv > span.v { padding: 3px 0; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt.vis th.n small { display: block; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cx-line .f.fq .ph-cx-pin { width: 130px; }
 @container phcxt (max-width: 860px) {
   #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt.vis col.c-pr { width: 70px; }
@@ -150812,11 +150823,16 @@ Difficult to sweat|no_sweat_tend:r`;
     ((rec.complaint || {}).secondary || []).filter(x => x && past["s:" + x.id] && String(x.text || "").trim()).forEach(x => pastTr("s:" + x.id, x.text, x.since ? phCcRel(x.since) : ""));
     if (pastRows.length) { const po = !!phEpPastOpen[M.key]; body += `<tr class="ep"><td colspan="${nC}"><button type="button" class="ph-cx-chip ph-ep-pastb${po ? " on" : ""}" data-ep-past="1" aria-expanded="${po}">Past ${pastRows.length} ▾</button></td></tr>` + (po ? pastRows.join("") : ""); }
     // history, allergies and surgery added from the search line today (her 2026-11-29 ask), each with its ×; the row opens Medical history
+    // her 2026-12-14 ("hard to read when the box is so narrow"): on a return visit an exam row's earlier visits are not squeezed into the
+    // score columns. They share one wide cell from Complaint to the last past visit, a dated line each, older first; today keeps its column.
+    const xv = (label, lines, now) => `<tr class="vf xv"><td class="lab">${label}</td><td colspan="${nC - 4}"><div class="ph-cxv">`
+      + lines.map((t, i) => t ? `<span class="dt0">${esc(phCycShortLbl(vis[i]))}</span><span class="v" data-voice-skip>${t}</span>` : "").join("")
+      + `</div></td><td class="ch" colspan="3">${now}</td></tr>`;
     const foot = (k, lab, attr, pre) => {
       const past = i => PV[i][k] ? (i && PV[i][k] === PV[i - 1][k] ? "Same" : esc(PV[i][k])) : "";
-      const now = M.at ? esc(TV[k]) : TV[k] ? `<button type="button" class="ph-cxt-val" ${attr} data-voice-skip>${esc(TV[k])}</button>` : (pre || "") + `<button type="button" class="ph-cx-chip" ${attr}>+ ${lab}</button>`;
-      return `<tr class="vf"><td class="lab" colspan="2"><button type="button" class="ph-cxt-go" data-keep-size ${attr}>${lab} ›</button></td>`
-        + (back ? `<td class="hl"></td>${nTds((d, i) => past(i))}<td class="ch" colspan="3">${now}</td>` : `<td colspan="${nC - 2}">${now}</td>`) + `</tr>`;
+      const now = M.at ? esc(TV[k]) : TV[k] ? `<button type="button" class="ph-cxt-val" ${attr} data-voice-skip data-keep-size>${esc(TV[k])}</button>` : (pre || "") + `<button type="button" class="ph-cx-chip" ${attr}>+ ${lab}</button>`;
+      const go = `<button type="button" class="ph-cxt-go" data-keep-size ${attr}>${lab} ›</button>`;
+      return back ? xv(go, vis.map((d, i) => past(i)), now) : `<tr class="vf"><td class="lab" colspan="2">${go}</td><td colspan="${nC - 2}">${now}</td></tr>`;
     };
     const any = k => !!TV[k] || PV.some(p => p[k]);
     // Same as last: the formula as a new editable prescription for today (nothing is dispensed); never a second copy the same day
@@ -150830,7 +150846,8 @@ Difficult to sweat|no_sweat_tend:r`;
     const sameP = lastPts && !M.at && !TV.points && !(rec.acuSessions || []).some(x => x && x.date === M.today) && !(dr && dr.noTreatment) && !(dr && dr.planId && dr.planId !== planNow) ? `<button type="button" class="ph-cx-chip" data-cx-samepts="${esc(lastPts.v)}" title="${esc(lastPts.v)}">Same as last</button> ` : "";
     if (phHerbsOn(rec, plan) || any("formula")) body += foot("formula", "Formula", `data-pres-stage="dispense"`, sameF);
     if (phVisitKind(name).k !== "herb" || any("points")) body += foot("points", "Points", `data-flow-go="treatment"`, sameP);
-    const plain = (lab, attr, now) => `<tr class="vf"><td class="lab" colspan="2"><button type="button" class="ph-cxt-go" data-keep-size ${attr}>${lab} ›</button></td>` + (back ? `<td class="hl"></td>${nTds(() => "")}<td class="ch" colspan="3">${now}</td>` : `<td colspan="${nC - 2}">${now}</td>`) + `</tr>`;
+    const plain = (lab, attr, now) => { const go = `<button type="button" class="ph-cxt-go" data-keep-size ${attr}>${lab} ›</button>`;
+      return back ? xv(go, [], now) : `<tr class="vf"><td class="lab" colspan="2">${go}</td><td colspan="${nC - 2}">${now}</td></tr>`; };
     const chipTo = (attr, text) => `<button type="button" class="ph-cx-chip" ${attr}>${text}</button>`;
     const tri = phTriToday(rec), nSigns = [...Object.values((tri && tri.d) || {}), ...Object.values((tri && tri.p) || {})].filter(v => v === true).length;
     body += plain("Signs", `data-flow-go="patterns"`, chipTo(`data-flow-go="patterns"`, nSigns ? nSigns + (nSigns === 1 ? " sign" : " signs") : "+ Symptom"));
