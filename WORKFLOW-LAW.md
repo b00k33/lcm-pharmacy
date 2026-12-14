@@ -94,6 +94,13 @@ Standing rules, same rank as the ★ rules in `CLAUDE.md`. "This file" and "furt
   The Pain step is gone from the bar; Re-test stays as it is until she revisits it. A pain's diagnosis is typed on Exam only.
 - **Ask her came first after Today's visit (her 2026-10-23 "i need this page to appear sooner. after todays visit"; retired 2026-11-18, line above):** the
   rail lists Ask her, Tongue, Pulse, Abdomen, Musculoskeletal; the Next chain is Today's visit → Ask her → Cycle → Tongue → ...
+- **Edit where she sees it (her 2026-12-14 "i dont want to switch to another page"; this DROPS the old law that tongue, pulse and abdomen
+  are entered only on their exam pages):** on Complaints, Tongue / Pulse / Abdomen (row, or chip when empty; the same chips on a phone) open a
+  sheet over the page (`phQxOpen`): the tongue's chip rows, the two pulse hand charts with quality chips and All normal, the abdomen chart
+  and chips; today's chart only, the same write doors; one Full page chip, × and Esc. Points are typed in the row (today's draft, never over
+  another plan's), Formula "Same as last" makes the prescription without leaving (on a phone or a narrower card both sit above the exam
+  chips, the formula one reading "Same formula"), + Symptom goes to the search box; + Medical history opens its page (Enter in the search box files a
+  complaint).
 - **Tongue, Pulse, Abdomen and Cycle are each their own page** (her pick,
   reversing the earlier one-card fold). Cycle has ONE home: its own page,
   reached from its Today's visit tile. No second Cycle tab. On HER own record
@@ -236,7 +243,7 @@ column names in capitals on the pale tint): Priority · Complaint · How long ·
 Priority · Complaint · How long · Today · More info). Main complaint / Also came in for / Signs to check / Tests and scans are bands; Energy is a row (am · pm · ev, three boxes).
 Where she types is a white 32px box on a shaded row (an empty score box has the colour's line): Today's score (Enter = the next box),
 More info; Change is worked out from Last (a dot and Better / Same / Worse with the move, never typed); a sign is the app's joined bar
-Gone · Better · Same · Worse, written G · Better · Same · W on every row since 2026-12-05 (a row picked Gone fades); beside the rating a closed How often box; no "Same as last time", no + on a row (BUILD-NOTES "Complaints table: fewer buttons ..."). The ▾ by a name opens its details under the row. Two text sizes only (13, the capitals 10.5), weights
+Gone · Better · Same · Worse, written G · Better · Same · W on every row since 2026-12-05 (a row picked Gone fades; on a return visit a "Days" chip beside it opens M T W T F S S under the row, her 2026-12-15); beside the rating a closed How often box; no "Same as last time", no + on a row (BUILD-NOTES "Complaints table: fewer buttons ..."). The ▾ by a name opens its details under the row. Two text sizes only (13, the capitals 10.5), weights
 400 / 600 / 700; every box, chip and circle the app's own (32px, 6px corners, `.ph-tng2-seg` for the bar). No slider, no Progress
 table, no ⋯ on a row in it; the chart opens from ⋯ › Chart only. A phone keeps its own list. Never bring the sliders or a second
 type size back into it without her word.
@@ -254,7 +261,7 @@ group with main complaint?", "i dont need pulse summary here or those points bel
 - A complaint put under another is its Sx: it sits under it with the elbow and **keeps its own 0–10 score and goal**
   (`rec.ccTrack.under`).
 - The word on screen for a symptom is **"Sx"** ("+ Sx", "Sx of", "Add Sx to …").
-- **Tongue, pulse and abdomen readings are not rows on this page** (the Care Plan still reads them). Blood results, scans and
+- **Tongue, pulse and abdomen are rows or chips on this page** (her 2026-12-14; the line that said they are not is retired): a tap opens the quick sheet. Blood results, scans and
   musculoskeletal tests are the last band, **Tests and scans** (a row opens its page). Red flags stay.
 - **A return visit shows no Ren line here** (a first visit keeps its Ren steps, Weight among them); **From last visit sits on Treat**.
 - A tap on an answer in the search list keeps the list open, where she had it.
@@ -465,7 +472,7 @@ Phase 2 (2026-10-10):** there are still two stores — the standing
 `rec.tongueExam` / `constitPulse` / `abdomen` (what the exam pages write; the
 live "today" finding) and the dated `rec.visitFnd[sessionId]` (history) — but
 they no longer drift: `phExamMirrorToday` copies today's exam into every session
-logged today, whichever happens first. The exam pages are the ONLY entry; the
+logged today, whichever happens first. They are entered on the exam pages or in the quick sheet over Complaints (since 2026-12-14); the
 Treatment tab only shows a summary. (Before this they never talked to each
 other, so the same findings were typed twice.) Old data is never deleted.
 

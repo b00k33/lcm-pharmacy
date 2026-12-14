@@ -227,7 +227,8 @@ The lines that bind everywhere (full wording there):
   add a step without her word.
 - The page holding the chief complaint is never hidden; Came in for lists Bing signs only.
 - Nothing suggests a formula or points: the formula is always hers.
-- The exam pages are the only entry for tongue, pulse and abdomen; old data is never deleted.
+- Tongue, pulse and abdomen are entered on the exam pages or in the quick sheet over Complaints, both through the same
+  write functions (`phTngWrite`, `phAbdWrite`, `phHxConstitPulse`; her 2026-12-14 "yes im changing it"); old data is never deleted.
 - A skipped step is a gentle gold nudge, never a block; the one hard gate is the sex + consent Start-here lock.
 - "Plan" is **Treatment Care Plan** in new on-screen text; patient letters and messages are not renamed.
 - A phase-sized change: build in the sandbox, show her, check 360px and desktop, push only on her "push live".

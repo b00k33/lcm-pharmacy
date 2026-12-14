@@ -25124,3 +25124,157 @@ Her words (a case screenshot): the whole case ranked one formula higher but she 
 - **Order on a phone:** the four steps fit 360px ("Arrived" was cut off).
 - **Stocktake:** the two count tiles keep their height on a phone; an empty history is one line; no "0 past stocktakes" in the title bar.
 - Checks: audits re-run on the Herbs, Guide and own-record pages at 1220 and 360, no new finding. Left as they were: the Guide folder tabs' heights, a tall Fang Bing Ren row, MSK account panels inside the sheet, two-line title bars on Stocktake and Statistics at 1220, short rows that could share a line.
+## Essentials without empty headings + Huang Lian E Jiao Tang checks (2026-12-14, not live)
+
+**Essentials.** Her words: "i dont like that when diagnosis or tongue or pulse is empty in lcm, but when i copy essentials the
+title are still copied". Replaces her 2026-12-04 "Keep heading".
+- `phCnText` set "ess": a `PH_CN_ZANDA` heading with no words is left out, Homework/Future plans included (her homework comes
+  from her transcription app). Order unchanged. No words at all = "" (the existing "Nothing recorded today").
+- The Done · Copy toast names the patient's system: "Copied for " + `phNotesSys(name)`.
+- Tested at localhost with a made-up patient: a diagnosis only gives that one heading (plain and rich) from the rail's
+  Essentials tab and the Copy page's Essentials; nothing recorded gives the toast; heading permutations with a stubbed
+  `phCnParts`. NOT tested: the appointment popover's Essentials button by tap (same function), a Zanda or Halaxy booking's toast.
+- Left as they were: the Essentials tooltip on the Copy page ("Copy for Zanda: ...") and the calendar tick's "Copied for Cliniko".
+
+**Huang Lian E Jiao Tang** (her "check or add these for hlejt"; integrate33). Ren side, each 3.
+- `lips_red_tend` already there. `complexion_oily_tend` and `dreads_heat` (prefers cold water) added to the table. New Ren signs
+  `complexion_dry_tend`, `hair_oily_tend`, `hair_dry_tend` (`PH_REN_SIGNS`, `PH_REN_GROUPS`, short labels, `PH_BING_ALIAS`;
+  "dry hair" moved off `hair_withered_yellow_tend`). Two `or` lines (oily / dry face, oily / dry hair), each scored once.
+  `core` caption updated. `dreads_heat` already twins `heat_averse` (`PH_FBR_TWINS_DRAFT`): one score per side.
+- Ren's Look: DRAFT crown marks for oily / dry hair, a DRAFT dry-complexion colour. Study-case readings (`PH_TC_FBR`) that name
+  these now tick the new signs or dreads heat.
+- Not wired (no honest match): Ask her, Medical history, bloods, cycle answers, tongue / pulse / abdomen, Patterns, opposites
+  for dry face / hair. Matrix: huanglian-ejiao-integration-audit.html.
+- Tested at localhost: each sign alone adds 3 to the formula's Ren points (both halves of an `or` line add 3 once); withered
+  yellow hair, dry skin, thick hair and warm drinks add nothing; ticks survive save and reload; search finds each new name;
+  no console errors. NOT tested: the Fang Bing Ren page and Ren's Look drawn by eye, cloud merge (same `rec.tri` store),
+  her saved formula edits (`PHARMACY.fbrEdits`), and none of the GATE ZERO audit scripts were run.
+
+## 2026-12-14 Space saving: Complaints page and Tongue findings (step B)
+
+Her words: "im stil confused it looks crowded and lacking workflow", "remove repetitive information", "make this more space saving
+too, remove reptitive language and functions, add normal round tip".
+
+**Complaints**
+- Title-bar month cell has its own class `ph-mmk` (it shared `ph-mo` with the month bar chart, whose `.w` rule squeezed the dots into
+  "Visit n").
+- One top line: search / add ("Add or search") + Diagnosis box (`phCxDxStripHtml`, no label) + Chart; no "Complaints" heading
+  (`phCxCardBHtml`, `phCxCardHtml`). The narrow card puts the Diagnosis box under its search.
+- `phEpBarHtml` is the name column's head (`td.tkh`): tick + k/n, All, None, Save visit (`phEpSaveBtn`, in the Today head on a return
+  visit). "Last" shows only when today's ticks differ from last visit's. The "Add complaint" box and its handler are gone; the search
+  adds (Enter or its chips), now filed against the visit being scored (`phCxDayOf`), and a pain added from the search is ticked
+  treated (`phCxPainAdd`; Undo unticks).
+- Exam rows (`phCxTblHtml`): empty parts share one chip line (`.ph-cxv-add`); filled parts are full-width rows, the whole row the one
+  door (`tr.vf.go`, Enter / Space too). "Same as last" sits beside Formula / Points. History row (`tr.vf.hxr`) is hidden by CSS while
+  `details.ph-tvq[data-hx]` (the History button / line) is on the page.
+- Return visit, fixed on the way: the Overall row's colspan made a phantom column on a table without the Dx column.
+- IVF "History" row is now "IVF past".
+
+**Tongue**
+- "round" tip (first in the Tip row, own icon; reads "round tip": `phTngShapeWord`); round and `PH_TNG_TIPS` exclude each other
+  (`phTng2Toggle`, the photo review chart uses it too); `phKsTngWords` matches "round" as a whole word.
+- Computer: Size, Texture, Length, Edges share lines (`.ph-tgz-flow`). Row labels that only repeat the tab name are left off; chip
+  words that repeat the row label are shortened (`PH_TNG_CHIP_SHORT`); summaries keep the full words.
+- Visit table: no Today row on Tongue; "− gone" on the Reads as line (`phTngGoneHtml`, repainted by `phFvRefresh`).
+
+**Tested** at localhost with made-up patients, 1220 (and 1600 for Complaints) and 360: no sideways scroll; search adds a complaint and
+a pain and ticks them; All / None / Last / Save visit; row taps and Enter open their pages; points "Same as last" stays on the page;
+History row hidden beside the History button; round tip toggling, summary and "− gone".
+**Audits** (tap, style, voice, space, sheet, title bar) on Complaints (first and return visit) and Tongue (Shape tab) at 1220 and
+360, menus closed, side list open: tap, title bar, sheet, off sizes / weights, chip shape, row align and side lines empty. Left:
+space `btnRow` on the table's "+ Dx" and "/10" cells, on the new empty-parts chip line (the asked shape) and a phone "Nothing new
+Add" row; one purple data-dot colour; voice "two lines" chip and "Tip" row label (both there before).
+**NOT tested:** folds / menus open and the side bar folded in the audits; `patient-sweep.js` and `app-sweep.js`; the photo viewer's tongue rows and the photo review chart by
+eye (no test photo); cloud merge (no new stored fields; "round" is one more value in `tng.shape`); IVF rows; Formula's "Same as last"
+tapped inside a row; scoring an earlier visit.
+
+## 2026-12-14 · Step C: edit where she sees it, and less lag
+Her words: "if i wanted to edit things like points or tongue etc, i dont want to switch to another page"; "help me save time and lag".
+She dropped the law that tongue, pulse and abdomen are entered only on their exam pages (WORKFLOW-LAW.md updated).
+
+**Changed**
+- Quick sheet over Complaints: `phQxOpen` / `phQxClose` (`#phQx`, the `.ph-lk-sheet` shell, role="dialog"). Tongue = `phTngQuickHtml`
+  (the page's own rows from `phTngStepHtml`, `phTngChipBtn`, `phTngRedTip`; no photos, no Jiao map, never follows a photo's day);
+  Pulse = `phHxConstitPulseHtml(rec, name, true)`; Abdomen = `phAbdHtml(name, "quick")` (temperature, overall chips, the two charts).
+  Writes are today's chart through `phTngWrite`, the pulse handlers, `phAbdWrite`. Full page chip, ×, backdrop, Back, Esc.
+- Narrow, middle and no-complaint cards: `phCxQxChipsHtml` (+ Tongue / Tongue ✓ and so on).
+- Points typed in the row: `phCxPtsTake` (today's draft, `presAcuDraftDo` on leaving the box, the draft's own autosave while typing).
+  No box when today's visit is saved, the draft is another plan's, or it is a no-treatment day. › opens the point picker.
+- Formula Same as last: `presRepeatLast(name, true)` + `presOpenKeepPage` (same unsaved-script guard, Undo); the row then reads
+  "<formula> · not dispensed" and opens the prescription.
+- + Symptom and + Medical history focus the search box. + Medication still opens its page (the search does not add medicines).
+- Lag: `phPulseSave` (today's visit copy and the save in one); `phExamMirrorToday` returns true only when a copy changed, so a
+  repaint no longer saves; `phCcSeedSymptoms` reads the model the card just built (`phCxSeedM`). No save is delayed.
+
+**Timed** (sandbox, 150 made-up patients, about 1 MB store, 1220 wide, median of 8 taps, before -> after)
+rating tap 318 -> 291 ms (1 save both); pulse chart tap with a visit saved today 367 -> 267 ms (2 saves -> 1); tongue chip tap
+261 -> 252 ms (1 save both); picking a pulse box 1 save -> 0. In the sheet: tongue 250, pulse 284 ms. Most of what is left is the
+one save of the whole store and the repaint.
+
+**Tested** on localhost with made-up patients at 1220 and 360 (also 1024): each sheet, its write, the row after closing, Esc / Back /
+backdrop, number keys while open, points typed / reopened / cleared / another plan's draft, Same as last formula + Undo + guard,
+search focus, Full page. Tap, style, voice, space audits on Complaints and the three sheets: left are `btnRow` on the + Dx, /10 and
+phone exam-chip lines and voice on "two lines" and "Tip" (all there before or the shape asked for).
+**NOT tested:** cloud merge (no new stored fields), a tongue or abdomen photo present, the Guide open behind, a pregnancy / IVF
+patient, the title-bar, sheet and twice audits, patient-sweep and app-sweep.
+
+## 2026-12-15 · Step D: on-and-off progress (a "Days" strip)
+Her words: "sometimes i need to record when patients save improvement is intermittent. better mon sun but worse thurs friday".
+
+**Changed**
+- Stored: `en.wk`, seven letters Monday to Sunday ("b" better, "w" worse, "-" not said), on the same day entry of `ccTrack` as the
+  row's rating (`main`, `sec[id]`, `sx[signKey]`). All blank = no field.
+- `phCxWk`, `phCxWkList` / `phCxWkWords` (copies: "Better Mon Sun, Worse Thu Fri"; three letters, one cannot tell Tue from Thu),
+  `phCxWkCell` (past cell: "↑ Mo Su" / "↓ Th Fr"), `phCxWkParts` (the chip and the bar), `phCxWkTap`, `phCxWkOpen`.
+- Where the chip is: wide table (`phCxTblHtml`, strip row `tr.wkr`), narrow card (`phCxRowTodayHtml`, `phCxSignRowHtml`), middle
+  width (`phCxRowHtml`, under the row). Return visits only, not on a "New" row, diagnosis or Energy.
+- Counted: `phCxWriteRun`'s keep test, `phEpVisitDays`, past cells, `phCnScores` (copy), `presLogEntries`, the case summary
+  (`phCsmPt` tracked, `phCsmNotes`), the month review, `phTxCxHtml`, a pain taking over a complaint (`phCxPainAbsorb`).
+- A narrow table's Change column is wider (228px) to hold the chip, taken from the name column (144 -> 110 at 1220, side bar open).
+
+**Tested** on localhost with a made-up patient: taps, blank again removes the field, reload keeps it, a sign row, scoring an earlier
+visit (today untouched), the earlier visit's cell, the copy, the Log, case summary, month review and Came for text; 360, 820, 1220,
+1700. `merge3` run alone: two sides' days both kept, a cleared one stays cleared. Tap, style, voice, space, sheet and title-bar
+audits on Complaints at 360 and 1220: left are the space `btnRow` lines (+ Dx, /10, Save visit, the phone exam chips) that were
+there before, and one purple data dot.
+**NOT tested:** a real two-device cloud merge; the middle-width layout by eye; a pain row's strip; patient-sweep and app-sweep;
+`phPatientMerge`. The care plan's Watch line and phase review do not say the days (the copy's Scores line does).
+
+## 2026-12-15 · Independent test of steps A to D, and the fixes
+**Fixed**
+- Points box in the row was 30px on the return-visit table (`.ph-cxv-pair` beat `.ph-cx-ptsr`): the rule now has both classes.
+- First paint at 1220 (side list open) drew the Dx column in a 712px table, leaving the name column 22px (one letter a line):
+  `phCxCardHtml` now redraws once when the card turns out narrower than 960px.
+- "Same as last" inside a filled Formula row only opened Treat (the row's `data-pres-stage` handler ran first): that handler
+  now leaves `[data-cx-sameform]` alone.
+- A repaint behind the Pulse sheet (`renderPharmacy`) set `presHxScreenName` to null, so All normal and Erase did nothing:
+  `presHxInlineSync` keeps it while `phQxPart` is set.
+- The Today head button had become a "chip" to the style audit inside a wrapper span: it is the `th`'s own child again, with
+  Save visit beside it (`.ph-cxt-thw` gone).
+
+**Tested** on localhost with made-up patients (first visit, return visit, female with a cycle entry and IVF on, long complaint
+list, nothing recorded) at 1220 and 360, also 900, 1060 and 1700: days strip, points typed / cleared / Same as last (draft's
+other fields kept), Formula Same as last and Undo, the three sheets (Esc, backdrop, app Back, Full page), round tip, search add,
+Copy essentials (empty headings left out; "Nothing recorded today"), Huang Lian E Jiao Tang ranking with the new signs.
+`patient-sweep.js` on nine touched pages of a return patient, work and untouched build on the same data. Lines in `left`,
+before -> after: 1220 11 -> 14, 360 5 -> 12. Not in the old build: the empty-parts chip line (asked shape); on Ren's page the
+lead card's buttons (`ph-rc-chip`, `ph-rq-acts`) and the formula name twice, which show there because HLEJT now leads for those
+ticks (those styles are unchanged).
+**NOT tested:** real cloud merge, tongue / abdomen photos, pregnancy, the Cycle and IVF rows with records, the Zanda and Halaxy
+toast, a second device.
+- Also fixed (the rule was older than these steps, the new Points box reaches it): points typed today for a patient with no
+  current plan did not copy. `phCnAcuLines` now takes a plan-less draft when there is no plan; with a plan nothing changes.
+
+## 2026-12-15 · Review fixes to steps A to D
+- Adding a pain or a typed complaint on the card keeps the ticks already showing, pains included (`phEpTickNew` reads the card's own
+  rows through `phEpModel`; `phCxAddSecondary(..., here)` marks a card add; the note sync, which omits it, still ticks only what it names).
+- Undo of an added pain puts today's ticks and each run back as they were (`phCxPainAdd`).
+- Points box: with a draft that has typed points and nothing ticked or unticked, it shows the plan phase's points too (what the Log
+  files). Emptying it stores an empty `pointsChecked`, which `presAcuDraftDo` now keeps. Points recorded another way are shown as text.
+- `phCxRxParts` is the one reading of Formula and Points for the wide table and the narrower card (`phCxQxRxHtml`: Points box, Same
+  as last, Same formula). This replaces step C's "narrow cards have the exam chips only".
+- History row with medicines only opens Medications. + Medical history opens its page again (replaces step C's "focuses the search box").
+- Summaries read by `phFindingsRead` leave out the round (normal) tip; the Tongue page and its copy still say it.
+**Tested** on localhost with a made-up patient at 1220, 1024 and 360: the cases above, no sideways scroll, no errors from these pages.
+**NOT tested:** the five audits, patient-sweep, app-sweep, cloud merge, a real note sync, a pain (Musculoskeletal) visit with marked
+areas in the Points box.

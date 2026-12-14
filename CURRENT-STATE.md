@@ -1200,7 +1200,7 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
   the shot, then the camera = Add another and the healthy tongue as icons); ‹ › on the compared photo step through `pick.rest`
   (`data-tcmp-sel`). Under the row, full width: the tabs, the picks, Reads as (the Spleen yang picture a 32px chip at its end, Clear), then
   the visits table (`phFvHtml`): no trend line and no "Since" line (on Abdomen and Pulse too since her 2026-11-20 "Yes, match them"); the
-  Today row carries + / − against the last visit (`phFvTableHtml`'s `chg`: in the words on Tongue, a line under the row on Abdomen and Pulse). The Abdomen page's
+  Today row carries + / − against the last visit (`phFvTableHtml`'s `chg`: a line under the row on Abdomen and Pulse). Tongue has no Today row since 2026-12-14: what was lost since the last (or picked) day is a "− ..." mark on the Reads as line (`phTngGoneHtml`). The Abdomen page's
   table sits in the LEFT half under today's photo (her 2026-11-20 pick A; `phVisitAbdHtml`'s `pn.past`), not in the right panel's tail;
   a phone keeps it after the sign tabs (`.ph-abd3-left` is `display: contents` there, the table `order: 2`). No Past photos strip. A phone: the same row sliding sideways, a cell 44% wide.
 - **Pulse:** bands 1 Qualities (Chart | Table) · 2 Positions (the chart) · 3 Words; the words are one small table
@@ -1312,7 +1312,7 @@ if never ticked. Either way one toast "Removed · Choline" with Undo. A stopped 
 - Typing in a box under a chip saves after a pause (`phSlFlush`, also run before any redraw); no redraw under the cursor.
 
 ## Complaints are episodes; focus tabs (2026-12-11, her pick A; BUILD-NOTES "Complaints = episodes ...")
-The return-visit chart carries a "Treated today k of n" band (Same as last visit · All · None) and, under each complaint row, a tick, "Plan n of m" or "n visits" + last date, plan dots and Done (solid Fixed when full); "Past n ▾" lists closed runs with Again. Stored in `rec.ccTrack` (`tx`, `ep`, `past`); episodes are derived until she writes one; 92 days with no visit closes a secondary complaint ("not seen"). File › Folders (a File records chip) is one tile per treatment focus; a folder holds its complaints, History / Medicines lines and every visit filed whole (`rec.focuses`, `rec.focusMv`); Visit record is the plain day list. The note sync files complaints through `phCxAddSecondary(name, text, day)` and `phEpFileVisit`, then `phEpSweep`. WORKFLOW-LAW unchanged.
+The chart's column head is Treated today (a tick with k/n · All · None · Save visit; "Last" = last visit's ticks, shown only once today's differ; on a return visit Save visit sits in the Today head) and, under each complaint row, a tick, "Plan n of m" or "n visits" + last date, plan dots and Done (solid Fixed when full); "Past n ▾" lists closed runs with Again. Stored in `rec.ccTrack` (`tx`, `ep`, `past`); episodes are derived until she writes one; 92 days with no visit closes a secondary complaint ("not seen"). File › Folders (a File records chip) is one tile per treatment focus; a folder holds its complaints, History / Medicines lines and every visit filed whole (`rec.focuses`, `rec.focusMv`); Visit record is the plain day list. The note sync files complaints through `phCxAddSecondary(name, text, day)` and `phEpFileVisit`, then `phEpSweep`. WORKFLOW-LAW unchanged.
 
 ## Her design profile and the voice audit (2026-11-21, BUILD-NOTES "Her design profile")
 - ABOUT-ME.md "HER DESIGN PROFILE": three headline rules (Exact · Simple · Efficient) and eight under them, each with how it is checked.
@@ -2686,6 +2686,10 @@ today's Bing tick off (`phCxGoneToday`); Ren is never touched.
 same bar as a sign's, in its own band under the row on a return visit (`tr.rt`, `phCxTblHtml`); it reads "Same" until she taps a
 different one (visual default, nothing written for it) and writes into the same day entry as the /10 or % score (`en.r`, beside
 `en.v`), so the slider/box stays exactly as it was — one more, optional way to mark the visit, never instead of the number.
+**On and off between visits (2026-12-15, her ask):** a "Days" chip beside that bar (complaints and signs) opens M T W T F S S under
+the row; a tap goes blank, better, worse. Stored as `en.wk` (seven letters Monday to Sunday, "b" / "w" / "-") on the same day entry
+(`phCxWkParts`, `phCxWkTap`). The bar stays while it holds a day; a past visit's cell reads "↑ Mo Su" / "↓ Th Fr"; the copy's Scores
+line, the Log, the case summary, the month review and Treat's Came for say the days.
 **Pain rows = the pain map's rows** (group "Pain, muscles & joints"): the score is the pain store's own
 (`rec.msk.visits[day].pains["region|side"].now`, written via `phPmScoreSet(..., force)`), the Goal is `painMap[i].goal`, the
 starred pain stands in for a typed pain complaint; no separate Pain card on Today's visit while the Compass holds them.
@@ -2767,7 +2771,8 @@ the Depth / Amplitude scores line stays on the Pulse page only. **Formula** = he
 values) without the price, date, time, use-before and patient lines (`phCnLabelTpl`), "Formula:" over it, one block at the whole
 grams. **The Copy for Cliniko page has two copies** (her 2026-12-03 "I want 2 copy options", then "make the copy chips more terse
 and space saving"): ONE joined bar on the card's head, the app's `.ph-tng2-seg`, **[⧉ Essentials | All]** (Essentials the solid
-segment: only the five parts, no date line, `phCnText(name, t, "ess")`; All = everything); both save the visit as Done · Copy for
+segment: Zanda's headings, no date line, `phCnText(name, t, "ess")`; a heading with nothing under it is left out,
+Homework/Future plans included, her 2026-12-14; All = everything); both save the visit as Done · Copy for
 Cliniko does (`data-visit-done`, `data-cn-set="ess"`). Each row's NAME is its own copy chip ([⧉ Tongue], `data-cn-one`, the tick
 swaps the icon only); no column of copy circles; the name column is as wide as its widest chip (`width: 1%`, nowrap), the words
 take the rest; the words cell is `data-voice-skip` (her record, not app wording). Done · Copy for Cliniko itself copies all. The clipboard gets the text and a formatted copy with every label (the word before the colon: Tongue, Pulse, …) in
@@ -2815,7 +2820,7 @@ the outline. From 1280px up it is a sticky column beside the cards (`.ph-ah-spli
 spotlights it (`phAhFigPin`), the heading names the version lit.
 
 **Findings charts** (tongue / abdomen / pulse) are the app's own tappable diagrams with a "brush" (pick a sign, then tap its
-regions). The exam pages are the ONE entry; `phExamMirrorToday` copies today's exam into the dated record. Read every finding
+regions). Entry is the exam pages or the quick sheet over Complaints (same write doors); `phExamMirrorToday` copies today's exam into the dated record. Read every finding
 through `phVisitFndRead`. **Every day is kept (her 2026-10-29 picks, BUILD-NOTES "Findings per visit"):** a chart written on an
 earlier day shows today blank (`phTngStale` / `phAbdStale`, `phTngToday` / `phAbdToday`; the Pulse already worked this way) and the
 first write of the new day moves it aside (tongue → a dated review flagged `page`; abdomen → `rec.abdomen.hist`; pulse →
@@ -2823,7 +2828,7 @@ first write of the new day moves it aside (tongue → a dated review flagged `pa
 a photo review, the stale live chart; `phFndLast` = last visit); every page that shows a finding reads it. Under each exam page's
 chart sits the same block (`phFvHtml`): the strip of the last 6 days with a finding (small drawing + date + tag, Today at the end,
 "+ n more"), the tapped day's cell (drawing · date · ago · words · "Same as <date>", which copies it into today through the
-part's own door, and ⤢, which opens that day big beside Today in the one sheet shell: `phFvBigOpen`, her synth22 2026-11-12) and (since 2026-11-20, her picks) the + new / − gone against the last visit in the table's Today row; no trend line, no "Since" line. Today's visit tiles show last visit's date and words
+part's own door, and ⤢, which opens that day big beside Today in the one sheet shell: `phFvBigOpen`, her synth22 2026-11-12) and (since 2026-11-20, her picks) the + new / − gone against the last visit in the table's Today row (Tongue since 2026-12-14: no Today row, only − gone on the Reads as line); no trend line, no "Since" line. Today's visit tiles show last visit's date and words
 faint under today's. A **Findings trend** sheet (Grid | Trail) shows the same days for tongue and abdomen.
 **Tongue:** `visitFnd[id].tng = {colour, colourMore[], colourAt, shape, moist, coatThick, coatColour,
 coatArea[] (root / mid = centre), coatAt{} (coat colour per zone), coatQual{}, marks{}, under, thickAt{}, deviation, v2}`. The
@@ -3020,3 +3025,8 @@ One row of tabs over every view: **All · Patients · Study tours · Practitione
 **Seminar cases on the laptop only** (2026-12-14): a study marked `lap: 1` lives in IndexedDB `lcm-lap-studies`, not in the synced store; it is on this laptop only, listed and edited like any other study (BUILD-NOTES "Seminar cases on this laptop only").
 
 **A case worked through without being a patient** (a study file, `PHARMACY.studies`, kept apart from patients and prescriptions; `src` = friend / seminar / lecture / tour / book; the From box in its title bar lists people by name (on cases, her team, Sources people), + Name, then the other sources; `study.by` holds the name, else a friend source's author): one table, a column a session with its date, each symptom Present then Better / Same / Worse / Gone / New and a 0–10 score, Tongue · Pulse (chart and Cun Guan Chi table, a whole-wrist word once across) · Abdomen, Formula, Points, Notes, and a Formulas panel that numbers what matches; its charts never go stale; a tongue, pulse or abdomen chart opens in a sheet over the case (`#phCsmEx`), Back returns to the same spot. **Share** (study files only, never a patient case) opens a preview (`#phCsmSh`) with the parts as toggles (History and Notes off) and every line editable, then **PDF** (A4 landscape) or **Photo**; the case name, practitioner, dates, notes and exact age are never on it. ⋯ Full file is the patient-style file with a Study tag and no consent, contact, booking, message or dispense parts. **Open file** on a tour case starts or reopens its study.
+
+## Complaints: edit in place (2026-12-14, BUILD-NOTES "Step C: edit where she sees it, and less lag")
+Tongue, Pulse and Abdomen open a quick sheet over Complaints (`phQxOpen`; today's chart, the exam pages' own write doors; Full page
+chip to the exam page); a narrow or middle-width card carries the three chips at its foot. Points are typed in the row (today's draft);
+Formula "Same as last" makes the prescription without leaving the page; + Symptom and + Medical history focus the search box.
