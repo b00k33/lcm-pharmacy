@@ -46105,6 +46105,16 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-list { flex: 1; min-height: 0; overflow: auto; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-none { padding: 12px 16px; color: var(--ph-soft); }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-f { width: 100%; height: 40px; display: grid; grid-template-columns: minmax(0, 1fr) 56px 36px; align-items: center; gap: 8px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--ph-line); border-radius: 0; background: var(--ph-white); text-align: left; font-weight: 600; cursor: pointer; }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-recs { flex: none; display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--ph-line); }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-rec { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; min-width: 0; height: auto; padding: 8px 12px; border: 0; border-radius: 0; background: var(--ph-white); color: var(--ph-ink); text-align: left; cursor: pointer; }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-rec small { font-size: 11.5px; color: var(--ph-soft); }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-rec b { font-weight: 600; }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-rec.on { background: var(--ph-herb-tint); box-shadow: inset 0 -2px 0 var(--ph-herb); }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-miss.hit { color: var(--ph-ink); }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-f.two, #pharmacyPage :is(#phCsm, #phCsmSh) .csm-fh { grid-template-columns: minmax(0, 1fr) 36px 68px; }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-fh { flex: none; display: grid; gap: 8px; padding: 4px 16px; border-bottom: 1px solid var(--ph-line); font-size: 11.5px; color: var(--ph-soft); }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-fh b { font-weight: 400; text-align: right; }
+  #pharmacyPage :is(#phCsm, #phCsmSh).ph .csm-rec small { font-size: 11px; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-f i { display: block; height: 8px; border-radius: 2px; background: var(--ph-herb); }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-f b { font-weight: 400; text-align: right; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-f.on { background: var(--ph-herb); border-bottom-color: var(--ph-herb); color: #fff; }
@@ -122875,7 +122885,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // the Formulas panel numbers what matches. study.sum = { dx, extra: [{ k, label }], live, list: [{ id, date, overall, st, sc, f, pts, notes, x }] }.
   // The LIVE session's charts are the study's own (s.rec), so the exam pages edit them unchanged; another session's charts rest in its `x`
   // until it is made live again. One chart, one place. A study's charts never go stale (phTngStale, phAbdStale, phHxConstitPulseStale).
-  let phCsmId = "", phCsmPanel = false, phCsmPick = "", phCsmSel = "", phCsmT = null, phCsmBig = null, phCsmFold = {};   // phCsmFold: the rows she opened or shut on the case in view
+  let phCsmId = "", phCsmPanel = false, phCsmPick = "", phCsmBy = "case", phCsmSel = "", phCsmT = null, phCsmBig = null, phCsmFold = {};   // phCsmFold: the rows she opened or shut on the case in view
   const PH_CSM_CHARTS = ["tongueExam", "abdomen", "constitPulse"];
   const PH_CSM_ORD = ["1st", "2nd", "3rd"], phCsmOrd = i => PH_CSM_ORD[i] || (i + 1) + "th";
   const PH_CSM_WORD = { present: "Present", better: "Better", same: "Same", worse: "Worse", gone: "Gone ✓", new: "New" };
@@ -123060,6 +123070,105 @@ Difficult to sweat|no_sweat_tend:r`;
       return { rec, eff: { d, p }, avF: phFbrAvoidFacts(rec, p), list: phFbrRank(rec, phTriFam(s.name), d, p).filter(r => r.fit > 0) };
     } finally { s.rec = real; }
   }
+  // the second ranking: how much of what they came for each formula treats, read from the formula's own Bing and Ren weights. The first
+  // complaint counts three times, the second twice, the rest once; a complaint with no sign here is left out of the figure
+  // [subject, words, sign keys]: rows of one subject take the best of them; a complaint naming two subjects averages them
+  const PH_CSM_CC = [
+    ["sleep", /fall(ing)? asleep|sleep onset|getting (off )?to sleep|can.?t sleep|insomnia/i, "sleep_onset_hard sleep_onset_hard_tend"],
+    ["sleep", /waking|wakes|staying asleep|broken sleep|insomnia/i, "sleep_wakes sleep_wakes_tend"],
+    ["sleep", /(poor|light|bad|broken|restless|unrefreshing) sleep|can.?t sleep|getting (off )?to sleep|insomnia|nightmare|^sleep\b|\bdream(s|ing)?\b/i, "insomnia_dream shallow_sleep dreams_vivid_now dreams_vivid_tend"],
+    ["energy", /burn.?out/i, "fatigue_now fatigue_tend mood_stress work_office_tend emotional_disturb"],
+    ["energy", /fatigue|\btired|exhaust|\benergy\b|letharg/i, "fatigue_now fatigue_tend listless"],
+    ["stress", /stress(?!\s+(incontinence|fracture))|overwhelm/i, "mood_stress work_office_tend emotional_disturb"],
+    ["low", /low mood|depress|flat mood|\bsad|tearful/i, "mood_low mood_low_tend emotional_disturb demeanor_sullen_tend"],
+    ["anxiety", /anxi|panic|worr|nervous|overthink/i, "anxiety_now anxiety_tend"],
+    ["swings", /mood swing/i, "mood_swings_now"],
+    ["irritable", /irritab(?!le bowel)|\banger|angry|restless(?!\s+(leg|sleep))/i, "irritable_restless irritable_restless_tend restless_now restless_tend"],
+    ["ibs", /irritable bowel|\bibs\b/i, "dx_ibs_now dx_ibs"],
+    ["memory", /memory|forgetful/i, "forgetful_now"],
+    ["focus", /brain fog|concentrat/i, "conc_poor_now"],
+    ["palp", /palpit|heart (racing|flutter)|racing heart/i, "palp palp_tend"],
+    ["chest", /chest (tight|oppress)/i, "chest_oppress"],
+    ["sweat", /night.{0,8}sweat|sweat\w*.{0,20}night/i, "night_sweats night_sweats_tend"],
+    ["sweat", /^(?!.*night).*sweat/i, "spont_sweat sweats_easy"],
+    ["breast", /breast/i, "breast_disten_now pms_breast_now pms_breast_tend"],
+    ["bloat", /^(?!.*(breast|\bear\b)).*(bloat|disten[st]ion|fullness)/i, "bloating_now bloating_tend epigastric_full_tend"],
+    ["gas", /flatul|\bgas\b/i, "flatulence_now"],
+    ["reflux", /reflux|\bgerd\b|heartburn/i, "acid_reflux_now heartburn_now"],
+    ["stomach", /stomach (pain|ache)|epigastric/i, "epigastric_pain_now belly_pain_tend"],
+    ["belly", /abdom(en|inal) (pain|cramp)|belly|tummy|pelvic pain/i, "abd_disc belly_pain_tend lowabd_pain_now"],
+    ["stool", /diarrh|loose (stool|bowel|motion)/i, "diarrhea stool_watery_tend"],
+    ["constipation", /constipat/i, "constipation_now constipation_tend"],
+    ["nausea", /nausea|vomit/i, "nausea_vomit nausea_tend vomiting_now vomiting_tend"],
+    ["appetite", /(poor|low|no|loss of|reduced) appetite|appetite loss/i, "appetite_poor_now appetite_poor_tend"],
+    ["hunger", /(big|increased|strong|excessive) appetite/i, "appetite_vigorous_now"],
+    ["craving", /craving/i, "appetite_sweet_tend"],
+    ["head", /head ?ache|migraine/i, "headache headache_tend"],
+    ["dizzy", /dizz|vertigo|light.?headed/i, "dizzy dizzy_tend"],
+    ["neck", /\bneck|shoulder/i, "neck_shoulder_ache_tend"],
+    ["back", /back (pain|ache)|lumbar|sciatic/i, "lowback_pain"],
+    ["knee", /\bknee/i, "knee_pain"],
+    ["joint", /joint|arthrit/i, "joint_pain_now"],
+    ["numb", /numb|tingl/i, "numbness"],
+    ["cramps", /^(?!.*(period|menstr|abdom|stomach)).*\bcramps?\b/i, "limbs_stiff_cramp"],
+    ["cough", /cough/i, "cough cough_tend"],
+    ["throat", /sore throat/i, "sore_throat_now"],
+    ["phlegm", /phlegm|mucus/i, "phlegm_now"],
+    ["nose", /blocked nose|nasal|sinus/i, "nasal_congest"],
+    ["allergy", /hay ?fever|rhinitis|allerg/i, "rhinitis_allergic"],
+    ["wheeze", /wheez|asthma/i, "wheeze"],
+    ["breath", /short(ness)? of breath|breathless/i, "sob"],
+    ["colds", /(frequent|catch\w*) colds?|immun/i, "colds_often colds"],
+    ["eczema", /eczema|dermatitis/i, "dermatitis"],
+    ["itch", /itch/i, "skin_itchy_now"],
+    ["rash", /\brash/i, "skin_red_papules_now"],
+    ["hives", /hives|urticaria/i, "urticaria"],
+    ["dryskin", /dry skin/i, "dry_skin_now"],
+    ["hair", /hair (loss|fall)|alopecia/i, "hair_loss"],
+    ["acne", /acne|pimple|break.?outs?\b/i, "acne_recurrent_now"],
+    ["flush", /hot (flush|flash)|flushes|menopaus/i, "menopause_sx flush feverish"],
+    ["limbs", /cold (hands|feet|limbs)/i, "cold_limbs cold_extrem"],
+    ["chilly", /feel\w* cold|cold intoler/i, "cold_feel"],
+    ["urine", /frequent urin|urinary frequency/i, "urine_frequent_now"],
+    ["nocturia", /night urin|urin\w* at night|nocturia/i, "nocturia_now"],
+    ["oedema", /o?edema|fluid retention|swelling/i, "edema_surf"],
+    ["drymouth", /dry mouth/i, "dry_mouth_now"],
+    ["thirst", /thirst/i, "thirst_now"],
+    ["tinnitus", /tinnitus|ringing/i, "tinnitus_now"],
+    ["fertility", /infertil|conceiv|conception|fertility|\bivf\b/i, "infertility_now dx_infertility"],
+    ["reserve", /\bamh\b|ovarian reserve/i, "ovarian_reserve_low"],
+    ["miscarriage", /miscarr/i, "miscarriage_now"],
+    ["amenorrhoea", /amenorr|no periods?\b|absent period/i, "amenorrhea_now"],
+    ["heavy", /heavy (period|bleed|flow|menses)|menorrhag|flooding/i, "heavy_bleed_spotting"],
+    ["spotting", /spotting/i, "spotting_now"],
+    ["clots", /\bclot/i, "dark_clots_now dark_clots_tend"],
+    ["pms", /\bpms\b|premenstrual/i, "pms_now pms_irritable_tend pms_breast_now"],
+    ["periodpain", /(period|menstrua\w*) (pain|cramp)|painful period|pain (during|with) period|dysmenorr/i, "dysmenorrhea_now menstrual_pain_tend"],
+    ["cycle", /irregular (period|cycle|menses)|(period|cycle|menses)\w* irregular/i, "menstrual_irreg_now menstrual_irreg_tend"],
+    ["endo", /endometrios/i, "endometriosis"],
+    ["fibroids", /fibroid/i, "fibroids"],
+    ["discharge", /discharge/i, "vaginal_discharge_now"],
+    ["libido", /libido/i, "libido_low"]
+  ];
+  // { subject: keys } a complaint names; "sweating with stress" is the sweating, unless the stress is all there is
+  const phCsmCcKeys = label => {
+    const read = t => PH_CSM_CC.filter(([, re]) => re.test(t)), all = String(label || "");
+    const cut = read(all.replace(/\s+(with|from|when)\s+stress(ed)?\b/i, "")), out = {};
+    (cut.length ? cut : read(all)).forEach(([g, , ks]) => { out[g] = (out[g] || []).concat(ks.split(" ")); });
+    return out;
+  };
+  function phCsmCcFit(f, items) {
+    const yes = [], no = [], unread = []; let got = 0, of = 0;
+    items.forEach((label, i) => {
+      const subs = Object.values(phCsmCcKeys(label)); if (!subs.length) { unread.push(label); return; }
+      const w = i === 0 ? 3 : i === 1 ? 2 : 1;
+      const best = subs.map(ks => Math.max(0, ...ks.map(k => Math.max((f.bing || {})[k] || 0, (f.ren || {})[k] || 0))));
+      const v = best.reduce((a, b) => a + Math.min(1, b / 5), 0) / subs.length;
+      of += w; got += w * v;
+      (v > 0 ? yes : no).push(label);
+    });
+    return { fit: of ? got / of : 0, of, yes, no, unread, lead: !items.length || unread[0] !== items[0] };
+  }
   const phCsmMatched = (r, eff) => {
     const out = [];
     [["d", r.f.bing || {}], ["p", r.f.ren || {}]].forEach(([k, t]) => Object.keys(t).forEach(key => { if (t[key] > 0 && eff[k][key] === true) out.push(key); }));
@@ -123113,10 +123222,13 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!list.some(x => x.id === phCsmSel)) phCsmSel = list[n - 1].id;
     const at = list.findIndex(x => x.id === phCsmSel);
     // the panel: the ranking for the session she is reading; its matches numbered in page order
-    let ranks = null, cur = null, num = {}, matched = [];
+    let ranks = null, cur = null, num = {}, matched = [], byCc = [], ccCame = [], shown = [];
     if (phCsmPanel && !sh) {
       ranks = list.map((x, i) => phCsmRank(s, i, rows));
-      cur = ranks[at].list.find(x => x.id === phCsmPick) || ranks[at].list[0] || null;
+      ccCame = rows.filter(q => q.g === "Came for" && phCsmPresent(list, q.k, at)).map(q => q.label);
+      byCc = ranks[at].list.map(y => Object.assign({ cc: phCsmCcFit(y.f, ccCame) }, y)).sort((a, b) => b.cc.fit - a.cc.fit || b.fit - a.fit);
+      shown = phCsmBy === "cc" ? byCc : ranks[at].list.map(y => byCc.find(z => z.id === y.id));
+      cur = shown.find(x => x.id === phCsmPick) || shown[0] || null;
       if (cur) {
         const m = phCsmMatched(cur, ranks[at].eff), taken = new Set();
         rows.forEach(row => m.forEach(k => { if (!taken.has(k) && (k === row.k || phSymCase(phSignLabel(k)).toLowerCase() === row.label.toLowerCase())) { taken.add(k); matched.push({ k, row: row.k }); } }));
@@ -123275,17 +123387,21 @@ Difficult to sweat|no_sweat_tend:r`;
     });
     let panel = "";
     if (phCsmPanel && !sh) {
-      const R = ranks[at].list.slice(0, 12);
+      const R = shown.slice(0, 12), hasCc = !!(byCc[0] && byCc[0].cc.fit > 0);
+      // both recommendations side by side; a tap orders the list by that one
+      const rec = (by, lab, y, v) => `<button type="button" class="csm-rec${phCsmBy === by ? " on" : ""}" data-csm-by="${by}" aria-pressed="${phCsmBy === by}"><small>${lab}</small><b>${esc(y.f.name)}</b><span>${Math.round(v * 100)}%</span></button>`;
+      const recs = hasCc ? `<div class="csm-recs">${rec("case", "Whole case", ranks[at].list[0], ranks[at].list[0].fit)}${rec("cc", byCc[0].cc.lead ? "Chief complaint" : "Other complaints", byCc[0], byCc[0].cc.fit)}</div><div class="csm-fh"><span></span><b>Case</b><b>Complaint</b></div>` : "";
       const body = R.map(y => {
         const on = cur && y.id === cur.id, pc = Math.round(y.fit * 100);
-        const head2 = `<button type="button" class="csm-f${on ? " on" : ""}" data-csm-fm="${esc(y.id)}"><span>${esc(y.f.name)}</span><span><i style="width:${pc}%"></i></span><b>${pc}%</b></button>`;
+        const head2 = `<button type="button" class="csm-f${hasCc ? " two" : ""}${on ? " on" : ""}" data-csm-fm="${esc(y.id)}"><span>${esc(y.f.name)}</span>${hasCc ? `<b>${pc}%</b><b>${Math.round(y.cc.fit * 100)}%</b>` : `<span><i style="width:${pc}%"></i></span><b>${pc}%</b>`}</button>`;
         if (!on) return head2;
         const li = k => `<div class="csm-li"><span class="csm-n">${num[k]}</span>${esc(phSymCase(phSignLabel(k)))}</div>`;
         const against = phFbrRulesOut(y, ranks[at].eff, ranks[at].avF);
         const miss = phFbrKeySigns(y.f, ranks[at].eff, ranks[at].rec, PH_FBR_KEY_N).filter(k => !k.on).map(k => phSymCase(phSignLabel(k.key)));
-        return head2 + `<div class="csm-d">${matched.map(m => li(m.k)).join("")}${against.length ? `<div class="csm-cap">Against</div>${against.map(t => `<div class="csm-li no"><span class="csm-n"></span>${esc(t)}</div>`).join("")}` : ""}${miss.length ? `<div class="csm-cap">Not in case</div><div class="csm-miss">${miss.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div>`;
+        const cover = !hasCc ? "" : `${y.cc.yes.length ? `<div class="csm-cap">Covers</div><div class="csm-miss hit">${y.cc.yes.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}${y.cc.no.length ? `<div class="csm-cap">Not covered</div><div class="csm-miss">${y.cc.no.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}${y.cc.unread.length ? `<div class="csm-cap">Not read</div><div class="csm-miss">${y.cc.unread.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}<div class="csm-cap">Signs</div>`;
+        return head2 + `<div class="csm-d">${cover}${matched.map(m => li(m.k)).join("")}${against.length ? `<div class="csm-cap">Against</div>${against.map(t => `<div class="csm-li no"><span class="csm-n"></span>${esc(t)}</div>`).join("")}` : ""}${miss.length ? `<div class="csm-cap">Not in case</div><div class="csm-miss">${miss.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div>`;
       }).join("");
-      panel = `<aside class="csm-panel"><div class="csm-ph">Formulas<button type="button" class="csm-chip ico" data-csm-panel aria-label="Close">×</button></div><div class="csm-list">${body || `<div class="csm-none">No match</div>`}</div></aside>`;
+      panel = `<aside class="csm-panel"><div class="csm-ph">Formulas<button type="button" class="csm-chip ico" data-csm-panel aria-label="Close">×</button></div>${recs}<div class="csm-list">${body || `<div class="csm-none">No match</div>`}</div></aside>`;
     }
     if (sh) return `<div class="csm-page"><div class="csm-shhead"><h1>Case</h1><span>${esc([r.sex, phCsmAgeBand(r.dob)].filter(Boolean).join(" · "))}</span></div><div class="csm-grid" style="grid-template-columns:104px 220px repeat(${cols},360px);grid-template-rows:${lines.join(" ")}">${cells.join("")}</div></div>`;
     const age = phAgeOf(r.dob);
@@ -123331,7 +123447,7 @@ Difficult to sweat|no_sweat_tend:r`;
   window.addEventListener("resize", phCsmFit);
   function phCsmShow(s) {
     if (!s) return;
-    if (phCsmId !== s.id) { phCsmPanel = false; phCsmPick = ""; phCsmSel = ""; phCsmFold = {}; }
+    if (phCsmId !== s.id) { phCsmPanel = false; phCsmPick = ""; phCsmBy = "case"; phCsmSel = ""; phCsmFold = {}; }
     phCsmId = s.id;
     if (!s.pt && !phStudySig.has(s.id)) phStudySig.set(s.id, phStSigOf(s));
     let host = document.getElementById("phCsm");
@@ -123525,6 +123641,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (T.closest("[data-csm-panel]")) { phCsmPanel = !phCsmPanel; phCsmPaint(); return; }
     if (T.closest("[data-csm-new-ses]")) { phCsmNewSession(); return; }
     if ((el = T.closest("[data-csm-del]"))) { phCsmDelSession(el.dataset.csmDel); return; }
+    if ((el = T.closest("[data-csm-by]"))) { phCsmBy = el.dataset.csmBy; phCsmPick = ""; phCsmPaint(); const L = document.querySelector("#phCsm .csm-list"); if (L) L.scrollTop = 0; return; }
     if ((el = T.closest("[data-csm-fm]"))) { phCsmPick = el.dataset.csmFm; phCsmPaint(); return; }
     if ((el = T.closest("[data-csm-sex]"))) { const v = el.dataset.csmSex; phCsmSave(s => { s.rec.sex = s.rec.sex === v ? "" : v; }); phCsmPaint(); return; }
     if ((el = T.closest("[data-csm-all]"))) { const v = el.dataset.csmAll, sid = el.dataset.csmSid; phCsmMark(phCsmStudy(), sid, x => { x.overall = x.overall === v ? "" : v; }); phCsmPaint(); return; }

@@ -25095,3 +25095,10 @@ Her "use year" for cases with no day: `shared` may be four digits, shown as writ
 
 ## 2026-12-14: cycle day, how long and goals on the case summary
 - **Patient case summary: Cycle day row; how long and goal under each complaint.** Read from the profile; an automatic goal that only says the complaint again is left out. Tested with a made-up patient; no new audit finding on the table.
+
+## 2026-12-14 · Case Formulas panel: a second list for the chief complaint
+Her words (a case screenshot): the whole case ranked one formula higher but she chose the other for the main complaint; "Weigh the complaint"; "give me both the fang bing ren (which weighs the case) vs the chief complaint priority recommendations so i can be informed".
+- Both recommendations sit at the top of the Formulas panel; a tap orders the list by that one. Rows show Case and Complaint.
+- The whole-case match is unchanged. The complaint figure reads the came-for words (PH_CSM_CC) into sign keys and takes the formula's own weights: first complaint x3, second x2, the rest x1. A gone complaint drops out. Words it cannot read are listed as "Not read"; with the first one unread the card says "Other complaints".
+- Listed formulas are only those that already match the case. Share copy unchanged (no panel).
+- Tested in the sandbox with made-up data at 1220 and 360; every key in the table is a sign some formula weights. Not tried on her devices. Saved on session-a; not live.
