@@ -122926,9 +122926,10 @@ Difficult to sweat|no_sweat_tend:r`;
       keys.add(k); labs.add(l); rows.push({ k, g, label });
     };
     const cc = phCcRibItems(s.name);
-    if (cc) [cc.main].concat(cc.others || []).forEach(it => { const t = String((it && it.text) || "").trim(); if (t) put("c:" + t.toLowerCase(), "Came for", t); });
+    if (cc) [cc.main].concat(cc.others || []).forEach(it => { const t = String((it && it.text) || "").trim(); if (t && !(s.pt && (s.hidden || []).indexOf(t.toLowerCase()) >= 0)) put("c:" + t.toLowerCase(), "Came for", t); });
+    (s.pains || []).forEach(t => put("c:" + String(t).trim().toLowerCase(), "Came for", t));
     const tri = s.rec.tri ? phTriToday(s.pt ? Object.assign({}, s.rec, { tri: phCsmCopy(s.rec.tri) }) : s.rec) : null;
-    ["d", "p"].forEach(side => Object.keys((tri && tri[side]) || {}).forEach(k => { if (tri[side][k] === true) put(k, "Signs", phSignLabel(k)); }));
+    ["d", "p"].forEach(side => Object.keys((tri && tri[side]) || {}).forEach(k => { if (tri[side][k] === true && !(s.pt && (s.own || {})[k])) put(k, "Signs", phSignLabel(k)); }));
     ((s.sum && s.sum.extra) || []).forEach(x => put(x.k, "Signs", x.label));
     phCsmList(s).forEach(x => Object.keys(x.st || {}).forEach(k => put(k, s.pt && k.indexOf("c:") === 0 ? "Came for" : "Signs", k.indexOf("c:") === 0 ? k.slice(2) : k.indexOf("cv:") === 0 ? (s.cvLab || {})[k] || k.slice(3) : phSignLabel(k))));
     return rows.filter(r => r.g === "Came for").concat(rows.filter(r => r.g !== "Came for"));
@@ -123344,6 +123345,8 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCsmFocusName() { const m = document.querySelector("#phCsm [data-csm-more]"); if (!m) return; m.click(); const i = document.querySelector("#phCsm .csm-pop .csm-name"); if (i) { i.focus(); i.select(); } }
   function phCsmClose() {
     phCsmExClose(true); phCsmShareClose();
+    const was = phCsmId.indexOf("pt:") === 0 ? phCsmStudy() : null;
+    if (was && PHARMACY.activeTab !== "guide") setTimeout(() => phCxRefresh(was.name));
     const host = document.getElementById("phCsm"); if (host) host.remove();
     if (PHARMACY.activeTab === "guide") renderPhGdBody();
   }
@@ -123450,8 +123453,16 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCsmAddSymptom(text) {
     const s = phCsmStudy(), t = String(text || "").trim().slice(0, 60); if (!s || !t) return;
     const lo = t.toLowerCase();
-    if (s.pt) {   // a patient: the word joins her case only (her ticked signs stay as her profile has them), New on the latest visit
+    if (s.pt) {   // a patient: a sign list word is ticked on the profile; any other word joins the case only. New on the latest visit
       const rec = phPatientRec(s.name); if (!rec) return;
+      const all = PH_REN_SIGNS.concat(PH_BING_SIGNS), named = all.filter(r => String(r[1]).toLowerCase() === lo), tail = all.filter(r => String(r[1]).toLowerCase().split(": ").pop() === lo);
+      const known = named[0] || (new Set(tail.map(r => String(r[1]).toLowerCase())).size === 1 ? tail[0] : null);
+      if (known) {
+        phTriWrite(s.name, tri => { tri[phSignKind(known[0])][known[0]] = true; });
+        const last0 = s.sum.list[s.sum.list.length - 1];
+        phCsmMark(s, last0.id, x => { x.st[known[0]] = s.sum.list.length > 1 ? "new" : "present"; });
+        phCsmPaint(); return;
+      }
       const m = rec.caseMarks || (rec.caseMarks = {}), k = "x:" + uid(), last = s.sum.list[s.sum.list.length - 1];
       (m.extra || (m.extra = [])).push({ k, label: phSymCase(t) });
       phCsmMark(s, last.id, x => { x.st[k] = s.sum.list.length > 1 ? "new" : "present"; }); phCsmPaint(); return;
@@ -123475,13 +123486,13 @@ Difficult to sweat|no_sweat_tend:r`;
       if ((el = T.closest("[data-csm-set]"))) {
         const [sid, key] = [pop.dataset.sid, pop.dataset.key], v = el.dataset.csmSet;
         const s = phCsmStudy(), joined = (s.al || {})[key];   // a joined row is cleared with a blank, so the other heading's mark is kept
-        phCsmMark(s, sid, x => { if (v) x.st[key] = v; else if (joined) x.st[key] = ""; else delete x.st[key]; });
+        if (v === "new" || !phCsmToProfile(s, sid, key, "st", v)) phCsmMark(s, sid, x => { if (v) x.st[key] = v; else if (joined) x.st[key] = ""; else delete x.st[key]; });
         phCsmPaint(); return;
       }
       if ((el = T.closest("[data-csm-score]"))) {
         const [sid, key] = [pop.dataset.sid, pop.dataset.key], v = +el.dataset.csmScore;
         const s = phCsmStudy(), joined = (s.al || {})[key], shown = ((phCsmList(s).find(y => y.id === sid) || {}).sc || {})[key];
-        phCsmMark(s, sid, x => { if (shown !== v) x.sc[key] = v; else if (joined) x.sc[key] = null; else delete x.sc[key]; });
+        if (!phCsmToProfile(s, sid, key, "sc", shown !== v ? v : null)) phCsmMark(s, sid, x => { if (shown !== v) x.sc[key] = v; else if (joined) x.sc[key] = null; else delete x.sc[key]; });
         phCsmPaint(); return;
       }
       if ((el = T.closest("[data-csm-unmove]"))) { phCsmMove(el.dataset.csmUnmove, el.dataset.csmUnmove); return; }
@@ -123955,6 +123966,8 @@ Difficult to sweat|no_sweat_tend:r`;
     (phRenPhotosFor(key) || []).forEach(r => { if (r.kind === "tongue" && r.objectUrl) dates.add(phRenDateKeyOf(r)); });   // once loaded
     phApptList().forEach(a => { if (a && a.service !== "Break" && !phApptIsNs(a.service) && a.date <= today && phPatientKey(a.patient) === key) dates.add(a.date); });
     Object.keys(phCxDays(rec)).forEach(d => dates.add(d));
+    const cx = phCxItems(name), pst = cx.length ? phCxPainState(name, rec, cx) : null, pains = pst ? phCxPainItems(rec, pst) : [];
+    pains.forEach(p => p.hist.forEach(x => dates.add(x.day)));
     const days = [...dates].filter(d => d && d <= today).sort(); if (!days.length) days.push(today);
     const marks = rec.caseMarks || {}, md = marks.d || {};
     const uniq = arr => [...new Set(arr.map(x => String(x || "").trim()).filter(Boolean))].join(" · ");
@@ -123963,24 +123976,36 @@ Difficult to sweat|no_sweat_tend:r`;
     // are read into the visit of that day. A sign that is a complaint's own words fills the complaint's row
     const WORD = { g: "gone", b: "better", s: "same", w: "worse" }, rowOf = {}, own = {};
     const rowKey = t => "c:" + String(t || "").trim().toLowerCase();
-    phFbrCcList(name).forEach(c => { const rk = rowKey(c.text); rowOf[c.main ? "main" : "s:" + c.id] = rk; c.keys.forEach(x => { if (!own[x[1]]) own[x[1]] = rk; }); });
-    ((rec.complaint && rec.complaint.secondary) || []).forEach(x => { if (x && String(x.text || "").trim() && !rowOf["s:" + x.id]) rowOf["s:" + x.id] = rowKey(x.text); });
+    const taken = new Set(), hid = k => !!(pst && pst.hide.has(k)), give = (k, rk) => { if (!rowOf[k] && !taken.has(rk) && !hid(k)) { rowOf[k] = rk; taken.add(rk); } };
+    cx.forEach(it => give(it.key, it.track === "bar" ? it.fbrKey : rowKey(it.text)));   // a sign scored on the bar reads into its sign row
+    ((rec.complaint && rec.complaint.secondary) || []).forEach(x => { if (x && String(x.text || "").trim()) give("s:" + x.id, rowKey(x.text)); });
+    pains.forEach(p => give(p.key, rowKey(p.text)));
+    phFbrCcList(name).forEach(c => { const k = c.main ? "main" : "s:" + c.id; if (rowOf[k]) c.keys.forEach(x => { if (!own[x[1]]) own[x[1]] = rowOf[k]; }); });
+
     const tracked = (d, st, sc) => {
+      pains.forEach(p => { const x = p.hist.find(y => y.day === d); if (x) { sc[rowOf[p.key]] = x.v; st[rowOf[p.key]] = "present"; } });
       const day = phCxDays(rec)[d]; if (!day) return;
       Object.keys(rowOf).forEach(k => {
         const e = phCxEntry(day, k); if (!e) return;
         const hist = phCxHist(rec, k), he = hist.find(x => x.day === d), v = WORD[e.r] || (he || e.vd ? phCxVdOf(rec, k, d, hist) : "");
         if (he) { const n = phCxVal(he, hist, "ten"); if (n != null) sc[rowOf[k]] = n; }
-        if (v) st[rowOf[k]] = v; else if (he) st[rowOf[k]] = "present";
+        if (v) st[rowOf[k]] = v; else if (he && !st[rowOf[k]]) st[rowOf[k]] = "present";
       });
-      Object.keys(day.sx || {}).forEach(k => { const v = WORD[day.sx[k].v]; if (!v || !phSignKind(k)) return; const rk = own[k] || k; if (rk === k || !st[rk]) st[rk] = v; });
+      Object.keys(day.sx || {}).forEach(k => {
+        const e = day.sx[k] || {}, v = WORD[e.v]; if ((!v && e.s10 == null) || !phSignKind(k)) return;
+        const rk = own[k] || k;
+        if (e.s10 != null && sc[rk] == null) sc[rk] = +e.s10;
+        if (v && (rk === k || !st[rk])) st[rk] = v; else if (!st[rk]) st[rk] = "present";
+      });
     };
     const list = days.map(d => {
-      const a = acu.filter(x => x.date === d), v = ck.filter(x => x.d === d), ds = disp.filter(e => e.date === d), m = md[d] || {}, st = {}, x = {};
+      const a = acu.filter(x => x.date === d && !x.noTreatment), v = ck.filter(x => x.d === d), ds = disp.filter(e => e.date === d), m = md[d] || {}, st = {}, x = {};
+      const dr = rec.acuDraft, drawn = !a.length && d === today && dr && !dr.noTreatment && keyOf(new Date(dr.savedAt || 0)) === d ? dr.pointsCustom || [] : [];
       v.forEach(y => (y.s || []).forEach(([l]) => { const k = "cv:" + String(l).toLowerCase(); cvLab[k] = l; st[k] = "present"; }));
       const seen = Object.keys(st);   // the headings this visit's notes hold, before her own marks
-      const sc = {}; tracked(d, st, sc);
+      const sc = {}, T = {}; tracked(d, T, sc);
       Object.assign(st, m.st || {});
+      Object.keys(T).forEach(k => { if (st[k] === "new" || st[k] === "") return; if (T[k] !== "present" || !st[k]) st[k] = T[k]; });
       const t = tng.find(y => y.date === d), b = abd.find(y => y.date === d), p = pul.find(y => y.date === d);
       if (t) x.tongueExam = t.tng;
       if (b) x.abdomen = { chart: b.abd, normal: !!b.abdNormal };
@@ -123989,15 +124014,50 @@ Difficult to sweat|no_sweat_tend:r`;
       // the same formula written again with only brackets, punctuation or capitals changed is the dispensed one
       const bare = f => String(f || "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|（[^）]*）/g, "").replace(/[^\p{L}\p{N}+]+/gu, "");
       const given = ds.map(e => (phPatientKey(e.formula || e.what) === key ? "" : e.formula || e.what)), have = new Set(given.map(bare).filter(Boolean));
-      return { id: d, date: d, overall: "overall" in m ? m.overall : a.map(y => y.outcome).filter(Boolean).pop() || "", st, seen, sc: Object.assign(sc, m.sc || {}), x, words,
+      const rc = rec.recheck && rec.recheck.date === d && ["better", "same", "worse"].indexOf(rec.recheck.change) >= 0 ? rec.recheck.change : "";
+      return { id: d, date: d, overall: "overall" in m ? m.overall : a.map(y => y.outcome).filter(Boolean).pop() || rc, st, seen, sc: Object.assign({}, m.sc || {}, sc), x, words,
         f: [...new Map(given.concat(v.flatMap(y => String(y.hb || "").split(";")).filter(f => !have.has(bare(f)))).map(f => String(f || "").trim()).filter(Boolean).map(f => [bare(f), f])).values()].join(" · "),
-        pts: uniq(a.map(y => y.points).concat(v.map(y => y.pt)).map(phAcuPointsFix)), notes: uniq(a.map(y => y.comments).concat(v.map(y => y.pl))) };
+        pts: uniq(a.flatMap(y => [].concat(y.points || [], (y.mskAreas || []).flatMap(q => (q && q.pts) || []))).concat(v.map(y => y.pt), drawn).flatMap(t => String(phAcuPointsFix(t) || "").split(", "))), notes: uniq(a.map(y => y.comments).concat(v.map(y => y.pl))) };
     });
     list.pt = true;
     const dxv = ck.slice().sort((a, b) => String(b.d).localeCompare(String(a.d))).find(y => y.dx);
-    return phCsmJoin({ id: "pt:" + key, pt: true, key, name, rec, cvLab, sum: { dx: dxv ? [...new Map(String(dxv.dx).split(";").map(t => t.trim().replace(/\.+$/, "")).filter(Boolean).map(t => [t.toLowerCase(), t])).values()].join("; ") : "", extra: marks.extra || [], live: "", list } });
+    const cc0 = rec.complaint || {}, dxSaid = phVisitDxHers(rec) || (dxv ? dxv.dx : "");
+    const dxAll = String(dxSaid).split(";").concat([cc0.dx], (cc0.secondary || []).map(x => x && x.dx), pains.map(p => p.pain.p && p.pain.p.dx)).map(t => String(t || "").trim().replace(/\.+$/, "")).filter(Boolean);
+    const dxOnce = [...new Map(dxAll.map(t => [t.toLowerCase(), t])).values()];
+    const track = {}; Object.keys(rowOf).forEach(k => { if (!track[rowOf[k]]) track[rowOf[k]] = k; });
+    return phCsmJoin({ id: "pt:" + key, pt: true, key, name, rec, cvLab, track, own, hidden: cx.filter(it => pst && pst.hide.has(it.key)).map(it => String(it.text || "").trim().toLowerCase()), pains: pains.map(p => p.text), painAt: pains.reduce((m, p) => { m[p.key] = { pid: p.pain.pid, idx: p.pain.idx }; return m; }, {}), sum: { dx: dxOnce.filter(t => !dxOnce.some(o => o !== t && o.toLowerCase().indexOf(t.toLowerCase()) >= 0)).join("; "), extra: marks.extra || [], live: "", list } });
   }
   // a mark on a patient case is kept on her record, beside the facts it was read from; on a study, in its own sum
+  // her 2026-12-14 "improve the syncing": on a patient's table, Better / Same / Worse / Gone and /10 are written where Complaints
+  // keeps them, on that visit's day. "New" and visit-note headings have no place there and stay with the case
+  function phCsmToProfile(s, sid, key, what, val) {
+    if (!s.pt || !/^\d{4}-\d\d-\d\d$/.test(sid)) return false;
+    const comp = (s.track || {})[key], sign = !comp && phSignKind(key) ? key : "";
+    const L = { better: "b", same: "s", worse: "w", gone: "g" };
+    if ((!comp && !sign) || (what === "st" && val && !L[val])) return false;
+    const today = keyOf(TODAY), k = comp || "x:" + sign, pain = what === "sc" ? (s.painAt || {})[comp] : null;
+    let ok;
+    if (pain) {   // a pain's /10 lives in the pain store: the same writer the Scoring bar uses
+      const was = (((s.sum.list.find(y => y.id === sid) || {}).sc) || {})[key];
+      if (val == null && was == null) return false;
+      ok = phPmScoreSet(s.name, pain.pid, String(pain.idx), "now", val == null ? was : val, val != null, true, sid);
+    } else ok = phCxWrite(s.name, tr => {
+      const d = tr.days[sid] || (tr.days[sid] = {}), en = phCxEntryMake(d, k);
+      if (what === "sc") {
+        if (sign) { if (val == null) delete en.s10; else en.s10 = val; }
+        else { delete en.rg; if (val == null) en.v = null; else { en.v = val; en.sc = "ten"; } }
+      } else if (sign) { if (val) { en.v = L[val]; en.t = sid === today ? Date.now() : Date.parse(sid + "T12:00:00"); } else { en.v = null; delete en.t; } }
+      else { delete en.vd; if (val) en.r = L[val]; else delete en.r; }
+      d.at = Date.now();
+    });
+    if (!ok) return false;
+    const rec = phPatientPeek(s.name), e = rec && rec.caseMarks && (rec.caseMarks.d || {})[sid];
+    if (e) { if (what === "st" && e.st) delete e.st[key]; if (what === "sc" && e.sc) delete e.sc[key]; savePharmacy(); }
+    // cleared, yet a score or a joined heading would still say something: the cell stays blank
+    if (what === "st" && !val) { const x = phCsmPt(phPatientKey(s.name)), y = x && x.sum.list.find(z => z.id === sid), v = y && y.st[key]; if (v && v !== "present") phCsmMark(s, sid, m => { m.st[key] = ""; }); }
+    if (sign && sid === today) phCxTriSync(s.name);
+    return true;
+  }
   function phCsmMark(s, sid, fn) {
     if (!s.pt) return phCsmSave((st, u) => { const x = u.list.find(y => y.id === sid); if (x) fn(x); });
     const rec = phPatientRec(s.name); if (!rec) return false;
