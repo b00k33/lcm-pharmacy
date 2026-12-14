@@ -58456,8 +58456,22 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // apptCalDayCount -- see splitPharmacy/applyMergedLocal), so a device where
   // she deliberately taps List stays on List.
   let phApptCalView = null;
+  // her 2026-12-14 "switching calendars has a delay": the view and day count have their own small key, so choosing a view never
+  // writes (or syncs) the whole store; the old fields are the fallback for a device that has not chosen since
+  function phApptViewPref() { try { return JSON.parse(localStorage.getItem("lcm-appt-view")) || {}; } catch (e) { return {}; } }
+  function phApptViewKeep() {
+    // while the calendar is lent to a My day page (phLens) her own choice is the kept one, never that page's temporary view
+    const v = phLens ? phLensKeep && phLensKeep[0] : phApptCalView, n = phLens ? phLensKeep && phLensKeep[1] : phApptCalDayCount;
+    PHARMACY.apptCalView = v || PHARMACY.apptCalView; PHARMACY.apptCalDayCount = n || PHARMACY.apptCalDayCount;
+    try { localStorage.setItem("lcm-appt-view", JSON.stringify({ v: PHARMACY.apptCalView, n: PHARMACY.apptCalDayCount })); } catch (e) { /* this visit only */ }
+  }
+  // the tapped chip lights first, then the page alone is redrawn (never the whole app)
+  function phApptViewGo(el) {
+    if (el && el.parentElement) el.parentElement.querySelectorAll(":scope > button").forEach(b => { b.classList.toggle("on", b === el); b.setAttribute("aria-pressed", String(b === el)); });
+    phDrawSoon(() => { if (phLens) { renderPharmacy(); return; } if (PHARMACY.activeTab !== "appointments") return; renderPhAppointmentsPage(); phMobileDedupeTitles(); phPinApptZones(); });
+  }
   function phApptCalEnsureView() {
-    if (phApptCalView == null) phApptCalView = window.innerWidth <= 640 ? "grid" : PHARMACY.apptCalView === "list" || PHARMACY.apptCalView === "grid" || PHARMACY.apptCalView === "life" ? PHARMACY.apptCalView : "grid";
+    if (phApptCalView == null) { const v = phApptViewPref().v || PHARMACY.apptCalView; phApptCalView = window.innerWidth <= 640 ? "grid" : v === "list" || v === "grid" || v === "life" ? v : "grid"; }
     if (PHARMACY.activeTab === "appointments" && phApptCalView !== "grid" && phApptPers()) return "grid";   // Personal is the calendar: a List or Life would show names
     return phApptCalView;
   }
@@ -59059,7 +59073,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   // different defaults, not one shared value fighting itself over sync.
   function phApptCalEnsureDayCount() {
     // phone (her words 2026-09-07, "make it like cliniko appointment view"): one day, one full-width column
-    if (phApptCalDayCount == null) phApptCalDayCount = window.innerWidth <= 640 ? 1 : PHARMACY.apptCalDayCount || (window.innerWidth <= 900 ? 3 : 7);
+    if (phApptCalDayCount == null) phApptCalDayCount = window.innerWidth <= 640 ? 1 : phApptViewPref().n || PHARMACY.apptCalDayCount || (window.innerWidth <= 900 ? 3 : 7);
     return phApptCalDayCount;
   }
   // her call 2026-09-07: 5/6-day views use her real configured work days
@@ -72569,7 +72583,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   document.addEventListener("click", e => {
     const b = e.target instanceof Element ? e.target.closest("#pharmacyPage [data-ph-life-go]") : null; if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    phApptCalView = "life"; PHARMACY.apptCalView = "life"; PHARMACY.activeTab = "appointments"; presOpenId = null; presEditId = null; presDraft = null; savePharmacy(); renderPharmacy();
+    phApptCalView = "life"; if (phLensKeep) phLensKeep[0] = "life"; phApptViewKeep(); PHARMACY.activeTab = "appointments"; presOpenId = null; presEditId = null; presDraft = null; savePharmacy(); renderPharmacy();
   }, true);
   function phWkPlanTabHtml() {
     if (window.innerWidth <= 900) return "";
@@ -81131,14 +81145,14 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const c = Number(b.dataset.phApptcalDays), same = c === phApptCalEnsureDayCount() && phApptCalEnsureView() === "grid";
     phBkToday = want;
     try { localStorage.setItem("lcm-appt-today", want ? "1" : "0"); } catch (er) { /* this visit only */ }
-    if (want && c === 1) { phBkDays = 1; try { localStorage.setItem("lcm-appt-today-days", "1"); } catch (er) { /* this visit only */ } phApptCalAnchorKey = phBkOneKey(); }
+    if (want && c === 1) { phBkDays = 1; try { localStorage.setItem("lcm-appt-today-days", "1"); } catch (er) { /* this visit only */ } phApptCalAnchorKey = phPersOn() ? null : phBkOneKey(); }
     if (want && (c === 7 || c === 3)) {
       phBkDays = c;
       try { localStorage.setItem("lcm-appt-today-days", String(c)); } catch (er) { /* this visit only */ }
       // 3 days start today when the week shown is this week (3-day = that day + the next 2)
       if (c === 3 && phApptCalAnchorKey && Math.abs(parseKey(phApptCalAnchorKey) - TODAY) < 7 * 86400000) phApptCalAnchorKey = null;
     }
-    if (same && was !== want) { e.stopPropagation(); document.querySelectorAll("#pharmacyPage .ph-atb-dd[open]").forEach(d => { d.open = false; }); renderPharmacy(); }
+    if (same && was !== want) { e.stopPropagation(); document.querySelectorAll("#pharmacyPage .ph-atb-dd[open]").forEach(d => { d.open = false; }); phApptViewGo(b); }
   }, true);
   // her 2026-11-30 ("i want the left side of day view to be set, and i will move forwards and backwards sometimes. its the right side week view
   // that i will filter by week"; pick A): the day page keeps its own day (null = today; opens on today each visit), moved only by its ‹ › and Today;
@@ -81568,7 +81582,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     });
     if (c22 && !phone && n > 1) phAmRuns(amDays);
     phAmMealSeen = new Set();
-    const dayCols = days.map((d, di) => {
+    const noGrid = phApptCalEnsureView() === "list" || phHabCalOn() || (phApptCalEnsureView() === "life" && phC22On() && window.innerWidth > 900);
+    const dayCols = noGrid ? "" : days.map((d, di) => {
       const { blocks, lay, busy } = amDays[di];
       blocks.forEach(b => { b.under = phFastCovers(d.key, b, c22Lo, c22Hi); });
       c22Fold.before.push(lay ? { k: d.key, items: lay.before, rt: phC22RtCount(d.key), unf: phC22Unf.has(d.key) } : null);
@@ -87725,24 +87740,25 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         if (PH_APPTCAL_DAYCOUNTS.includes(c) && (c !== phApptCalEnsureDayCount() || wasList)) {
           phApptCalDayCount = c;
           PHARMACY.apptCalDayCount = c;
-          if (wasList) { phApptCalView = "grid"; PHARMACY.apptCalView = "grid"; }
-          savePharmacy(); renderPharmacy();
+          if (wasList) phApptCalView = "grid";
+          phApptViewKeep(); phApptViewGo(apptCalDays);
         }
         return;
       }
       const persBtn = e.target.closest("[data-ph-pers]");
       if (persBtn) {
         phApptPersSet = { v: persBtn.dataset.phPers === "p", day: keyOf(new Date()) };
-        if (phApptPersSet.v && phApptCalEnsureView() !== "grid") { phApptCalView = "grid"; PHARMACY.apptCalView = "grid"; savePharmacy(); }
-        renderPharmacy();
+        if (phApptPersSet.v && phApptCalEnsureView() !== "grid") { phApptCalView = "grid"; phApptViewKeep(); }
+        // Personal has no left day page: a one-day Today shows today, not the Work spread's right-hand tomorrow
+        if (phBkTodayGet() && phApptCalEnsureDayCount() === 1 && window.innerWidth > 900) phApptCalAnchorKey = phApptPersSet.v ? null : phBkOneKey();
+        phApptViewGo(persBtn);
         return;
       }
       const apptCalView = e.target.closest("[data-ph-apptcal-view]");
       if (apptCalView) {
         phApptCalView = apptCalView.dataset.phApptcalView === "list" ? "list" : apptCalView.dataset.phApptcalView === "life" ? "life" : "grid";
         if (phApptCalView !== "grid") phApptPersSet = { v: false, day: keyOf(new Date()) };   // List and Life are Work views
-        PHARMACY.apptCalView = phApptCalView;
-        savePharmacy(); renderPharmacy();
+        phApptViewKeep(); phApptViewGo(apptCalView);
         return;
       }
       const apptCalSave = e.target.closest("[data-ph-apptcal-edit-save]");

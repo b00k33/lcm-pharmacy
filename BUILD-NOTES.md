@@ -25111,3 +25111,6 @@ Her words (a case screenshot): the whole case ranked one formula higher but she 
   - The "Patterns · Diagnosis" label is now "Diagnosis".
 - Reviewer restores: the import counts, the photo relay received time, the "Notes go · photos stay" delete warning, the Protocol ▸/▾ state and "Musculoskeletal ›". The MSK "Open Treatment" button reads "Treatment ›".
 - Checks: the sandbox boots with no errors. The four audits ran on every Herbs & stock tab, the calendar, the patient steps, Study and Settings at 1220 and 360; the only flags left are identical on the base (Guide rowAlign, Statistics title-bar row, the Exam colour swatch).
+
+## 2026-12-14: switching calendars answers at once
+- **Calendar view buttons light on the tap and only the calendar page redraws.** View and day count have their own small key, so choosing a view no longer writes or syncs the whole store; Personal and List no longer build the hidden clinic grid; a one-day Personal Today shows today. Checked on a made-up store: clicks return in under 45 ms; no new audit finding at 1220 or 360.
