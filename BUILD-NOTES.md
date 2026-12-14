@@ -25056,3 +25056,6 @@ Her "use year" for cases with no day: `shared` may be four digits, shown as writ
 
 ## 2026-12-14: Cases list, the column heads are the filters
 - **Cases list: the column heads are the filters.** Condition and Formula boxes gone; Complaint, Formula and From heads filter (From = practitioner). Phone: Complaint head plus one From box, no Formula pick. Tested with made-up cases; tap, style, voice, space audits empty at 1220 and 360.
+
+## 2026-12-14: Cases list, Case says only what Complaint does not
+- **Cases list: Case no longer repeats the complaint.** A name that is just the complaint reads blank; "who, complaint" reads as who. Saved names, search and Delete are unchanged. Tested with made-up cases; tap, style, voice, space audits empty at 1220 and 360.
