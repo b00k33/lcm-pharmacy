@@ -46583,6 +46583,8 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   #pharmacyPage .ph-pm-opt:has(input:disabled) { cursor: default; }
   #pharmacyPage .ph-supp-tbl td .ph-supp-tick.stop { height: 32px; min-height: 32px; font-size: var(--fs-13); padding: 0 6px; white-space: nowrap; overflow-wrap: normal; }
   #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage table.ph-supp-tbl:not(.ph-med-tbl):not(.ph-sa-tbl):not(.ph-or-tbl) col.c-tk { width: 92px; }
+#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .lf-cal .lf-bx.lf-x:not(.done) { background: transparent !important; border: 1px dashed var(--ph-soft) !important; opacity: 0; }
+#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .lf-cal .lf-c.td .lf-bx.lf-x:not(.done), #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .lf-cal .lf-bx.lf-x:not(.done):hover, #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .lf-cal .lf-bx.lf-x:not(.done):focus-visible { opacity: 1; }
 </style>
 </head>
 <body>
@@ -60764,11 +60766,14 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     const { tk, top, G, clock, usual, edit, hub, paused } = phHabCalRows(days);
     const cells = L => L.map((h, i) => `<div class="lf-c${days[i].today ? " td" : ""}">${h}</div>`).join("");
     const name = (nm, act, sub) => { const inner = `<span>${esc(nm)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}`; return `<div class="lf-nm">${act ? `<button type="button" class="lf-ed" data-ph-lf-edit="${esc(act)}" title="Edit ${esc(nm)}">${inner}</button>` : inner}</div>`; };
-    const line = r => name(r.nm, edit(r), r.u == null ? "" : clock(r.u)) + cells(days.map((d, i) => r.cells[i].map(c => {
+    // her 2026-12-16 "i want to record i went to the gym today": a routine habit's blank cell on today or an earlier day is a quiet
+    // box; a tap records that day as done (one extra day on the routine), the same tick as any other
+    const extraId = r => { if (r.cells.some(L => L.some(c => c.cat === "food"))) return ""; const D = phMeD().items || {}; return [...r.ids.entries()].sort((a, b) => b[1].n - a[1].n).map(e => e[0]).find(id => D[id] && D[id].rep && D[id].rep.f !== "x") || ""; };
+    const line = r => { const xid = extraId(r); return name(r.nm, edit(r), r.u == null ? "" : clock(r.u)) + cells(days.map((d, i) => r.cells[i].map(c => {
       const t = c.s != null && c.s !== r.u ? clock(c.s) : "";
       const tip = `${c.tip || r.nm} · ${d.dow} ${d.dnum}${t ? " · " + t : ""} · ${c.done ? "done" : "to do"}`;
       return `<button type="button" class="lf-bx cat-${c.cat}${c.done ? " done" : ""}" ${c.act} title="${esc(tip)}" aria-label="${esc(tip)}">${esc(t)}</button>`;
-    }).join("")));
+    }).join("") || (xid && d.key <= tk ? `<button type="button" class="lf-bx lf-x cat-move" data-ph-lf-extra="${esc(d.key + "|" + xid)}" title="${esc(r.nm + " · " + d.dow + " " + d.dnum + " · tap to record")}" aria-label="${esc(r.nm + " · " + d.dow + " " + d.dnum + " · tap to record")}"></button>` : ""))); };
     // the fast, a day: the one that ended that day (the running one on today), its bar against its goal
     // (her 2026-12-15 "how can i easily start or stop my fasting"): the row is always there. TODAY's cell is the control: Start
     // when nothing runs; while a fast runs a bar filling to the goal with the hours and Stop (solid success green once the goal
@@ -62845,6 +62850,18 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       if (a) a.classList.add("sel");
       phApptPopRender();
     }
+  }
+  // a routine done on a day it was not planned (the week's blank cell): the day joins the routine as an extra and is ticked
+  function phLfExtra(v) {
+    const i = v.indexOf("|"), day = v.slice(0, i), id = v.slice(i + 1);
+    if (!phMeSave((d, now) => {
+      const it = d.items[id];
+      if (!it || !it.rep) return;
+      it.rep = Object.assign({}, it.rep, { plus: (it.rep.plus || []).filter(k => k !== day).concat([day]) });
+      phHrDnPut(it, day, 1);
+      it.up = now;
+    })) return;
+    phMeRepaint(true);
   }
   function phMeDoneToggle(v, val) {   // val 2 = a habit's two-minute version (HABITS + STEPS); the same again takes it back
     const i = v.indexOf("|"), day = v.slice(0, i), id = v.slice(i + 1);
@@ -88044,6 +88061,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       if (lfEdit) { const act = lfEdit.dataset.phLfEdit; setTimeout(() => phLfEdit(act), 0); return; }   // after the page's own click-away handlers have seen this tap
       const meDone = e.target.closest("[data-ph-me-done]");
       if (meDone) { phMeDoneToggle(meDone.dataset.phMeDone); return; }
+      const lfExtra = e.target.closest("[data-ph-lf-extra]");
+      if (lfExtra) { phLfExtra(lfExtra.dataset.phLfExtra); return; }
       const meUnf = e.target.closest("[data-ph-c22-unf]");
       if (meUnf) { phC22UnfToggle(meUnf.dataset.phC22Unf); return; }
       const meBday = e.target.closest("[data-ph-me-bday]");

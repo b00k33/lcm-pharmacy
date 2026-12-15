@@ -25375,3 +25375,7 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 - **What:** one rule at the end of the main style: `td.nm:has(.ph-cx-edb) .nm { padding-right: 38px }`, so the chips end before the chevron's 32px + gap. After: side chip 410-448, chevron 456-488, no overlap on any row.
 - **Audits:** patient-sweep on Today's visit, acumsk, 1220 (sidebar open and folded) and 360. Left, none new: Watching's 11.5px (her pick C), + Dx and /10 `btnRow` (named in the 2026-12-14 notes), and at 360 the quick-chip line and an `ph-cx-ancs` card, both older. The phone draws no `.ph-cxt` table, so this rule does not touch it.
 - **Not tested:** her own record (real data); the pane showed her patient's name column wider than the test copy's.
+
+## 2026-12-16: record a habit on a day it was not planned (her "i want to record i went to the gym today")
+- **Personal week** — a routine's blank cell on today or an earlier day is now a quiet box (shown on today, on hover for other days); a tap records the day as done, the same green tick, and the day joins the routine as an extra. Meals and Herbs are left as they were.
+- Tested on made-up routines at 1300 wide: the tap writes the day and ticks it; the five audits show nothing. Untapping the tick leaves the day as an outline box. Not tested on her devices.
