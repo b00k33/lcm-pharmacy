@@ -25351,3 +25351,10 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 - **Treat jars** — dispense bench only: the ×N bottle counts are gone, the weigh step shows each dose under its jar with the scale centred (weighed / target on its screen), and the Need / Have / After table lists only a herb that is Short or Low. Refill Make is unchanged.
 - **Herbs & stock bar** — the leaf and the R tile are gone; the title is words.
 - Tested on made-up patients at 1220 and 360: audits show nothing new against the previous build; Done to Log still takes stock once and logs the made grams. NOT tested on her devices or by a real touch tap. The Week fasting row (another session, e92cb6b7) was not run through the audits here.
+
+## 2026-12-16: round 2 of her evening synth22 (Meds & Supps, Advised supplements, Acupreg bottle)
+- **Meds & Supps page** — the page was "medicines plus supplements, not obvious": it is now named Meds & Supps in the menu, tab and ingredients link; the hint line and the Taking any? Yes / No row are gone (the Add chips always show).
+  - Supplement tick has a third state: Taking, Stopped, Advised (patient has it, not taking, told to start). Advised shows a one-word chip, date on hover; it is not counted as taking in the band, Today or the intake prefill, and shows as "(advised)" in Copy notes, the visit record and Copy vital.ly.
+  - Stopped rows now sit in the table with the others instead of the Add chips.
+- **Acupreg bottle** — Acupreg sells ready formulas only as fixed bottles. Grams and price are typed once in the Dosage and markup popover (empty by default, so nothing changes until typed; her price stays out of the code). A prescription of ready formula jars on the Acupreg shelf shows one Bottle chip on the Price row, takes whole bottles (x2 = two), and logs method bottle. CBD, Lotus and single-herb prescriptions are unchanged.
+- Tested on made-up data at 1220 and 360: tick cycle, tap audit clean, other audits show only items already in the previous build. Bottle maths checked in the page (one, two, small amount, CBD shelf, mixed list); a full dispense with a bottle was NOT run, and not tested on her devices.
