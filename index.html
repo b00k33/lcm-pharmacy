@@ -102749,7 +102749,7 @@ or changing anything in Cliniko.
     // her "both" pick, 2026-09-26: restore a saved draft AFTER every presAcu*
     // reset above has run, so it hydrates into a genuinely blank slate rather
     // than being immediately overwritten by the resets that follow it.
-    if (identName) { phVisitFileStale(identName); presAcuDraftRestore(identName); }   // a visit left open on an earlier day files itself first (pick 2)
+    if (identName) { phVisitFileStale(identName); presAcuDraftRestore(identName); try { const ap = phApptNearestNow(identName), d = (phPatientPeek(identName) || {}).acuDraft; if (ap && phApptHerbsOnly(ap) && !(d && keyOf(new Date(d.savedAt || 0)) === keyOf(TODAY)) && !phAcuPicked()) presAcuNoTreatment = true; } catch (e) { /* no bookings yet */ } }   // a visit left open on an earlier day files itself first (pick 2)
     // a brand-new, untouched patient still lands on Medical history first --
     // the same friction reduction the old inline-on-Opening design gave her
     // (2026-09-11), now expressed as which rail tab opens by default rather
@@ -129291,7 +129291,8 @@ Difficult to sweat|no_sweat_tend:r`;
     // for every patient (it used to be "any of sex / DOB / history touched")
     const profileDone = phPfGate(rec, name);
     const planDone = plans.some(p => p.status === "active" && (p.phases || []).some(ph => ph.status === "current") && (p.phases || []).some(ph => phTpSessionsOf(ph) > 0));
-    const treatDone = !!(rec && (rec.acuSessions || []).some(s => s.date === today));
+    const treatDone = !!(rec && (rec.acuSessions || []).some(s => s.date === today && !s.noTreatment));
+    const treatSkip = !treatDone && !!(rec && (rec.acuSessions || []).some(s => s.date === today));   // saved as herbs only today: not done, and not asked for again
     const hbsV = phHbsNow(name);   // her answer at the start of the visit (2026-11-19): Continuing or Stopping = no herbs to give today
     const dispDone = !!(t.lastDispensedAt && keyOf(new Date(t.lastDispensedAt)) === today) || hbsV === "cont" || hbsV === "stop";
     // her ask (2026-10-16, "i need a menstrual/ivf/cycle step/section purely for tracking that"): the
@@ -129349,7 +129350,7 @@ Difficult to sweat|no_sweat_tend:r`;
         // group below, alongside Cycle and IVF history -- see fertSubs. The page itself, phTlKindOf
         // and tlDone are unchanged; only its rail presentation moved.
         { id: "plan", label: "Care Plan", small: "phases · sessions", done: planDone, on: onPlan && (tab === "plan" || (!plan && !np && tab !== "patterns" && tab !== "patdx")), go: "plan" },
-        { id: "treatment", label: phVkIsAcu(vkK) ? "Acupuncture" : "Treatment", small: phVkIsAcu(vkK) ? "points · record" : "today's session", done: treatDone, on: onPlan && (!!plan || np) && tab === "treatment", go: "treatment" },
+        { id: "treatment", label: phVkIsAcu(vkK) ? "Acupuncture" : "Treatment", small: phVkIsAcu(vkK) ? "points · record" : "today's session", done: treatDone, skip: treatSkip, on: onPlan && (!!plan || np) && tab === "treatment", go: "treatment" },
         // an acupuncture patient's Herbs is a "+ Herbs" row, no step, until a formula is started (her 2026-11-18 pick 7)
         { id: "dispense", label: "Herbs", small: hbsV === "stop" ? "stopping" : hbsV === "cont" ? "still taking" : "dispense · label", done: dispDone, on: presStage === "dispense", stage: "dispense", hbAdd: phVkIsAcu(vkK) && !phVkHasFormula(t, name) },
         // Copy for Cliniko (her 2026-11-19 synth22 ask 4): the visit's last step, ticked once today's notes were copied
@@ -130229,7 +130230,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // "Fertility & cycle" group (fertSubs) instead of being its own numbered step.
     if (hasPlan && f.plan && f.tlKind && !f.tlDone) tail.push({ id: "timeline", label: "Timeline", attr: `data-flow-go="timeline"` });
     // the Care Plan is never next (her 2026-11-18 picks 3 + 7): she opens it from its own row
-    if (vkK !== "herb" && !step("treatment").done) tail.push({ id: "treatment", label: phVkIsAcu(vkK) ? "Acupuncture" : "Treatment", attr: `data-flow-go="treatment"` });   // a herbs patient has none (pick 6)
+    if (vkK !== "herb" && !step("treatment").done && !step("treatment").skip) tail.push({ id: "treatment", label: phVkIsAcu(vkK) ? "Acupuncture" : "Treatment", attr: `data-flow-go="treatment"` });   // a herbs patient has none (pick 6)
     if (!step("dispense").done && !step("dispense").hbAdd && phHerbsOn(rec, phTpShownPlan(name))) tail.push({ id: "dispense", label: "Herbs", attr: `data-pres-stage="dispense"` });
     // a first visit with no chief complaint yet: Came in for is next, ahead of her file (her 2026-11-19 "critical in the workflow")
     const cc1 = f.first && !phCcRibItems(name) ? [{ id: "today", label: "Came for", attr: `data-flow-go="today"` }] : [];
@@ -152128,7 +152129,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const prev = rec.acuDraft ? JSON.parse(JSON.stringify(rec.acuDraft)) : null;
     // as the treatment chart's own last-visit copy: the plan's points are never listed twice, and only last visit's are ticked
     const list = [...new Set(phAcuSplitTyped(b.dataset.cxSamepts))], ctx = presAcuCtx(name, planId), base = phAcuSplitList(ctx && ctx.treatedPhase && ctx.treatedPhase.points);
-    presAcuPointsCustom = list.filter(p => !base.includes(p)); presAcuPointsChecked = new Set(list);
+    presAcuPointsCustom = list.filter(p => !base.includes(p)); presAcuPointsChecked = new Set(list); presAcuNoTreatment = false;
     presAcuDraftDo(name, planId); phCxRefresh(name);
     presSavedToast("✓ Points from last visit", { ms: 9000, undo: () => {
       if (presOpenId === at) { presAcuPointsCustom = was; presAcuPointsChecked = ticked; presAcuDraftDo(name, planId); phCxRefresh(name); return; }
@@ -152145,7 +152146,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const list = [...new Set(phAcuSplitTyped(el.value))], ctx = presAcuCtx(name, planId), base = phAcuSplitList(ctx && ctx.treatedPhase && ctx.treatedPhase.points);
     // emptying a box that showed points means none today (an empty Set); erasing what was typed into an empty box leaves them untouched
     if (!("had" in el.dataset)) el.dataset.had = el.defaultValue || (presAcuPointsChecked && !presAcuPointsChecked.size) ? "1" : "";
-    presAcuPointsCustom = list.filter(p => !base.includes(p)); presAcuPointsChecked = list.length || el.dataset.had ? new Set(list) : null;
+    presAcuPointsCustom = list.filter(p => !base.includes(p)); presAcuPointsChecked = list.length || el.dataset.had ? new Set(list) : null; if (list.length) presAcuNoTreatment = false;
     if (!now) { presAcuDraftAutosave(name, planId); return; }
     const w = phTimers["acuDraft:" + name]; if (w) { clearTimeout(w.t); phTimers["acuDraft:" + name] = null; }
     presAcuDraftDo(name, planId);
@@ -154544,6 +154545,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const today = keyOf(TODAY);
     // her 2026-12-15 pick: a visit recorded today is never left out of the notes, whichever plan it was filed under
     const done = (rec.acuSessions || []).filter(x => x && x.date === today && !x.noTreatment), s = done.filter(x => !plan || !x.planId || x.planId === plan.id).pop() || done.pop();
+    if (!s && !rec.acuDraft && (rec.acuSessions || []).some(x => x && x.date === today && x.noTreatment)) return [];   // saved as herbs only: no suggested points in the notes
     let pts = "", ther = [];
     if (s) { pts = [s.points, s.pressPoints ? `press ${s.pressPoints}` : ""].filter(Boolean).join(" · "); ther = s.treatmentTherapies || []; }
     else {
@@ -169363,7 +169365,8 @@ Difficult to sweat|no_sweat_tend:r`;
     if (presAcuDraftIsEmpty(presAcuDraftSnapshot())) return;   // a draft for another plan stays where it is
     presAcuOutcomeDraft = d.outcome || null; presAcuOutcomeCx = false;   // that day's own answer, never today's compass
     { const ap = phApptList().find(a => a.date === day && a.service !== "Break" && phPatientKey(a.patient) === pk);   // the herbs-only rule Done uses
-      if (!presAcuNoTreatment && (!rec.acuEnabled || (ap && phApptHerbsOnly(ap))) && presAcuPointsChecked === null && !presAcuPointsCustom.length) presAcuNoTreatment = true; }
+      if (!rec.acuEnabled && phAcuTyped()) presAcuNoTreatment = false;
+      if (!presAcuNoTreatment && (!rec.acuEnabled || (ap && phApptHerbsOnly(ap))) && !phAcuPicked()) presAcuNoTreatment = true; }
     presAcuLastLogAt = 0;
     if (presAcuLogNow({ name, planId: d.planId || null, date: day, at: d.savedAt, after: () => {} })) { phVisitFileStaleFnd(name, day); presSavedToast(`✓ ${phTpDayLabel(day)} visit saved`, 4000); }
   }
@@ -178919,6 +178922,24 @@ Difficult to sweat|no_sweat_tend:r`;
   const phVisitDoneBtnHtml = (cls, name) => { const s = phNotesSys(name); return `<button type="button" class="${cls}" data-visit-done="1" title="Saves today's visit, then copies the notes for ${s}">Done · Copy for ${s === "Cliniko" ? `<svg class="ph-clk-sign" viewBox="0 0 74 22" role="img" aria-label="Cliniko"><use href="#i-cliniko-sign"></use></svg>` : s}</button>`; };
   // Done · Copy for Cliniko: saves today's visit when it is not saved yet (the save Complete session made), copies the notes,
   // marks the visit copied, and the toast names the next visit with Next patient › when someone is booked after
+  // points she typed or ticked herself
+  function phAcuTyped() {
+    return presAcuPointsCustom.length > 0 || !!(presAcuPointsChecked && presAcuPointsChecked.size);
+  }
+  // what she ticked, added or had lit: any of it makes the visit an acupuncture one, never a guessed herbs check-in
+  function phAcuPicked() {
+    return presAcuPointsChecked !== null || presAcuPointsCustom.length > 0 || presAcuTherapiesDraft.some(t => t && t.on) || !!(presTsMsk && presTsMsk.muscles.length);
+  }
+  // ... or anything she can see for today: ticked chips or typed points on this patient's form, or the Acupuncture lines Copy notes shows
+  function phAcuSeen(name, rec, plan) {
+    if (phAcuPicked()) return true;
+    const w = presAcuLiveWrap();
+    if (w && w.dataset.acuName === name && !w.closest("[hidden]")) {
+      if (w.querySelector('[data-pres-acu-point].on, [data-pres-acu-press].on, [data-pres-acu-ther-toggle].on, .ph-tx-pts .on, .mk-tick.on, [data-ts="muscle"].on')) return true;
+      if (Array.from(w.querySelectorAll("#presAcuPoints, #presAcuPressExtra, #presAcuPressFree")).some(i => i.value.trim())) return true;
+    }
+    return !phCnNoAcu(name) && phCnAcuLines(rec, plan, name).length > 0;
+  }
   function phVisitDone(btn) {
     const wrap = btn && btn.closest(".ph-acu-open[data-acu-name]");
     const ot = phScripts().find(x => x.id === presOpenId);
@@ -178933,7 +178954,8 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!(rec0.acuSessions || []).some(mine)) {
       // a herbs-only booking, or acupuncture tracking off, saves as a herbs check-in unless she ticked or added points herself
       const ap = phApptNearestNow(name);
-      if (!presAcuNoTreatment && (!rec0.acuEnabled || (ap && phApptHerbsOnly(ap))) && presAcuPointsChecked === null && !presAcuPointsCustom.length) presAcuNoTreatment = true;
+      if (!rec0.acuEnabled && phAcuTyped()) presAcuNoTreatment = false;   // tracking off forces the toggle on; it was never her choice
+      if (!presAcuNoTreatment && (!rec0.acuEnabled || (ap && phApptHerbsOnly(ap))) && !phAcuSeen(name, rec0, plan)) presAcuNoTreatment = true;
       if (!presAcuLogNow({ name, planId: plan && plan.id, after: () => {} })) return;
     }
     let text = "";
@@ -178972,9 +178994,9 @@ Difficult to sweat|no_sweat_tend:r`;
         const fm = T.fm, why = !fm ? "" : fm.filled ? (fm.fbr ? "from Fang Bing Ren" : "in her plan") : fm.fbr ? "from Fang Bing Ren · not filled in yet" : "this plan's own default";
         out.push(step("Formula", fm ? esc(fm.name) : "No formula yet", fm && !fm.filled && fm.fbr ? `<button type="button" class="ph-today-btn" data-tp-fbr-fill="${plan.id}:${T.ph.id}">Fill in</button>` : "", !!(fm && fm.filled), why));
       }
-      const pts = String(T.ph.points || "").trim(), logged = !!(T.ord && T.ord.loggedToday);
+      const pts = String(T.ph.points || "").trim(), logged = !!(T.ord && T.ord.loggedToday), needled = logged && ((phPatientPeek(name) || {}).acuSessions || []).some(s => s.date === keyOf(TODAY) && !s.noTreatment && (!s.planId || s.planId === plan.id));
       out.push(step("Acupuncture", T.ord && T.ord.n ? `Session ${T.ord.n}${T.total ? ` of ${T.total}` : ""}` : esc(T.ph.label || "Phase"),
-        logged ? "" : `<button type="button" class="ph-today-btn" data-flow-go="treatment">Open</button>`, logged, [T.ph.label || "Phase", logged && !T.ord.herbsOnly ? `Session ${T.ord.n || ""} complete` : "", pts].filter(Boolean).join(" · ")));
+        needled ? "" : `<button type="button" class="ph-today-btn" data-flow-go="treatment">Open</button>`, needled, [T.ph.label || "Phase", needled ? `Session ${T.ord.n || ""} complete` : "", pts].filter(Boolean).join(" · ")));
       if (T.herbs) out.push(step("Dispense", T.disp === "done" ? "Dispensed today" : T.disp === "pending" ? "Dispensed, not yet logged" : "Not yet",
         `<button type="button" class="ph-today-btn" data-pres-stage="dispense">Open</button>`, T.disp === "done", "Opens the full prescription"));
       return `<div class="ph-today-tp ph-tv-treat" data-today-tp-host="${esc(name)}" data-today-tp-plan="${esc(plan.id)}"><div class="ph-tv-stepsrow">${out.join("")}<button type="button" class="ph-today-btn q" data-flow-go="plan">Care Plan ›</button></div>${logged ? phTpNextVisitHtml(name, plan) : ""}</div>`;

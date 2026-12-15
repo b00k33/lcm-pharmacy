@@ -25293,3 +25293,10 @@ Her words (screenshots of Exam > Pulse): "build a scoring system to help me and 
 - A Score band under the chart: Depth, Strength, Width, Shape, Total, and the six position scores. 0 = baseline (normal amplitude at the position's normal depth). Strength counts the arrows (Flat 3, Weak 2, Soft 1, pounding 1-3; Feeble-Absent 3, Forceful 2).
 - Today against the previous and the first charted visit, as % better or worse, using only positions charted on both days ("3 of 6"), so an empty position is never an improvement.
 - Tested in headless Edge with made-up charts at 1220 and 360. Not tried on her devices; the pulse sheet over Complaints has no band. Saved on session-a; not live.
+
+## 2026-12-15: a herbs check-in never hides acupuncture ("yes" to fixing it)
+- **Herbs check-in only when nothing is lost** — Done saved a herbs check-in whenever tracking was off or the booking was herbs-only and she had not tapped a point, dropping the starting-ticked ones.
+  - `phAcuSeen` / `phAcuPicked` / `phAcuTyped` now decide it; a herbs-only booking opens with "Herbs only today" on; typing points (Complaints box, Same as last) turns it off.
+  - A herbs-only save no longer ticks Acupuncture as done, is not offered as Next, and adds no suggested points to Copy notes.
+  - Records already saved are not rewritten.
+- Tested on made-up patients: herbs booking added after opening keeps the three points; herbs booking opens herbs-only and saves so; tracking off with nothing shown saves herbs-only. NOT tested: next-day filing, Musculoskeletal patients, her devices.
