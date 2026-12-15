@@ -176314,7 +176314,44 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // the red-flag answers given on one day: { key: { v, l } }
   function phRfDay(rec, day) { const d = phCxDays(rec)[day]; return (d && d.rf) || {}; }
-  function phRfYesOn(rec, day) { const b = phRfDay(rec, day); return Object.keys(b).filter(k => b[k] && b[k].v === "y").map(k => String(b[k].l || "").trim()).filter(Boolean); }
+  // A red flag her own Came in for words name (her 2026-12-15 pick A, mock-red-flag-from-words-2026-12-15.html): a line of the live
+  // phase's red flags whose concept (night pain, weight loss, fever, saddle / bladder / bowel, cancer, trauma, worst headache) is in the
+  // words she typed, never when the words deny it ("no fever"). Derived on read, never stored; her No on the line wins and her Yes is
+  // already in phRfYesOn. Today only. Reads phCcOf (her words), never phCcAuto, so no summary reads back into itself.
+  var PH_RF_WORDS = [
+    [/night (pain|ache)|pain (at|during the) night|wak\w+ (at night )?(with|from) pain/i, /night (pain|ache)/i],
+    [/weight loss|losing weight|lost (\d+ ?kg|weight)/i, /weight loss/i],
+    [/\bfever\b|\bfebrile\b|high temperature/i, /fever/i],
+    [/saddle|incontinen|(bladder|bowel) (control|dysfunction|incontinence|loss)|loss of (bladder|bowel)/i, /saddle|bladder|bowel/i],
+    [/cancer|malignan|tumou?r|carcinoma/i, /cancer|malignan/i],
+    [/trauma|fracture|\bfell (off|down|from|on|over)|\ba fall\b|accident/i, /trauma|fracture/i],
+    [/worst[- ](ever )?headache|thunderclap|sudden severe headache/i, /worst[- ]ever|thunderclap/i]
+  ];
+  function phRfWordsHit(words, re) {
+    const g = new RegExp(re.source, "gi"); let m;
+    while ((m = g.exec(words))) { if (!/\b(no|not|nil|denies|denied|without|never|mother|father|family|sister|brother|grand\w+)\b(?:(?!\bbut\b)[^.;,]){0,25}$/i.test(words.slice(Math.max(0, m.index - 32), m.index))) return true; }
+    return false;
+  }
+  function phRfWordsFlags(rec, day, name) {
+    try {
+      if (!rec || !name || day !== keyOf(TODAY)) return [];
+      const c = phCcOf(name); if (!c) return [];
+      const words = [c.mainText].concat((c.secondary || []).map(s => s && s.text)).filter(Boolean).join(" . "); if (!words.trim()) return [];
+      const out = [], ans = phRfDay(rec, day);
+      phTpPlans(name).filter(p => p && p.status === "active").forEach(plan => {
+        const ph = phTpFxLivePh(name, plan.id);
+        phRfOfPhase(plan, ph).forEach(f => {
+          if ((ans[f.key] && ans[f.key].v) || out.some(o => o.key === f.key)) return;
+          if (PH_RF_WORDS.some(([w, l]) => l.test(f.text) && phRfWordsHit(words, w))) out.push(f);
+        });
+      });
+      return out;
+    } catch (e) { return []; }
+  }
+  function phRfYesOn(rec, day, name) {
+    const b = phRfDay(rec, day), own = Object.keys(b).filter(k => b[k] && b[k].v === "y").map(k => String(b[k].l || "").trim()).filter(Boolean);
+    return own.concat(phRfWordsFlags(rec, day, name).map(f => f.text));
+  }
   // inside the Watch cell: her ticked red flags (red chips, × takes one off) and the Red flags ▾ dropdown; a closed phase keeps its chips only
   function phRfCellHtml(plan, ph, frozen) {
     if (!plan || !ph) return "";
@@ -176389,9 +176426,9 @@ Difficult to sweat|no_sweat_tend:r`;
   function phRfCxRowsHtml(name, plan, M) {
     let ph = null; try { ph = plan ? phTpFxLivePh(name, plan.id) : null; } catch (e) { ph = null; }
     const list = phRfOfPhase(plan, ph); if (!list.length) return "";
-    const ans = phRfDay(M.rec, M.today), g = { col: "var(--ph-zero)" };
+    const ans = phRfDay(M.rec, M.today), g = { col: "var(--ph-zero)" }, wk = new Set(phRfWordsFlags(M.rec, M.today, name).map(f => f.key));
     return list.map((f, i) => {
-      const v = ans[f.key] ? ans[f.key].v : "", yn = (k, lab) => `<button type="button" class="ph-ltr-qual ${k === "y" ? "yes" : "no"}${v === k ? " on" : ""}" data-rf-ans="${f.key}|${k}" aria-pressed="${v === k ? "true" : "false"}">${lab}</button>`;
+      const v = ans[f.key] ? ans[f.key].v : wk.has(f.key) ? "y" : "", yn = (k, lab) => `<button type="button" class="ph-ltr-qual ${k === "y" ? "yes" : "no"}${v === k ? " on" : ""}" data-rf-ans="${f.key}|${k}" aria-pressed="${v === k ? "true" : "false"}">${lab}</button>`;
       return `<div class="ph-cx-row sx rf${phCxAreaCls(g, i === 0)}${v === "y" ? " hit" : ""}" data-rf-row="${f.key}" data-rf-line="${esc(f.text)}"${phCxAreaSty(g)}>
         ${i === 0 ? `<span class="ph-cx-alab"><b>Red flags · ${esc(ph.label || "")}</b></span>` : ""}<span class="sxn"><i class="sg" style="--sc:var(--ph-zero-deep)" title="${f.own ? "Added on Watch" : "From the template's Red flags"}">Red flag</i><span class="slab" title="${esc(f.text)}">${esc(f.text)}</span></span>
         <span class="bs na"></span>
@@ -176413,7 +176450,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // the patient band: a red mark on every page of her file while today has a Yes (her pick)
   function phRfBandHtml(name) {
-    const rec = name ? phPatientPeek(name) : null, yes = rec ? phRfYesOn(rec, keyOf(TODAY)) : [];
+    const rec = name ? phPatientPeek(name) : null, yes = rec ? phRfYesOn(rec, keyOf(TODAY), name) : [];
     return yes.length ? `<span class="ph-band-rf" data-band-rf="1" title="${esc(yes.join(" · "))}"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> Red flag today</span>` : "";
   }
   function phRfBandSync(name) {
@@ -176426,7 +176463,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // the visit write-up (the plan's visit table): the red flags she said Yes to that day
   function phRfVisitLineHtml(name, day) {
-    const rec = name && day ? phPatientPeek(name) : null, yes = rec ? phRfYesOn(rec, day) : [];
+    const rec = name && day ? phPatientPeek(name) : null, yes = rec ? phRfYesOn(rec, day, name) : [];
     return yes.length ? `<span class="ph-rf-vline"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> Red flag: ${esc(yes.join("; "))}</span>` : "";
   }
   // taps (capture, so a tap inside a click-to-edit Watch cell never opens the editor)
