@@ -350,8 +350,8 @@ This overrides the lines below where they say Care Plan step / "Fang Bing Ren fi
 currently working at", "At the 1 month mark, I want a review to see what their progress has been like, and I will make a new plan
 then"; mock "One-month rhythm", her 14 picks, "Yes, build it"; memory project_lcm_month_rhythm_no_care_plan_2026_12_03):** she treats
 in one-month blocks. Month 1 starts at the first visit (a patient first seen before 4 Dec 2026: the first visit from then,
-`PH_MONTH_FROM`). Every page head carries the month beside Visit and Date (`phMonthMarkHtml`: "Month n", "Wk n of 4" and four dots;
-gold "Review" when due). The review is due at the 4-week visit (from day 25, `PH_MONTH_DUE`): a gold ★ Review tab above Complaints (no
+`PH_MONTH_FROM`). Step headings carry no Month or Visit box (her 2026-12-15);
+gold "Review" only when due. The review is due at the 4-week visit (from day 25, `PH_MONTH_DUE`): a gold ★ Review tab above Complaints (no
 number; it opens Treat) and the month review on top of Treat (`phMonthSumHtml`, a ruled section under a pale gold band): each
 complaint's score at the month's start → today → change, READ from Complaints (her note: "complaints page is the first page i use ...
 thats where the response is recorded"; so Treat never asks Response again: the logged visit takes Complaints' answer,

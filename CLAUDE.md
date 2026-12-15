@@ -284,8 +284,8 @@ puts them again (`phEntryStock`), never a second copy of that arithmetic. A figu
 (`phLogShelf` / `phLogOn`).
 
 **Schedule from the open prescription (her 2026-11-21 synth22 "how do schedule dispense?" → "yes add schedule button"; mock D of
-`lcm_synth22_careplan_summary_findings_schedule_mocks`):** the open prescription's dark band carries **Schedule** (the calendar icon +
-the word, the band's own 32px look) before the dashed +; a phone has it as the band ⋯'s first item (one-row header law). A tap opens
+`lcm_synth22_careplan_summary_findings_schedule_mocks`):** the Treat head carries **Schedule** (the calendar icon +
+the word) only when a visit is scheduled (her 2026-12-15; until then it is in ⋯); a phone has it as the band ⋯'s first item (one-row header law). A tap opens
 the schedule-a-dispense form in the app's one sheet (`.ph-lk-sheet`, `#phSchedSheet`) OVER the prescription, this prescription preset
 (`schedFormPresetId`), so she never leaves it; the dose card's ⋯ More › Schedule goes to the same sheet. Once the prescription has a
 dispense scheduled and not yet dispensed the button reads its date ("5 Dec", "+1" for more) and opens that entry (the queue's own
@@ -856,8 +856,8 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   speed and calm, they're the same thing on this page.
 - **Session grid / Phase·Frequency·This-week table**: cost·profit always
   shown on the Dispense Total line, Dispense keeps its steps in her order (desktop Herbs bench, her
-  2026-12-09: Prescription → Label → Weigh → Log; the phone: Calculate → Dispense
-  → Log), Log always its own separate tap, and
+  2026-12-09: Prescription → Label → Weigh → Log; the phone: Calculate (⋯), Dispense
+  → Log; her 2026-12-15: ONE next button bottom right: Done · Print · Weighed · Log · Copy notes), Log always its own separate tap, and
   Treatment-row colours are kept — all three survive every redesign of
   those pages; treat them as fixed points when redesigning around them.
 - **No "Start over"/bulk-reset button anywhere on the Medical History
