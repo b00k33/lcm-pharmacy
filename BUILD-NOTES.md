@@ -25286,3 +25286,10 @@ areas in the Points box.
   - C: Treat has one next button bottom right (`presBnAct`); head History, Repeat last, New, menu (Schedule chip only when scheduled); Month / Visit boxes gone (gold Review stays); OK tags hidden; Copy notes steps through visit dates (`phCnPastParts`, copying an old day saves nothing).
   - Fixed on the way: a second tap during the phone weigh-in could dispense twice (`presDispBusy`); Log could rewrite the grams to the herb-list total when the editor listed the herbs in another order (`presCommitTemplateFields` now compares lines as a set).
 - Tested on made-up patients at 1220 and 360: Done, Print, Weighed, Log takes stock once and logs the made grams; Undo restores; audits show nothing new against the previous build. NOT tested on her devices; print itself not exercised.
+
+## 2026-12-15 · Pulse: a score against baseline, with % better; the Table view removed
+Her words (screenshots of Exam > Pulse): "build a scoring system to help me and patients see their pulse positions relative to the baseline threshhold. score based on category"; "scores are compared from current to previous sessions to measure % of improvement"; "i never use the table function remove that too."
+- The pulse Chart | Table switch and its Table view are gone; other Table views stay. No stored data changes.
+- A Score band under the chart: Depth, Strength, Width, Shape, Total, and the six position scores. 0 = baseline (normal amplitude at the position's normal depth). Strength counts the arrows (Flat 3, Weak 2, Soft 1, pounding 1-3; Feeble-Absent 3, Forceful 2).
+- Today against the previous and the first charted visit, as % better or worse, using only positions charted on both days ("3 of 6"), so an empty position is never an improvement.
+- Tested in headless Edge with made-up charts at 1220 and 360. Not tried on her devices; the pulse sheet over Complaints has no band. Saved on session-a; not live.
