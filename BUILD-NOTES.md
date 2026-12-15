@@ -25342,3 +25342,12 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 - **The minute tick** moves the bar and turns it green at the goal (`phFastTick`, `[data-fast-lfb]`; the hours ride `data-fast-hm`). A day column under 100px shows only the play mark / the hours and a stop square (container query); the title and aria-label keep the words.
 - **Done = solid vivid green with a tick** on every habit block (`.lf-bx.done`); to do stays outlined in its category colour. The Appointments page's muted `--ph-win` is set back to `#1DBF4F` inside `.lf-cal` only.
 - Checked in a scratch copy on an invented record at 1024 wide: Start, End and the goal-met green by real taps; no new console errors. NOT run: the five audits (no node on this laptop), 1220 and 360 widths. The phone is unchanged (the habit calendar is off under 900px).
+
+## 2026-12-16: round 1 of her evening synth22 (jars, Herbs bar, one place to take notes; "yes")
+- **Ask next on Complaints** — her "i dont want to type in complaints, switch to fang bing ren ... switch back": the Complaints card carries Fang Bing Ren's four held questions in one joined bar, the leading formula and its %, and a Fang Bing Ren chip that opens Quick assess as a sheet over the page (`phCxAnHtml`, `phClAskChipsHtml`, `phQxOpen` part "fbr").
+  - A tap writes the same answer as on the Fang Bing Ren page (Yes only, second tap clears) and repaints both.
+  - The lead pill also shows in the Tongue / Pulse / Abdomen sheet heads.
+  - The lead is memoised under one tap memo so a repaint stays light.
+- **Treat jars** — dispense bench only: the ×N bottle counts are gone, the weigh step shows each dose under its jar with the scale centred (weighed / target on its screen), and the Need / Have / After table lists only a herb that is Short or Low. Refill Make is unchanged.
+- **Herbs & stock bar** — the leaf and the R tile are gone; the title is words.
+- Tested on made-up patients at 1220 and 360: audits show nothing new against the previous build; Done to Log still takes stock once and logs the made grams. NOT tested on her devices or by a real touch tap. The Week fasting row (another session, e92cb6b7) was not run through the audits here.
