@@ -25358,3 +25358,6 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
   - Stopped rows now sit in the table with the others instead of the Add chips.
 - **Acupreg bottle** — Acupreg sells ready formulas only as fixed bottles. Grams and price are typed once in the Dosage and markup popover (empty by default, so nothing changes until typed; her price stays out of the code). A prescription of ready formula jars on the Acupreg shelf shows one Bottle chip on the Price row, takes whole bottles (x2 = two), and logs method bottle. CBD, Lotus and single-herb prescriptions are unchanged.
 - Tested on made-up data at 1220 and 360: tick cycle, tap audit clean, other audits show only items already in the previous build. Bottle maths checked in the page (one, two, small amount, CBD shelf, mixed list); a full dispense with a bottle was NOT run, and not tested on her devices.
+
+## 2026-12-16: Copy vital.ly cut (her pick)
+- **Meds & Supps** — the Copy vital.ly button and its copy code are gone from the supplements band (Taking, Last changed and Your products stay). Her "cut copy vitaly".
