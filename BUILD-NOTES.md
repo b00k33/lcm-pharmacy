@@ -25369,3 +25369,9 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 - New Weight card under Fasting: kg box + trend vs yesterday. Saves through phBodyWrite(name, "w"), the same store as the Fitness hub Weigh in.
 - Habits AM shows a read-only "Weigh in" row that ticks from today's logged weight (no second entry). Tap focuses the card box. Skipped when she already has a habit titled Weigh in.
 - Open: phBodyWrite copies the previous weight into a new day when only height/fat/muscle is saved, so that day counts as weighed.
+
+## Complaints: the side chip no longer hides under the Details chevron (2026-12-16, her "the right chip being hidden", debugger session)
+- **Why:** her screenshot of a musculoskeletal patient's Complaints showed the R / L side chip half covered by a white round box with a ∨. That box is `.ph-cx-edb` (the Details chevron), placed `position: absolute; right: 2px` at the name cell's right edge for a narrow table; the name cell's flex row (name, side chip, + Sx) ran under it. Measured on a made-up patient at 1220: side chip 448-486, chevron 456-488 (overlap).
+- **What:** one rule at the end of the main style: `td.nm:has(.ph-cx-edb) .nm { padding-right: 38px }`, so the chips end before the chevron's 32px + gap. After: side chip 410-448, chevron 456-488, no overlap on any row.
+- **Audits:** patient-sweep on Today's visit, acumsk, 1220 (sidebar open and folded) and 360. Left, none new: Watching's 11.5px (her pick C), + Dx and /10 `btnRow` (named in the 2026-12-14 notes), and at 360 the quick-chip line and an `ph-cx-ancs` card, both older. The phone draws no `.ph-cxt` table, so this rule does not touch it.
+- **Not tested:** her own record (real data); the pane showed her patient's name column wider than the test copy's.
