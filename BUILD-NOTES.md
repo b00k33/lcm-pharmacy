@@ -25300,3 +25300,9 @@ Her words (screenshots of Exam > Pulse): "build a scoring system to help me and 
   - A herbs-only save no longer ticks Acupuncture as done, is not offered as Next, and adds no suggested points to Copy notes.
   - Records already saved are not rewritten.
 - Tested on made-up patients: herbs booking added after opening keeps the three points; herbs booking opens herbs-only and saves so; tracking off with nothing shown saves herbs-only. NOT tested: next-day filing, Musculoskeletal patients, her devices.
+
+## 2026-12-15: one photo table, throat photos, same-meaning signs (her "start d and e after")
+- **synth22 D and E** — her picks of 2026-12-15 (newest word wins).
+  - D: Photos is the comparison table only (By visit / By type, All dates / Pair and the sizes removed; type chips, Compare, Select, Add, Sort stay). New photo kind Throat; a throat photo records Colour, Swelling, Coat (`photo.throat`), one line under it in the table.
+  - E: new sign "Energy: tired on waking" (the typed spellings read as it); five duplicate sign pairs merged, and pulse forceful into strong, excessive (`phSameRec` moves every stored reference, on read). Formula percentages can move a few points where both or only one of a pair was ticked. "Come and go" not merged.
+- Tested on made-up patients at 1220 and 360: throat ticks save and clear, Select works, merged ticks read once, key check empty. NOT tested: phone to computer transfer, her devices. Update the computer before the phone takes a throat photo (an older build files it as Other).
