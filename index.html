@@ -46351,6 +46351,12 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
   #pharmacyPage .ph-tdy-wk i { width: 18px; height: 18px; box-sizing: border-box; border: 2px solid var(--ph-line); border-radius: 50%; }
   #pharmacyPage .ph-tdy-wk i.t { border-color: var(--ph-herb); }
   #pharmacyPage .ph-tdy-wk i.y { border-color: #1DBF4F; background: #1DBF4F; }
+  #pharmacyPage .ph-tdy-col { display: grid; gap: 10px; min-width: 0; align-content: start; }
+  #pharmacyPage .ph-tdy-wtf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 0 14px 4px; }
+  #pharmacyPage .ph-tdy-wtf .ph-fast-fld { cursor: text; }
+  #pharmacyPage .ph-tdy-wtf .ph-fast-fld input[type=number] { width: 64px; height: 32px; border-radius: 6px; -moz-appearance: textfield; }
+  #pharmacyPage .ph-tdy-wtf .ph-fast-fld input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #pharmacyPage .ph-tdy-wtf small { font: 400 var(--fs-11-5)/1.2 var(--font-body); color: var(--ph-soft); }
   #pharmacyPage .ph-tdy-part { padding: 4px 14px; background: var(--ph-herb-tint); color: var(--ph-herb); font: 700 var(--fs-10-5)/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
   #pharmacyPage .ph-tdy-top { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 8px; }
   #pharmacyPage .ph-tdy-row { display: grid; align-items: center; gap: 10px; min-height: 46px; padding: 4px 14px; border-top: 1px solid var(--ph-line); }
@@ -74685,7 +74691,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     }
     return `<div class="ph-fast-card"><div class="ph-fast-ch" title="On your record">Weight${last ? `<em class="ph-hub-sub">${esc(String(last.w))} kg${bmi ? ` · BMI ${bmi.toFixed(1)}` : ""}</em>` : ""}</div>
       ${chart}
-      <div class="ph-hub-wt"><span>Weigh in</span><label class="ph-fast-fld"><input type="number" min="20" max="250" step="0.1" data-hub-wt="1" aria-label="Weight today in kg"> kg</label></div>
+      <div class="ph-hub-wt"><span>Weigh in</span><label class="ph-fast-fld"><input type="number" min="25" max="250" step="0.1" data-hub-wt="1"${(() => { const t = L.find(r => r.d === keyOf(TODAY)); return t ? ` value="${t.w}"` : ""; })()} aria-label="Weight today in kg"> kg</label></div>
     </div>`;
   }
   // ---- Steps plan: today · this week · flights up, Open ▾ = the table ----
@@ -79343,6 +79349,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     if (document.querySelector("#pharmacyPage [data-hub-host]") && !presAssessTabRefresh()) renderPresPanel();
     try { presFlowRailRefresh(); } catch (e) { /* the rail repaints on the next render */ }
     phMeDrwPaint();
+    try { phTdyWtPaint(); } catch (e) { /* Today is not on screen */ }
   }
   const phHubFocus = sel => { const i = document.querySelector("#pharmacyPage " + sel); if (i) i.focus(); };
   // ---- saves ----
@@ -79442,7 +79449,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     else if (T.matches("[data-hub-clinhrs]")) { const x = T.dataset.hubClinhrs, v = T.value.trim().slice(0, 11); if (v && !phHrsSpan(v)) { T.value = phClinHrs()[x]; return; } phHubWrite((d, now) => { const s = d.hubset.clinHrs, m = Object.assign({}, s && !s.del && s.v ? s.v : {}); if (v) m[x] = v; else delete m[x]; d.hubset.clinHrs = { id: "clinHrs", v: m, up: now }; }); }
     else if (T.matches("[data-hub-dayclin]")) { const dw = T.dataset.hubDayclin, v = T.value.trim().slice(0, 60); phHubWrite((d, now) => { const s = d.hubset.dayClin, m = Object.assign({}, s && !s.del && s.v ? s.v : PH_DAY_CLIN0); m[dw] = v; d.hubset.dayClin = { id: "dayClin", v: m, up: now }; }); }
     else if (T.matches("[data-hub-biz]")) { const f = T.dataset.hubBiz, v = T.value.trim(); phHubWrite((d, now) => { const b = Object.assign({ id: "biz" }, d.hubset.biz || {}); b[f] = v; b.up = now; d.hubset.biz = b; }); }
-    else if (T.matches("[data-hub-wt]")) { const name = phMeProfile(); if (name && phBodyWrite(name, "w", T.value)) { phHubRepaint(); presSavedToast(`✓ ${T.value} kg`); } }
+    else if (T.matches("[data-hub-wt]")) { if (T.validity && T.validity.badInput) { phHubRepaint(); return; } const name = phMeProfile(); if (name && phBodyWrite(name, "w", T.value)) { phHubRepaint(); presSavedToast(`✓ ${T.value} kg`); } else phHubRepaint(); }
     else if (T.matches("[data-hub-jn]")) phHubJnSave(T.dataset.hubJn, T.value);
     else if (T.matches("[data-pri-in]")) phPriType(T);
     else if (T.matches("[data-rv-nx]")) phRvType(T);
@@ -81519,18 +81526,61 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       <div class="ph-msg-seg ph-tdy-goal" role="group" aria-label="Goal">${goals.map(h => `<button type="button" class="ph-msg-seg-opt${!bf && h === gh ? " on" : ""}" data-fast-goal="${h}" aria-pressed="${!bf && h === gh}">${h} h</button>`).join("")}${bf ? `<button type="button" class="ph-msg-seg-opt on" data-fast-bf="1" aria-pressed="true">Breakfast</button>` : ""}</div>
       <button type="button" class="ph-tdy-wk" data-ph-fast-open="1" title="Fasting page" aria-label="Fasting page · ${met} this week">${W.map(x => `<span>${"SMTWTFS"[x.d.getDay()]}<i class="${x.met ? "y" : x.k === tk ? "t" : ""}"></i></span>`).join("")}</button></section>`;
   }
+  // Weight on Today: reads the body log the Fitness hub's Weigh in writes (phBodyWrite, field "w"); it keeps no copy of its own
+  const phTdyWtLog = () => { const n = phMeProfile(), rec = n ? phPatientPeek(n) : null; return rec ? phBodyReadings(rec).filter(r => r.w > 0) : []; };
+  function phTdyWtHtml() {
+    const L = phTdyWtLog(), tk = keyOf(TODAY), td = L.find(r => r.d === tk), pv = L.filter(r => r.d < tk).pop();
+    let line = "";
+    if (td && pv) {
+      const df = Math.round((td.w - pv.w) * 10) / 10, from = pv.d === phHubAdd(tk, -1) ? "from yesterday" : "since " + phHubDm(pv.d);
+      line = df === 0 ? (from === "from yesterday" ? "No change" : "No change " + from) : `${df < 0 ? "−" : "+"} ${Math.abs(df)} kg ${from}`;
+    } else if (pv) line = `Last ${pv.w} kg · ${phHubDm(pv.d)}`;
+    return `<section class="ph-tdy-card ph-tdy-wt"><div class="ph-tdy-hd"><h2>Weight</h2></div><div class="ph-tdy-wtf"><label class="ph-fast-fld"><input type="number" min="25" max="250" step="0.1" inputmode="decimal" data-tdy-wt="1" value="${td ? td.w : ""}" aria-label="Weight today in kg"> kg</label>${line ? `<small>${esc(line)}</small>` : ""}</div></section>`;
+  }
+  // the Habits row for it: only reflects the log (no input, no tick of its own); a tap goes to the Weight card's box
+  function phTdyWtRow(k) {
+    if (!phFastOn() || Object.values(phMeD().items || {}).some(it => it && !it.del && /^weigh[\s-]?in$/i.test(String(it.t || "").trim()))) return null;   // her own habit of that name stays the one row
+    const L = phTdyWtLog(), has = d => L.some(r => r.d === d), r = L.find(x => x.d === k), done = !!r, td = k === keyOf(TODAY);
+    let run = 0;
+    for (let i = 0; i < 30; i++) { if (has(phHubAdd(k, -i))) run++; else if (i) break; }
+    const dots = [6, 5, 4, 3, 2, 1, 0].map(i => `<i class="${has(phHubAdd(k, -i)) ? "y" : ""}${i === 0 ? " t" : ""}"></i>`).join("");
+    return { done, html: `<div class="ph-tdy-row ph-tdy-hab ph-tdy-wtrow${done ? " done" : ""}"><button type="button" class="ph-tdy-tick${done ? " on" : ""}" data-tdy-wtgo="1"${td ? "" : " disabled"} title="${done ? "Logged" : "Weigh in"}" aria-label="Weigh in · ${done ? "done" : "to do"}">${done ? PH_TDY_OK : ""}</button><span class="nm"><span>Weigh in</span>${done ? `<small>${r.w} kg</small>` : ""}</span><span class="ph-tdy-days" aria-hidden="true">${dots}</span><b class="run${run ? "" : " zero"}" title="${run} in a row">${run}</b></div>` };
+  }
+  // repaint after a save (the Fitness hub's too), in place: the kg box, the trend line, and the Weigh in row with the Habits count
+  function phTdyWtPaint() {
+    const c = document.querySelector("#pharmacyPage .ph-tdy-wt"); if (!c) return;
+    const t = document.createElement("div"); t.innerHTML = phTdyWtHtml();
+    const ni = t.querySelector("[data-tdy-wt]"), oi = c.querySelector("[data-tdy-wt]");
+    if (oi && ni) oi.value = ni.value;
+    const ns = t.querySelector("small"), os = c.querySelector(".ph-tdy-wtf small");
+    if (os && ns) os.textContent = ns.textContent; else if (os) os.remove(); else if (ns) c.querySelector(".ph-tdy-wtf").appendChild(ns);
+    const h = document.querySelector("#pharmacyPage .ph-tdy-habs"); if (!h) return;
+    const u = document.createElement("div"); u.innerHTML = phTdyHabHtml(phBkDayKey || keyOf(TODAY));
+    ["ph-tdy-hd", "ph-tdy-m", "ph-tdy-wtrow"].forEach(cl => { const o = h.querySelector("." + cl), n = u.querySelector("." + cl); if (o && n) o.replaceWith(n); });
+  }
+  document.addEventListener("change", e => {
+    const T = e.target; if (!T || !T.matches || !T.matches("[data-tdy-wt]")) return;
+    if (T.validity && T.validity.badInput) { phTdyWtPaint(); return; }   // text that is not a number is not a clear: keep the stored weight
+    const name = phMeProfile(), td = phTdyWtLog().some(r => r.d === keyOf(TODAY));
+    if (name && (T.value.trim() !== "" || td) && phBodyWrite(name, "w", T.value)) presSavedToast(T.value.trim() === "" ? "✓ Weight cleared" : `✓ ${T.value} kg`);
+    phTdyWtPaint();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target instanceof Element && e.target.matches("[data-tdy-wt]")) e.target.blur(); });
   // today's habits, the same rows as the Week habit calendar: tick, the last seven days, days in a row (30 looked at)
   function phTdyHabHtml(k) {
     const tk = keyOf(new Date()), days = [];
     for (let i = 29; i >= 0; i--) { const key = phHubAdd(k, -i); days.push({ key, today: key === tk, dow: "", dnum: 0 }); }
     const { G, top, clock, usual, edit } = phHabCalRows(days), last = days.length - 1, all = c => c.every(x => x.done);
     let n = 0, of = 0;
+    const wr = phTdyWtRow(k);
     const body = ["Any", "AM", "Times", "PM"].map(g => {
       const L = [...G[g].values()].filter(r => r.cells[last].length);
       L.forEach(r => { r.u = g === "Times" ? usual(r.at) : null; });
+      if (g === "AM" && wr) L.push({ nm: "Weigh in", wt: true, cells: [], u: null });
       L.sort((a, b) => (a.u || 0) - (b.u || 0) || phAz(a.nm, b.nm));
       if (!L.length) return "";
       return `<div class="ph-tdy-part" role="heading" aria-level="3">${g}</div>` + L.map(r => {
+        if (r.wt) { of++; if (wr.done) n++; return wr.html; }
         const now = r.cells[last], done = all(now), pick = now.find(x => !x.done) || now[0], act = edit(r);
         let run = 0;
         for (let i = last; i >= 0; i--) { const c = r.cells[i]; if (!c.length) continue; if (all(c)) run++; else if (i < last) break; }
@@ -81566,7 +81616,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   }
   function phTdyHtml() {
     const k = phBkDayKey || keyOf(TODAY), td = () => `<section class="ph-tdy-card ph-bk-day"><div class="ph-bk-td">${phBkTdHtml()}</div></section>`;
-    if (phPersOn()) return `<div class="ph-tdy">${phTdyFastHtml()}<section class="ph-tdy-card ph-tdy-habs ph-life">${phTdyHabHtml(k)}</section>${td()}</div>`;
+    if (phPersOn()) return `<div class="ph-tdy">${phFastOn() ? `<div class="ph-tdy-col">${phTdyFastHtml()}${phTdyWtHtml()}</div>` : ""}<section class="ph-tdy-card ph-tdy-habs ph-life">${phTdyHabHtml(k)}</section>${td()}</div>`;
     return `<div class="ph-tdy work"><section class="ph-tdy-card ph-tdy-pts">${phTdyPtsHtml(k)}</section>${phMeOk() ? td() : ""}</div>`;
   }
   document.addEventListener("click", e => {
@@ -81586,6 +81636,11 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       const lk = (phMeD().todos[id] || {}).lk, hb = lk && lk.k === "order" ? PHARMACY.herbs.find(x => x.id === lk.h) : null;
       if (hb && hb.ordered) { delete hb.ordered; delete hb.orderedDate; hb.order = true; savePharmacy(); }
       if (phMeSave((d, now) => { const t = d.todos[id]; if (t) { delete t.done; if (t.lk && t.lk.k !== "order") delete t.lk; t.up = now; } })) { phMeDrwPaint(); phBkTdPaint(); }
+      return;
+    }
+    if (T.closest("[data-tdy-wtgo]")) {
+      e.stopPropagation(); const i = document.querySelector("#pharmacyPage [data-tdy-wt]");
+      if (i) { try { i.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (x) { i.scrollIntoView(); } i.focus({ preventScroll: true }); }
       return;
     }
     if (T.closest("[data-tdy-grid]")) { e.stopPropagation(); phTdyGrid = true; renderPhAppointmentsPage(); }

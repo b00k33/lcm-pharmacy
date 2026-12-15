@@ -25364,3 +25364,8 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 
 ## 2026-12-16: one default gram price (her pick)
 - **Pricing** — the old second default gram price is gone; every fallback in the code now uses the one she kept. A price typed in Dosage and markup still wins.
+
+## Weight card on Personal Today (16 Dec 2026)
+- New Weight card under Fasting: kg box + trend vs yesterday. Saves through phBodyWrite(name, "w"), the same store as the Fitness hub Weigh in.
+- Habits AM shows a read-only "Weigh in" row that ticks from today's logged weight (no second entry). Tap focuses the card box. Skipped when she already has a habit titled Weigh in.
+- Open: phBodyWrite copies the previous weight into a new day when only height/fat/muscle is saved, so that day counts as weighed.
