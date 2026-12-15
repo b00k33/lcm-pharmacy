@@ -25278,3 +25278,11 @@ toast, a second device.
 **Tested** on localhost with a made-up patient at 1220, 1024 and 360: the cases above, no sideways scroll, no errors from these pages.
 **NOT tested:** the five audits, patient-sweep, app-sweep, cloud merge, a real note sync, a pain (Musculoskeletal) visit with marked
 areas in the Points box.
+
+## 2026-12-15: fewer taps on Treat, clearer Complaints, photos and notes (her "do a - c, when done push live")
+- **synth22 A to C** — her picks of 2026-12-15 (newest word wins over earlier Treat and Complaints notes).
+  - A: a lit "Same" is recorded (also beside a /10; `phCxRateWrite` compares the stored word, Save visit writes the shown word on ticked rows only); the photo comparison table keeps its sideways place (`phRenGalKeep`, per patient) and Select picks its cells; the Treat summary shows the grams made.
+  - B: Complaints head "Treated n/N" with one All / None; an unrecorded default is pale, recorded Better bright green, Worse red; empty How long outlined and counted; solid teal group bands; "Goes with" files one complaint under another.
+  - C: Treat has one next button bottom right (`presBnAct`); head History, Repeat last, New, menu (Schedule chip only when scheduled); Month / Visit boxes gone (gold Review stays); OK tags hidden; Copy notes steps through visit dates (`phCnPastParts`, copying an old day saves nothing).
+  - Fixed on the way: a second tap during the phone weigh-in could dispense twice (`presDispBusy`); Log could rewrite the grams to the herb-list total when the editor listed the herbs in another order (`presCommitTemplateFields` now compares lines as a set).
+- Tested on made-up patients at 1220 and 360: Done, Print, Weighed, Log takes stock once and logs the made grams; Undo restores; audits show nothing new against the previous build. NOT tested on her devices; print itself not exercised.
