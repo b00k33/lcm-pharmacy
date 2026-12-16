@@ -153363,6 +153363,12 @@ Difficult to sweat|no_sweat_tend:r`;
     return `<div class="ph-cxs" data-cxs="1"><label class="ph-cxs-w" title="Keys on the table: 0–9 score · G B S W a sign · ↓ skip">${PH_CXS_MAG}<input type="text" class="ph-cxs-in field-bare" data-cxs-in="1" maxlength="60" value="${esc(q)}" placeholder="Add or search" autocomplete="off" aria-label="Add or search complaints, signs, history, allergies, surgery, tests and scans"><kbd>↑↓</kbd><kbd>Enter</kbd></label>${phCxsResHtml(name, q)}</div>`;
   }
   // the list alone, while she types (the box keeps its cursor)
+  // LESS LAG WHILE TYPING (her 2026-12-17 "my app feels laggy especially on complaints page when im adding in the symptoms"): a repaint
+  // of the result list restyles the whole page (about 0.15 s on a test copy), so it waits until she pauses; a key that
+  // reads the list (arrows, Enter) paints it first
+  var phCxTypeT = 0, phCxTypePend = null;
+  function phCxPaintSoon(paint, inp) { clearTimeout(phCxTypeT); phCxTypePend = () => { if (inp.isConnected) paint(inp); }; phCxTypeT = setTimeout(phCxPaintNow, 160); }
+  function phCxPaintNow() { clearTimeout(phCxTypeT); const p = phCxTypePend; phCxTypePend = null; if (p) p(); }
   function phCxsPaint(inp) {
     const box = inp.closest("[data-cxs]"), name = phCxNameOf(inp);
     if (!box || !name) return;
@@ -153372,6 +153378,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const res = box.querySelector(".ph-cxs-res"); if (res) res.scrollTop = phCxsTop;
   }
   function phCxsClose(name) {
+    clearTimeout(phCxTypeT); phCxTypePend = null;
     phSlFlush(); phSlReset("");
     phCxSq[phPatientKey(name)] = ""; phCxAddHl = -1; phCxSqAll = ""; phCxsTop = 0;
     const box = document.querySelector("#pharmacyPage [data-cxs]"); if (!box) return;
@@ -153724,8 +153731,8 @@ Difficult to sweat|no_sweat_tend:r`;
       phCxLiveQueue(el);
       return;
     }
-    if (el.matches("[data-cxs-in]")) { const name = phCxNameOf(el); if (name) { phCxSq[phPatientKey(name)] = el.value; phCxAddHl = -1; phCxSqAll = ""; phCxsTop = 0; phCxsPaint(el); } }
-    if (el.matches("[data-cxg-in]")) { phCxGa.q = el.value; phCxGaHl = -1; phCxGaPaint(el); }
+    if (el.matches("[data-cxs-in]")) { const name = phCxNameOf(el); if (name) { phCxSq[phPatientKey(name)] = el.value; phCxAddHl = -1; phCxSqAll = ""; phCxsTop = 0; phCxPaintSoon(phCxsPaint, el); } }
+    if (el.matches("[data-cxg-in]")) { phCxGa.q = el.value; phCxGaHl = -1; phCxPaintSoon(phCxGaPaint, el); }
   });
   document.addEventListener("change", e => {
     const el = e.target;
@@ -153816,6 +153823,7 @@ Difficult to sweat|no_sweat_tend:r`;
     }
     // "+ symptom"'s search: ↑↓ light a result, Enter adds the lit one (else the first), Esc closes it
     if (el.matches("[data-cxg-in]")) {
+      if (e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp") phCxPaintNow();
       const name = phCxNameOf(el), box = el.closest("[data-cxg]"), opts = box ? Array.from(box.querySelectorAll("[data-cxg-add]")) : [];
       if (!name) return;
       if ((e.key === "ArrowDown" || e.key === "ArrowUp") && opts.length) { e.preventDefault(); phCxGaHl = e.key === "ArrowDown" ? (phCxGaHl + 1) % opts.length : (phCxGaHl <= 0 ? opts.length - 1 : phCxGaHl - 1); phCxGaPaint(el); }
@@ -153824,6 +153832,7 @@ Difficult to sweat|no_sweat_tend:r`;
       return;
     }
     if (el.matches("[data-cxs-in]")) {
+      if (e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp") phCxPaintNow();
       const name = phCxNameOf(el), box = el.closest("[data-cxs]"), rows = box ? Array.from(box.querySelectorAll("[data-cxs-row]")) : [];
       if (!name) return;
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {

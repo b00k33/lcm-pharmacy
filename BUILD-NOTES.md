@@ -25387,3 +25387,10 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 ## 2026-12-16: day and case number easy to see (her "make it more easy to see")
 - **Case head** — a tour case's one-case head carries a joined box under its title: Day, date, time and Case number (the number in its session, as the list shows).
 - Checked on the June tour case she asked about; the audits were not run on it, and it is not tested on her devices.
+
+## Complaints: typing a symptom no longer stalls on every letter (2026-12-17, her "my app feels laggy especially on complaints page when im adding in the symptoms", debugger session)
+- **Measured** on a test copy (made-up patient, 400 extra patients, 5,000 log rows): each letter typed in "Add or search" cost about 150 ms; tapping a result about 800 ms. Nearly all of it is the browser restyling the page: adding one empty box to the card cost 93-213 ms with the stylesheet as it is and 1-10 ms with its 873 `:has()` rules switched off.
+- **What:** the result list (and the + Sx picker's) paints after a 160 ms pause in typing, not on every letter (`phCxPaintSoon`); arrows and Enter paint it first (`phCxPaintNow`); closing it drops a waiting paint.
+- **After:** first letter 65 ms, the next ones 3-4 ms; the list shows when she pauses; arrow-down right after typing lands on the right row.
+- **Not fixed:** the wait after a tap on a result (about 0.8 s: save, card repaint, step bar, each restyling the page). The lasting fix is fewer `:has()` rules (swap the broad ones for classes the script sets); that is a larger job across the whole stylesheet.
+- **Not run:** the design audits (nothing on screen changed).
