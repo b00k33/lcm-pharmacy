@@ -25379,3 +25379,7 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 ## 2026-12-16: record a habit on a day it was not planned (her "i want to record i went to the gym today")
 - **Personal week** — a routine's blank cell on today or an earlier day is now a quiet box (shown on today, on hover for other days); a tap records the day as done, the same green tick, and the day joins the routine as an extra. Meals and Herbs are left as they were.
 - Tested on made-up routines at 1300 wide: the tap writes the day and ticks it; the five audits show nothing. Untapping the tick leaves the day as an outline box. Not tested on her devices.
+
+## 2026-12-16: pulse Score as a line to normal (her pick B, "less colors")
+- **Pulse Score** — the table is now one block a comparison: the dates and the total with its % better on one line, then Depth, Strength, Width and Shape each as a line with normal at the left; an open dot is the earlier day, a filled dot today, the stretch between is the move. Only the teal and the win green on the words ("% better"); worse and no change stay ink. The six positions keep their strip.
+- Tested with made-up scores at 858 and 340 wide: the audits show nothing for the band. Not tested on her devices.
