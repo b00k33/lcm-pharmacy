@@ -25383,3 +25383,7 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 ## 2026-12-16: pulse Score as a line to normal (her pick B, "less colors")
 - **Pulse Score** — the table is now one block a comparison: the dates and the total with its % better on one line, then Depth, Strength, Width and Shape each as a line with normal at the left; an open dot is the earlier day, a filled dot today, the stretch between is the move. Only the teal and the win green on the words ("% better"); worse and no change stay ink. The six positions keep their strip.
 - Tested with made-up scores at 858 and 340 wide: the audits show nothing for the band. Not tested on her devices.
+
+## 2026-12-16: day and case number easy to see (her "make it more easy to see")
+- **Case head** — a tour case's one-case head carries a joined box under its title: Day, date, time and Case number (the number in its session, as the list shows).
+- Checked on the June tour case she asked about; the audits were not run on it, and it is not tested on her devices.
