@@ -25399,3 +25399,8 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 - **Case head box** (day, date, time, case number): its words took the head's capitals; now ordinary 13px words, Day at 600 (THE LOOK: capitals are the 10.5 labels, 700 is titles).
 - **Today rows**: the patient / habit name button has the 6px corner (seen on keyboard focus only).
 - **Left:** the round 32px Today tick (her approved 2026-12-14 mock); older lines named in earlier notes.
+
+## 2026-12-17: abdomen opens on Feel; pounding pulses draw their wave
+- **Abdomen place popup** — opens on the Feel tab (her "i mainly use feel, rarely seen"), unless that place already carries another kind of mark.
+- **Pulse cells** — Slight pounding, Pounding and Robust pounding alone now draw the taller wave with their arrows, as the soft and weak ones draw the lower wave (her "these signs need amplitude attached"). Thin stays a width: it only dots the line.
+- Checked on the drawing code in the page; the audits were not run, and not tested on her devices.
