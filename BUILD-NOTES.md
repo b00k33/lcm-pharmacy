@@ -25394,3 +25394,8 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 - **After:** first letter 65 ms, the next ones 3-4 ms; the list shows when she pauses; arrow-down right after typing lands on the right row.
 - **Not fixed:** the wait after a tap on a result (about 0.8 s: save, card repaint, step bar, each restyling the page). The lasting fix is fewer `:has()` rules (swap the broad ones for classes the script sets); that is a larger job across the whole stylesheet.
 - **Not run:** the design audits (nothing on screen changed).
+
+## 2026-12-17: nightly design audit (two small slips)
+- **Case head box** (day, date, time, case number): its words took the head's capitals; now ordinary 13px words, Day at 600 (THE LOOK: capitals are the 10.5 labels, 700 is titles).
+- **Today rows**: the patient / habit name button has the 6px corner (seen on keyboard focus only).
+- **Left:** the round 32px Today tick (her approved 2026-12-14 mock); older lines named in earlier notes.
