@@ -25436,3 +25436,10 @@ Her "reduce clicks on the prescription page, e.g. i had to open the label to see
 Her "income tracking sheet in lcm - weekly income from mon - sun for cbd clinic. clinic service and herbs income, similar to my excelsheet". Hub > Money, first card (`phHubSheetHtml`, `phHubWkInc`, `phHubWkSave`; CSS `.ph-hub-sheet`). Each week is worked out on read from `phHubInc` (herb log, bookings x visit prices) and the Prices card; a typed Herbs / Admin / Service is kept in the new Me map `wkinc` (laptop only, in `PH_ME_LAPTOP`) and wins in `phHubIncSum` too, counted once on the Monday. New optional `rate.adminTo` ("Admin until"). No money figure or rate is in the source.
 
 - Tested on a signed-out test copy with made-up data: typed week, Auto, Admin until, year totals; tap, style, voice and space audits empty on the new card at 1220 and 360; no clipped cell at 360, 1024, 1220. NOT tested: her records, how close the automatic Herbs and Service are to her own sheet, a second device. Saved on session-a; a laptop-only page, so no push live.
+
+## Pulse page opened on an error (2026-12-17)
+- A chart from an earlier day and nothing charted today: `phPulseScoreBandHtml` added up today's empty scores and threw
+  (`phPscSum`, "reading '0'"), so the Pulse page did not draw. `phPscSum` now skips a position with no score. Checked on a
+  made-up patient: older chart only, today only, both.
+- The symptom search's typing delay (a90c39d4) reused the name `phCxTypeT`, already the note / goal save timer. Renamed
+  `phCxPaintT` / `phCxPaintPend`; symptom search checked.
