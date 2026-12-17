@@ -25723,3 +25723,7 @@ Four review findings on the build above. Not live until her "push live".
 - A tap paints first; the save follows at 400 ms, the ranking at 600 ms. Closing the sheet or the tab saves at once; another window's save keeps a waiting tap.
 - Removed or merged: rings, sweep-in, Replay, Erase, the Places word grid, the sign chips in the Fang Bing Ren tab (names now), Whole abdomen button (Look > More). Last visit starts hidden (Both / Last show it).
 - Tested on made-up patients at 1220, 900 and 360: marks, clear, none, spots in both views, save on close, a save from another window. Not tested: two patients opened within 0.6 s (guarded in code), a real phone.
+
+## 2026-12-18 - Herbs header: Fang Bing Ren button removed (build 20261218-094200)
+- From the daily-pages repeat audit, her "Remove it": `.ph-dsp-band` no longer draws `data-sp-open="fbr"`; the page stays under Diagnosis, and the Herbs side panel keeps its own button
+- Checked at 360 with a made-up patient: audits empty, the prescription date now shows in full

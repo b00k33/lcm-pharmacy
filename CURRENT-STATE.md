@@ -705,6 +705,7 @@ by themselves while it has no date); **The 6–7 wk scan** (her 8 picks, 2026-11
 symbols. No "+ transfer from these eggs": Use ▸ and "+ Transfer" stay.
 
 ## Dispense, Refill & To Order
+The Treat › Herbs header has no Fang Bing Ren button (her 2026-12-18 yes); Fang Bing Ren is under Diagnosis.
 - **The Poooli printer (2026-11-28, BUILD-NOTES "Poooli labels"; LIVE with this publish; not yet printed on paper):**
   the browser prints straight to her Poooli over Bluetooth (Web Serial, no print window; the button and bar show only where
   `navigator.serial` exists). **Patient label (her rules, keep them):** a joined **Label printer | Poooli** bar on the label block,
