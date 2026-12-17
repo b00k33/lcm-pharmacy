@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcm-build" content="20261218-101704">
+<meta name="lcm-build" content="20261218-102629">
 <!-- The old auto-reload-on-stale-build script that used to live here was REMOVED
      2026-08-15. It swapped the running app out from under her mid-session, which
      is exactly when data got lost. Detection now runs in phUpdateCheck() and only
@@ -111902,7 +111902,7 @@ or changing anything in Cliniko.
     return { added, total, fails };
   }
   // MESSAGES in the same weekly backup (her 2026-12-18 yes): this login's chat rows not yet in photo-backup\chat\, one file a row. The
-  // name carries the row's `got` stamp, so a row a merge moved is a new file and the older one stays. Its own week stamp: a server
+  // name carries the row's `got` stamp, so a row a merge moved is a new file and the older one stays. Its own week stamp, per login: a server
   // without the route (an older serve.ps1) leaves it to try again and the photos are not held up. The server then joins every file
   // into photo-backup\LCM-messages.json, which Restore > Backup file reads.
   const PH_CBK_KEY = "lcm-chat-backup";
@@ -111910,8 +111910,8 @@ or changing anything in Cliniko.
   let phCbkBusy = false;
   async function phChatBackupRun(force) {
     if (!phPbkOn() || phCbkBusy) return null;
-    const last = phCbkLast();
-    if (!force && last && Date.now() - last.at < PH_PBK_DAYS * 864e5) return null;
+    const last = phCbkLast(), who = phLapOwner();
+    if (!force && last && last.who === who && Date.now() - last.at < PH_PBK_DAYS * 864e5) return null;
     phCbkBusy = true;
     let added = 0, total = 0, fails = 0;
     try {
@@ -111930,14 +111930,14 @@ or changing anything in Cliniko.
         }
         const j = await fetch("/photo-backup/join", { method: "POST" });
         if (!j.ok) fails++;
-        if (!fails) localStorage.setItem(PH_CBK_KEY, JSON.stringify({ at: Date.now(), n: total }));
+        if (!fails) localStorage.setItem(PH_CBK_KEY, JSON.stringify({ at: Date.now(), n: total, who }));
       }
     } catch (e) { fails++; } finally { phCbkBusy = false; }
     return { added, total, fails };
   }
   function phPhotoBackupNote() {
     if (!phPbkOn()) return "";
-    const l = phPbkLast(), c = phCbkLast();
+    const l = phPbkLast(), s = phCbkLast(), c = s && s.who === phLapOwner() ? s : null;
     return l ? ` Backed up ${esc(phShortDate(new Date(l.at - new Date(l.at).getTimezoneOffset() * 6e4).toISOString().slice(0, 10)))} · ${l.n} photo${l.n === 1 ? "" : "s"}${c ? ` · ${c.n} message${c.n === 1 ? "" : "s"}` : ""}.` : " Backup: not yet.";
   }
   const phPbkBoth = () => phPhotoBackupRun().then(() => phChatBackupRun());

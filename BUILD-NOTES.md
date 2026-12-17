@@ -25763,3 +25763,6 @@ Her words: "When I want to send a patient a message, I want to write it in LCM a
 - **With the Communications step** (same morning): the chat sits side by side from 640px of page (it is 675px on a 1220 window), and the filter chips are 10px padded so the top stays one row.
 - **Tested** on made-up patients, merged with that morning's builds: note, 8 to 6 rule, Save without the mark, no second entry, the log closing it, By visit seeing the sent words, Phases, group lists, Texts filter. At 1220 tap, style, voice, titlebar, sheet and twice audits empty; space leaves "More plans" alone in the Phases view. At 360 space also lists the contact chips, as before this build. Older findings left: chat bubble shape, the chat day line's size.
 - **Not tested:** her real data, a real phone, Claude actually sending from the note. Nothing was sent to anyone.
+
+## 2026-12-18 - Messages backup: each login saved (build 20261218-102629)
+- The week stamp `lcm-chat-backup` was one for the whole laptop, so a second login's messages could wait without end. It now names its login (`who`); another login runs at the next check. The count in the backup line is shown for that login only
