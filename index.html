@@ -206868,7 +206868,10 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       stage = 3;
       phUpdSet(3, "doing");
       phSwSkipWaiting().then(() => {
-        setTimeout(() => location.replace(location.pathname + "?v=" + encodeURIComponent(phNewBuild)), 700);
+        // anything changed since step 2 (the send now waits a few seconds) goes before the page does; 8s at most
+        const last = window.__lcmFlushBeforeReload ? window.__lcmFlushBeforeReload() : Promise.resolve();
+        const go = () => setTimeout(() => location.replace(location.pathname + "?v=" + encodeURIComponent(phNewBuild)), 700);
+        Promise.race([last, new Promise(r => setTimeout(r, 8000))]).then(go, go);
       });
     }).catch(err => {
       const why = (err && err.message) || "";
@@ -207514,6 +207517,12 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   var REG_KEY   = "lcm-locations";                        // saved logins on THIS device (for quick location-switching)
 
   var sb = null, ready = false, suppress = false, pushTimer = null, lastPushed = "";
+  // CLOUD SEND WAITS (2026-12-17, the database's disk budget: every send rewrites the whole row). Saving on this device
+  // stays instant. A send goes PUSH_QUIET_MS after the last change, never later than PUSH_MAX_MS after the first unsent
+  // one; hiding, closing, reloading, switching and signing out send at once. UNSENT_KEY is a new token per change, kept
+  // until the cloud holds it, so a tab closed first sends at the next open. Not daybook-prefixed: never synced.
+  var PUSH_QUIET_MS = 2000, PUSH_MAX_MS = 30000, PUSH_HIDDEN_MS = 500, firstUnsentAt = 0, unsentSeq = 0;
+  var UNSENT_KEY = "lcm-unsent";
   var switching = false, myEmail = "", menuOpen = false;
   // her report 2026-08-13 (two devices, computer + phone): a phone tab left
   // in the background gets suspended by the OS and misses realtime updates;
@@ -207553,7 +207562,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   function ownerLockdown(foreignEmail) {
     if (ownerLock) return;
     ownerLock = true; ready = false;
-    clearTimeout(pushTimer);
+    dropPushTimer();
     try { sb.removeAllChannels(); } catch (e) {}
     setLive(false);
     overlay('<p style="color:#BCCFD6;font-size:var(--fs-14);margin:2px 0 8px">This browser was switched to <b>' + esc(foreignEmail || "another location") + '</b> from another tab.</p>' +
@@ -208593,13 +208602,41 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   // definition -- it can't have seen anything another device saved while it
   // was hidden. Hold its pushes until it's re-synced on return to the
   // foreground (see reconcileGate below) instead of letting it push blind.
-  function schedulePush() {
+  // unstoredToken: the mark is kept in memory when storage is too full to take it
+  var unstoredToken = "";
+  function unsentToken() {
+    if (unstoredToken) return unstoredToken;
+    try { return localStorage.getItem(UNSENT_KEY) || ""; } catch (e) { return ""; }
+  }
+  function markUnsent() {
+    var was = unsentToken(), t = Date.now() + "-" + (++unsentSeq) + "-" + Math.random().toString(36).slice(2, 6);
+    try { _setItem.call(localStorage, UNSENT_KEY, t); unstoredToken = ""; } catch (e) { unstoredToken = t; }
+    if (!was) renderSavedAt();   // the chip says so while a change waits
+  }
+  // the cloud holds what was read when `token` was taken; a later change (this tab or another) has a new token and stays
+  function clearUnsent(token) {
+    if (!token || unsentToken() !== token) return;
+    unstoredToken = ""; pushFailStreak = 0;
+    try { localStorage.removeItem(UNSENT_KEY); } catch (e) {}
+    renderSavedAt();
+  }
+  function dropPushTimer() { clearTimeout(pushTimer); pushTimer = null; firstUnsentAt = 0; }
+  function armPush() {
     if (staleTab) { pendingPushWhileStale = true; return; }
-    // item 5 (her data-safety spec 2026-08-13): save to the cloud
-    // immediately -- the old 1.4s wait was a window where closing the tab
-    // could lose the edit. 150ms is only there to fold one action's burst of
-    // setItem calls into a single push, not to delay it in any human sense.
-    clearTimeout(pushTimer); pushTimer = setTimeout(pushNow, 150);
+    var now = Date.now();
+    if (!firstUnsentAt) firstUnsentAt = now;
+    clearTimeout(pushTimer);
+    // a page hidden from the moment it loaded (a task's tab) may be closed right after saving: it does not wait
+    var quiet = document.hidden ? PUSH_HIDDEN_MS : PUSH_QUIET_MS;
+    pushTimer = setTimeout(pushNow, Math.max(0, Math.min(quiet, firstUnsentAt + PUSH_MAX_MS - now)));
+  }
+  function schedulePush() { markUnsent(); armPush(); }
+  function armIfUnsent() { if (ready && unsentToken()) armPush(); }
+  // the page may be going: anything not yet confirmed is sent now, without waiting
+  function sendUnsentNow() {
+    if (!sb || !ready || switching || !unsentToken()) return;
+    dropPushTimer();
+    pullMergePush(true);
   }
   var pushRetryTimer = null, pushFailStreak = 0;
   // her report 2026-08-13: this used to set lastPushed = json BEFORE the
@@ -208608,14 +208645,16 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   // anyway, so it was never retried. Now lastPushed only updates on a
   // CONFIRMED save, and a failed one retries with backoff.
   function pushNow() {
+    dropPushTimer();
     if (!sb || !ready || switching) return;
     if (staleTab) { pendingPushWhileStale = true; return; }
     var json = JSON.stringify(gather());
-    if (json === lastPushed) return;                       // nothing new
+    if (json === lastPushed && !unsentToken()) return;     // nothing new (with a mark: the cycle checks and clears it)
     pullMergePush(true);
   }
   function onPushFail(json) {
     setLive(false);
+    setTimeout(renderSavedAt, 0);
     var d = document.getElementById("lcmLive"); if (d) d.title = "Not saved to the cloud yet — retrying…";
     pushFailStreak++;
     clearTimeout(pushRetryTimer);
@@ -208720,6 +208759,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       if (switching || !ownerOk()) return false;            // a location switch started mid-fetch (here or in another tab) -- abandon this cycle
       var cloudData = (row && row.data) || {};
       var isOwnEcho = row && row.updated_at && sessionStorage.getItem(APPLIED) === row.updated_at;
+      var unsentAt = unsentToken();   // the changes this cycle reads
       var res = mergeSections(localSnapshotObj(), cloudData);
       if (row && row.updated_at) { lastSavedAt = row.updated_at; renderSavedAt(); }
       if (res.emptyGuarded.length) {
@@ -208746,7 +208786,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       // time), and that has to reach the cloud right away or the next pull
       // anywhere quietly reverts it.
       var needsPush = (pushAfter || res.cloudStale) && finalJson !== lastPushed;
-      if (!needsPush) { setBaseFrom(res.sections); setLive(true); return true; }
+      if (!needsPush) { setBaseFrom(res.sections); clearUnsent(unsentAt); setLive(true); return true; }
       // her report 2026-08-13 ("ticking the HH box gets undone a few seconds
       // later"): base used to advance to match "local wins" BEFORE the push
       // to Supabase was actually confirmed. In that gap -- normally under a
@@ -208761,7 +208801,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       // local as ahead and keeps retrying the same content instead of
       // mistaking a lagging cloud for a real remote change.
       return doUpsert(finalSnap, finalJson, row && row.updated_at).then(function (ok) {
-        if (ok === true) setBaseFrom(res.sections);   // "superseded": the cycle that replaced this one set the base itself
+        if (ok === true) { setBaseFrom(res.sections); clearUnsent(unsentAt); }   // "superseded": the cycle that replaced this one set the base itself
         return !!ok;
       });
     }, function () {
@@ -208894,7 +208934,8 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     pullMergePush(false).then(finish, finish);
     function finish() {
       gateInFlight = false; staleTab = false;
-      if (pendingPushWhileStale) { pendingPushWhileStale = false; schedulePush(); }
+      // held while hidden, or a send that did not land: queue it again
+      if (pendingPushWhileStale || unsentToken()) { pendingPushWhileStale = false; armPush(); }
     }
   }
   // called by the main app right before a restore reloads the page -- pushes
@@ -208925,7 +208966,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
      cloud, so this uses fetch(keepalive:true), which (unlike the normal
      supabase-js call) is specifically designed to survive page unload. */
   function flushOnHide() {
-    clearTimeout(pushTimer);
+    dropPushTimer();
     if (!sb || !ready || switching || !ownerOk()) return;
     var snap = gather(), json = JSON.stringify(snap);
     if (json === lastPushed) return;
@@ -208950,7 +208991,8 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
           "Prefer": "return=minimal"
         },
         body: JSON.stringify({ data: snap })
-      }).then(function () { lastPushed = json; }, function () {});
+      // answered is not written (no matching row still answers 204): only the full send marks it as sent
+      }).then(function () {}, function () {});
     } catch (e) {}
   }
   document.addEventListener("visibilitychange", function () {
@@ -208966,7 +209008,10 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     if (document.hidden) { staleTab = true; window.__lcmSyncFresh = false; pullMergePush(true); flushOnHide(); } else { reconcileGate(); }
   });
   window.addEventListener("focus", reconcileGate);
-  window.addEventListener("pagehide", flushOnHide);
+  // any close, reload or navigation: the full send is started (it may be cut off; the unsent mark covers that), then the
+  // small keepalive one. A page already hidden had its full send from the handler above. No leave prompt.
+  window.addEventListener("beforeunload", function () { sendUnsentNow(); });
+  window.addEventListener("pagehide", function () { if (!document.hidden) sendUnsentNow(); flushOnHide(); });
 
   /* ---- requirement 6: dated cloud backups -------------------------------
      The database keeps them itself (supabase/backup_setup.sql, run once by her):
@@ -209064,6 +209109,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     // syncing states -- nothing else on screen changes
     if (offlineMode || !navigator.onLine) { w.textContent = "offline — saving locally"; return; }
     if (syncingNow) { w.textContent = "syncing…"; return; }
+    if (unsentToken()) { w.textContent = pushFailStreak ? "not sent yet" : "sending…"; return; }
     if (!lastSavedAt) { w.textContent = ""; return; }
     var d = new Date(lastSavedAt);
     if (isNaN(d.getTime())) { w.textContent = ""; return; }
@@ -209119,6 +209165,8 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     ks.push(BASE_KEY);   // the sync merge base is this login's bookkeeping too -- must not survive a switch/sign-out
     var was = recsStored(), wasAt = was && was.__at;   // and its record hashes, wherever they are kept
     ks.push(REC_KEY);
+    ks.push(UNSENT_KEY);   // nothing of this login is left here to send
+    unstoredToken = "";
     ks.push("lcm-log-arc");   // the note on this login's old history (its copy stays in IndexedDB)
     ks.push("lcm-notes-arc");   // and the note on its older treatment notes (the same)
     recsMem = null;
@@ -209164,7 +209212,13 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
      not applyMergedLocal(): local is about to be cleared, and the merged
      result reaches the cloud regardless. */
   function flushPush() {
-    clearTimeout(pushTimer);
+    var out = flushPushImpl();
+    // failed = the caller keeps this login: once it is ready again, the waiting change is queued again
+    out.then(null, function () { setTimeout(armIfUnsent, 0); });
+    return out;
+  }
+  function flushPushImpl() {
+    dropPushTimer();
     if (!sb) return Promise.reject(new Error("The sync service isn't loaded, so nothing was sent from this device."));   // every caller clears this device next
     // the one flush that runs right before a switch/sign-out wipes this
     // device: if the data here isn't this login's, sending it is the wipe
@@ -209716,13 +209770,30 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       // patched setItem and schedules a second merge cycle of its own
       window.__lcmAllowShrinkOnce = true;
       window.__lcmAllowShrinkUntil = Date.now() + 20000;
-      apply(composed);
-      refreshApp();
-      sb.from("settings").upsert({ data: composed }, { onConflict: "owner" }).select("updated_at").then(function (r) {
-        if (!r.error) setBaseFrom(sectionsFrom(composed));   // only once the cloud holds it: otherwise this copy stays ahead and the next cycle sends it
-        if (r.data && r.data[0]) sessionStorage.setItem(APPLIED, r.data[0].updated_at);
-        location.reload();
-      }, function () { location.reload(); });
+      // no reload on a failed send: after one, the shrink guard would take the cloud copy back over a restore that made
+      // a section smaller. Try again applies the restore again first (a sync may have undone it meanwhile)
+      var send = function () {
+        if (!ownerOk()) { hideOverlay(); return; }
+        window.__lcmAllowShrinkUntil = Date.now() + 20000;
+        apply(composed);
+        markUnsent();   // apply() does not mark
+        refreshApp();
+        sb.from("settings").upsert({ data: composed }, { onConflict: "owner" }).select("updated_at").then(function (r) {
+          if (r.error) { failed(); return; }
+          setBaseFrom(sectionsFrom(composed));   // only once the cloud holds it
+          if (r.data && r.data[0]) sessionStorage.setItem(APPLIED, r.data[0].updated_at);
+          location.reload();
+        }, failed);
+      };
+      var failed = function () {
+        overlay('<p style="color:#BCCFD6;font-size:var(--fs-14);margin:2px 0 4px">The restore is not in the cloud yet.</p>' +
+          '<p style="' + F.note + '">Until it is, a sync can bring the current cloud copy back.</p>' +
+          '<button id="lcmHistRetry" style="' + F.btn + '">Try again</button>' +
+          '<button id="lcmHistClose" style="' + F.btn + ';margin-top:10px;color:#d8b979;background:transparent;border:1px solid #3A6C7D">Close</button>');
+        document.getElementById("lcmHistRetry").onclick = send;
+        document.getElementById("lcmHistClose").onclick = function () { hideOverlay(); };
+      };
+      send();
     };
   }
 
@@ -209916,7 +209987,8 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     hideOverlay(); badge(); renderSwitcher(); renderSavedAt(); setLive(false);
   }
   function go() {
-    ready = true; lastPushed = JSON.stringify(gather());
+    // a change left unsent last time: this device's copy is NOT taken as already sent, so the first merge sends it
+    ready = true; lastPushed = unsentToken() ? "" : JSON.stringify(gather());
     // seed the merge "base" ONLY on a genuine first-ever boot (no base saved
     // yet). Overwriting it on every boot was the bug: it made whatever's on
     // local disk THIS instant look like "nothing changed since we last
@@ -209927,7 +209999,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     // lets that first pull compare against the true last-agreed state.
     if (!localStorage.getItem(BASE_KEY)) setBaseFrom(sectionsFrom(localSnapshotObj()));
     hideOverlay(); badge(); renderSwitcher(); recordSession(); subscribe(); renderSavedAt();
-    pullMergePush(false);   // catch up on anything that changed while this device was away
+    pullMergePush(false).then(armIfUnsent);   // catch up on anything that changed while this device was away
     setTimeout(function () { othRead(true); }, 2500);   // the other clinic's bookings (BOTH CLINICS ON ONE CALENDAR)
   }
 

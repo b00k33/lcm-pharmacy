@@ -25577,3 +25577,43 @@ Her "add more than 1 number in case patients have internation numbers" (on the i
 - PDF with Photos: tongue photos go in as data (`phCsmPhotosAsData`), not blob: links.
 - Not done on purpose: bare "34 yrs" (would delete durations, "5 yrs"); d/m with no date word beside it (would delete "1/2",
   "7/10"). The preview is editable for anything left.
+
+# Cloud send waits (index.html only)
+
+
+## Change
+- Local save: unchanged (instant).
+- Cloud send: 2 s after the last change (her pick 2026-12-17; 5 s was tried first), at most 30 s from the first unsent one (was 150 ms).
+- A page hidden from the moment it loaded: 0.5 s.
+- Send at once: tab hidden, pagehide, beforeunload, location switch, add location, sign-out, restore reload, Update (step 2 and again before the reload, 8 s limit).
+- `lcm-unsent` (this device only): new token per change, removed once the cloud holds it. At boot, if present, the first merge sends the local copy. Kept in memory too if storage is full. Cleared with the login's data.
+- Chip: "sending..." while a change waits, "not sent yet" after a failed send.
+- The close-time keepalive no longer counts as sent (a 204 with no row matched is not a write).
+- Cloud-history restore, send failed: no reload; "Try again" / "Close" screen. Try again re-applies the restore.
+- Merge code: unchanged.
+
+## Fixed on the way
+- At boot the local copy was taken as already sent, so an unsent change could be replaced by the cloud copy.
+
+## Tested (pretend cloud, localhost:8982, invented data, save/t/)
+- 20 edits 0.2 s apart: 1 write, about 5 s after the last.
+- Constant edits for 34 s: first write at 30.9 s, 2 writes in all.
+- Hidden-from-load (document.hidden faked): written in 0.7 s.
+- Storage full for the mark: "sending...", beforeunload still wrote it.
+- Cloud down: "not sent yet", mark kept, written when it came back.
+- Same value saved again: mark cleared, no write.
+- Closed with the cloud down, reopened (same tab and new tab): written at boot (5 s and 18 s; the 18 s run had a 17.6 s page load).
+- Restore with the send failing: screen shown, no reload; a later sync did undo the local restore; Try again wrote it and reloaded.
+- Earlier round, not repeated: tab hidden, pagehide, Update's flush call, sign-out.
+
+## Not tested
+- Location switch, add location, real Update button.
+- A real tab kill on a phone; the real database.
+
+## Left as is
+- A change still unsent when the app closes reaches other devices only when this one is next opened. If the same field was edited elsewhere meanwhile, the merge keeps this device's older value and shows the "Merged an edit" note. Fixing that means changing merge rules.
+- The wait is the asked-for 5 s / 30 s; no extra instant send on Save / Done / dispense / booking.
+- Backup-file restore (the app's own restore screen) still reloads after a failed send, and a restore that shrinks data is then undone. Same as before this build.
+- A task that saves in a visible tab and closes it at once: have it run `await window.__lcmFlushBeforeReload()` and require true first. No task instructions were changed.
+- Keepalive send on close is still too big for her data.
+
