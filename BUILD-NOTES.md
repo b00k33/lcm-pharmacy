@@ -25421,3 +25421,8 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 - **Code:** `phGdfReword`, `phGdfRewordOnly`, `phGdfPark`, `phGdfCleanWords`; `phFbrEditsApply` (the line swap); `phAsk` takes `alt`. The ask box's buttons are now the standard 32px / 6px chips everywhere.
 - **Tested** on made-up data: card (by area and by importance), Compare, Cancel, Esc, both undos, Built-in, rejoin, an "A / B" line, an implied line, a Diagnosis row, reload; tap, style, voice and space audits empty on the box at 1280 and 360. Two independent code reviews; their findings are fixed.
 - **Not tested:** her devices, two devices syncing.
+
+## 2026-12-17: Bottle A / Bottle B on Treat (her "yes", mock bottle-tabs; "at top name bottle a and b")
+- **Treat head** — the prescriptions made the same day as the open one show as tabs, Bottle A, Bottle B ..., each with its formula and a tick once dispensed; a tap flips. A single one reads as before.
+- **+ Bottle** replaces New while the open prescription is today's: it adds an empty bottle beside it on Treat, the same dose and supply settings. An older open prescription still offers New. The phone's own numbered switch is unchanged.
+- Tested on a made-up patient at 1220: add, flip, herbs stay with their bottle; the four page audits show nothing. Not tested on her devices.

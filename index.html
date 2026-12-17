@@ -46635,6 +46635,10 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-hx-card .ph-hx-nrow.ask .ph-hx-nos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-hx-card .ph-hx-find > input { font-size: 16px; }
 }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxbar.ph-btl > button.ph-ltr-qual { width: auto; white-space: nowrap; }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-rxbar.ph-btl > button.ph-ltr-qual:not(.on):not(.ph-rxadd) { display: inline-flex; }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd .ph-btl small { font: 400 var(--fs-11-5)/1 var(--font-body); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd.snug2 .ph-btl small, #pharmacyPage#pharmacyPage#pharmacyPage .ph-vhd.snug3 .ph-btl small { display: none; }
 </style>
 </head>
 <body>
@@ -88525,6 +88529,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       }
       const presTabNew = e.target.closest("[data-pres-tab-new]");
       if (presTabNew) { presStartNew(undefined, presTabNew.dataset.presTabNew); return; }
+      const presBtl = e.target.closest("[data-pres-bottle]");
+      if (presBtl) { presAddBottle(presBtl.dataset.presBottle); return; }
       const presRepeat = e.target.closest("[data-pres-repeat]");
       if (presRepeat) { presRepeatLast(presRepeat.dataset.presRepeat); return; }
       // her 2026-08-22 spec: Calculate updates the figures and marks its
@@ -195908,6 +195914,17 @@ Please let me know if you have any questions.`;
   // Repeat last: a new prescription for today with the last one's herbs, grams, dose and notes; nothing of its dispense carries over. It opens
   // on Dispense like any prescription, so the herbs, grams and amounts stay editable
   // stay (Complaints' Same as last, 2026-12-14): the new prescription is opened behind the page she is on, never shown over it
+  // her 2026-12-17 bottles: an empty prescription beside the open one, the same dose and supply settings, on Treat
+  function presAddBottle(id) {
+    const guard = presGuardScript();
+    if (guard) { presGuardResume = () => presAddBottle(id); presGuardShow(guard); return; }
+    const src = phScripts().find(x => x.id === id); if (!src) return;
+    const c = JSON.parse(JSON.stringify(src));
+    ["lastDispensedAt", "lastDispensedGrams", "lastDispenseLogId", "pendingDispensedAt", "pendingDispensedNotes", "pendingDispensedItems", "pendingSubbed", "pendingBtl", "leftUnloggedOn", "fuReviewNote", "fuReviewDate", "fuCheckInDate", "editedAt", "notes", "presetPrice", "phaseTag", "formula", "formulaName", "templateId", "templateName"].forEach(k => { delete c[k]; });
+    c.id = uid(); c.createdAt = Date.now(); c.ingredients = []; c.totalGrams = 0;
+    PRESC.items.unshift(c); savePresc();
+    presOpenScript(c.id); presStage = "dispense"; presStageForId = c.id; presRenderPanelSmooth();
+  }
   function presRepeatLast(name, stay) {
     const guard = presGuardScript();
     if (guard) { presGuardResume = () => presRepeatLast(name, stay); presGuardShow(guard); return; }
@@ -195956,9 +195973,14 @@ Please let me know if you have any questions.`;
     const pn = presPatientFor(t), allP = presRxOldestFirst(pn), st = presRxState(t);
     const fnm = presActualFormula(t) || "Formula";
     const sttxt = st === "pend" ? "Not logged" : st === "ok" ? `Dispensed ${presBandDay(new Date(t.lastDispensedAt))}` : "Not dispensed";
-    const others = allP.filter(s => s.id !== t.id).reverse();
+    // her 2026-12-17 (two formulas alternated, a bottle and a label each, "at top name bottle a and b"): the prescriptions made the same day
+    // as the open one are its bottles, A the first made; a tap flips
+    const day = s => { const at = presScriptCreatedAt(s); return at ? keyOf(new Date(at)) : ""; };
+    const btl = day(t) ? allP.filter(s => day(s) === day(t)) : [t], many = btl.length > 1;
+    const tabs = many ? `<span class="ph-tng2-seg ph-rxbar ph-btl">${btl.map((s, i) => { const f = presActualFormula(s) || "", x = presRxState(s), on = s.id === t.id, m = x === "ok" ? " ✓" : x === "pend" ? " · not logged" : "", L = "Bottle " + String.fromCharCode(65 + i); return `<button type="button" class="ph-ltr-qual${on ? " on" : ""}" data-pres-open="${s.id}" title="${esc(L + (f ? " · " + f : "") + m)}"${on ? ` aria-current="true"` : ""}>${L}<small>${esc(f)}${m}</small></button>`; }).join("")}</span>` : `<span class="ph-rxnm" title="${esc(fnm)} · ${esc(sttxt)}"><b>${esc(fnm)}</b><span class="st">${esc(sttxt)}</span></span>`;
+    const others = allP.filter(s => s.id !== t.id && !(many && btl.includes(s))).reverse(), today = day(t) === keyOf(new Date());
     const sw = phFertPt(pn) && others.length ? `<details class="ph-rxold"><summary>Switch ▾</summary><div class="ph-rxold-m">${others.map(s => { const at = presScriptCreatedAt(s); return `<button type="button" class="ph-ltr-qual" data-pres-open="${s.id}">${esc((presActualFormula(s) || "Formula") + (at ? " · " + presBandDay(new Date(at)) : ""))}</button>`; }).join("")}</div></details>` : "";
-    return `<span class="ph-rxnm" title="${esc(fnm)} · ${esc(sttxt)}"><b>${esc(fnm)}</b><span class="st">${esc(sttxt)}</span></span>${sw}${presRxHistoryHtml(pn)}${presRxLast(pn) ? `<button type="button" class="ph-rxb pri" data-pres-repeat="${esc(pn)}" title="New prescription for today with the last formula's herbs, grams and dose">Repeat last</button>` : ""}<button type="button" class="ph-rxb" data-pres-tab-new="${esc(t.name)}" title="New, empty prescription">New</button>${presSchedBtnHtml(t)}${presRxMenuHtml(t)}`;
+    return `${tabs}${sw}${presRxHistoryHtml(pn)}${presRxLast(pn) ? `<button type="button" class="ph-rxb pri" data-pres-repeat="${esc(pn)}" title="New prescription for today with the last formula's herbs, grams and dose">Repeat last</button>` : ""}${today ? `<button type="button" class="ph-rxb" data-pres-bottle="${esc(t.id)}" title="Add another bottle">+ Bottle</button>` : `<button type="button" class="ph-rxb" data-pres-tab-new="${esc(t.name)}" title="New, empty prescription">New</button>`}${presSchedBtnHtml(t)}${presRxMenuHtml(t)}`;
   }
   function presHeadRxHtmlOld(t) {
     const all = presRxOldestFirst(presPatientFor(t));
