@@ -25617,3 +25617,7 @@ Her "add more than 1 number in case patients have internation numbers" (on the i
 - A task that saves in a visible tab and closes it at once: have it run `await window.__lcmFlushBeforeReload()` and require true first. No task instructions were changed.
 - Keepalive send on close is still too big for her data.
 
+
+## Phone opening screen shows 44 (2026-12-17)
+
+Her ask: the number 44 visible when the app loads on her phone. A `html::after` in `#lcm-splash`, 640px and under only; it goes with the splash. Checked on a screenshot of the splash alone.
