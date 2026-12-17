@@ -108405,7 +108405,7 @@ or changing anything in Cliniko.
   }
   // ==== THE MESSAGES CHAT (her 2026-12-17 mock "C Beside", emails as bubbles; "can you put it local so it doesnt make the online storage full?")
   // Received and imported texts and emails live ONLY in this device's own IndexedDB (lcm-chat): never in PHARMACY, localStorage or a cloud
-  // send. A row: { id, owner (the login), k (patient key), dir "in"|"out", kind "sms"|"email", at, subject, body, extId, got (written here) }.
+  // send. A row: { id, owner (the login), k (patient key), dir "in"|"out", kind "sms"|"email", at, subject, body, extId, addr (the number or email it matched), got (written here) }.
   // What the app sent itself (PHARMACY.preparedMessages) is drawn beside them, never copied. All words are untrusted plain text (esc).
   var PH_CHAT_DB = "lcm-chat", PH_CHAT_SHOW = 8, PH_CHAT_MORE = 20, PH_CHAT_SAME_MS = 864e5;
   var phChatRows = null, phChatRowsOf = "", phChatDbP = null, phChatLoadP = null, phChatQueue = Promise.resolve();
@@ -108447,39 +108447,50 @@ or changing anything in Cliniko.
       try { if (phChatBc) phChatBc.postMessage(1); } catch (e) {}
     });
   }
-  // a deleted patient's messages stay on this device but are not shown (the delete's own mark; her Undo takes the mark off, and they are back)
-  const phChatGone = r => { const t = (PHARMACY.deletedPatients || {})[r.k]; return !!t && r.got <= t; };
-  // one patient's rows: her own key, plus a key merged or renamed into it on another device (the merge's own log line)
+  // Whose row is it now? Its own key, walked through each merge or rename logged AFTER it was written here (the log line's time), so a
+  // name used again by someone else takes nothing with it. dead = the old name's earlier delete mark: a row that old follows only if the
+  // kept record holds the address it came from. gone = deleted: kept on this device but not shown (her Undo takes the mark off). A record
+  // back with the mark still on it (a restore, or Undo after the delete synced) shows again when it holds that address.
+  function phChatHomer() {
+    const lines = (PHARMACY.log || []).filter(e => e && e.kind === "patient-merge" && e.at)
+      .map(e => ({ a: phPatientKey(e.mergedFrom), b: phPatientKey(e.mergedInto), at: e.at, dead: e.dead || 0 }))
+      .filter(l => l.a !== l.b).sort((x, y) => x.at - y.at);
+    const holds = (k, r) => { const have = phChatAddrs((PHARMACY.patients || {})[k]); return (r.addr || []).some(a => have.includes(a)); };
+    return r => {
+      let k = r.k, t = r.got, old = false;
+      lines.forEach(l => { if (l.a === k && l.at >= t) { if (l.dead >= t) old = true; k = l.b; t = l.at; } });
+      if (old && !holds(k, r)) { k = r.k; t = r.got; }
+      const mark = (PHARMACY.deletedPatients || {})[k];
+      return { k, gone: !!mark && t <= mark && !holds(k, r) };
+    };
+  }
   function phChatFor(key) {
     if (!phChatRows) return [];
-    const from = new Set();
-    (PHARMACY.log || []).forEach(e => {
-      if (!e || e.kind !== "patient-merge") return;
-      const a = phPatientKey(e.mergedFrom), b = phPatientKey(e.mergedInto);
-      if ((b === key || from.has(b)) && a !== key && !(PHARMACY.patients || {})[a]) from.add(a);
-    });
-    return [...phChatRows.values()].filter(r => r.k === key ? !phChatGone(r) : from.has(r.k));
+    const home = phChatHomer();
+    return [...phChatRows.values()].filter(r => { const h = home(r); return h.k === key && !h.gone; });
   }
-  // a rename or merge on this device: the rows move to the kept name (deadAt = the old name's earlier delete mark: those stay put)
-  async function phChatMove(fromKey, intoKey, deadAt) {
-    const rows = await phChatLoad(true), now = Date.now();
-    await phChatPut([...rows.values()].filter(r => r.k === fromKey && !(deadAt && r.got <= deadAt)).map(r => Object.assign({}, r, { k: intoKey, got: now })));
+  // a rename or merge on this device: her rows (read before the old record goes) move to the kept name
+  async function phChatMove(mine, intoKey) {
+    const now = Date.now();
+    await phChatPut(mine.map(r => Object.assign({}, r, { k: intoKey, got: now })));
   }
   const phChatNorm = s => String(s || "").replace(/\s+/g, " ").trim();
   const phChatPhone = v => { const s = String(v || "").trim(); return s.replace(/\D/g, "").length >= 8 ? phPhoneKey(s) : ""; };
   const phChatMail = v => { const s = String(v || ""), m = s.match(/<([^<>]*)>/), a = (m ? m[1] : s).trim().toLowerCase(); return /^[^\s@]+@[^\s@]+$/.test(a) ? a : ""; };
+  // a record's numbers and emails, in the form a message is matched by
+  function phChatAddrs(r) {
+    if (!r) return [];
+    return [r.phone].concat(r.phonesMore || []).flatMap(v => String(v || "").split(/[;,\/|]/)).map(phChatPhone)
+      .concat(String(r.email || "").split(/[;,\s]+/).map(phChatMail)).filter(Boolean);
+  }
   // every number and email on file -> the patient keys that hold it
   function phChatIndex() {
-    const phones = new Map(), mails = new Map();
-    const add = (map, a, k) => { if (!a) return; if (!map.has(a)) map.set(a, new Set()); map.get(a).add(k); };
-    Object.keys(PHARMACY.patients || {}).forEach(k => {
-      const r = PHARMACY.patients[k]; if (!r) return;
-      [r.phone].concat(r.phonesMore || []).forEach(v => String(v || "").split(/[;,\/|]/).forEach(x => add(phones, phChatPhone(x), k)));
-      String(r.email || "").split(/[;,\s]+/).forEach(x => add(mails, phChatMail(x), k));
-    });
-    return { phones, mails };
+    const ix = new Map();
+    Object.keys(PHARMACY.patients || {}).forEach(k => phChatAddrs(PHARMACY.patients[k]).forEach(a => { if (!ix.has(a)) ix.set(a, new Set()); ix.get(a).add(k); }));
+    return ix;
   }
-  const phChatSig = r => [r.k, r.kind, r.dir, Math.floor(r.at / 60000), phChatNorm(r.body)].join("|");
+  // a message with no words is told apart by its subject
+  const phChatSig = (r, k = r.k) => [k, r.kind, r.dir, Math.floor(r.at / 60000), phChatNorm(r.body) || "\n" + phChatNorm(r.subject)].join("|");
   // nothing is written under another location's login: a tagged copy needs the sync layer's own owner check
   const phChatAllowed = () => { let o = ""; try { o = localStorage.getItem("lcm-data-owner") || ""; } catch (e) {} return !(o && window.__lcmOwnerOk && !window.__lcmOwnerOk()); };
   // THE IMPORT DOOR: [{ phone?, email?, dir: "in"|"out", kind: "sms"|"email", at (ms), subject?, body, extId }] -> { added, dup, unmatched }.
@@ -108489,15 +108500,17 @@ or changing anything in Cliniko.
       if (!phChatAllowed()) throw new Error("not signed in to this location");
       const have = await phChatLoad(true), ix = phChatIndex(), now = Date.now(), owner = phLapOwner();
       const ids = new Set(), sigs = new Set(), rows = [], out = { added: 0, dup: 0, unmatched: 0 };
-      have.forEach(r => { if (phChatGone(r)) return; if (r.extId) ids.add(r.extId); sigs.add(phChatSig(r)); });
+      const home = phChatHomer();
+      // an id counts only while its row has a patient: one left under a name merged away elsewhere is filed again
+      have.forEach(r => { const h = home(r); if (h.gone) return; if (r.extId && (PHARMACY.patients || {})[h.k]) ids.add(r.extId); sigs.add(phChatSig(r, h.k)); });
       (Array.isArray(items) ? items : []).forEach(m => {
         const body = m && typeof m.body === "string" ? m.body.slice(0, 20000).trim() : "", subject = m && typeof m.subject === "string" ? m.subject.slice(0, 500).trim() : "";
         const at = m ? Number(m.at) : 0;
         if (!m || (m.dir !== "in" && m.dir !== "out") || (m.kind !== "sms" && m.kind !== "email") || !(at > 0 && at < 4e12) || !(body || subject)) { out.unmatched++; return; }
-        const keys = new Set([...(ix.phones.get(phChatPhone(m.phone)) || []), ...(ix.mails.get(phChatMail(m.email)) || [])]);
+        const from = [phChatPhone(m.phone), phChatMail(m.email)].filter(a => ix.has(a)), keys = new Set(from.flatMap(a => [...ix.get(a)]));
         if (keys.size !== 1) { out.unmatched++; return; }
         const extId = m.extId == null ? "" : String(m.extId).slice(0, 300);
-        const row = { id: owner + (extId ? "|x|" + extId : "|s|" + uid()), owner, k: [...keys][0], dir: m.dir, kind: m.kind, at, subject: m.kind === "email" ? subject : "", body, extId, got: now };
+        const row = { id: owner + (extId ? "|x|" + extId : "|s|" + uid()), owner, k: [...keys][0], dir: m.dir, kind: m.kind, at, subject: m.kind === "email" ? subject : "", body, extId, addr: from, got: now };
         const sig = phChatSig(row);
         if ((extId && ids.has(extId)) || sigs.has(sig)) { out.dup++; return; }
         if (extId) ids.add(extId);
@@ -108512,9 +108525,10 @@ or changing anything in Cliniko.
   }
   window.phChatImport = phChatImport;
   window.phChatStats = () => phChatLoad(true).then(map => {
-    const all = [...map.values()].filter(r => !phChatGone(r)), n = f => all.filter(f).length;
+    const home = phChatHomer(), whose = new Set();
+    const all = [...map.values()].filter(r => { const h = home(r); if (!h.gone) whose.add(h.k); return !h.gone; }), n = f => all.filter(f).length;
     return { total: all.length, sms: n(r => r.kind === "sms"), email: n(r => r.kind === "email"), in: n(r => r.dir === "in"), out: n(r => r.dir === "out"),
-      patients: new Set(all.map(r => r.k)).size, oldest: all.length ? Math.min(...all.map(r => r.at)) : null, newest: all.length ? Math.max(...all.map(r => r.at)) : null };
+      patients: whose.size, oldest: all.length ? Math.min(...all.map(r => r.at)) : null, newest: all.length ? Math.max(...all.map(r => r.at)) : null };
   });
   // the laptop copy only: a Messages or Gmail tab hands over what it read, and hears the result back
   window.addEventListener("message", e => {
@@ -108528,7 +108542,7 @@ or changing anything in Cliniko.
   async function phChatRestore(list) {
     if (!Array.isArray(list) || !list.length) return true;
     try {
-      const have = await phChatLoad(true), owner = phLapOwner(), sigs = new Set([...have.values()].map(phChatSig)), rows = [];
+      const have = await phChatLoad(true), owner = phLapOwner(), sigs = new Set([...have.values()].map(r => phChatSig(r))), rows = [];
       list.forEach(r => {
         if (!r || typeof r.id !== "string" || typeof r.k !== "string" || typeof r.body !== "string" || !(r.at > 0)) return;
         const id = owner + r.id.slice(Math.max(0, r.id.indexOf("|")));
@@ -195659,6 +195673,8 @@ Please let me know if you have any questions.`;
       if (rt && phPatientKey(rt.name) !== intoKey && phPatientKey(rt.name) !== fromKey) rt.name = rb.name;
     }
     const chatDead = (PHARMACY.deletedPatients || {})[fromKey];
+    let chatMine = [];
+    try { await phChatLoad(true); chatMine = phChatFor(fromKey); } catch (e) {}
     // the kept spelling: the kept patient's own newest script's name wins
     const canonical = (phScripts().find(t => !presIsFormula(t) && phPatientKey(presPatientFor(t)) === intoKey) || {}).name || phTitle(intoName);
     PRESC.items.forEach(t => { if (!presIsFormula(t) && phPatientKey(presPatientFor(t)) === fromKey) t.name = canonical; });
@@ -195774,10 +195790,10 @@ Please let me know if you have any questions.`;
       const photos = await phRenPhotoGetAllForPatient(fromKey);
       for (const p of photos) { p.patientKey = intoKey; await phRenPhotoPut(p); }
     } catch (e) {}
-    try { await phChatMove(fromKey, intoKey, chatDead); } catch (e) {}
+    try { await phChatMove(chatMine, intoKey); } catch (e) {}
     // traceable in the data, same as supplier-change (excluded from the
     // gram-shaped "all" ledger view -- no grams to show)
-    PHARMACY.log.unshift({ id: uid(), kind: "patient-merge", date: keyOf(TODAY), name: canonical, mergedFrom: fromName, mergedInto: canonical });
+    PHARMACY.log.unshift({ id: uid(), kind: "patient-merge", date: keyOf(TODAY), at: Date.now(), name: canonical, mergedFrom: fromName, mergedInto: canonical, ...(chatDead ? { dead: chatDead } : {}) });
     savePharmacy(); savePresc();
     return canonical;
   }
@@ -206957,6 +206973,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       ${row("phRestSecInv", "Inventory, settings &amp; patient records", a.herbs == null ? null : `${a.herbs} herbs · ${a.patients} patient records`, b.herbs == null ? null : `${b.herbs} herbs · ${b.patients} patient records`)}
       ${row("phRestSecLog", "Dispense/stock log", a.log, b.log)}
       ${phPendingRestore.photos.length ? `<label class="ph-restore-row" style="gap:8px;cursor:pointer"><input type="checkbox" id="phRestSecPhotos" checked> <span style="flex:1">Patient photos</span><span style="color:var(--ph-soft);font-size:var(--fs-12)">${phPendingRestore.photos.length} in backup</span></label>` : ""}
+      ${phPendingRestore.chat.length ? `<label class="ph-restore-row" style="gap:8px;cursor:pointer"><input type="checkbox" id="phRestSecChat" checked> <span style="flex:1">Messages</span><span style="color:var(--ph-soft);font-size:var(--fs-12)">${phPendingRestore.chat.length} in backup</span></label>` : ""}
       ${phPendingRestore.me && phMeOk() ? `<label class="ph-restore-row" style="gap:8px;cursor:pointer"><input type="checkbox" id="phRestSecMe"${meAdds ? " checked" : ""}> <span style="flex:1">Your own things: trips, trip notes, meals, events</span><span style="color:var(--ph-soft);font-size:var(--fs-12)">${meAdds ? "adds what's missing · never replaces anything newer" : "nothing to add · this device has it all"}</span></label>` : ""}
       ${phPendingRestore.bdy ? `<label class="ph-restore-row" style="gap:8px;cursor:pointer"><input type="checkbox" id="phRestSecBdy"${phBdyMerge(phPendingRestore.bdy) ? " checked" : ""}> <span style="flex:1">Boundaries</span><span style="color:var(--ph-soft);font-size:var(--fs-12)">${phBdyAll(phPendingRestore.bdy).length} in backup</span></label>` : ""}
       <div style="display:flex;gap:8px;margin-top:8px">
@@ -206973,6 +206990,9 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       me: !!(document.getElementById("phRestSecMe") || {}).checked,
     };
     const pending = phPendingRestore; phPendingRestore = null;
+    // the chat's messages: a row of their own that only ever adds, on this device; nothing of the pharmacy is touched for them
+    const wantChat = !!(pending && (document.getElementById("phRestSecChat") || {}).checked);
+    const chatDone = wantChat ? phChatRestore(pending.chat).then(ok => { phChatRepaint(); phFlashShow(ok ? "Messages restored" : "Messages didn't restore - run Restore again."); }) : Promise.resolve();
     // the Boundaries page: only ever adds, on this device; nothing of the pharmacy is touched for it
     if (pending && pending.bdy && (document.getElementById("phRestSecBdy") || {}).checked) {
       const n = phBdyMerge(pending.bdy, true);
@@ -207089,7 +207109,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
         if (!photosOk) phFlashShow("Photos didn't finish restoring in time — the rest of the restore completed; run Restore again if any photos are still missing.");
       }
       if (ch.inventory && !(await phLapImport(pending.lap))) phFlashShow("Seminar cases didn't restore - run Restore again.");
-      if (ch.inventory && !(await phChatRestore(pending.chat))) phFlashShow("Messages didn't restore - run Restore again.");
+      await chatDone;
       // a restore may legitimately shrink a section -- tell the sync layer's
       // shrink bodyguard this ONE push is deliberate, not a bad read
       window.__lcmAllowShrinkOnce = true;
