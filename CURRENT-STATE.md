@@ -1959,6 +1959,7 @@ views:
 - **A dose is ONE formula** (her 2026-12-13 "i only need one formula per dose, only need to record that"): the day's doses are AM
   and PM; picking a formula replaces whatever that dose held; a dose is done when any one is recorded (`phHbHas`, `phHbCount`), the
   others are not missed. Older days holding several keep them all.
+- **Week grid, Steps row** (2026-12-17; Calendar › Personal, computer over 900px): under Fasting in Times, a cell a day from `phStpOf` against `phStpGoal`; goal met solid success green with a tick, under it a pale bar, no number an empty cell; no number on any day shown = no row. A tap opens the Steps card (Fitness).
 - **Calendar** (grid row above the day, the phone's own line over the hours, the Today day card, habit calendar, Week): "AM herbs" /
   "PM herbs", then "✓ AM <formula>". A tap opens the pick-one list (A-Z, `phHbPopHtml`): tap = recorded and closed, another
   replaces it, the picked one again clears it; "Taking" opens the page.

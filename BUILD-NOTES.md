@@ -25625,3 +25625,7 @@ Her ask: the number 44 visible when the app loads on her phone. A `html::after` 
 ## Phone: app logo on the opening screen, and a Fasting screen (2026-12-17)
 
 Her asks: "use the lcm logo"; opening Fasting on a phone shows "22 Fasting" full screen for a moment. The herb jar (inline SVG) sits above the 44 in `#lcm-splash`; `phFastIntro` runs from `renderPresPanelRun` when `.ph-fast-pg` appears at 640px and under, about a second, a tap ends it; a repaint of the page does not show it again. Checked at 390 on made-up data.
+
+## Week grid: a Steps row (2026-12-17)
+
+Her "show me my walking steps", "Yes, add it" to `mocks/mock-week-steps-2026-12-17.html`. `phApptCalHabitHtml`: `stpRow` under `fastRow`, read from `phStpOf` only; `data-ph-lf-edit="stp"` opens Fitness with its Steps fold. `phHubRepaint` now repaints the week grid when it is on screen, so a number written in this tab shows at once. Narrow columns (74px and under) read 8.4k, rounded down. The grid is drawn over 900px only, so the phone has no row. Tap, style, voice and space audits empty on the grid at 920 and 1220, title bar at 1220; made-up data.
