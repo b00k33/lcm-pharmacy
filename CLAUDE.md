@@ -30,7 +30,7 @@ Her 2026-12-07: "I want the app to be well integrated, so multiple pages that ar
 
 # ★★★ HARD RULES — space, words, order (her 2026-12-03)
 
-Her 2026-12-03: "I keep finding this pattern of there's a lot of space and empty areas that aren't utilized ... I want the spaces organized. I want space saving designs and terse language ... add these hard rules into the coding file." **These three win over every older spacing, wording or layout line in this file** (those keep the detail and the history; this keeps the rule). A build is not done until each check below is empty, or each line left is named in the build note with her word.
+Her 2026-12-03: "I keep finding this pattern of there's a lot of space and empty areas that aren't utilized ... I want the spaces organized. I want space saving designs and terse language ... add these hard rules into the coding file." **These four win over every older spacing, wording or layout line in this file** (those keep the detail and the history; this keeps the rule). A build is not done until each check below is empty, or each line left is named in the build note with her word.
 
 1. **No unused space.** Every region holds content or collapses to one line.
    - No fixed `height` / `min-height` that reserves empty area: a box is as tall as what it holds.
