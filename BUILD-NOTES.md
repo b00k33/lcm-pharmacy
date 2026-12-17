@@ -25677,3 +25677,7 @@ Tongue sheet: three photo tiles seen at 1220 and 360 (invented pictures, put str
 ## Today: a Steps line, phone and computer (2026-12-17)
 
 Her "add my steps to the phone too". `phStpLine` feeds `phPtHabHtml` (phone Work Today, a full-width line under the ticks) and `phTdyHabHtml` (the Habits card, first under Times). `phHubRepaint` repaints these screens too. Checked at 360 and 1220 on made-up data: under goal, met, no number yet. Audits on the Habits card: empty but for the 2px ring every habit tick there already has. On Work Today space-audit lists the habit grid (buttons only, as with ticks) and title-bar audit the Appointments section head (not touched).
+
+## Steps: no dead tap on the website (2026-12-17)
+
+`phStpTap`: on `phWebOnly()` the Today lines and the week grid row are plain (no button, no `data-ph-lf-edit`), since `hub-fit` turns into `hub-hab` there and that page draws no Steps card. The laptop copy keeps the tap to Fitness. Checked at 360 with the website flag on.
