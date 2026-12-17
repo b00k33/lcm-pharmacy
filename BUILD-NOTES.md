@@ -25629,3 +25629,47 @@ Her asks: "use the lcm logo"; opening Fasting on a phone shows "22 Fasting" full
 ## Week grid: a Steps row (2026-12-17)
 
 Her "show me my walking steps", "Yes, add it" to `mocks/mock-week-steps-2026-12-17.html`. `phApptCalHabitHtml`: `stpRow` under `fastRow`, read from `phStpOf` only; `data-ph-lf-edit="stp"` opens Fitness with its Steps fold. `phHubRepaint` now repaints the week grid when it is on screen, so a number written in this tab shows at once. Narrow columns (74px and under) read 8.4k, rounded down. The grid is drawn over 900px only, so the phone has no row. Tap, style, voice and space audits empty on the grid at 920 and 1220, title bar at 1220; made-up data.
+
+## Stay on the page: side panel, Tongue photos, Pulse line, Points row (synth22 step 2, 2026-12-17)
+
+Built to `mocks/synth22-steps-2-3-mock-2026-12-17.html` (her "build 2 and 3").
+
+- **One side panel** (`#phSp`, `phSpOpen/phSpClose/phSpPaint`): Herbs, Similar cases, Fang Bing Ren. 420px on a computer
+  (Complaints lays out beside it, the step tabs column hidden meanwhile; another page is covered, not squeezed), full width at
+  900px and under. "Full page", ×, Escape and the app's Back close it; so does leaving the page or patient.
+  - Herbs: opened from the Formula row / "+ Formula" (computer) and the "Herbs" chip (narrow). Same as last (an older row
+    picked: "Repeat <date>") is `presRepeatLast(name, true, id)`. Hidden once a formula was made today. Search filters the
+    history by formula or herb name. Days = the dispensed grams' lasting days, "—" when not dispensed.
+  - Similar cases: a chip on the Main Complaint band. Match = the share of her ticked signs that the case has (new figure).
+  - Fang Bing Ren: its chip left the Complaints card; opens from the Herbs page head and the Herbs panel.
+- **Tongue sheet:** Last · Today · Under tongue tiles above the sign rows (`phTngQuickPhotosHtml`), redrawn when photos load;
+  a photo's viewer opens over the sheet. No photo is written or deleted.
+- **Pulse row:** percent of normal per charted visit (`phPulseNormalPct`: the pulse score's four categories per charted
+  position, each counted 0 to 3 from normal; all 0 = 100%). Last six visits. Words only for a visit with no marks.
+- **Points row:** its own row for an acupuncture patient (also on a phone); opens in place: add box, today's chips with ×,
+  last visit's to tick (`phCxPtsSet` -> `presAcuDraftDo`). The row's "Same as last" chip went (the ticks replace it).
+
+**After review:** the panel sits under every dialog (z 450); the repeat button also hides when a formula was dispensed
+today; Fang Bing Ren in the panel keeps the sex / consent lock; the toast's Undo redraws the panel; a panel left from
+another page never writes; Escape goes to an open question, popup or typed box first, and on "Not logged" is its Stay;
+typed points survive a repaint and are added on leaving the app; the Points label opens Treatment when the row is
+locked; Enter works on the narrow Pulse line. Similar cases' Case column is sex, age and month seen (never a name);
+most library cases record no age, and one with no sex shows its C number.
+
+Checked in headless Edge at 1220 and 360 with an invented patient (screenshots also at 700); tap, style and voice
+audits on the chart and the three panels. Left: voice "Same as last" (the app's own wording), case formula names read
+as sentences (data), Fang Bing Ren bar colours (data colours) and its Ask next chips as separate boxes (as the mock).
+Tongue sheet: three photo tiles seen at 1220 and 360 (invented pictures, put straight into the photo cache). space-audit, titlebar-audit and patient-sweep not run.
+
+## Formulas over time + Treat head (synth22 step 3, 2026-12-17)
+
+
+- **Formulas view** (`phFxCols`, `phFxScale`, `phFxRows`, `phFxScore`, `phFxViewHtml`, `presFx`, `.ph-ftm`): read from `PHARMACY.log` on draw, nothing new stored. Drawn inside the Treat step, head "4 · Formulas" + × (the rest of Treat is hidden under it). A column a dispense, newest right (opens scrolled there); first column stays put. Rows are herbs in the order they first came. A dispense with no grams shows its text. At 640px and under: a list, newest first, × on the first date (on an empty view the × stands alone).
+- **Letters** are Treat's (the prescription's place among those made the same day). Log order only where the prescription is gone. A then B on a date.
+- **Change marks**: `+ g` added, struck old grams = out, `↑ g` / `↓ g`. Against the same letter's earlier column; a formula once given as one of two bottles is read against its own last column. Figures are the logged bag grams; a longer or shorter supply (the whole bag scaled) is not marked. A two-herb formula changed and rescaled at once marks both.
+- **Score row**: main complaint score, the latest one after the previous dispense up to this date (first column: 14 days back). No score on any date = no row.
+- **Doors**: History on Treat (head on a computer, the dark band on a narrow window, the date row on the phone); the Formula row label on Complaints (the table layout only; the narrow layout has no Formula label). The old History drop-down (`presRxHistoryHtml`) is gone.
+- **Treat head**: bottles made the same day are a bar under the head, `A · name | B · name | +` (`presBtlRowHtml`, `.ph-btlrow`), stacked on a phone. One formula: head as before, `+ B` in place of `+ Bottle`. Label split reads `Labels 1 | 2 | 3`. Printed "Bottle 1 of 2" untouched.
+- **Fix**: `presAddBottle` now also drops `actualFormula`, so a new bottle no longer carries the old formula's name.
+- **Audits** (tap, style, voice, space) on the bottle bar and Formulas view, 1220 and 360: empty, except tap-audit at 360 on an inner segment of the stacked bar ("corners 0": joined column). Head and label split: audited in the first pass, unchanged since.
+- **Not run**: titlebar-audit, patient-sweep, app-sweep, Acupreg / Gynae colours, print. 800px: bottle bar and × checked only.

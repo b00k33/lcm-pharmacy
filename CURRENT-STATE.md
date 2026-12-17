@@ -3039,3 +3039,5 @@ Formula "Same as last" makes the prescription without leaving the page; + Sympto
 - Complaints: head "Treated n/N" with one All / None; an unrecorded Same is pale until tapped or ticked at Save visit; recorded Better bright green, Worse red; solid teal group bands; "Goes with" files one complaint under another.
 - Copy notes: visit date switcher. Photos: comparison table keeps its sideways place; Select works in it.
 - Photos: comparison table only (no By visit / By type / Pair / sizes); Throat kind with Colour · Swelling · Coat. Signs: the duplicate pairs are merged (tired on waking; pulse forceful = strong, excessive).
+
+**Stay on the page + formulas over time (2026-12-17):** on Complaints, Herbs (the Formula row), Similar cases and Fang Bing Ren open in one right-hand panel with Full page; the Tongue pop-up shows last, today and under-tongue photos; Pulse is a percent-of-normal line; Points is its own row that opens in place. Treat: History opens the Formulas view (every herb by dispense date); two bottles sit as a bar under the head, "+ B" adds one; the split control reads Labels 1 | 2 | 3.
