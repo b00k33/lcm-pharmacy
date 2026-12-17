@@ -51,6 +51,11 @@ Her 2026-12-03: "I keep finding this pattern of there's a lot of space and empty
    - Check: by eye at 1220 and 360, with space-audit's `loneRows` and `uneven`.
    - **One sheet** (her 2026-12-03 "the border connecting from title - do this for exam pages and other pages", plan "One sheet", picks A + "Build plan, then push"): every patient page (steps 1-4 and File) is one framed sheet. The title bar's line runs straight down both sides and across the foot of the page, in the title bar's colour, with no gap and no second outline. Inside the frame nothing is a loose card (its own outline with round corners, a shadow, or a tint with round corners): parts are ruled sections, a pale head band in capitals and hairline rows. Capital labels are the 10.5 size. Kept: photos, pictures and charts keep their shape; Medical history shows the ticked answers only, one ruled row a group, the rest behind Ask (her 2026-12-17 pick B); Cycle's two halves are two columns; the Complaints category tab (her pick C). Check: `.github/scripts/sheet-audit.js` on every patient page.
 
+4. **Every page build is audited for repeats** (her 2026-12-17 "audit page to reduce redundant features and improve space saving, terse language", for future page builds). Before a new or changed page is done:
+   - **One job, one control; one fact, one place.** A second button, row, card or heading that does or says what the page, its bar or its sidebar already does is removed or merged, and so is a new feature that doubles one elsewhere in the app (reuse it).
+   - Then rules 1 and 2 on the same page: close up the space left, cut the words left.
+   - Removing something she uses, or that is her own pick, needs her yes: name it and ask.
+   - The report to her says what was removed or merged, or "no repeats". Check: `.github/scripts/twice-audit.js` and by eye.
 **The older lines this gathers** (each keeps its detail; where one disagrees, these win): THE LOOK's **Terse** row, **Terse** under TAPPABLE THINGS, the "Standing preference ... terse" line, **Vertical space first** and **Dead space** under Fit the screen, and the build checklist's **Words** and **Space** steps.
 
 # ★★★ THE LOOK — one design system (her 2026-11-18 "audit app rules to cement current and future coding to follow minimalistic organised design with consistent chip boxes and fonts")
