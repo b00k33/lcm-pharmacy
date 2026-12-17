@@ -117,9 +117,10 @@ Standing rules, same rank as the ★ rules in `CLAUDE.md`. "This file" and "furt
   THE LOOK) and show the picked part's own page below it (every page body is unchanged). The parts: **Exam** = the kind's Exam order
   (`PH_VK_ORDER`: Tongue · Pulse · Abdomen · Cycle if tracked · IVF (IVF history, under Cycle, a sometimes page; her 2026-12-04 "i also prefer ivf in the exam dropdown") · Pain (Musculoskeletal) · Tests (Tests & scans) · History (Medical history) · Photos
   for internal disease), a sometimes page lighter (`.quiet`, `phVkQuiet`) and never counted, a ✓ on a part done; **Diagnosis** = Fang Bing Ren ·
-  Similar cases · Diagnosis · Summary for her; **Treat** = Acupuncture · Herbs · Care Plan · Timeline (a fertility / pregnancy plan only) · Copy for
-  Cliniko; **File** = two joined bars on one row, her file (Details · Consent (2026-12-04, never locked) · Medical history only when the kind's Exam does not list it · Ren · Usual ·
-  Medicines · Checklist; IVF history left for Exam 2026-12-04) and the records (Log · Diet · Photos · Appointments · Visits · Messages · Notes · Progress; Visits is ONE page, By date · Compare · By complaint, her 2026-12-17). **A step
+  Similar cases · Diagnosis; **Treat** = Acupuncture · Herbs · Care Plan · Timeline (a fertility / pregnancy plan only) · Copy for
+  Cliniko; **Communications** (her 2026-12-17 "summary ... should have its own communications step with communications messages tab too") = Summary ·
+  Messages, after Treat, "Comms" on the phone bar and the side bar's boxes; **File** = two joined bars on one row, her file (Details · Consent (2026-12-04, never locked) · Medical history only when the kind's Exam does not list it · Ren · Usual ·
+  Medicines · Checklist; IVF history left for Exam 2026-12-04) and the records (Log · Diet · Photos · Appointments · Visits · Notes · Progress; Visits is ONE page, By date · Compare · By complaint, her 2026-12-17). **A step
   opens on its first part not done** (never a quiet part, never the Care Plan or Timeline); **a part she picks stays picked for the open visit**
   (`presNavPick`, cleared by `presOpenScript`). The gold "next up" dot sits on the part's chip while its step is open, on the step's row while not.
   **Every id and old link keeps working**: `data-flow-go="pulse"` / `data-flow-prof="bloods"` / `data-pres-stage="dispense"` open the host step with
@@ -318,7 +319,7 @@ musculoskeletal · Photos · Tests & scans; Ask her went into Fang Bing Ren 2026
 just before Tests & scans on her 2026-12-04 "move photos page to before test"). A page done only SOMETIMES (`phVkQuiet`: an acupuncture patient's history, tongue,
 pulse, abdomen, and Musculoskeletal for internal disease; a herbs patient's Musculoskeletal unless a pain patient) is lighter (`.quiet`),
 never counted (`phVkParts` for n of m, the Exam ✓, the Next-up walk, the Dispense note) and never Next (`phVkNextOf`). Medical history and Tests & scans (Photos too for internal disease) are Exam PARTS (grp "exam" in `presAssessSections`; the chips History · Tests · Photos in the Exam bar), out of File's bars; when the kind's Exam does not list Medical history it sits in File. Fang Bing
-Ren lists Similar cases · Diagnosis · **Summary for her** (`phVsPageHtml`). Acupuncture patients' Treat bar starts with **Acupuncture**; a herbs patient has none (Fang Bing Ren → Herbs in the walk; the visits table is the part "Progress" in File's records bar). An acupuncture patient's Herbs is a **"+ Herbs"** part (Next stops after Acupuncture) until a formula is started (`phVkHasFormula`), then the part Herbs on every later visit. Never make a page
+Ren lists Similar cases · Diagnosis; **Summary for her** (`phVsPageHtml`) is the Communications step's first part, after Treat (2026-12-17). Acupuncture patients' Treat bar starts with **Acupuncture**; a herbs patient has none (Fang Bing Ren → Herbs in the walk; the visits table is the part "Progress" in File's records bar). An acupuncture patient's Herbs is a **"+ Herbs"** part (Next stops after Acupuncture) until a formula is started (`phVkHasFormula`), then the part Herbs on every later visit. Never make a page
 the same for all three kinds without her word; never count a sometimes page.
 **Summary for her is a letter, not a form (her synth22 batch 2026-11-21, pick 10, mock F):** each part (What you came in for · What I
 found · What it means · The plan) reads as its capitals label and its lines in plain words as table rows (bullets until 2026-12-10), no grey box; a tap on a part opens it as
