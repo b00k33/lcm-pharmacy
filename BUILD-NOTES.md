@@ -25518,3 +25518,13 @@ She asked to see payment confirmations in LCM. The CBD income sheet shows a note
 Not tested: real clicks through the patient pages, phone width, Care Plan edit by tapping, last-visit copy and its Undo from the page, printed letter / copy notes, the case menu on screen, cloud sync, the five audits. The main complaint has no diagnosis flag, so fatigue words there still count as Energy.
 - Review fixes: closed courses stay untouched by visit boxes; a booking focus she typed in the old Care Plan editor shows beside a differing diagnosis until her next Care Plan save, then is cleared; "Patterns' words" has Undo; second Heat & cold answers left out of the Ask her "Usually" and "Last time" lines; `phTpSymSummary(phase, name)` keeps diagnoses with fatigue words.
 - Re-checked in the sandbox by calling the functions with invented data (read/write door, Care Plan commit, booking words, symptom summary, Patterns' words Undo).
+
+## CBD income by month (2026-12-17)
+
+Her "improve view it looks too many numbers"; from three drawings, "A. Months".
+
+- **Look:** a line a month, newest first (bar + total in whole dollars); the open month shows its weeks (week, payment note, total); a tapped week shows its working with cents (Herbs, Cost, Herbs Linh, Admin, Service, the split, Total) and **Edit**; the Year line opens the year's working. A week sits in the month of its Sunday, the day it counts on. A year with no figures stays folded.
+- **Unchanged:** every figure, the week editor, Auto, the payment note, Show $, what is stored.
+- **Code:** `phHubSheetHtml` (`phHubIncMo`, `phHubIncWk`, this visit only), taps `data-hub-incmo` / `data-hub-wkrow` / `data-hub-wked`, CSS "CBD income by month".
+- **Tested:** made-up figures on a signed-out test copy at 1220, 800 and 360: open and close, edit, save, Auto, Enter, year back, hidden figures, both logins; tap, style, voice, title-bar and space audits empty on the card. Two independent code reads; their five findings fixed.
+- **Not tested:** her own records, a second device. A laptop-only page, so no push live.
