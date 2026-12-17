@@ -25741,3 +25741,9 @@ Four review findings on the build above. Not live until her "push live".
 - One row a visit (clinic booking or logged session, last 60 days, "Older" adds 60): Intake · Reminder · Follow-up · Herbs · Other, each the day sent (×n for more), words on hover, name opens that patient's Messages. Read from the send log + this device's Messages chat; nothing new stored; blank = not recorded.
 - A reminder counts for the booking it was written for, a form for the next visit (45 days), the rest for the visit before (30 days). Kind is read from the logged type / tag, else the words.
 - Tested on made-up patients at 1220: cells, Older, search, name opens Messages, twice audit empty, no console errors. Laptop page, so not tried at phone width. The word rules are not yet checked against her real texts.
+
+## Shorter wording, first pass (her synth22, 2026-12-17 "audit for terse succinct language and chips")
+- **Terse wording.** Messages: "Period N Days Late · Day N", "[phase] · Day N · Old Date", "No Wording", "Your Pick", "Always Formal / Casual", "No Visits", "Uses X", "Maintenance", "Long · N". Ask questions: "Intake · date", "Last: ...". Care Plan fold "Details"; "No New Clues" / "N New Clues". Pulse "Rate N · High" (hover keeps the reference). Complaints "Cycle date · Last date". "Add Acupuncture". Fang Bing Ren panel "All Asked", "None Ticked".
+- Where: `phMsg` pick reason, `phMsgFactsHtml`, `phCkToneCaption`, `phMsgWpHtml`, `phMcMetaHtml`, `phAhHtml`, `phTp4Html`, `phGlanceHtml`, `phPulseRateLineHtml`, `phCx2CardHtml`, `phSpFbrHtml`.
+- Held for her word: the Messages phase line, the question answers (they also go into patient messages), the Summary headings and title (they print and email), the Standing bars and the "moved into the top 3" note.
+- Tested: the patient pages open with no console errors. Not every changed line was drawn on screen.
