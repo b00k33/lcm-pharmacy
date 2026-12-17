@@ -25711,3 +25711,7 @@ Four review findings on the build above. Not live until her "push live".
 - Treat, Herbs, phone: `.ph-btlrow` bottle tabs in one row, was one row each
 - Checked at 1220 and 360 with a made-up patient. Audit lines left, all there before: Complaints `.ph-cxt-go` text size, the six add chips row, the Points label and words at 360; Exam `Iliacus L`, "Or write it", a two-row screen list
 - Listed for her, not removed: Fang Bing Ren button on Herbs (also under Diagnosis); Complaints to Treat steps in both the sidebar patient block and the right rail; Pain fold line repeating the row it opens
+
+## 2026-12-17 - Update check waits for the older entries (not a build: no stamp bump, rides the next publish)
+- After an update, "DATA IS MISSING" could show when nothing was lost: the count ran before the older log entries were read back from IndexedDB. `phUpdateAfterCheck` now waits (up to 60 s) for `__lcmLogArc.held()` to clear.
+- Checked on a stub page with made-up counts; not through a real update.
