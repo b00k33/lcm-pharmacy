@@ -25727,3 +25727,10 @@ Four review findings on the build above. Not live until her "push live".
 ## 2026-12-18 - Herbs header: Fang Bing Ren button removed (build 20261218-094200)
 - From the daily-pages repeat audit, her "Remove it": `.ph-dsp-band` no longer draws `data-sp-open="fbr"`; the page stays under Diagnosis, and the Herbs side panel keeps its own button
 - Checked at 360 with a made-up patient: audits empty, the prescription date now shows in full
+
+## Communications: its own step after Treat, Summary | Messages (her synth22, 2026-12-17)
+- **Communications step.** Her words: "i dont think summary belongs to diagnosis, it should have its own communications step with communications messages tab too".
+- Where: `presNavBuild` (Diagnosis = Fang Bing Ren · Similar cases · Diagnosis; step 5 `comms` = Summary | Messages, ticked once the Summary went to her today; Messages leaves the File), `phVkNextOf` (the Summary after the treatment), `presVisitNext` (the Summary after Acupuncture and Herbs on a first visit), the older rail's Summary row after Treat.
+- Short word `sl: "Comms"` on the phone bar (`presNavTabHtml`) and the side bar's open-patient boxes (`phSbOpenNote`); the full word on the rail and the title bar. Phone bar tabs and side bar boxes now take their word's width (seven tabs, five boxes).
+- Moved, nothing removed: Summary (from Diagnosis), Messages (from the File). Twice audit empty on both tabs at 1220.
+- Tested on a made-up patient at 1220 and 360: the step, both tabs, the lit step on Messages, Next order, no console errors. Not tested on a real phone.
