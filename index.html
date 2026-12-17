@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="lcm-build" content="20261218-094200">
+<meta name="lcm-build" content="20261218-100420">
 <!-- The old auto-reload-on-stale-build script that used to live here was REMOVED
      2026-08-15. It swapped the running app out from under her mid-session, which
      is exactly when data got lost. Detection now runs in phUpdateCheck() and only
@@ -111778,12 +111778,47 @@ or changing anything in Cliniko.
     } catch (e) { fails++; } finally { phPbkBusy = false; }
     return { added, total, fails };
   }
+  // MESSAGES in the same weekly backup (her 2026-12-18 yes): this login's chat rows not yet in photo-backup\chat\, one file a row. The
+  // name carries the row's `got` stamp, so a row a merge moved is a new file and the older one stays. Its own week stamp: a server
+  // without the route (an older serve.ps1) leaves it to try again and the photos are not held up. The server then joins every file
+  // into photo-backup\LCM-messages.json, which Restore > Backup file reads.
+  const PH_CBK_KEY = "lcm-chat-backup";
+  const phCbkLast = () => { try { return JSON.parse(localStorage.getItem(PH_CBK_KEY) || "null"); } catch (e) { return null; } };
+  let phCbkBusy = false;
+  async function phChatBackupRun(force) {
+    if (!phPbkOn() || phCbkBusy) return null;
+    const last = phCbkLast();
+    if (!force && last && Date.now() - last.at < PH_PBK_DAYS * 864e5) return null;
+    phCbkBusy = true;
+    let added = 0, total = 0, fails = 0;
+    try {
+      const rows = await phChatExport();
+      if (rows.length) {
+        const have = new Set(await fetch("/photo-backup/have?db=chat&probe=1").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+        for (const row of rows) {
+          total++;
+          const fid = phPbkFid(row.id + "|" + row.got);
+          if (have.has(fid)) continue;
+          try {
+            const r = await fetch(`/photo-backup/put?db=chat&id=${fid}`, { method: "POST", body: JSON.stringify(row) });
+            if (!r.ok) throw new Error(r.status);
+            added++;
+          } catch (e) { fails++; }
+        }
+        const j = await fetch("/photo-backup/join", { method: "POST" });
+        if (!j.ok) fails++;
+        if (!fails) localStorage.setItem(PH_CBK_KEY, JSON.stringify({ at: Date.now(), n: total }));
+      }
+    } catch (e) { fails++; } finally { phCbkBusy = false; }
+    return { added, total, fails };
+  }
   function phPhotoBackupNote() {
     if (!phPbkOn()) return "";
-    const l = phPbkLast();
-    return l ? ` Backed up ${esc(phShortDate(new Date(l.at - new Date(l.at).getTimezoneOffset() * 6e4).toISOString().slice(0, 10)))} · ${l.n} photo${l.n === 1 ? "" : "s"}.` : " Backup: not yet.";
+    const l = phPbkLast(), c = phCbkLast();
+    return l ? ` Backed up ${esc(phShortDate(new Date(l.at - new Date(l.at).getTimezoneOffset() * 6e4).toISOString().slice(0, 10)))} · ${l.n} photo${l.n === 1 ? "" : "s"}${c ? ` · ${c.n} message${c.n === 1 ? "" : "s"}` : ""}.` : " Backup: not yet.";
   }
-  if (phPbkOn()) { setTimeout(() => { phPhotoBackupRun(); }, 90000); setInterval(() => { phPhotoBackupRun(); }, 6 * 36e5); }
+  const phPbkBoth = () => phPhotoBackupRun().then(() => phChatBackupRun());
+  if (phPbkOn()) { setTimeout(phPbkBoth, 90000); setInterval(phPbkBoth, 6 * 36e5); }
   // cloud sync signs in AFTER boot -- the 8s timer below used to be the only
   // send attempt, and it often ran before the client was ready
   window.addEventListener("lcm-sync-caught-up", () => { setTimeout(phCapRelayKick, 1500); });
@@ -207333,6 +207368,12 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     if (!f) return;
     f.text().then(t => {
       let backup; try { backup = JSON.parse(t); } catch (e) { return phFlashShow("Not an LCM backup"); }
+      // the weekly copy's messages file (photo-backup\LCM-messages.json): messages only. This login's rows; a row saved twice (moved by a merge) counts once, the newest
+      if (backup && backup.weeklyMessages && Array.isArray(backup.chat)) {
+        const mine = backup.chat.filter(r => r && r.owner === phLapOwner()).sort((x, y) => x.got - y.got);
+        if (!mine.length) return phFlashShow("No messages for this login");
+        return phApplyRestoredData({}, `the file "${f.name}"`, [], null, null, null, [], [...new Map(mine.map(r => [r.id, r])).values()]);
+      }
       const data = backup && backup.data ? backup.data : null;
       if (!data || typeof data !== "object" || !Object.keys(data).some(k => k.startsWith("daybook"))) {
         return phFlashShow("Not an LCM backup");

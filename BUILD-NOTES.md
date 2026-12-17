@@ -25747,3 +25747,8 @@ Four review findings on the build above. Not live until her "push live".
 - Where: `phMsg` pick reason, `phMsgFactsHtml`, `phCkToneCaption`, `phMsgWpHtml`, `phMcMetaHtml`, `phAhHtml`, `phTp4Html`, `phGlanceHtml`, `phPulseRateLineHtml`, `phCx2CardHtml`, `phSpFbrHtml`.
 - Held for her word: the Messages phase line, the question answers (they also go into patient messages), the Summary headings and title (they print and email), the Standing bars and the "moved into the top 3" note.
 - Tested: the patient pages open with no console errors. Not every changed line was drawn on screen.
+
+## 2026-12-18 - Messages join the weekly laptop backup (build 20261218-100420)
+- Her yes to adding the chats to the weekly backup. `phChatBackupRun` runs after `phPhotoBackupRun` (90 s after opening, then every 6 h; once a week each, `lcm-chat-backup` its own stamp): this login's `lcm-chat` rows not yet saved go to `lcm-local/photo-backup/chat/`, one file a row, named from id + `got`, so a moved row adds a file and nothing is overwritten or removed
+- `serve.ps1` (outside this repo): `chat` allowed on `have` / `put`; new `POST /photo-backup/join` rebuilds `photo-backup/LCM-messages.json` from all the row files. Needs the server restarted; with the old one the photos back up as before and messages try again later
+- Restore: Restore > Backup file > `lcm-local/photo-backup/LCM-messages.json` > Messages. Only adds what is missing, this login's rows
