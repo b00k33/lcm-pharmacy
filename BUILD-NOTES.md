@@ -25470,3 +25470,6 @@ Her "treatments at living chi - no charge" while the visit prices were filled. `
 - Period rows: blank each new cycle, "Cycle from … · compared with …" (`phCx2Cyc`; not while on the pill or a month overdue).
 - Search: Diagnosis and Fang Bing Ren Signs headings; Enter adds the lit row and clears the box; a closed complaint typed again is opened again. A belly symptom she feels (bloating, pain, fullness) added here stays on the page (`phCxFeltKey`); what the hand finds stays in the exam.
 - Repaints change only what differs (`phTriMorph`); a template's markup is copied apart. Reviewed by three readers with a checker each: 23 faults found and fixed before the commit.
+
+## Complaints: To History keeps the diagnosis (2026-12-17, hourly run)
+- "To History" read the diagnosis as already in Medical history (the Yes worked out from Came in for), wrote nothing, then removed it from the page, so it was lost. `phCx2ToHist` now looks at her stored history only. Checked on a made-up patient: moved (listed with its year), then Undo.
