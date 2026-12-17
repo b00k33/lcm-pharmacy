@@ -781,6 +781,7 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   `phPmComplaint` asks `phApptBrief(a, plan, true)` for the complaint only; `phTpAutoMemoGet` answers empty for a key
   still being worked out (`phTpAutoBusy`). Test: a made-up patient with two open Care Plans, no pain map and a booking
   today must open (BUILD-NOTES "The freeze on load").
+- **No slow `:has()`** (2026-12-18): a `:has()` on an ancestor whose subject is bare, `:not()` or a pseudo-element restyles the whole page on every change. The `.ph-hs-*` classes stand for the heavy ones (table in the SPEED script before the main style): use the class, and give a new rule a class instead of `:has()`.
 - **Speed foundations** (her 2026-11-17 "audit the codes and foundations", BUILD-NOTES "Speed audit"; measured on her own
   records, nothing she sees changed): a page change never calls `savePharmacy()` (it wrote the whole 3 MB store and the sync
   sent a full round trip); a page draw never parses the stored copy (`currentLocationLabel` reads it again only when it changed);

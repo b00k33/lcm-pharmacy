@@ -25766,3 +25766,13 @@ Her words: "When I want to send a patient a message, I want to write it in LCM a
 
 ## 2026-12-18 - Messages backup: each login saved (build 20261218-102629)
 - The week stamp `lcm-chat-backup` was one for the whole laptop, so a second login's messages could wait without end. It now names its login (`who`); another login runs at the next check. The count in the backup line is shown for that login only
+
+## Complaints feels slow: the heaviest `:has()` rules read a class now (2026-12-18, her "this page feels slow")
+- Measured on a made-up full record: adding one element to the page cost about 124 ms with the stylesheet as it was, about 4 ms with
+  every `:has()` rule off. Single rules cost 80-135 ms each (a `:has()` on an ancestor with a bare, `:not()` or pseudo-element subject).
+- 14 conditions (about 185 selector uses) are now `.ph-hs-*` classes, set by a small script before the main style (`phHs`,
+  MutationObserver + change / click; also called at the end of `renderPresPanel`). Specificity kept.
+- Same record, old then new: a change to the page 68 to 25 ms; adding a symptom 548 to 397 ms; Pain / Health 340 to 220 ms.
+- Computed styles of every element compared old against new, 16 pages at 1440 and at 390: the same, apart from the signed-out
+  status dot and one scrollbar timing difference that did not repeat.
+- Not done: the long tail of smaller `:has()` rules, and the time the app's own code takes on each tap.
