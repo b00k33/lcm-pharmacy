@@ -3028,7 +3028,7 @@ chip to the exam page); a narrow or middle-width card carries the three chips at
 Formula "Same as last" makes the prescription without leaving the page; + Symptom and + Medical history focus the search box.
 
 ## Her 2026-12-15 picks (wins over older lines above)
-- Treat: one next button bottom right (Done · Print · Weighed · Log · Copy notes); rows keep Undo / Edit; head History · Repeat last · New · ⋯ (Schedule chip only when scheduled); no Month / Visit boxes (gold Review when due); phone has no Calculate / Log tiles.
+- Treat: one next button bottom right (Done · Print · Weighed · Log · Copy notes); rows keep Undo / Edit; head History · Repeat last · New · ⋯ (Schedule chip only when scheduled); no Month / Visit boxes (gold Review when due); phone has no Calculate / Log tiles. Herbs: every step open (a tap on a row name folds it); the button starts at Print once there are herbs and grams.
 - Complaints: head "Treated n/N" with one All / None; an unrecorded Same is pale until tapped or ticked at Save visit; recorded Better bright green, Worse red; solid teal group bands; "Goes with" files one complaint under another.
 - Copy notes: visit date switcher. Photos: comparison table keeps its sideways place; Select works in it.
 - Photos: comparison table only (no By visit / By type / Pair / sizes); Throat kind with Colour · Swelling · Coat. Signs: the duplicate pairs are merged (tired on waking; pulse forceful = strong, excessive).

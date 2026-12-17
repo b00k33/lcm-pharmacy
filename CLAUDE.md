@@ -857,7 +857,7 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
 - **Session grid / Phase·Frequency·This-week table**: cost·profit always
   shown on the Dispense Total line, Dispense keeps its steps in her order (desktop Herbs bench, her
   2026-12-09: Prescription → Label → Weigh → Log; the phone: Calculate (⋯), Dispense
-  → Log; her 2026-12-15: ONE next button bottom right: Done · Print · Weighed · Log · Copy notes), Log always its own separate tap, and
+  → Log; her 2026-12-15: ONE next button bottom right: Done · Print · Weighed · Log · Copy notes; her 2026-12-17: every step is open, and with herbs and grams in, the button starts at Print), Log always its own separate tap, and
   Treatment-row colours are kept — all three survive every redesign of
   those pages; treat them as fixed points when redesigning around them.
 - **No "Start over"/bulk-reset button anywhere on the Medical History

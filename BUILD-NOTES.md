@@ -25426,3 +25426,7 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 - **Treat head** — the prescriptions made the same day as the open one show as tabs, Bottle A, Bottle B ..., each with its formula and a tick once dispensed; a tap flips. A single one reads as before.
 - **+ Bottle** replaces New while the open prescription is today's: it adds an empty bottle beside it on Treat, the same dose and supply settings. An older open prescription still offers New. The phone's own numbered switch is unchanged.
 - Tested on a made-up patient at 1220: add, flip, herbs stay with their bottle; the four page audits show nothing. Not tested on her devices.
+
+## Herbs bench: fewer taps (2026-12-17)
+
+Her "reduce clicks on the prescription page, e.g. i had to open the label to see the label". `presBn4Sync`: a step folds only when she taps its name (before: every step but the current one was folded); step 1 counts as done once there are herbs and grams, so the foot button opens on Print (Done only while the prescription is empty). After a foot-button press the next step is scrolled to. A step chip in the foot bar opens its step and leaves the others. Computer only; the phone bar is unchanged. Checked on a seeded patient at 1220: Print, Weighed, Log.
