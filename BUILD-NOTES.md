@@ -25404,3 +25404,11 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 - **Abdomen place popup** — opens on the Feel tab (her "i mainly use feel, rarely seen"), unless that place already carries another kind of mark.
 - **Pulse cells** — Slight pounding, Pounding and Robust pounding alone now draw the taller wave with their arrows, as the soft and weak ones draw the lower wave (her "these signs need amplitude attached"). Thin stays a width: it only dots the line.
 - Checked on the drawing code in the page; the audits were not run, and not tested on her devices.
+
+## 2026-12-17: Medical history, noted only; High cholesterol
+- **Her words:** "need to mark cholesterol, improve this visual its too busy i dont like it"; from three drawings, "B, noted only".
+- **Look:** search box and "Ask · N", then only the ticked answers, one ruled row a group. The questions, ✓ All and the family finder sit behind Ask. The lone number on the Surgeries head is gone.
+- **New tick:** High cholesterol (history list, intake form, Add-a-note matching, diagnosis and Cliniko word maps).
+- **Code:** `phHxBodyHtml`, the `data-hx-nn` click, `PH_HISTORY_GROUPS`; CSS block "Medical history, noted only".
+- **Tested:** made-up patient at 1220 and 360 (Ask, tick, note focus, All, typed condition); design audits empty but for an older side-tab name.
+- **Not tested:** her devices, the intake form itself, her own record's page, an allergies-only patient.

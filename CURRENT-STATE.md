@@ -1162,16 +1162,9 @@ it.
 Appointments, Messages, Treatment, Notes; each page's facts = an icon + a number on its own first row, words in the
 hover title (`.ph-fx`; `presBandHtml` + `PRES_BANDS`, sync unchanged). Medical history's ✓ asked and 🕒 updated sit in its toolbar
 (`presMedHxBandHtml`); no "By group" (each group heading says ✓ asked).
-**Medical history** (`phHxScreenInnerHtml`, the inline card; the pop-up went 2026-10-07): one toolbar line = Send intake link ·
-Paste a note (Buttons) · the groups sheet (a sliders icon, "Which groups count for each complaint" in the hover) · ✓ asked ·
-🕒 updated · Full history | Allergies only | Not needed (one joined bar, the phone too). Then the groups in columns (the main
-complaint's groups first, tinted, a Main tag; ✓ All a Button, "✓ Asked" once done), each question a 32px row chip (a Yes solid);
-a Yes row's note is a Field that wraps and grows (`textarea.ph-hx-note`, Enter ends it); + Other condition; Surgeries. **No flags
-strip and no ✓ Save** (her 2026-10-29 audit picks): a Yes shows as its own row and as a chip under the body figure (the side
-column, `phHxFigureHtml`); every tap and note saves itself. BUILD-NOTES "Medical history audit". **A group's band (2026-11-30, round 3
-of the chart-theme synth22, BUILD-NOTES "Medical history: a chart band"):** on the Exam step, the group heading is now the same ruled
-band Complaints' table uses (`var(--ph-paper)` tint, `var(--ph-soft)` capitals, a ruled line under it), scoped to
-`.ph-pres-panel .ph-hx-group > .ph-hx-group-h`; the card keeps a line border, 6px corners. The "Other condition" ✕ is 32px.
+**Medical history** (`phHxScreenInnerHtml` / `phHxBodyHtml`, the inline card): one line = Medical history · Send intake link; then "Add or search" and "Ask · N";
+then only the ticked answers, one ruled row a group (her 2026-12-17 "too busy", pick B). Ask opens the unticked questions with ✓ All; a first history starts
+open. A Yes row's note is a Field that wraps (`textarea.ph-hx-note`); Surgeries below. Every tap and note saves itself (BUILD-NOTES "Medical history, noted only").
 **Supplements** (her pick C on `supplements-table-mock-2026-10-29.html`, 2026-10-29; BUILD-NOTES "Supplements: the checklist
 table"; since 2026-11-21 her synth22 pick "Only what she takes"): the Medicines table, then Taking any? Yes · No, then ONE Add
 row (chips: stopped ones first, then her vital.ly products' kinds, then the seed kinds, 8 at most A–Z; More ▾; + Add) and a table of
