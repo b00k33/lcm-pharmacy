@@ -25704,3 +25704,10 @@ Four review findings on the build above. Not live until her "push live".
 ## 2026-12-17 - Forms waiting: retry when the connection returns (not a build: no stamp bump, rides the next publish)
 - If the intake queue failed to load (offline), it now loads again on the browser `online` event, so the strip and dots come back without opening the Intake page. A failed reload already kept the rows last loaded. Nothing on screen changes. A failure that is not about the connection still shows only on the Intake page.
 - Checked: the page boots in headless Edge with no script error and takes an `online` event. A real offline then online load was not run (needs a sign-in).
+
+## 2026-12-17 - Daily pages audit: space and words (build 20261217-233900)
+- Her "audit page to reduce redundant features and improve space saving, terse language", daily pages first
+- Complaints: the focus strip `.today` draws only from two complaints (or when the one is switched off); "No period logged" row reads "+ Period"; phone: `.ph-cx-ptsrow` no longer stacks
+- Treat, Herbs, phone: `.ph-btlrow` bottle tabs in one row, was one row each
+- Checked at 1220 and 360 with a made-up patient. Audit lines left, all there before: Complaints `.ph-cxt-go` text size, the six add chips row, the Points label and words at 360; Exam `Iliacus L`, "Or write it", a two-row screen list
+- Listed for her, not removed: Fang Bing Ren button on Herbs (also under Diagnosis); Complaints to Treat steps in both the sidebar patient block and the right rail; Pain fold line repeating the row it opens
