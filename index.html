@@ -14846,6 +14846,8 @@
   #pharmacyPage .ph-fx .ph-rc-cp { display: inline-flex; align-items: center; gap: 6px; max-width: 240px; height: 28px; padding: 0 10px; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white, #fff); color: var(--ph-ink); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
   /* Messages on a phone: Contact rides the facts line, the number and email take the line under it (no button alone on a row) */
   @media (max-width: 640px) { #pharmacyPage .ph-fx-msg > .g.reach { order: 2; } }
+  /* more than one number: the number and email chips take a second line rather than run off the page */
+  #pharmacyPage .ph-fx > .g.reach { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
   #pharmacyPage .ph-fx .ph-rc-cp .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #pharmacyPage .ph-fx .ph-rc-cp .icn { width: 13px; height: 13px; }
   #pharmacyPage .ph-fx .ph-rc-cp:hover, #pharmacyPage .ph-fx .ph-rc-cp.copied { border-color: var(--ph-herb); }
@@ -20845,6 +20847,8 @@
   #pharmacyPage .ph-intake-diffsec-h { font-size: var(--fs-11); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ph-ink); margin-bottom: 6px; }
   #pharmacyPage .ph-intake-conflict { background: var(--ph-green-tint); border-radius: var(--field-radius-sm, 10px); padding: 8px 10px; margin-bottom: 8px; }
   #pharmacyPage .ph-intake-conflict-lbl { font-weight: 700; font-size: var(--fs-12-5); color: var(--ph-ink); margin-bottom: 6px; }
+  /* her 2026-12-17: a number has three choices, so the picked one is solid at every width (.ph-load-btn.on is drawn from 641px up only) */
+  #pharmacyPage .ph-intake-conflict .ph-load-btn.on { background: var(--ph-herb); border-color: var(--ph-herb); color: var(--ph-white); }
   #pharmacyPage .ph-intake-newlist { margin: 0; padding-left: 18px; font-size: var(--fs-12-5); color: var(--ph-ink); }
   #pharmacyPage .ph-intake-newlist li { margin-bottom: 3px; }
   /* paste a contact card (2026-09-11) -- the .ph-intake-conflict/.ph-merge-acts
@@ -38267,6 +38271,8 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-mi:hover { background: var(--ph-herb-tint); }
 #pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-mi.off { opacity: .5; cursor: default; }
 #pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-mi .icn { width: 14px; height: 14px; }
+/* a second number in the menu stays on one line */
+#pharmacyPage#pharmacyPage #phApptPop .ph-apptpop-mi.ph-apptpop-num { gap: 6px; padding: 0 6px; white-space: nowrap; }
 /* SESSION GRID, simpler (her 2026-11-17 mock 5): the open phase's squares are quiet dots until hovered (no dashed line); a done
    visit's better / same / worse dot sits top-left, the tick stays top-right */
 #pharmacyPage#pharmacyPage .ph-tpg-slot { border-color: transparent; background: transparent; }
@@ -58825,9 +58831,10 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       // patient's number -- the check-in panel shows it, Text/Copy use it.
       // A number she typed herself in the panel (phoneFrom empty) is not
       // overwritten by a later paste unless the paste's number differs.
+      // One already on the file, main or extra, changes nothing (her swap stays), unless the file has no main number.
       if (en.phone && !isBreak) {
         const pr = phPatientRec(en.patient);
-        if (pr && pr.phone !== en.phone) { pr.phone = en.phone; pr.phoneFrom = en.date; pr.phoneSrc = "list"; }
+        if (pr && (!pr.phone || !phPhoneHeld(pr, en.phone))) { pr.phone = en.phone; pr.phoneFrom = en.date; pr.phoneSrc = "list"; phPhonesTidy(pr); }
       }
       // her acupreg rule (2026-09-04, "all patients in zanda are for
       // fertility related conditions. why cant i automatically make an
@@ -60262,7 +60269,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       </div>
       <div class="ph-apptpop-menu" hidden>
         ${miA(phoneDigits ? `tel:${esc(phoneDigits)}` : "", "i-phone", "Call")}
-        ${miA(phoneDigits ? `sms:${esc(phoneDigits)}` : "", "i-msg", "Text")}
+        ${miA(phoneDigits ? `sms:${esc(phoneDigits)}` : "", "i-msg", "Text")}${phPhonesMore(rec).map(v => `<a class="ph-apptpop-mi ph-apptpop-num" href="tel:${esc(v.replace(/[^\d+]/g, ""))}"><svg class="icn" aria-hidden="true"><use href="#i-phone"/></svg>${esc(v)}</a>`).join("")}
         ${mi(`data-ph-apptcal-book="${esc(a.patient)}"`, "i-plus", "Book another")}
         ${mi(`data-ph-apptpop-mode="edit"`, "i-edit", "Edit")}
         ${mi(`data-ph-apptpop-mode="cancel"`, "i-trash", "Cancel")}
@@ -62342,6 +62349,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     const out = JSON.parse(JSON.stringify(older || {})), nw = newer || {};
     Object.keys(nw).forEach(k => {
       if (k === "updatedAt" || k === "body") return;
+      if (k === "phonesMore") { out[k] = JSON.parse(JSON.stringify(nw[k])); return; }   // a removed number stays removed: [] counts here
       if (phSelfEmpty(nw[k]) && !phSelfEmpty(out[k])) return;
       if (out[k] != null && nw[k] != null && (Array.isArray(out[k]) !== Array.isArray(nw[k]) || typeof out[k] !== typeof nw[k])) return;   // a part kept as a list never becomes a box (the page reading it would break)
       out[k] = JSON.parse(JSON.stringify(nw[k]));
@@ -62351,6 +62359,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       if (nw.body && out.body && typeof window.lcmBodyUnion === "function") window.lcmBodyUnion(w, { body: out.body });
       out.body = w.body;
     }
+    phPhonesTidy(out);
     return out;
   }
   function phSelfMergeMe(a, b) {
@@ -71057,7 +71066,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   // ---- the Acupreg copies of patients this login already has: fill the blanks, never overwrite ----
   let phAcP = null;   // the last read of the Acupreg login (memory only)
   const phAcClone = x => JSON.parse(JSON.stringify(x));
-  const PH_AC_SKIP = new Set(["updatedAt", "places", "id"]);
+  const PH_AC_SKIP = new Set(["updatedAt", "places", "id", "phonesMore"]);
   // d (this login's record) takes from s (Acupreg's) what d lacks: a blank value, a list entry whose id d does not hold; cnt = { f: fields, i: entries }
   function phAcFill(d, s, cnt) {
     Object.keys(s).forEach(k => {
@@ -71075,12 +71084,19 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       if (typeof sv === "object" && typeof dv === "object" && !Array.isArray(sv) && !Array.isArray(dv)) phAcFill(dv, sv, cnt);
     });
   }
+  // a whole record's fill, with every number the Acupreg copy holds that this one lacks (its main one too) added as an extra
+  function phAcFillRec(d, s, cnt) {
+    phAcFill(d, s, cnt);
+    const had = phPhonesMore(d).length;
+    phPhonesSet(d, phPhonesMore(d).concat(s.phone || [], s.phonesMore || []));
+    cnt.i += phPhonesMore(d).length - had;
+  }
   function phAcPairDiffs(P) {
     const M = PHARMACY.acMovedIn;
     return ((M && M.pairs) || []).map(k => {
       const a = P.patients && P.patients[k], c = PHARMACY.patients && PHARMACY.patients[k];
       if (!a || !c) return null;
-      const cnt = { f: 0, i: 0 }; phAcFill(phAcClone(c), a, cnt);
+      const cnt = { f: 0, i: 0 }; phAcFillRec(phAcClone(c), a, cnt);
       return cnt.f || cnt.i ? { k, f: cnt.f, i: cnt.i } : null;
     }).filter(Boolean).sort((x, y) => phAz(x.k, y.k));
   }
@@ -71105,7 +71121,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     keys.forEach(k => {
       const a = phAcP.patients && phAcP.patients[k], c = PHARMACY.patients && PHARMACY.patients[k];
       if (!a || !c) return;
-      const cnt = { f: 0, i: 0 }; phAcFill(c, a, cnt);
+      const cnt = { f: 0, i: 0 }; phAcFillRec(c, a, cnt);
       if (cnt.f || cnt.i) { c.updatedAt = Date.now(); n++; fl += cnt.f; en += cnt.i; }
     });
     if (savePharmacy() === false) { presSavedToast("Not saved · see warning", 3600); return; }
@@ -105543,6 +105559,58 @@ or changing anything in Cliniko.
     return s;
   };
   const phCkFirstPhone = v => String(v || "").split(/[;,/|]/).map(x => x.trim()).filter(Boolean)[0] || "";
+  // ---- more than one number (her 2026-12-17 "add more than 1 number in case patients have internation numbers"): rec.phone stays the main
+  // one (texts, lists, matching), rec.phonesMore holds the others as typed. A list emptied by a removal stays [], so another copy of the
+  // file cannot put the number back. Functions, not consts: pages drawn earlier in this script and the sync below both call them.
+  // the key two spellings of one number share: its digits, +61 4.. / 0061 4.. / 04.. alike
+  function phPhoneKey(p) {
+    // the "(0)" written after a country code is not dialled from abroad, so +44 (0)7700 and +44 7700 are one number
+    const s = String(p == null ? "" : p).trim(), d = s.replace(/^((?:\+|00)\s*\d{1,3})[\s.-]*\(\s*0\s*\)/, "$1").replace(/\D/g, "").replace(/^00/, "");
+    return /^610?\d{9}$/.test(d) ? "0" + d.slice(-9) : d || s.toLowerCase();
+  }
+  // a list as it is kept: trimmed, as typed, without blanks, repeats or the main number
+  function phPhoneList(list, main) {
+    const seen = new Set(main ? [phPhoneKey(main)] : []);
+    return (Array.isArray(list) ? list : []).map(v => typeof v === "string" ? v.trim() : "").filter(v => { const k = v ? phPhoneKey(v) : ""; if (!k || seen.has(k)) return false; seen.add(k); return true; });
+  }
+  function phPhonesMore(rec) { return rec ? phPhoneList(rec.phonesMore, rec.phone) : []; }
+  function phPhoneHeld(rec, v) { const k = phPhoneKey(v); return !!(rec && k) && [rec.phone || ""].concat(phPhonesMore(rec)).some(x => !!x && phPhoneKey(x) === k); }
+  // the one write door for rec.phonesMore
+  function phPhonesSet(rec, list) {
+    const out = phPhoneList(list, rec.phone);
+    if (out.length || Array.isArray(rec.phonesMore)) rec.phonesMore = out;
+  }
+  function phPhoneAddMore(rec, v) { phPhonesSet(rec, phPhonesMore(rec).concat(String(v || ""))); }
+  // after the main number changed, or two copies joined: the main number is never listed twice
+  function phPhonesTidy(rec) { if (rec && Array.isArray(rec.phonesMore)) phPhonesSet(rec, rec.phonesMore); }
+  // two copies of one file, each changed since they last agreed (base): main and extras count as one set, so a swap on one side and a new main
+  // number on the other lose nothing. A number base held goes only when one copy no longer holds it in either place; one added on either copy
+  // stays. rec is the merged file, its main number already chosen; a and b are the two copies.
+  function phPhonesMerge(rec, base, a, b) {
+    const all = r => [(r && r.phone) || ""].concat(phPhonesMore(r)).filter(Boolean), keys = r => new Set(all(r).map(phPhoneKey));
+    const was = keys(base), inA = keys(a), inB = keys(b);
+    const list = all(a).concat(all(b)).filter(v => { const k = phPhoneKey(v); return !was.has(k) || (inA.has(k) && inB.has(k)); });
+    if (!Array.isArray(rec.phonesMore) && [base, a, b].some(r => r && Array.isArray(r.phonesMore))) rec.phonesMore = [];
+    phPhonesSet(rec, list);
+  }
+  // her "Main" chip: an extra changes places with the main number
+  function phPhoneMakeMain(rec, v) {
+    const old = rec.phone || "", list = phPhonesMore(rec).map(x => x === v ? old : x);
+    rec.phone = v; rec.phoneFrom = ""; rec.phoneSrc = "";
+    phPhonesSet(rec, list);
+  }
+  // Patient details: her other numbers, a row each under Phone (edit in place, emptied = removed, copy); the last row is the "+ Number"
+  // chip's box. A kept one's "Make main" chip stands where the row's name would, so its box is as wide as Phone's and a long overseas number
+  // shows whole (beside the box it cut the number at 360 and 1220). Only these rows are ever changed (phPdNumsPaint), so the field she is
+  // in elsewhere stays hers.
+  function phPdNumRowsHtml(rec) {
+    const row = (lead, inner, cls) => `<div class="ph-pd-f${cls}" data-pd-num>${lead}<div class="ph-pd-v">${inner}</div></div>`;
+    const main = i => `<span><button type="button" class="ph-pd-chip" data-pd-main="1" aria-label="Make phone ${i} the main number" title="Make main">Make main</button></span>`;
+    const box = (id, i, v, more) => `<input type="tel" id="${id}" class="field-bare" data-pres-phx="${v}" value="${v}" aria-label="Phone ${i}"${more} autocomplete="off" inputmode="tel">`;
+    const list = phPhonesMore(rec);
+    return list.map((v, i) => row(main(i + 2), `${box(`presEditPhone${i + 2}`, i + 2, esc(v), "")}<button type="button" class="ph-pd-cpi" data-band-copy="${esc(v)}" data-band-copy-kind="phone" aria-label="Copy number" title="Copy number"><svg class="icn" aria-hidden="true"><use href="#i-copy"/></svg></button>`, "")).join("")
+      + row(`<label for="presEditPhoneNew">Phone ${list.length + 2}</label>`, box("presEditPhoneNew", list.length + 2, "", ' placeholder="Add"'), " opt opt-e");
+  }
   // every name LCM already knows -- scripts, follow-ups, the log, patient records
   function phClinikoKnownKeys() {
     const keys = new Set();
@@ -105736,7 +105804,7 @@ or changing anything in Cliniko.
           if (titleV && !pr.title) pr.title = titleV;
           if (occV && !pr.occupation) pr.occupation = occV;
           if (emgV && !pr.emergency) pr.emergency = emgV;
-          if (phone) { if (pr.phone !== phone) { pr.phone = phone; pr.phoneFrom = exportDate; pr.phoneSrc = "export"; } st.phones++; }
+          if (phone) { if (!pr.phone || !phPhoneHeld(pr, phone)) { pr.phone = phone; pr.phoneFrom = exportDate; pr.phoneSrc = "export"; phPhonesTidy(pr); } st.phones++; }
           if (email) { pr.email = email; st.emails++; }
           if (dob && !pr.dob) { pr.dob = dob; st.dobs++; }
           if (sex && !pr.sex) { pr.sex = sex; st.sexes++; }
@@ -106041,7 +106109,7 @@ or changing anything in Cliniko.
     row.classList.remove("opt-e"); c.hidden = true; inp.focus(); phPdAddsTidy(inp);
   });
   document.addEventListener("pointerdown", () => { phPdPtr = true; }, true);
-  ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { phPdPtr = false; if (phPdAddWait) { phPdAddWait = false; setTimeout(phPdAddsTidy, 0); } }, true));
+  ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { phPdPtr = false; if (phPdAddWait) { phPdAddWait = false; setTimeout(phPdAddsTidy, 0); } if (phPdNumsWait) { phPdNumsWait = false; setTimeout(phPdNumsPaint, 0); } }, true));
   document.addEventListener("focusout", e => {
     const t = e.target; if (!t || !t.closest || !t.closest(".ph-pd-f.opt")) return;
     if (phPdPtr) phPdAddWait = true; else setTimeout(phPdAddsTidy, 0);
@@ -106063,17 +106131,80 @@ or changing anything in Cliniko.
   // Profile tab's Phone / Email (presContactFieldsHtml, 2026-09-16): saved on
   // change, never re-rendered -- same rule as the check-in card's fields.
   document.addEventListener("change", e => {
-    const el = e.target && e.target.closest ? e.target.closest("[data-pres-phone], [data-pres-email], [data-pres-cinfo]") : null;
+    const el = e.target && e.target.closest ? e.target.closest("[data-pres-phone], [data-pres-email], [data-pres-cinfo], [data-pres-phx]") : null;
     if (!el) return;
     const t = phScripts().find(x => x.id === presOpenId);
     const rec = t ? phPatientRec(presPatientFor(t) || t.name) : null;
     if (!rec) return;
     const v = el.value.trim();
-    if (el.matches("[data-pres-phone]")) { rec.phone = v || undefined; rec.phoneFrom = ""; rec.phoneSrc = ""; }
+    if (el.matches("[data-pres-phone]")) { rec.phone = v || undefined; rec.phoneFrom = ""; rec.phoneSrc = ""; phPhonesTidy(rec); }
+    else if (el.matches("[data-pres-phx]")) {
+      // her other numbers: emptied = removed; one equal to the main number or to another is not kept twice
+      const was = el.dataset.presPhx, list = phPhonesMore(rec), i = was ? list.indexOf(was) : -1;
+      if (i >= 0) list[i] = v; else list.push(v);
+      phPhonesSet(rec, list);
+      el.value = was ? v : "";
+      if (was && v) { el.dataset.presPhx = v; const cp = el.parentElement.querySelector("[data-band-copy]"); if (cp) cp.dataset.bandCopy = v; }
+    }
     else if (el.matches("[data-pres-cinfo]")) { const ck = el.dataset.presCinfo; if (ck === "title" || ck === "occupation" || ck === "emergency") rec[ck] = v || undefined; }   // her 2026-11-24 "add all three": Title, Occupation, Emergency contact
     else rec.email = v || undefined;
     savePharmacy();
     if (el.closest("[data-today-ask]")) phTodayAskRefresh();   // the Today's visit ask line redraws itself (her 2026-11-01 data-check pick)
+    if (el.matches("[data-pres-phone], [data-pres-phx]") && el.closest(".ph-pd")) phPdNumsSoon();
+  });
+  // changes the number rows only when the list really changed (an edit in place keeps its row), after a tap in hand has finished
+  // (phPdAddsTidy's rule). A number still listed keeps its own row, the very same box and buttons, so nothing is swapped under her
+  // cursor or finger and the caret stays where she put it.
+  let phPdNumsWait = false;
+  function phPdNumsSoon() { if (phPdPtr) phPdNumsWait = true; else setTimeout(phPdNumsPaint, 0); }
+  function phPdNumsPaint() {
+    const root = document.querySelector("#pharmacyPage .ph-pd[data-pd-name]"), at = root && root.querySelector('[data-bnd-k="email"]');
+    if (!at) return;
+    const rec = phPatientPeek(root.dataset.pdName) || {}, list = phPhonesMore(rec);
+    const box = root.querySelector("#presEditPhoneNew"), last = box && box.closest(".ph-pd-f");
+    if (!last) return;
+    const rows = [...root.querySelectorAll("[data-pd-num]")].filter(r => r !== last);
+    const val = r => r.querySelector("[data-pres-phx]").dataset.presPhx;
+    if (JSON.stringify(rows.map(val)) !== JSON.stringify(list)) {
+      const act = document.activeElement, tmp = document.createElement("div");
+      tmp.innerHTML = phPdNumRowsHtml(rec);
+      // two rows can hold one number for a moment (main typed over with an extra, then a swap): the one her cursor is in stays
+      const fresh = [...tmp.children], next = list.map((v, i) => rows.find(r => val(r) === v && r.contains(act)) || rows.find(r => val(r) === v) || fresh[i]);
+      const lost = rows.find(r => !next.includes(r) && r.contains(act));
+      const after = lost && rows.slice(rows.indexOf(lost) + 1).find(r => next.includes(r));
+      rows.forEach(r => { if (!next.includes(r)) r.remove(); });
+      let ref = last;
+      for (let i = next.length - 1; i >= 0; i--) { if (next[i].nextElementSibling !== ref) ref.before(next[i]); ref = next[i]; }
+      next.forEach((r, i) => {
+        const inp = r.querySelector("[data-pres-phx]");
+        inp.id = `presEditPhone${i + 2}`; inp.setAttribute("aria-label", `Phone ${i + 2}`);
+        r.querySelector("[data-pd-main]").setAttribute("aria-label", `Make phone ${i + 2} the main number`);
+      });
+      const name = last.querySelector("label"); name.textContent = `Phone ${list.length + 2}`; box.setAttribute("aria-label", name.textContent);
+      if (lost) {
+        // her cursor was in a row that has gone (box emptied, then Tab or Enter): on to the next number, else Email
+        const to = after ? after.querySelector("[data-pres-phx]") : last.classList.contains("opt-e") ? root.querySelector("#presEditEmail") : box;
+        if (to) { to.focus(); try { to.setSelectionRange(to.value.length, to.value.length); } catch (e) {} }   // an email box has no caret to set
+      } else if (act && act !== document.activeElement && act.isConnected) act.focus();
+      if (!box.value.trim() && document.activeElement !== box) last.classList.add("opt-e");
+    }
+    const chip = root.querySelector('[data-pd-add="presEditPhoneNew"]');
+    if (chip) chip.hidden = !last.classList.contains("opt-e") || !(rec.phone || list.length);
+  }
+  // "Make main" on an extra number: it and the main number change places
+  document.addEventListener("click", e => {
+    const b = e.target && e.target.closest ? e.target.closest("[data-pd-main]") : null; if (!b) return;
+    const root = b.closest(".ph-pd[data-pd-name]"), row = b.closest(".ph-pd-f"), inp = row.querySelector("[data-pres-phx]");
+    const rec = root && phPatientRec(root.dataset.pdName), v = inp ? inp.value.trim() : "";
+    if (!rec || !phPhonesMore(rec).includes(v)) return;
+    const old = (rec.phone || "").trim();
+    phPhoneMakeMain(rec, v);
+    if (savePharmacy() === false) presSavedToast(PH_PAT_SAVE_FAIL);
+    // the old main number takes this row, so her cursor stays on the same chip
+    if (phPhonesMore(rec).includes(old)) { inp.value = inp.dataset.presPhx = old; const cp = row.querySelector("[data-band-copy]"); if (cp) cp.dataset.bandCopy = old; }
+    const main = root.querySelector("#presEditPhone");
+    if (main) { main.value = rec.phone; const src = main.closest(".ph-pd-card").querySelector("h4 em"); if (src) src.remove(); }
+    phPdLiveRefresh(); phPdNumsPaint();
   });
   // Same date-input trap as [data-pres-dob] above -- see the note there for
   // why the year gate alone is not enough. Fixed together 2026-09-09; this
@@ -106149,7 +106280,7 @@ or changing anything in Cliniko.
     const calc = row.acu && row.acu.ok ? row.acu : phAcuFollowupCalc(name);
     return {
       t: null, first: phCkFirst(name), herbs: "acupuncture", clinic: phCkClinic(),
-      phone: (pat.phone || "").trim(), phoneFrom: pat.phoneFrom || "", phoneSrc: pat.phoneSrc || "", email: (pat.email || "").trim(),
+      phone: (pat.phone || "").trim(), phonesMore: phPhonesMore(pat), phoneFrom: pat.phoneFrom || "", phoneSrc: pat.phoneSrc || "", email: (pat.email || "").trim(),
       appt, visitLabel: appt ? `${phFuDateLabel(appt.date)} · ${phCkTime12(appt.time)}` : "",
       visit: appt ? `your visit on ${phFuDateLabel(appt.date)}` : "your next visit",
       away: phMsgLivesOutOfTown(key),
@@ -106166,7 +106297,7 @@ or changing anything in Cliniko.
     const q = row.quiet || {};
     return {
       t: null, first: phCkFirst(name), herbs: "your treatment", clinic: phCkClinic(),
-      phone: (pat.phone || "").trim(), phoneFrom: pat.phoneFrom || "", phoneSrc: pat.phoneSrc || "", email: (pat.email || "").trim(),
+      phone: (pat.phone || "").trim(), phonesMore: phPhonesMore(pat), phoneFrom: pat.phoneFrom || "", phoneSrc: pat.phoneSrc || "", email: (pat.email || "").trim(),
       appt, visitLabel: appt ? `${phFuDateLabel(appt.date)} · ${phCkTime12(appt.time)}` : "",
       visit: appt ? `your visit on ${phFuDateLabel(appt.date)}` : "your next visit",
       away: phMsgLivesOutOfTown(key),
@@ -106183,7 +106314,7 @@ or changing anything in Cliniko.
     const m = row.msg || {};
     return {
       t: null, first: phCkFirst(name), herbs: "herbs", clinic: phCkClinic(),
-      phone: (pat.phone || "").trim(), phoneFrom: pat.phoneFrom || "", phoneSrc: pat.phoneSrc || "", email: (pat.email || "").trim(),
+      phone: (pat.phone || "").trim(), phonesMore: phPhonesMore(pat), phoneFrom: pat.phoneFrom || "", phoneSrc: pat.phoneSrc || "", email: (pat.email || "").trim(),
       appt, visitLabel: appt ? `${phFuDateLabel(appt.date)} · ${phCkTime12(appt.time)}` : "",
       visit: appt ? `your visit on ${phFuDateLabel(appt.date)}` : "your next visit",
       away: phMsgLivesOutOfTown(key),
@@ -106220,7 +106351,7 @@ or changing anything in Cliniko.
       rec, t, lv, first: phCkFirst(rec.patient), formula, herbs: formula ? `${formula} herbs` : "herbs", dose, clinic: phCkClinic(),
       dispensedLabel: phFuDateLabel(rec.dispensedDate), lasts: rec.ok && rec.lastsDays ? rec.lastsDays.toFixed(1) : "",
       emptyLabel: rec.emptyOn ? phFuDateLabel(rec.emptyOn) : "", left: lv ? lv.left : null,
-      note: phFuNoteText(rec), phone: (pat.phone || "").trim(), phoneFrom: pat.phoneFrom || "", phoneSrc: pat.phoneSrc || "", email: (pat.email || "").trim(),
+      note: phFuNoteText(rec), phone: (pat.phone || "").trim(), phonesMore: phPhonesMore(pat), phoneFrom: pat.phoneFrom || "", phoneSrc: pat.phoneSrc || "", email: (pat.email || "").trim(),
       scripts: past.length, lastVisit: last ? phFuDateLabel(last.date) : "",
       appt, visitLabel: appt ? `${phFuDateLabel(appt.date)} · ${phCkTime12(appt.time)}` : "",
       visit: appt ? `your visit on ${phFuDateLabel(appt.date)}` : "your next visit",
@@ -106250,7 +106381,8 @@ or changing anything in Cliniko.
     const cpasteShowing = !!(phContactPasteCtx && phContactPasteCtx.site === "checkin");
     return `<div class="ph-ck-phone"><svg class="icn" aria-hidden="true"><use href="#i-phone"/></svg>${c.phone
         ? `<span>${esc(c.phone)}</span><button type="button" class="ph-ck-btn ghost sm" data-ck-copy-num="1"><svg class="icn" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>${c.phoneFrom ? `<span class="src">from the ${c.phoneSrc === "export" ? "Cliniko export" : "appointment list"} · ${esc(phFuDateLabel(c.phoneFrom))}</span>` : ""}`
-        : `<input type="tel" class="ph-ck-other inline" placeholder="Add their number" data-ck-input="phone" aria-label="Phone number"><span class="src">or <button type="button" class="ph-ck-lnk" data-ph-appt-open="1">paste today's Cliniko list</button> · <button type="button" class="ph-ck-lnk" data-ph-tab="settings">import the Cliniko export</button></span>`}</div>
+        : `<input type="tel" class="ph-ck-other inline" placeholder="Add their number" data-ck-input="phone" aria-label="Phone number"><span class="src">or <button type="button" class="ph-ck-lnk" data-ph-appt-open="1">paste today's Cliniko list</button> · <button type="button" class="ph-ck-lnk" data-ph-tab="settings">import the Cliniko export</button></span>`}</div>${(c.phonesMore || []).map(v => `
+      <div class="ph-ck-phone"><svg class="icn" aria-hidden="true"><use href="#i-phone"/></svg><span>${esc(v)}</span><button type="button" class="ph-ck-btn ghost sm" data-band-copy="${esc(v)}" data-band-copy-kind="phone"><svg class="icn" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div>`).join("")}
       <div class="ph-ck-phone mail"><svg class="icn" aria-hidden="true"><use href="#i-mail"/></svg>${c.email
         ? `<span>${esc(c.email)}</span>`
         : `<input type="email" class="ph-ck-other inline" placeholder="Add their email" data-ck-input="email" aria-label="Email">`}</div>
@@ -108946,7 +109078,7 @@ or changing anything in Cliniko.
     return `<div class="ph-widget ph-dash-card ph-jr-contact">
       <div class="ph-dash-secthead"><h2>Contact info &amp; preference</h2><span class="rule"></span></div>
       <div class="ph-jr-contact-row"><span>Email</span><b>${rec && rec.email ? esc(rec.email) : "—"}</b></div>
-      <div class="ph-jr-contact-row"><span>Phone</span><b>${rec && rec.phone ? esc(rec.phone) : "—"}</b></div>
+      ${[(rec && rec.phone) || ""].concat(phPhonesMore(rec)).map((v, i) => `<div class="ph-jr-contact-row"><span>Phone${i ? " " + (i + 1) : ""}</span><b style="margin-left:auto">${v ? esc(v) : "—"}</b>${v ? `<button type="button" class="ph-pd-cpi" data-band-copy="${esc(v)}" data-band-copy-kind="phone" aria-label="Copy number" title="Copy number"><svg class="icn" aria-hidden="true"><use href="#i-copy"/></svg></button>` : ""}</div>`).join("")}
       <div class="ph-jr-contact-row">
         <span>Channel</span>
         <div class="ph-msg-seg" role="group" aria-label="Contact channel">
@@ -131595,6 +131727,7 @@ Difficult to sweat|no_sweat_tend:r`;
       </div>${cpasteShowing ? phContactPasteBoxHtml("opening") : ""}`;
     const contact = `<section class="ph-pd-card"><h4>Contact${src ? `<em>${esc(src)}</em>` : ""}</h4>
         ${f("Phone", "presEditPhone", `<input type="tel" id="presEditPhone" class="field-bare" data-pres-phone="1" value="${esc(rec.phone || "")}" placeholder="Add" autocomplete="off" inputmode="tel">${phPdCopyIcHtml("phone", rec.phone)}`, phoneChanged ? "changed" : "", "phone")}
+        ${(adds.push(["Number", "presEditPhoneNew", !(rec.phone || phPhonesMore(rec).length)]), phPdNumRowsHtml(rec))}
         ${f("Email", "presEditEmail", `<input type="email" id="presEditEmail" class="field-bare" data-pres-email="1" value="${esc(rec.email || "")}" placeholder="Add" autocomplete="off" inputmode="email">${phPdCopyIcHtml("email", rec.email)}`, emailChanged ? "changed" : "", "email")}
         ${f("DOB", "presEditDob", phDobHtml('data-pres-dob="1"', rec.dob, "presEditDob") + `<span class="ph-pd-age2" data-pd-age2${phAgeOf(rec.dob) == null ? " hidden" : ""}>${phAgeOf(rec.dob) == null ? "" : phAgeOf(rec.dob) + " yrs"}</span>`, dobChanged ? "changed" : "", "dob")}
         ${fo("Title", "presEditTitle", `<input type="text" id="presEditTitle" class="field-bare" data-pres-cinfo="title" value="${esc(rec.title || "")}" placeholder="Add" autocomplete="off" maxlength="20">`, rec.title)}
@@ -132359,7 +132492,7 @@ Difficult to sweat|no_sweat_tend:r`;
   PRES_BANDS.msg = (name, ctx) => {
     const key = phPatientKey(name);
     const pat = phPatientPeek(name) || {};
-    const phone = (pat.phone || "").trim(), email = (pat.email || "").trim();
+    const phone = (pat.phone || "").trim(), email = (pat.email || "").trim(), more = phPhonesMore(pat);
     const reach = phone && email ? "Text · Email" : phone ? "Text" : email ? "Email" : "—";
     const planned = phMsgScheduledFor(key).map(m => m.scheduledFor).filter(Boolean).sort();
     const nx = phCkNextAppt(key), today = keyOf(TODAY);
@@ -132373,8 +132506,8 @@ Difficult to sweat|no_sweat_tend:r`;
       { cls: "next", sig: nx ? `${nx.date}${nx.time || ""}` : "", ic: "cal", v: nx ? (nx.date === today ? "Today" : presBandDay(nx.date)) : "—", t: `Next visit · ${nx ? [nx.date === today ? "" : relCap, nx.time ? phCkTime12(nx.time) : (nx.date === today ? "booked" : "")].filter(Boolean).join(" · ") || "booked" : "not booked"}` },
       // the number and the email stay tap-to-copy (her 2026-10-13: "mobile - show somewhere so i can copy");
       // the sig carries the values so a changed number repaints the row
-      { cls: "reach", sig: `${phone}|${email}`, ...(phone || email
-        ? { html: [["phone", phone, "Copy number"], ["email", email, "Copy email"]].filter(r => r[1]).map(r => `<button type="button" class="ph-rc-cp" data-band-copy="${esc(r[1])}" data-band-copy-kind="${r[0]}" data-tick="icon" title="${r[2]}" aria-label="${r[2]} ${esc(r[1])}"><span class="t">${esc(r[1])}</span><svg class="icn" aria-hidden="true"><use href="#i-copy"/></svg></button>`).join("") }
+      { cls: "reach", sig: [phone, email, ...more].join("|"), ...(phone || email || more.length
+        ? { html: [["phone", phone, "Copy number"], ...more.map(v => ["phone", v, "Copy number"]), ["email", email, "Copy email"]].filter(r => r[1]).map(r => `<button type="button" class="ph-rc-cp" data-band-copy="${esc(r[1])}" data-band-copy-kind="${r[0]}" data-tick="icon" title="${r[2]}" aria-label="${r[2]} ${esc(r[1])}"><span class="t">${esc(r[1])}</span><svg class="icn" aria-hidden="true"><use href="#i-copy"/></svg></button>`).join("") }
         : { ic: "phone", v: "—", t: "Add a number or email first" }) },
       // Contact and preferences: beside the number and email it opens for (it sat alone on a row under the send buttons)
       { cls: "ct", sig: "c", html: `<button type="button" class="ph-rc-cp" data-ph-journey-open="${esc(name)}" title="Contact and preferences"><svg class="icn" aria-hidden="true"><use href="#i-user"/></svg><span class="t">Contact</span></button>` },
@@ -134432,6 +134565,7 @@ Difficult to sweat|no_sweat_tend:r`;
     });
     src(() => {
       if (rec.phone) add(["p:patient"], "Contact", rec.phone, "Phone", "mobile");
+      phPhonesMore(rec).forEach(v => add(["p:patient"], "Contact", v, "Phone", "mobile"));
       if (rec.email) add(["p:patient"], "Contact", rec.email, "Email", "");
       (Array.isArray(rec.addresses) ? rec.addresses : []).forEach(a => { if (a && a.text) add(["p:patient"], "Contact", a.text, a.label || "Address", "address"); });
     });
@@ -194481,7 +194615,7 @@ Please let me know if you have any questions.`;
     return pairs;
   }
   // the stores phPatientMerge handles by name, each with its own rule; everything else on a record goes through phMergeFillGaps
-  const PH_MERGE_OWN_RULE = new Set(["medicalHistory", "historyNotes", "historyOther", "history", "medicalHistoryNotes", "addresses", "treatmentPlans", "ivfCycles", "suppOwn", "meds", "semen", "otherRounds", "supplements", "historyGroupNotes", "historyNoteFrom", "historyUpdatedAt", "skin", "voiceManner", "updatedAt"]);
+  const PH_MERGE_OWN_RULE = new Set(["medicalHistory", "historyNotes", "historyOther", "history", "medicalHistoryNotes", "addresses", "treatmentPlans", "ivfCycles", "suppOwn", "meds", "semen", "otherRounds", "supplements", "historyGroupNotes", "historyNoteFrom", "historyUpdatedAt", "skin", "voiceManner", "updatedAt", "phonesMore"]);
   // a blank on the kept record takes the other's; two lists combine (one row once, by id when it has one); two objects go field by field; nothing on the kept record is overwritten
   function phMergeFillGaps(into, from, skip) {
     Object.keys(from).forEach(k => {
@@ -194586,6 +194720,8 @@ Please let me know if you have any questions.`;
       // both records with a current period: the kept one stays current, the other's goes in the log rather than being lost
       if (from.cycle && from.cycle.lmp && into.cycle && into.cycle.lmp && from.cycle.lmp !== into.cycle.lmp && !(from.cycleLog || []).some(x => x.lmp === from.cycle.lmp)) (from.cycleLog = from.cycleLog || []).push({ lmp: from.cycle.lmp, flowIntensity: from.cycle.flowIntensity, pain: from.cycle.pain, flowDays: from.cycle.flowDays, approx: from.cycle.approx });
       phMergeFillGaps(into, from, PH_MERGE_OWN_RULE);
+      // every number of both comes over (her 2026-12-17): the kept main one stays main, the rest are extras
+      phPhonesSet(into, phPhonesMore(into).concat(from.phone || [], from.phonesMore || []));
       if (from.doNotContact) into.doNotContact = true;   // an opt-out on either spelling stands
       if (Array.isArray(into.acuSessions)) into.acuSessions.sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
       if (Array.isArray(into.cycleLog)) {   // read in date order; one period once, the kept record's row first
@@ -194802,7 +194938,7 @@ Please let me know if you have any questions.`;
   let phIntakeKind = "";   // "consent": the Consent page's link (her 2026-12-04), the consent card only; "" the whole intake form
   // what went into the link from her file: the list of field keys, "missing" (the one-time setup is not done), or ""
   let phIntakePrefillState = "";
-  const PH_INTAKE_PREFILL_LABEL = { sex: "sex", dob: "date of birth", mobile: "mobile", email: "email", address: "address", cycle: "cycle answers", history: "medical history answers", others: "conditions the patient added", ivf: "IVF history", medNotes: "medications and allergies note", notes: "medication and allergy details", supps: "supplements", fbr: "Fang Bing Ren answers" };
+  const PH_INTAKE_PREFILL_LABEL = { sex: "sex", dob: "date of birth", mobile: "mobile", mobile2: "second number", email: "email", address: "address", cycle: "cycle answers", history: "medical history answers", others: "conditions the patient added", ivf: "IVF history", medNotes: "medications and allergies note", notes: "medication and allergy details", supps: "supplements", fbr: "Fang Bing Ren answers" };
   // her 2026-10-26 report ("it doesnt show the tinea question"): the form kept its own copy of these questions and this list grew. The
   // link now carries this list (prefill.qs), so a question added here is on the next link sent; intake.html's copy is only a fallback.
   function phIntakeQs() {
@@ -194817,6 +194953,7 @@ Please let me know if you have any questions.`;
     if (rec.sex === "F" || rec.sex === "M") out.sex = rec.sex;
     if (/^\d{4}-\d{2}-\d{2}$/.test(rec.dob || "")) out.dob = rec.dob;
     if (String(rec.phone || "").trim()) out.mobile = String(rec.phone).trim();
+    if (phPhonesMore(rec).length) out.mobile2 = phPhonesMore(rec)[0];   // the form holds one other number
     if (String(rec.email || "").trim()) out.email = String(rec.email).trim();
     const addrs = (Array.isArray(rec.addresses) ? rec.addresses : []).filter(a => a && String(a.text || "").trim());
     const a = addrs.find(x => x.isDefault) || addrs[0];
@@ -195078,7 +195215,7 @@ Please let me know if you have any questions.`;
     const d = r.demographics, h = r.history, c = r.cycle;
     if (d && typeof d === "object") {
       if (d.dob && !isDay(d.dob)) delete d.dob;
-      ["mobile", "email", "address"].forEach(k => { if (d[k] != null && typeof d[k] !== "string") delete d[k]; });
+      ["mobile", "mobile2", "email", "address"].forEach(k => { if (d[k] != null && typeof d[k] !== "string") delete d[k]; });
     }
     if (h && typeof h === "object" && h.medNotes != null && typeof h.medNotes !== "string") delete h.medNotes;
     if (c && typeof c === "object") {
@@ -195282,8 +195419,11 @@ Please let me know if you have any questions.`;
     if (demo.mobile && demo.mobile.trim()) {
       const v = demo.mobile.trim();
       if (!rec || !rec.phone) demoNew.push({ key: "mobile", label: "Mobile", display: `Mobile: ${v}` });
-      else if (rec.phone !== v) demoConflicts.push({ key: "mobile", label: "Mobile", current: rec.phone, value: v });
+      else if (!phPhoneHeld(rec, v)) demoConflicts.push({ key: "mobile", label: "Mobile", current: rec.phone, value: v, both: true });
     }
+    // her 2026-12-17 "add more than 1 number": the form's second number, when the file lacks it (or it is the main one a new mobile may replace)
+    const v2 = String(demo.mobile2 || "").trim();
+    if (v2 && phPhoneKey(v2) !== phPhoneKey(demo.mobile) && (!phPhoneHeld(rec, v2) || (demoConflicts.some(c => c.key === "mobile") && phPhoneKey(v2) === phPhoneKey(rec.phone)))) demoNew.push({ key: "mobile2", label: "Second number", display: `Second number: ${v2}` });
     if (demo.email && demo.email.trim()) {
       const v = demo.email.trim();
       if (!rec || !rec.email) demoNew.push({ key: "email", label: "Email", display: `Email: ${v}` });
@@ -195476,8 +195616,9 @@ Please let me know if you have any questions.`;
       html += conflictItems.map(c => `<div class="ph-intake-conflict">
         <div class="ph-intake-conflict-lbl">${esc(c.label)}</div>
         <div class="ph-merge-acts">
-          <button type="button" class="ph-load-btn${phIntakeReviewChoices[c.key] !== "new" ? " on" : ""}" data-intake-choice="${esc(c.key)}:current">${c.keepLabel ? esc(c.keepLabel) : `Keep: ${esc(c.current)}`}</button>
-          <button type="button" class="ph-load-btn${phIntakeReviewChoices[c.key] === "new" ? " on" : ""}" data-intake-choice="${esc(c.key)}:new">${c.newLabel ? esc(c.newLabel) : `Use new: ${esc(c.value)}`}</button>
+          <button type="button" class="ph-load-btn${phIntakeReviewChoices[c.key] !== "new" && phIntakeReviewChoices[c.key] !== "both" ? " on" : ""}" data-intake-choice="${esc(c.key)}:current">${c.keepLabel ? esc(c.keepLabel) : `Keep: ${esc(c.current)}`}</button>
+          <button type="button" class="ph-load-btn${phIntakeReviewChoices[c.key] === "new" ? " on" : ""}" data-intake-choice="${esc(c.key)}:new">${c.newLabel ? esc(c.newLabel) : `Use new: ${esc(c.value)}`}</button>${c.both ? `
+          <button type="button" class="ph-load-btn${phIntakeReviewChoices[c.key] === "both" ? " on" : ""}" data-intake-choice="${esc(c.key)}:both">Keep both</button>` : ""}
         </div>
       </div>`).join("");
     }
@@ -195545,7 +195686,13 @@ Please let me know if you have any questions.`;
       const demo = row.demographics || {}, hist = phHxSplitHist(row.history), cyc = row.cycle || {};
       const winner = c => phIntakeReviewChoices[c.key] === "new";
       d.demoNew.forEach(n => { if (n.key === "sex") rec.sex = demo.sex; else if (n.key === "dob") rec.dob = demo.dob; else if (n.key === "mobile") { rec.phone = demo.mobile.trim(); rec.phoneSrc = "intake"; } else if (n.key === "email") rec.email = demo.email.trim(); else if (n.key === "address") phPatientSaveAddress(row.patient_name, demo.address); else if (n.key === "title" || n.key === "occupation" || n.key === "emergency") rec[n.key] = String(demo[n.key]).trim(); });
-      d.demoConflicts.forEach(c => { if (!winner(c)) return; if (c.key === "sex") rec.sex = demo.sex; else if (c.key === "dob") rec.dob = demo.dob; else if (c.key === "mobile") { rec.phone = demo.mobile.trim(); rec.phoneSrc = "intake"; } else if (c.key === "email") rec.email = demo.email.trim(); else if (c.key === "title" || c.key === "occupation" || c.key === "emergency") rec[c.key] = String(demo[c.key]).trim(); });
+      d.demoConflicts.forEach(c => { if (c.key === "mobile" && phIntakeReviewChoices.mobile === "both") { phPhoneAddMore(rec, demo.mobile); return; } if (!winner(c)) return; if (c.key === "sex") rec.sex = demo.sex; else if (c.key === "dob") rec.dob = demo.dob; else if (c.key === "mobile") { rec.phone = demo.mobile.trim(); rec.phoneSrc = "intake"; } else if (c.key === "email") rec.email = demo.email.trim(); else if (c.key === "title" || c.key === "occupation" || c.key === "emergency") rec[c.key] = String(demo[c.key]).trim(); });
+      // the form's second number joins the extras; it is the main one only when the file has none. Read after the mobile pick above, so a
+      // main number that "Use new" replaced and the patient listed second is kept. The same number typed in both boxes is the mobile's
+      // pick alone ("Keep" must not bring it in by the second box)
+      const mob2 = String(demo.mobile2 || "").trim();
+      if (mob2 && phPhoneKey(mob2) !== phPhoneKey(demo.mobile)) { if (!rec.phone) { rec.phone = mob2; rec.phoneSrc = "intake"; } else phPhoneAddMore(rec, mob2); }
+      phPhonesTidy(rec);
       const sentAt = row.submitted_at ? new Date(row.submitted_at) : null, sentKey = keyOf(sentAt && isFinite(sentAt) ? sentAt : TODAY);
       d.historyNew.forEach(n => {
         // an older form's one medications note: under Medication & allergies now (rec.medicalHistoryNotes has no box anywhere)
@@ -195716,7 +195863,9 @@ Please let me know if you have any questions.`;
     const sex = sexOf(nm(p.sex)) || (/^mr$/i.test(nm(p.title)) ? "M" : /^(mrs|ms|miss)$/i.test(nm(p.title)) ? "F" : "") || sexOf(nm(p.gender).split(" ")[0]);
     let dg = String(p.mobile || "").replace(/\D/g, "");
     if (/^614\d{8}$/.test(dg)) dg = "0" + dg.slice(2); else if (/^4\d{8}$/.test(dg)) dg = "0" + dg;
-    const demo = { sex, dob: phClkDay(p.dob), mobile: dg.length >= 8 ? phCkPhonePretty(dg) : "", email: nm(p.email), address: nm(p.address), title: nm(p.title), occupation: nm(p.job), emergency: nm(p.ec) };   // her 2026-11-24 "add all three": the bookmark's title, job (Occupation) and ec (Emergency contact)
+    // an overseas number stays as Cliniko writes it, its + with it
+    const mob = nm(p.mobile), abroad = /^\+(?!\s*61)/.test(mob) && dg.length >= 8 ? phCkFirstPhone(mob.replace(/\s*\(\s*[a-z]+\s*\)/gi, "")) : "";
+    const demo = { sex, dob: phClkDay(p.dob), mobile: abroad || (dg.length >= 8 ? phCkPhonePretty(dg) : ""), email: nm(p.email), address: nm(p.address), title: nm(p.title), occupation: nm(p.job), emergency: nm(p.ec) };   // her 2026-11-24 "add all three": the bookmark's title, job (Occupation) and ec (Emergency contact)
     const fem = new Set(PH_HX_ALL_ITEMS.filter(it => PH_HX_FEMALE_GROUPS.has(it.group)).map(it => it.k));
     const h = { notes: {}, others: [], supps: [] };
     const yes = (k, note) => { h[k] = "yes"; const v = String(note || "").trim(); if (v && !(h.notes[k] || "").includes(v)) h.notes[k] = h.notes[k] ? `${h.notes[k]}; ${v}` : v; };
@@ -202298,7 +202447,9 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   // AND "02 0000 0000 (Home)") was landing its second number in the Name field
   // -- excluding only `phoneM[0]`'s exact text left every other phone-shaped
   // line looking like fair game.
-  const PH_CCARD_PHONE_SHAPE = /(?:\+?61[\s.-]*|0)[\s.-]*[2-478](?:[\s.-]*\d){8}/;
+  // an overseas number ("+44 7700 900123") is read whole, before the Australian shapes can take a piece of it. It stops short of a second
+  // number on the same line (another "+", or a whole Australian one) and of a street number ("12 Smith Street")
+  const PH_CCARD_PHONE_SHAPE = /\+(?!\s*61)\s*\d(?:(?![ \t\u00a0.-]+(?:\+|0[\s.-]*[2-478](?:[\s.-]*\d){8}|\d{1,5}[A-Za-z]?(?:\/\d+)?[ \t\u00a0]+(?:[A-Za-z'-]+[ \t\u00a0]+){1,3}(?:[Ss]treet|[Ss]t|[Rr]oad|[Rr]d|[Aa]venue|[Aa]ve|[Ll]ane|[Dd]rive|[Dd]r|[Hh]ighway|[Hh]wy|[Pp]arade|[Pp]de|[Pp]lace|[Cc]ourt|[Cc]rescent)\b))[ \t\u00a0.-]*\d){6,14}|(?:\+?61[\s.-]*|0)[\s.-]*[2-478](?:[\s.-]*\d){8}/;
   const PH_CCARD_EMAIL_SHAPE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
   function phContactCardParse(text) {
     const raw0 = String(text || "");
@@ -202310,7 +202461,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     // Harmless everywhere else this touches: an address never carries a
     // bare paren pair in practice, and a "(Mobile)"/"(Home)" label still
     // matches isLabelOnly below with the parens gone.
-    const raw = raw0.replace(PH_CCARD_NOISE, " ").replace(/[()]/g, " ");
+    const raw = raw0.replace(PH_CCARD_NOISE, " ").replace(/(\+(?!61)\d{1,3})[ \t]*\(0\)/g, "$1 ").replace(/[()]/g, " ");
     const linesAll = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     // her 2026-11-24 "add all three": Title, Occupation and Emergency contact are read from a "Label" line with its words on the same line or the next one (an
     // emergency contact keeps a name and a phone, up to two lines); those lines are taken out first, so an emergency phone or a job is never the patient's own phone or name
@@ -202334,8 +202485,9 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     // the number fell through to the name guess instead. FIRST match only
     // (her call 6, above).
     const phoneM = rawM.match(PH_CCARD_PHONE_SHAPE);
-    let phone = phoneM ? phoneM[0].replace(/[^\d+]/g, "") : null;
-    if (phone) {
+    const abroad = !!phoneM && /^\+(?!\s*61)/.test(phoneM[0]);
+    let phone = phoneM ? (abroad ? phoneM[0].replace(/[\s.-]+/g, " ") : phoneM[0].replace(/[^\d+]/g, "")) : null;
+    if (phone && !abroad) {
       if (/^0?4\d{8}$/.test(phone)) phone = ("0" + phone.replace(/^0?/, "")).replace(/(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3");
       else if (/^0\d{9}$/.test(phone)) phone = phone.replace(/(\d{2})(\d{4})(\d{4})$/, "$1 $2 $3");
     }
@@ -202399,7 +202551,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     }
     if (parsed.phone) {
       if (!rec || !rec.phone) newItems.push({ key: "phone", label: "Phone", display: `Phone: ${parsed.phone}` });
-      else if (rec.phone !== parsed.phone) conflicts.push({ key: "phone", label: "Phone", current: rec.phone, value: parsed.phone });
+      else if (!phPhoneHeld(rec, parsed.phone)) conflicts.push({ key: "phone", label: "Phone", current: rec.phone, value: parsed.phone, both: true });
     }
     if (parsed.email) {
       if (!rec || !rec.email) newItems.push({ key: "email", label: "Email", display: `Email: ${parsed.email}` });
@@ -202445,12 +202597,13 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       else if (n.key === "address" && nameForWrite) phPatientSaveAddress(nameForWrite, parsed.address, addrLabel);
     });
     diff.conflicts.forEach(c => {
+      if (c.key === "phone" && choices.phone === "both") { if (rec) phPhoneAddMore(rec, parsed.phone); return; }
       if (!winner(c)) return;
       if (c.key === "phone" && rec) { rec.phone = parsed.phone; rec.phoneFrom = ""; rec.phoneSrc = "paste"; }
       else if (c.key === "email" && rec) rec.email = parsed.email;
       else if ((c.key === "title" || c.key === "occupation" || c.key === "emergency") && rec) rec[c.key] = parsed[c.key];
     });
-    if (rec) savePharmacy();
+    if (rec) { phPhonesTidy(rec); savePharmacy(); }
     return resolvedName;
   }
   // site: "opening" gets the Name-field note and its own placeholder;
@@ -202479,8 +202632,9 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     const conflictRow = c => `<div class="ph-intake-conflict">
         <div class="ph-intake-conflict-lbl">${esc(c.label)}</div>
         <div class="ph-merge-acts">
-          <button type="button" class="ph-load-btn${choices[c.key] !== "new" ? " on" : ""}" data-cpaste-choice="${c.key}:current">Keep: ${esc(c.current)}</button>
-          <button type="button" class="ph-load-btn${choices[c.key] === "new" ? " on" : ""}" data-cpaste-choice="${c.key}:new">Use new: ${esc(c.value)}</button>
+          <button type="button" class="ph-load-btn${choices[c.key] !== "new" && choices[c.key] !== "both" ? " on" : ""}" data-cpaste-choice="${c.key}:current">Keep: ${esc(c.current)}</button>
+          <button type="button" class="ph-load-btn${choices[c.key] === "new" ? " on" : ""}" data-cpaste-choice="${c.key}:new">Use new: ${esc(c.value)}</button>${c.both ? `
+          <button type="button" class="ph-load-btn${choices[c.key] === "both" ? " on" : ""}" data-cpaste-choice="${c.key}:both">Keep both</button>` : ""}
         </div>
       </div>`;
     const plainNew = diff.newItems.filter(n => n.key !== "address" && n.key !== "name");
@@ -207334,9 +207488,13 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
         }
       }
       if (a && b && JSON.stringify(a) !== JSON.stringify(b)) {
-        var other = winner === a ? b : a;
-        if (basePt && basePt[key]) winner = merge3(basePt[key], winner, other);   // the later stamp settles a field both changed
+        var mine = winner, other = winner === a ? b : a;
+        if (basePt && basePt[key]) {
+          winner = merge3(basePt[key], mine, other);   // the later stamp settles a field both changed
+          if (typeof window.phPhonesMerge === "function") window.phPhonesMerge(winner, basePt[key], mine, other);   // phone numbers merge as one set, so none is lost
+        }
         winner = lcmBodyUnion(winner, other);
+        if (typeof window.phPhonesTidy === "function") window.phPhonesTidy(winner);   // a number made main on one side is not an extra too
       }
       if (gone[key] && (winner.updatedAt || 0) <= gone[key]) {
         if (!((window.__lcmAllowShrinkUntil || 0) > Date.now())) { if (pickPatients[key]) changedIt = true; return; }

@@ -25528,3 +25528,17 @@ Her "improve view it looks too many numbers"; from three drawings, "A. Months".
 - **Code:** `phHubSheetHtml` (`phHubIncMo`, `phHubIncWk`, this visit only), taps `data-hub-incmo` / `data-hub-wkrow` / `data-hub-wked`, CSS "CBD income by month".
 - **Tested:** made-up figures on a signed-out test copy at 1220, 800 and 360: open and close, edit, save, Auto, Enter, year back, hidden figures, both logins; tap, style, voice, title-bar and space audits empty on the card. Two independent code reads; their five findings fixed.
 - **Not tested:** her own records, a second device. A laptop-only page, so no push live.
+
+## 2026-12-17: More than one number
+Her "add more than 1 number in case patients have internation numbers" (on the intake review, where Mobile offered only Keep or Use new).
+- **Data:** `rec.phone` stays the main number; `rec.phonesMore` (strings as typed) holds the others. One write door, `phPhonesSet`; `phPhoneKey` makes +61 4.. / 0061 4.. / 04.. one number. A list emptied by a removal stays `[]`.
+- **Intake review and Paste contact:** a third choice, Keep both. Keep and Use new as before; Keep is still the default. A number already held is not a conflict.
+- **Details:** "+ Number", editable boxes under Phone (empty one removes it), a "Make main" chip swaps. **Shown too:** check-in card, booking card (call buttons), Messages band, Contact and preferences, patient search. Texts still go to the main number.
+- **Form (intake.html):** "+ Another number" sends `demographics.mobile2`, pre-filled for a returning patient; on review it is added, never replacing the main unless there is none. No database change.
+- **Safety:** merge and the other-login fill union numbers; the sync merges main and extras as one set; her own file's two copies keep a removal; Cliniko and Zanda imports leave a number already held alone (her swap stays) unless the file has no main number; an overseas Cliniko mobile or pasted number keeps its +.
+- **Every device first:** an older build's list or Cliniko import still overwrites the main number, so each device takes the Update before "+ Number" or "Make main" is used.
+- **Also:** the picked choice on the intake review was invisible at 640px and under; it is solid now.
+- **Tested** on a signed-out test copy with made-up patients at 1220 and 360; the form with a stand-in for the database. NOT tested: the real database, a second device, a real phone.
+- **Audits** (tap, style, voice, title bar, space, sheet) on Details, Messages, the check-in card and the intake review, beside the build before it: one new line only, at 1220 with two or more extra numbers the Messages band takes a second line (with one extra it stays on one); the other lines left were there before. patient-sweep and twice-audit were not run.
+- **Left as they are:** the Zanda list import still cuts a mobile to 10 characters; the CSV import and Cliniko bookmark bring one number; the list card and Up next call buttons ring the main number.
+- **Review fixes:** the sync merges the numbers as one set (`phPhonesMerge`); the Details rows keep their own boxes, so the cursor and caret stay put; "Make main" wording; +44 (0)7700 and +44 7700 are one number; a pasted overseas number stops before a second number or a street number; an import fills an empty main number; call buttons for extras sit after Text; the Contact and preferences head line shows the main number only. Re-run on the test copy at 1220 and 360 with made-up patients.
