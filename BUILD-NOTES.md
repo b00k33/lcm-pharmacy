@@ -25495,3 +25495,12 @@ Her "treatments at living chi - no charge" while the visit prices were filled. `
 She asked to see payment confirmations in LCM. The CBD income sheet shows a note under each week (d.wkinc[<Monday>].paid, laptop only like the rest), typed in the week editor. A week holding only that note is not a typed week: totals and admin are unchanged, and Auto keeps the note.
 
 - Tested on a signed-out test copy with made-up data at 1220 and 360.
+
+## 2026-12-17: File, one Visits page (By date · Compare · By complaint); the herbs table is Progress
+- Her screenshot of the File bar (Appointments · Visits · Visit record · Folders): "synth22im confused, what purpose do they do, if its redundant, merge or fix". Her pick: "Done, build it".
+- **One page, Visits** (`vrec`, `phVisitsHubHtml`), one joined bar: By date (the visit record, `phVrPageHtml`) · Compare (the imported notes side by side, `phClkVisitsHtml`, only when there are some; "Cliniko notes" beside the bar) · By complaint (the treatment folders, `phFldPageHtml`). The picked view stays until the app is reopened (`phVisView`, memory only). Appointments unchanged. Part ids `clkvisits` and `folders` are gone; the page search words "compare", "folders", "cliniko" and "record" open Visits.
+- A herbs patient's visits table, which was also named "Visits", is **Progress**.
+- Also: the folder Move box showed two arrows; Compare's date heads are `data-voice-skip` (data, not wording).
+- Review before saving (3 readers, each checked by a second): the new bar first drew a 2px left and bottom edge (`.wrap` without its inner wrapper), which no audit measures; fixed by dropping `.wrap`.
+- Checked on made-up patients at 1220 and 360: tap, style, voice, space, sheet and twice audits empty on the three views, an open folder, a patient with no imported notes, and Progress. Patient sweep: nothing left on the Visits page. Its other lines are on pages this build does not change (Complaints, Pain, Tests, Patterns, Summary, Treatment, Supplements, Appointments, Messages) and were left.
+- Title-bar audit not run (top bar unchanged). Not tried on her records or her phone.

@@ -256,7 +256,7 @@ THINGS at the top.
 information organised into lcm so i can see things visually"):** `cliniko-copy.html` holds the "LCM · Copy from Cliniko" bookmark; on a
 Cliniko patient it reads the details, the Cliniq intake answers and every treatment note (Heidi's notes are Cliniko notes) and copies one
 JSON. Intake review › Paste from Cliniko (or Ctrl+V outside a box) opens her usual intake review: blanks fill, a different answer on
-file is her pick, nothing of hers is overwritten. The patient's Records › **Cliniko visits** page = ONE table, a column a visit (latest 8),
+file is her pick, nothing of hers is overwritten. The patient's File › Visits › **Compare** view = ONE table, a column a visit (latest 8),
 rows Came in for · each sign Heidi wrote (A–Z) · Tongue · Pulse · Abdomen · Looks · Diagnosis · Points · Herbs · Plan; older visits one line
 each (20 kept). Never store the full note text (the origin's about 5 MB is shared). No patient data ever in the bookmark page or the code.
 
