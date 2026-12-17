@@ -25489,3 +25489,9 @@ Her "treatments at living chi - no charge" while the visit prices were filled. `
 - `PH_ROLLING_CAP` 20 to 5; daily copies unchanged. The older recent copies drop off at the next backup after the update.
 - A backup taken while the stored copies are still loading is now kept in memory and written together with them, so it can never replace the stored list with a short one.
 - Tested on made-up copies: load keeps 14 daily, the next save stores 5, an early save keeps the new copy plus 4 older.
+
+## CBD income: a payment note under each week (2026-12-17)
+
+She asked to see payment confirmations in LCM. The CBD income sheet shows a note under each week (d.wkinc[<Monday>].paid, laptop only like the rest), typed in the week editor. A week holding only that note is not a typed week: totals and admin are unchanged, and Auto keeps the note.
+
+- Tested on a signed-out test copy with made-up data at 1220 and 360.

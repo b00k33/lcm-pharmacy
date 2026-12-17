@@ -5235,6 +5235,8 @@
   #pharmacyPage .ph-hub-sheet .ph-hub-tbl tr.tot td:not(:first-child) { padding: 0 3px; letter-spacing: -.01em; }
   #pharmacyPage .ph-hub-sheet .ph-hub-tbl :is(th, td):not(:first-child):not([colspan]) { text-align: right; }
   #pharmacyPage .ph-hub-sheet .ph-hub-tbl td.au { color: var(--ph-soft); }
+  #pharmacyPage .ph-hub-sheet .ph-hub-tbl .pd { display: block; white-space: normal; color: var(--ph-soft); }
+  #pharmacyPage#pharmacyPage .ph-hub-sheet .ph-hub-tbl tr.ed .ph-fast-fld input[type="text"] { width: 16ch; }
   #pharmacyPage .ph-hub-sheet .ph-hub-tbl tr[data-hub-wkrow] > td { cursor: pointer; }
   #pharmacyPage .ph-hub-sheet .ph-hub-tbl tr[data-hub-wkrow]:hover > td { background: var(--ph-herb-tint); }
   #pharmacyPage .ph-hub-sheet .ph-hub-tbl tr.now > td { background: var(--ph-gold-tint); }
@@ -72458,6 +72460,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   const phHubC = v => Math.round(v * 100 + 1e-6) / 100;
   const phHubWkTyped = mon => { const x = phMeOk() ? (phMeD().wkinc || {})[mon] : null; return x && !x.del ? x : null; };
   const phHubIsNum = v => v != null && v !== "" && Number.isFinite(+v);
+  const phHubWkNums = x => !!x && ["herbs", "svc", "admin"].some(f => phHubIsNum(x[f]));   // typed figures; a Paid note alone is not one
   const phHubAdminFor = (mon, R) => { const x = phHubWkTyped(mon); if (x && phHubIsNum(x.admin)) return +x.admin; return !R.adminTo || mon <= R.adminTo ? R.admin : 0; };
   function phHubWkInc(mon) {
     const R = phHubRate(), tk = keyOf(TODAY), x = phHubWkTyped(mon) || {}, typed = { herbs: phHubIsNum(x.herbs), svc: phHubIsNum(x.svc), admin: phHubIsNum(x.admin) };
@@ -72477,10 +72480,10 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     keys.forEach(k => {
       const o = phHubInc(k), mon = phHubMonOf(k), x = phHubWkTyped(mon);
       // a typed week counts once, on its Sunday (today while it runs), in place of that week's days
-      const sun = x ? phHubAdd(mon, 6) : "", lead = x && k === (sun < tk ? sun : tk);
+      const typed = phHubWkNums(x), sun = typed ? phHubAdd(mon, 6) : "", lead = typed && k === (sun < tk ? sun : tk);
       if (x && phHubIsNum(x.herbs)) { o.herbs = lead ? +x.herbs : 0; o.hl = lead && phHubIsNum(x.hl) ? +x.hl : (o.herbs - o.herbs / 3) * (R.p65 / 100); }
       if (x && phHubIsNum(x.svc)) { o.svc = lead ? +x.svc : 0; o.p65 = lead && phHubIsNum(x.p65) ? +x.p65 : o.svc * (R.p65 / 100); }
-      if (x) o.cbd = lead;
+      if (typed) o.cbd = lead;
       ["svc", "n", "herbs", "acuM", "acuN", "p65", "hl", "acu", "lot", "ln"].forEach(f => { s[f] += o[f]; });
       o.miss.forEach(m => { if (!s.miss.includes(m)) s.miss.push(m); });
       if (o.cbd) wks.add(mon);
@@ -73377,10 +73380,11 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     const cols = [["herbs", "Herbs"], ["cost", "Cost", "x"], ["hl", "Herbs Linh", "x"], ["admin", "Admin", "x"], ["svc", "Service"], ["p65", R.typed.p65 ? R.p65 + "%" : "Split", "x"], ["tot", "Total"]];
     const cls = (c, w) => [c[2] ? "x" : "", ["herbs", "svc", "admin"].includes(c[0]) && !w.typed[c[0]] ? "au" : ""].filter(Boolean).join(" ");
     const noHerbs = phIsAcupregLoc(), td = (c, w) => `<td class="${cls(c, w)}">${w.any && !(noHerbs && !w.typed.herbs && ["herbs", "cost", "hl"].includes(c[0])) ? phHubM(w[c[0]]) : "–"}</td>`;
+    const paidOf = m => String((phHubWkTyped(m) || {}).paid || ""), paidLine = m => paidOf(m) ? `<span class="pd">${esc(phHubShow ? paidOf(m) : paidOf(m).replace(/\$[\d.,]+/g, "$…"))}</span>` : "";
     const inp = (w, f, lab) => `<label class="ph-fast-fld">${lab} $<input type="number" min="0" step="0.01" data-hub-wf="${f}" value="${w.any ? esc(w[f]) : ""}" aria-label="${lab}"></label>`;
     const row = w => phHubEd === "wk:" + w.mon
-      ? `<tr class="ed" data-hub-wkedit="${w.mon}"><td colspan="${cols.length + 1}"><div class="ph-fast-ed"><b>${esc(wkLbl(w.mon))}</b>${inp(w, "herbs", "Herbs")}${inp(w, "admin", "Admin")}${inp(w, "svc", "Service")}<button type="button" class="ph-fast-btn solid" data-hub-wksave="1">Save</button>${phHubWkTyped(w.mon) ? `<button type="button" class="ph-fast-btn" data-hub-wkauto="${w.mon}">Auto</button>` : ""}<button type="button" class="ph-fast-btn" data-hub-cancel="1">Cancel</button></div></td></tr>`
-      : `<tr data-hub-wkrow="${w.mon}" tabindex="0" title="Change"${w.mon === phHubMonOf(tk) ? ` class="now"` : ""}><td><span class="lg">${esc(wkLbl(w.mon))}</span><span class="sm">${esc(phHubDm(w.mon))}</span></td>${cols.map(c => td(c, w)).join("")}</tr>`;
+      ? `<tr class="ed" data-hub-wkedit="${w.mon}"><td colspan="${cols.length + 1}"><div class="ph-fast-ed"><b>${esc(wkLbl(w.mon))}</b>${inp(w, "herbs", "Herbs")}${inp(w, "admin", "Admin")}${inp(w, "svc", "Service")}<label class="ph-fast-fld">Payment <input type="text" maxlength="40" data-hub-wf="paid" value="${esc(paidOf(w.mon))}" aria-label="Payment"></label><button type="button" class="ph-fast-btn solid" data-hub-wksave="1">Save</button>${phHubWkNums(phHubWkTyped(w.mon)) ? `<button type="button" class="ph-fast-btn" data-hub-wkauto="${w.mon}">Auto</button>` : ""}<button type="button" class="ph-fast-btn" data-hub-cancel="1">Cancel</button></div></td></tr>`
+      : `<tr data-hub-wkrow="${w.mon}" tabindex="0" title="Change"${w.mon === phHubMonOf(tk) ? ` class="now"` : ""}><td><span class="lg">${esc(wkLbl(w.mon))}</span><span class="sm">${esc(phHubDm(w.mon))}</span>${paidLine(w.mon)}</td>${cols.map(c => td(c, w)).join("")}</tr>`;
     const sum = f => phHubC(rows.reduce((t, w) => t + (w.any ? w[f] : 0), 0)), fy = `${y}–${String(y + 1).slice(2)}`;
     return `<div class="ph-fast-card ph-hub-span ph-hub-sheet"><div class="ph-fast-ch">CBD income${R.typed.p65 && R.typed.admin ? "" : `<em class="ph-hub-sub"><button type="button" class="ph-fast-btn" data-hub-go="money" data-hub-prices="1">Set rates</button></em>`}<span class="ph-fast-jbar" role="group" aria-label="Year"><button type="button" data-hub-incfy="${phHubIncFy + 1}" aria-label="Year before">‹</button><button type="button" class="on">${fy}</button><button type="button" data-hub-incfy="${Math.max(0, phHubIncFy - 1)}" aria-label="Year after">›</button></span></div>
       <div class="ph-fast-tw"><table class="ph-hub-tbl"><colgroup><col class="wk"></colgroup><thead><tr><th>Week</th>${cols.map(c => `<th${c[2] ? ` class="x"` : ""}>${c[1]}</th>`).join("")}</tr></thead><tbody>
@@ -73390,7 +73394,8 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   function phHubWkSave(r) {
     const mon = r.dataset.hubWkedit, w = phHubWkInc(mon), got = {};
     ["herbs", "admin", "svc"].forEach(f => { const el = r.querySelector(`[data-hub-wf="${f}"]`), v = el ? el.value.trim() : ""; if (v !== "" && +v >= 0 && (!w.any || w.typed[f] || phHubC(+v) !== w.auto[f])) got[f] = phHubC(+v); });
-    const was = phHubWkTyped(mon);
+    const was = phHubWkTyped(mon), pd = r.querySelector('[data-hub-wf="paid"]');
+    if (pd && pd.value.trim()) got.paid = pd.value.trim().slice(0, 40);
     if (was) [["herbs", "cost"], ["herbs", "hl"], ["svc", "p65"]].forEach(([of, f]) => { if (phHubIsNum(was[f]) && got[of] === was[of]) got[f] = was[f]; });
     phHubEd = null;
     const any = Object.keys(got).length > 0, had = !!phHubWkTyped(mon);
@@ -79707,7 +79712,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     else if ((el = T.closest("[data-hub-tax]"))) { const id = el.dataset.hubTax, y0 = phMeD().taxp[id]; phHubTdFx = y0 && !y0.in && !phTpReduceMotion() ? id : ""; phHubWrite((d, now) => { const y = d.taxp[id]; if (!y) return; if (y.in) delete y.in; else y.in = now; y.up = now; }); phHubTdFx = ""; }
     else if ((el = T.closest("[data-hub-taxdel]"))) { const x = phMeD().taxp[el.dataset.hubTaxdel]; if (x) phHubDel("taxp", x.id, x.t); }
     else if (T.closest("[data-hub-wksave]")) { const r = T.closest("[data-hub-wkedit]"); if (r) phHubWkSave(r); }
-    else if ((el = T.closest("[data-hub-wkauto]"))) { const mon = el.dataset.hubWkauto; phHubEd = null; phHubWrite((d, now) => { d.wkinc[mon] = { id: mon, del: now, up: now }; }, "✓ Auto"); }
+    else if ((el = T.closest("[data-hub-wkauto]"))) { const mon = el.dataset.hubWkauto; phHubEd = null; phHubWrite((d, now) => { const p = (d.wkinc[mon] || {}).paid; d.wkinc[mon] = p ? { id: mon, paid: p, up: now } : { id: mon, del: now, up: now }; }, "✓ Auto"); }
     else if ((el = T.closest("[data-hub-wkrow]"))) { phHubShow = true; phHubEd = "wk:" + el.dataset.hubWkrow; phHubRepaint(); phHubFocus('[data-hub-wf="herbs"]'); }
     else if ((el = T.closest("[data-hub-incfy]"))) { phHubIncFy = Math.max(0, +el.dataset.hubIncfy || 0); phHubEd = null; phHubRepaint(); }
     else if (T.closest("[data-hub-billsave]")) { const r = T.closest("[data-hub-billrow]"); if (r) phHubBillSave(r); }
