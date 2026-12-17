@@ -25430,3 +25430,9 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 ## Herbs bench: fewer taps (2026-12-17)
 
 Her "reduce clicks on the prescription page, e.g. i had to open the label to see the label". `presBn4Sync`: a step folds only when she taps its name (before: every step but the current one was folded); step 1 counts as done once there are herbs and grams, so the foot button opens on Print (Done only while the prescription is empty). After a foot-button press the next step is scrolled to. A step chip in the foot bar opens its step and leaves the others. Computer only; the phone bar is unchanged. Checked on a seeded patient at 1220: Print, Weighed, Log.
+
+## CBD income sheet (2026-12-17)
+
+Her "income tracking sheet in lcm - weekly income from mon - sun for cbd clinic. clinic service and herbs income, similar to my excelsheet". Hub > Money, first card (`phHubSheetHtml`, `phHubWkInc`, `phHubWkSave`; CSS `.ph-hub-sheet`). Each week is worked out on read from `phHubInc` (herb log, bookings x visit prices) and the Prices card; a typed Herbs / Admin / Service is kept in the new Me map `wkinc` (laptop only, in `PH_ME_LAPTOP`) and wins in `phHubIncSum` too, counted once on the Monday. New optional `rate.adminTo` ("Admin until"). No money figure or rate is in the source.
+
+- Tested on a signed-out test copy with made-up data: typed week, Auto, Admin until, year totals; tap, style, voice and space audits empty on the new card at 1220 and 360; no clipped cell at 360, 1024, 1220. NOT tested: her records, how close the automatic Herbs and Service are to her own sheet, a second device. Saved on session-a; a laptop-only page, so no push live.
