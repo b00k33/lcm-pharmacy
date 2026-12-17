@@ -25504,3 +25504,17 @@ She asked to see payment confirmations in LCM. The CBD income sheet shows a note
 - Review before saving (3 readers, each checked by a second): the new bar first drew a 2px left and bottom edge (`.wrap` without its inner wrapper), which no audit measures; fixed by dropping `.wrap`.
 - Checked on made-up patients at 1220 and 360: tap, style, voice, space, sheet and twice audits empty on the three views, an open folder, a patient with no imported notes, and Progress. Patient sweep: nothing left on the Visits page. Its other lines are on pages this build does not change (Complaints, Pain, Tests, Patterns, Summary, Treatment, Supplements, Appointments, Messages) and were left.
 - Title-bar audit not run (top bar unchanged). Not tried on her records or her phone.
+
+## 2026-12-17 · synth22 step 1: diagnosis, clashing signs, Watch, season answers, booking card
+
+- A Diagnosis: one read `phDxSaid`, one write `phVisitDxWrite` (patient + the box's plan, else the shown plan; stamps `plan.dxHersAt`), undo `phDxSnap`. Care Plan edit and "Patterns' words" go through it (`phTpFgWritePlan`, `phTpFgCommit`, `phTpDxClick`); her words now beat a booking's focus on the Care Plan. Split old records: newer by stamp, else both joined with "; ". Only a running course that is the shown or today's one shares words with the patient; any other keeps its own, and a finished or paused one is never written from a visit box (`phPlanOpen`, `phDxPlanCur`, `phDxVisit`). `phDxm`: Enter keeps typed words in cc / pm boxes. `phSignAsCx` in `phCxSignToComplaint`, `phCcSecAddPick`. `phCxIsEnergy` is false for dxk 1. FBR Summary lists her diagnosis.
+- B `phSignClashes` (same-kind links; build + muscle across Bing/Ren). Summary: tap = tick, worked out = circle + source, her tap hides a worked-out opposite, else "clash". Letter (`phVsFilled`, `phVsWithShort`) leaves both out.
+- C Energy off Watch: `phTpSymSummary`, `phTpWatchData`, `phWatchItems`, `phWatchFindings`, old Watching band.
+- D Ask her Heat & cold: Likes winter (`dreads_heat`), Likes summer (`cold_sens`), Usually only. They light together with the older answer for the same sign.
+- E `phApptPopHtml`: name only in the head; "Cancel appointment?"; break card has no date/time line.
+- F `phTodayNudgesHtml`: supplements/history rows and handlers removed; missing-details line kept under its heading.
+- G Correlate removed from the case menu.
+
+Not tested: real clicks through the patient pages, phone width, Care Plan edit by tapping, last-visit copy and its Undo from the page, printed letter / copy notes, the case menu on screen, cloud sync, the five audits. The main complaint has no diagnosis flag, so fatigue words there still count as Energy.
+- Review fixes: closed courses stay untouched by visit boxes; a booking focus she typed in the old Care Plan editor shows beside a differing diagnosis until her next Care Plan save, then is cleared; "Patterns' words" has Undo; second Heat & cold answers left out of the Ask her "Usually" and "Last time" lines; `phTpSymSummary(phase, name)` keeps diagnoses with fatigue words.
+- Re-checked in the sandbox by calling the functions with invented data (read/write door, Care Plan commit, booking words, symptom summary, Patterns' words Undo).
