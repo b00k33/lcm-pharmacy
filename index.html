@@ -109724,7 +109724,14 @@ or changing anything in Cliniko.
       });
     });
   }
-  function phStudyByKey(k) { const l = k && PHARMACY && PHARMACY.studies; return (l && l.find(s => String(s.name || "").trim().toLowerCase() === k)) || null; }
+  // speed (2026-12-17): a patient page asks this hundreds of times per switch; each study name is trimmed and lowercased once, not every time
+  var phStudyLow;
+  function phStudyByKey(k) {
+    const l = k && PHARMACY && PHARMACY.studies; if (!l) return null;
+    const low = phStudyLow || (phStudyLow = new WeakMap());
+    for (const s of l) { if (!s) continue; let c = low.get(s); if (!c || c.n !== s.name) low.set(s, c = { n: s.name, k: String(s.name || "").trim().toLowerCase() }); if (c.k === k) return s; }
+    return null;
+  }
   function phIsStudy(name) { return !!phStudyByKey(String(name || "").trim().toLowerCase()); }
   function phScripts() { const l = PHARMACY && PHARMACY.studies; return l && l.length ? PRESC.items.concat(...l.map(s => s.scripts || [])) : PRESC.items; }
   // a prescription made under a study's name goes into the study file, whichever door made it; an edit to a study's own is saved with the pharmacy
@@ -203106,9 +203113,10 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   // unpriced herb leaves the jar's own price.
   function phRecipeJarMap() {
     const by = new Map(), out = new Map();
+    const jars = PHARMACY.herbs.filter(h => phIsFormula(h) && !h.stopped);   // once for all recipes, not once each (speed, 2026-12-17)
     PRESC.items.forEach(r => {
       if (!presIsFormula(r) || !(r.ingredients || []).length) return;
-      const j = refJarForRecipe(r);
+      const j = refJarForRecipe(r, jars);
       if (j && phMadeInHouse(j)) (by.get(j.id) || by.set(j.id, { j, rs: [] }).get(j.id)).rs.push(r);
     });
     by.forEach(({ j, rs }, id) => {

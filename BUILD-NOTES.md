@@ -25473,3 +25473,6 @@ Her "treatments at living chi - no charge" while the visit prices were filled. `
 
 ## Complaints: To History keeps the diagnosis (2026-12-17, hourly run)
 - "To History" read the diagnosis as already in Medical history (the Yes worked out from Came in for), wrote nothing, then removed it from the page, so it was lost. `phCx2ToHist` now looks at her stored history only. Checked on a made-up patient: moved (listed with its year), then Undo.
+
+## 2026-12-17 - Patient file step switches faster (no stamp bump)
+- Measured on the laptop copy with her data: a step switch took 0.25-0.46 s. `phStudyByKey` (several hundred calls a switch) now caches each study's lowercased name; `phRecipeJarMap` lists the made formulas' jars once instead of once per recipe. Same results (compared in the running page on every name and recipe); lookup about 7x and jar map about 8x faster in that comparison.
