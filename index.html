@@ -72318,20 +72318,22 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     for (let i = 0; i < 7; i++) { const k = phHubAdd(mon, i); if (k > tk) break; const o = phHubInc(k); herbs += o.herbs; svc += o.svc; if (o.cbd) cbd = true; }
     const auto = { herbs: phHubC(herbs), svc: phHubC(svc) }, any = cbd || typed.herbs || typed.svc || typed.admin;
     herbs = typed.herbs ? +x.herbs : auto.herbs; svc = typed.svc ? +x.svc : auto.svc;
+    const own = (f, v) => phHubIsNum(x[f]) ? +x[f] : phHubC(v);   // a week copied from her own sheet keeps her exact figures
     const admin = any ? phHubAdminFor(mon, R) : 0;
     auto.admin = !R.adminTo || mon <= R.adminTo ? R.admin : 0;
-    const cost = phHubC(herbs / 3), hl = phHubC((herbs - herbs / 3) * (R.p65 / 100)), p65 = phHubC(svc * (R.p65 / 100));
+    const cost = own("cost", herbs / 3), hl = own("hl", (herbs - herbs / 3) * (R.p65 / 100)), p65 = own("p65", svc * (R.p65 / 100));
     return { mon, any, herbs, cost, hl, admin, svc, p65, tot: phHubC(hl + admin + p65), typed, auto };
   }
   // a run of days added up; admin is once a week that had CBD work
   function phHubIncSum(keys) {
-    const R = phHubRate(), s = { svc: 0, n: 0, miss: [], herbs: 0, acuM: 0, acuN: 0, p65: 0, hl: 0, acu: 0, lot: 0, ln: 0, admin: 0, rd: 0, rdN: 0, tot: 0 }, wks = new Set();
+    const tk = keyOf(TODAY), R = phHubRate(), s = { svc: 0, n: 0, miss: [], herbs: 0, acuM: 0, acuN: 0, p65: 0, hl: 0, acu: 0, lot: 0, ln: 0, admin: 0, rd: 0, rdN: 0, tot: 0 }, wks = new Set();
     keys.forEach(k => {
       const o = phHubInc(k), mon = phHubMonOf(k), x = phHubWkTyped(mon);
-      // a typed week counts once, on its Monday, in place of that week's days
-      if (x && phHubIsNum(x.herbs)) { o.herbs = k === mon ? +x.herbs : 0; o.hl = (o.herbs - o.herbs / 3) * (R.p65 / 100); }
-      if (x && phHubIsNum(x.svc)) { o.svc = k === mon ? +x.svc : 0; o.p65 = o.svc * (R.p65 / 100); }
-      if (x) o.cbd = true;
+      // a typed week counts once, on its Sunday (today while it runs), in place of that week's days
+      const sun = x ? phHubAdd(mon, 6) : "", lead = x && k === (sun < tk ? sun : tk);
+      if (x && phHubIsNum(x.herbs)) { o.herbs = lead ? +x.herbs : 0; o.hl = lead && phHubIsNum(x.hl) ? +x.hl : (o.herbs - o.herbs / 3) * (R.p65 / 100); }
+      if (x && phHubIsNum(x.svc)) { o.svc = lead ? +x.svc : 0; o.p65 = lead && phHubIsNum(x.p65) ? +x.p65 : o.svc * (R.p65 / 100); }
+      if (x) o.cbd = lead;
       ["svc", "n", "herbs", "acuM", "acuN", "p65", "hl", "acu", "lot", "ln"].forEach(f => { s[f] += o[f]; });
       o.miss.forEach(m => { if (!s.miss.includes(m)) s.miss.push(m); });
       if (o.cbd) wks.add(mon);
@@ -73221,13 +73223,13 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   // the sheet: one row a week for a financial year, her columns (CBD INCOME)
   let phHubIncFy = 0;   // years back (this visit only)
   function phHubSheetHtml() {
-    const tk = keyOf(TODAY), y = (TODAY.getMonth() >= 6 ? TODAY.getFullYear() : TODAY.getFullYear() - 1) - phHubIncFy, R = phHubRate();
+    const tk = keyOf(TODAY), sun = parseKey(phHubAdd(phHubMonOf(tk), 6)), y = (sun.getMonth() >= 6 ? sun.getFullYear() : sun.getFullYear() - 1) - phHubIncFy, R = phHubRate();
     const end = phHubMonOf(keyOf(new Date(y + 1, 6, 1))), rows = [];
     for (let m = phHubMonOf(keyOf(new Date(y, 6, 1))); m < end && m <= tk; m = phHubAdd(m, 7)) rows.push(phHubWkInc(m));
     const wkLbl = m => phHubWkLbl(Array.from({ length: 7 }, (_, i) => phHubAdd(m, i)));
     const cols = [["herbs", "Herbs"], ["cost", "Cost", "x"], ["hl", "Herbs Linh", "x"], ["admin", "Admin", "x"], ["svc", "Service"], ["p65", R.typed.p65 ? R.p65 + "%" : "Split", "x"], ["tot", "Total"]];
     const cls = (c, w) => [c[2] ? "x" : "", ["herbs", "svc", "admin"].includes(c[0]) && !w.typed[c[0]] ? "au" : ""].filter(Boolean).join(" ");
-    const td = (c, w) => `<td class="${cls(c, w)}">${w.any ? phHubM(w[c[0]]) : "–"}</td>`;
+    const noHerbs = phIsAcupregLoc(), td = (c, w) => `<td class="${cls(c, w)}">${w.any && !(noHerbs && !w.typed.herbs && ["herbs", "cost", "hl"].includes(c[0])) ? phHubM(w[c[0]]) : "–"}</td>`;
     const inp = (w, f, lab) => `<label class="ph-fast-fld">${lab} $<input type="number" min="0" step="0.01" data-hub-wf="${f}" value="${w.any ? esc(w[f]) : ""}" aria-label="${lab}"></label>`;
     const row = w => phHubEd === "wk:" + w.mon
       ? `<tr class="ed" data-hub-wkedit="${w.mon}"><td colspan="${cols.length + 1}"><div class="ph-fast-ed"><b>${esc(wkLbl(w.mon))}</b>${inp(w, "herbs", "Herbs")}${inp(w, "admin", "Admin")}${inp(w, "svc", "Service")}<button type="button" class="ph-fast-btn solid" data-hub-wksave="1">Save</button>${phHubWkTyped(w.mon) ? `<button type="button" class="ph-fast-btn" data-hub-wkauto="${w.mon}">Auto</button>` : ""}<button type="button" class="ph-fast-btn" data-hub-cancel="1">Cancel</button></div></td></tr>`
@@ -73240,7 +73242,9 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   }
   function phHubWkSave(r) {
     const mon = r.dataset.hubWkedit, w = phHubWkInc(mon), got = {};
-    ["herbs", "admin", "svc"].forEach(f => { const el = r.querySelector(`[data-hub-wf="${f}"]`), v = el ? el.value.trim() : ""; if (v !== "" && +v >= 0 && phHubC(+v) !== w.auto[f]) got[f] = phHubC(+v); });
+    ["herbs", "admin", "svc"].forEach(f => { const el = r.querySelector(`[data-hub-wf="${f}"]`), v = el ? el.value.trim() : ""; if (v !== "" && +v >= 0 && (!w.any || w.typed[f] || phHubC(+v) !== w.auto[f])) got[f] = phHubC(+v); });
+    const was = phHubWkTyped(mon);
+    if (was) [["herbs", "cost"], ["herbs", "hl"], ["svc", "p65"]].forEach(([of, f]) => { if (phHubIsNum(was[f]) && got[of] === was[of]) got[f] = was[f]; });
     phHubEd = null;
     const any = Object.keys(got).length > 0, had = !!phHubWkTyped(mon);
     if (!any && !had) { phHubRepaint(); return; }
@@ -79545,7 +79549,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     else if (T.closest("[data-hub-mo]")) { phHubMoOpen = !phHubMoOpen; phHubRepaint(); }   // the $ chip: Show $, the unpriced visit types and the extra columns
     else if ((el = T.closest("[data-hub-tdg]"))) { const k = el.dataset.hubTdg, tk = keyOf(TODAY), cur = k in phHubTdG ? phHubTdG[k] : (k === "0late" || k === tk); phHubTdG[k] = !cur; phHubRepaint(); }   // a to-do group folds or opens
     else if ((el = T.closest("[data-hub-tdo]"))) { phHubTdOpenId = phHubTdOpenId === el.dataset.hubTdo ? "" : el.dataset.hubTdo; phHubRepaint(); }   // a to-do opens Area · Day · Owner
-    else if ((el = T.closest("[data-hub-go]"))) { const pr = !!el.dataset.hubPrices; if (pr) { phHubShow = true; phHubPrOpen = true; } presAssessTab = "hub-" + el.dataset.hubGo; phHubRepaint(); if (pr) phHubFocus("tr.nop [data-hub-price]"); }   // the banner lands on the first price to type
+    else if ((el = T.closest("[data-hub-go]"))) { const pr = !!el.dataset.hubPrices; if (pr) { phHubShow = true; phHubPrOpen = true; } presAssessTab = "hub-" + el.dataset.hubGo; phHubRepaint(); if (pr) phHubFocus(el.closest(".ph-hub-sheet") ? '[data-hub-rate="admin"]' : "tr.nop [data-hub-price]"); }   // the banner lands on the first price to type
     else if ((el = T.closest("[data-hub-td]"))) phHubTodoTick(el.dataset.hubTd);
     else if ((el = T.closest("[data-own-tg]"))) { if (phOwnToggle(el.dataset.ownTg)) phHubRepaint(); }
     else if ((el = T.closest("[data-wk-flap]"))) { phWkFlapOn = el.dataset.wkFlap === "1" ? !(phWkFlapOn || phHubTdOn) : false; if (!phWkFlapOn) phHubTdOn = false; phHubRepaint(); }   // the attached plan page folds out / away
@@ -79586,7 +79590,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     else if (T.matches("[data-hub-tdcat]")) { const id = T.dataset.hubTdcat, v = T.value; phHubWrite((d, now) => { const y = d.todos[id]; if (!y) return; if (v === "P" || v === "S" || v === "W") y.c = v; else delete y.c; y.up = now; }); }
     else if (T.matches("[data-hub-tdday]")) { const id = T.dataset.hubTdday, v = T.value; phHubWrite((d, now) => { const y = d.todos[id]; if (!y) return; if (phTripIsDay(v)) y.day = v; else delete y.day; y.up = now; }); }
     else if (T.matches("[data-hub-price]")) { const s = T.dataset.hubPrice, v = T.value.trim(); if (v !== "" && !(+v >= 0)) return; phHubWrite((d, now) => { d.price[s] = { id: s, v: v === "" ? "" : Math.round(+v * 100) / 100, up: now }; }, v === "" ? "" : `✓ ${s}`); }
-    else if (T.matches("[data-hub-adminto]")) { const v = T.value; phHubWrite((d, now) => { const r = Object.assign({ id: "rate" }, d.hubset.rate || {}); if (phTripIsDay(v)) r.adminTo = v; else delete r.adminTo; r.up = now; d.hubset.rate = r; }); }
+    else if (T.matches("[data-hub-adminto]")) { const v = T.value; if (v && !phTripIsDay(v)) return; phHubWrite((d, now) => { const r = Object.assign({ id: "rate" }, d.hubset.rate || {}); if (phTripIsDay(v)) r.adminTo = v; else delete r.adminTo; r.up = now; d.hubset.rate = r; }); }
     else if (T.matches("[data-hub-rate]")) { const f = T.dataset.hubRate, v = T.value.trim(); if (!(+v >= 0) || v === "") return; phHubWrite((d, now) => { const r = Object.assign({ id: "rate" }, d.hubset.rate || {}); r[f] = Math.round(+v * 100) / 100; r.up = now; d.hubset.rate = r; }); }
     else if (T.matches("[data-hub-clinhrs]")) { const x = T.dataset.hubClinhrs, v = T.value.trim().slice(0, 11); if (v && !phHrsSpan(v)) { T.value = phClinHrs()[x]; return; } phHubWrite((d, now) => { const s = d.hubset.clinHrs, m = Object.assign({}, s && !s.del && s.v ? s.v : {}); if (v) m[x] = v; else delete m[x]; d.hubset.clinHrs = { id: "clinHrs", v: m, up: now }; }); }
     else if (T.matches("[data-hub-dayclin]")) { const dw = T.dataset.hubDayclin, v = T.value.trim().slice(0, 60); phHubWrite((d, now) => { const s = d.hubset.dayClin, m = Object.assign({}, s && !s.del && s.v ? s.v : PH_DAY_CLIN0); m[dw] = v; d.hubset.dayClin = { id: "dayClin", v: m, up: now }; }); }
