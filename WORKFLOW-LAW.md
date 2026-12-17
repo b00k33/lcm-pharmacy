@@ -88,7 +88,7 @@ Standing rules, same rank as the ★ rules in `CLAUDE.md`. "This file" and "furt
   handler. Never bring back the long page (every card open, both muscle rows) without her word.
 - **Pain split (her 2026-12-03 "move the pain page in the exam to merge with the complaints page ... the pain page in the exam will
   collect that information from the complaints page, and it will be where I will assess them and record the outcomes"; 4 answers):**
-  Complaints = the patient's account (subjective): a pain is a Watching row from the start (★ Main / 2nd / 3rd by Priority), typed
+  Complaints = the patient's account (subjective): a pain is a row on the Pain side (Pain | Health switch, 2026-12-17), typed
   there (area, side, how long, today 0–10, the body map; "+ Pain" on the empty first-visit card). Exam › Pain = her assessment
   (objective): one read-only line of the account (small map, each pain, Complaints ›), then Palpate · Diagnosis · Points · Re-test.
   The Pain step is gone from the bar; Re-test stays as it is until she revisits it. A pain's diagnosis is typed on Exam only.
