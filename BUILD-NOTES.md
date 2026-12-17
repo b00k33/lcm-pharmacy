@@ -25715,3 +25715,11 @@ Four review findings on the build above. Not live until her "push live".
 ## 2026-12-17 - Update check waits for the older entries (not a build: no stamp bump, rides the next publish)
 - After an update, "DATA IS MISSING" could show when nothing was lost: the count ran before the older log entries were read back from IndexedDB. `phUpdateAfterCheck` now waits (up to 60 s) for `__lcmLogArc.held()` to clear.
 - Checked on a stub page with made-up counts; not through a real update.
+
+## Abdomen: large and still, six checks in her order (her synth22, 2026-12-17)
+- **Abdomen redo.** Her words: "i want the animations quieter, they distract", "the largest on the page", "pulsation location sensitive", "i dont want lag", her order (temp, gas, water, tension, tender, pulsation), "tension and resistance is synonymous. its actually measured by the 5 scale", side view behind a button ("i like it").
+- Where: `phAbdChecksHtml` (the six rows + Look), `phAbdInRows` (what a place's popup leaves to the rows), `phVisitAbdHtml`, `phAbdPulsePut` (chart.pulseAt = [{x, y, z}] beside marks.pulsation), `phAbdRefresh` / `phAbdAfterTap` / `phAbdSaveNow` / `phAbdPendKeep`.
+- Tension is `tension` (whole) or `tensionAt[place]`; a number takes an old resist / tighthypo mark's place. 4-5 under the ribs reads as a tight hypochondrium, elsewhere as resistance there; `phFbrWHit` keeps a place's number off the whole-wall signs.
+- A tap paints first; the save follows at 400 ms, the ranking at 600 ms. Closing the sheet or the tab saves at once; another window's save keeps a waiting tap.
+- Removed or merged: rings, sweep-in, Replay, Erase, the Places word grid, the sign chips in the Fang Bing Ren tab (names now), Whole abdomen button (Look > More). Last visit starts hidden (Both / Last show it).
+- Tested on made-up patients at 1220, 900 and 360: marks, clear, none, spots in both views, save on close, a save from another window. Not tested: two patients opened within 0.6 s (guarded in code), a real phone.
