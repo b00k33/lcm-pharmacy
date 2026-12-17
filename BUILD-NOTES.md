@@ -25673,3 +25673,7 @@ Tongue sheet: three photo tiles seen at 1220 and 360 (invented pictures, put str
 - **Fix**: `presAddBottle` now also drops `actualFormula`, so a new bottle no longer carries the old formula's name.
 - **Audits** (tap, style, voice, space) on the bottle bar and Formulas view, 1220 and 360: empty, except tap-audit at 360 on an inner segment of the stacked bar ("corners 0": joined column). Head and label split: audited in the first pass, unchanged since.
 - **Not run**: titlebar-audit, patient-sweep, app-sweep, Acupreg / Gynae colours, print. 800px: bottle bar and × checked only.
+
+## Today: a Steps line, phone and computer (2026-12-17)
+
+Her "add my steps to the phone too". `phStpLine` feeds `phPtHabHtml` (phone Work Today, a full-width line under the ticks) and `phTdyHabHtml` (the Habits card, first under Times). `phHubRepaint` repaints these screens too. Checked at 360 and 1220 on made-up data: under goal, met, no number yet. Audits on the Habits card: empty but for the 2px ring every habit tick there already has. On Work Today space-audit lists the habit grid (buttons only, as with ticks) and title-bar audit the Appointments section head (not touched).
