@@ -47736,7 +47736,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   // what they were always meant to be. The reason they had to be cut was never
   // "too much history", it was that history was competing with her live data
   // for the same tiny box. It isn't any more.
-  const PH_ROLLING_CAP = 20;
+  const PH_ROLLING_CAP = 5;
   const PH_DAILY_CAP = 30;
   const PH_EXPORT_AT_KEY = "lcmbak-last-export";
 
@@ -48292,8 +48292,8 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   }
   let phLastBackupAt = 0;
   function phMaybeBackup() {
-    // throttled -- "last 20 saves" is meant as a rolling history of real
-    // work, not 20 copies of the same edit from a debounced per-keystroke save
+    // throttled -- "the last 5 saves" (her 2026-12-17 pick, was 20) is meant as a rolling history of real
+    // work, not copies of the same edit from a debounced per-keystroke save
     const now = Date.now();
     if (now - phLastBackupAt < 120000) return;
     phStorageWarnCheck();   // piggyback on the same throttle real saves already ride
@@ -48307,13 +48307,14 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     // and 10 the caps claimed) -- there is no such pressure here.
     PH_SNAP_ROLLING.unshift(snap);
     PH_SNAP_ROLLING = PH_SNAP_ROLLING.slice(0, PH_ROLLING_CAP);
-    phIDB.set(PH_BACKUP_KEY, PH_SNAP_ROLLING);
+    // nothing is written until the stored copies have been read: a save while they load must not replace them with a short list
+    if (PH_SNAPS_READY) phIDB.set(PH_BACKUP_KEY, PH_SNAP_ROLLING);
     const today = snap.ts.slice(0, 10);
     if (!PH_SNAP_DAILY.length || String(PH_SNAP_DAILY[0].ts).slice(0, 10) !== today) {
       PH_SNAP_DAILY.unshift(snap);
       const cutoff = now - PH_DAILY_CAP * 24 * 60 * 60 * 1000;
       PH_SNAP_DAILY = PH_SNAP_DAILY.filter(d => new Date(d.ts).getTime() >= cutoff).slice(0, PH_DAILY_CAP);
-      phIDB.set(PH_DAILY_KEY, PH_SNAP_DAILY);
+      if (PH_SNAPS_READY) phIDB.set(PH_DAILY_KEY, PH_SNAP_DAILY);
     }
   }
   function phAllBackups() {
@@ -48334,6 +48335,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     // available synchronously right now, so a corrupt-read recovery during this
     // same boot still has something to reach for
     PH_SNAP_ROLLING = lsRolling; PH_SNAP_DAILY = lsDaily;
+    const needsMigrating = lsRolling.length || lsDaily.length;
     if (!phIDB.available) { PH_SNAPS_READY = true; return Promise.resolve(); }
     return Promise.all([phIDB.get(PH_BACKUP_KEY), phIDB.get(PH_DAILY_KEY)]).then(([r, d]) => {
       const byTs = list => { const m = new Map(); (list || []).forEach(s => { if (s && s.ts) m.set(s.ts, s); }); return m; };
@@ -48341,14 +48343,15 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
         const m = byTs(a); byTs(b).forEach((v, k) => { if (!m.has(k)) m.set(k, v); });
         return [...m.values()].sort((x, y) => y.ts.localeCompare(x.ts)).slice(0, cap);
       };
-      PH_SNAP_ROLLING = merge(Array.isArray(r) ? r : [], lsRolling, PH_ROLLING_CAP);
-      PH_SNAP_DAILY   = merge(Array.isArray(d) ? d : [], lsDaily,   PH_DAILY_CAP);
+      const early = PH_SNAP_ROLLING !== lsRolling || PH_SNAP_DAILY !== lsDaily;   // a copy was taken while these were being read
+      PH_SNAP_ROLLING = merge(Array.isArray(r) ? r : [], PH_SNAP_ROLLING, PH_ROLLING_CAP);
+      PH_SNAP_DAILY   = merge(Array.isArray(d) ? d : [], PH_SNAP_DAILY,   PH_DAILY_CAP);
       PH_SNAPS_READY = true;
-      const needsMigrating = lsRolling.length || lsDaily.length;
       // speed (2026-12-17): with nothing to move, writing the copies (about 190 MB) straight back only froze every open
-      if (!needsMigrating) return;
+      if (!needsMigrating && !early) return;
       return Promise.all([phIDB.set(PH_BACKUP_KEY, PH_SNAP_ROLLING), phIDB.set(PH_DAILY_KEY, PH_SNAP_DAILY)])
         .then(([okR, okD]) => {
+          if (!needsMigrating) return;
           if (!okR || !okD) return;                    // couldn't confirm -- leave localStorage alone
           return Promise.all([phIDB.get(PH_BACKUP_KEY), phIDB.get(PH_DAILY_KEY)]).then(([vr, vd]) => {
             // read back and prove it's really there before removing anything

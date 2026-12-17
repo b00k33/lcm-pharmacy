@@ -25484,3 +25484,8 @@ Her "treatments at living chi - no charge" while the visit prices were filled. `
 ## 2026-12-17: Complaints, one line when a name is tapped; bad breath = halitosis
 - **Complaints: a tap on a name opens one line** (her "i get overwhelmed when i click symptom and 3 lines of info added") — the note, then Days | Goal | Goes with | Edit; each opens its own panel under it, one at a time (`phCx2DetHtml`, view state `phCx2Tab`). How long is the row's own box, no second one. Weekdays stay on the row only once marked.
 - "Halitosis" and "bad breath" both find the one sign Bad Breath (the separate condition is out of the search list); a complaint already saved as Halitosis stands in for the sign.
+
+## 2026-12-17 - Recent safety copies: 5, was 20 (her "Yes, keep 5"; no stamp bump)
+- `PH_ROLLING_CAP` 20 to 5; daily copies unchanged. The older recent copies drop off at the next backup after the update.
+- A backup taken while the stored copies are still loading is now kept in memory and written together with them, so it can never replace the stored list with a short one.
+- Tested on made-up copies: load keeps 14 daily, the next save stores 5, an early save keeps the new copy plus 4 older.
