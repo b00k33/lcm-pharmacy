@@ -25453,3 +25453,9 @@ Her "work with debugger and optimiser to keep the app running smoothly". A typed
 ## Money and Week pages: two speed fixes (2026-12-17)
 
 From the optimiser check she asked for. `phHubIdx` looks up each sold item once per build, not once per sale; `phHubM` reuses one number formatter. Same output; on a made-up full year the optimiser measured Money repaint falling from about 176 ms to 105-120 ms (before these, on headless Edge).
+
+## CBD income: only CBD bookings count (2026-12-17)
+
+Her "treatments at living chi - no charge" while the visit prices were filled. `phHubInc` now counts a booking as CBD income only when it has no place or the place is CBD (bookings placed at another clinic were counted as CBD visits).
+
+- Tested on a signed-out test copy with made-up bookings.
