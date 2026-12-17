@@ -25734,3 +25734,10 @@ Four review findings on the build above. Not live until her "push live".
 - Short word `sl: "Comms"` on the phone bar (`presNavTabHtml`) and the side bar's open-patient boxes (`phSbOpenNote`); the full word on the rail and the title bar. Phone bar tabs and side bar boxes now take their word's width (seven tabs, five boxes).
 - Moved, nothing removed: Summary (from Diagnosis), Messages (from the File). Twice audit empty on both tabs at 1220.
 - Tested on a made-up patient at 1220 and 360: the step, both tabs, the lit step on Messages, Next order, no console errors. Not tested on a real phone.
+
+## Communications page: By visit (her synth22, 2026-12-17; her pick 2026-12-18)
+- **By visit tab.** Her words: "i want to see a visual table of when i saw patients, and their first sms followup message sent, pre appointment lcm intake link sent, etc. find out the sms i commonly send so i cna track it". Asked where it goes: a tab of the Communications page she has (not a new side tab).
+- Where: `phByvHtml` / `phByvRows` / `phByvMsgs` / `phByvKind`; the tab sits beside Due (`phCommSectionStripHtml` now shows every unfolded section).
+- One row a visit (clinic booking or logged session, last 60 days, "Older" adds 60): Intake · Reminder · Follow-up · Herbs · Other, each the day sent (×n for more), words on hover, name opens that patient's Messages. Read from the send log + this device's Messages chat; nothing new stored; blank = not recorded.
+- A reminder counts for the booking it was written for, a form for the next visit (45 days), the rest for the visit before (30 days). Kind is read from the logged type / tag, else the words.
+- Tested on made-up patients at 1220: cells, Older, search, name opens Messages, twice audit empty, no console errors. Laptop page, so not tried at phone width. The word rules are not yet checked against her real texts.

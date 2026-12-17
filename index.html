@@ -28396,6 +28396,12 @@
   #pharmacyPage .ph-msg-senttick { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-11-5); font-weight: 700; color: var(--ph-ink); white-space: nowrap; cursor: pointer; }
   #pharmacyPage .ph-msg-sentline { font-size: var(--fs-11); color: var(--ph-ink); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; min-height: 20px; }
   #pharmacyPage .ph-msg-sentline .icn { width: 12px; height: 12px; }
+  #pharmacyPage .ph-byv-card { overflow-x: auto; }
+  #pharmacyPage .ph-byv td { padding-top: 4px; padding-bottom: 4px; }
+  #pharmacyPage .ph-byv tbody tr:not(.d) td:first-child { border-bottom-color: var(--ph-line); }
+  #pharmacyPage .ph-byv-on { display: inline-block; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--ph-win, #2E8B57) 14%, transparent); color: var(--ph-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  #pharmacyPage .ph-byv-card + .ph-ltr-qual { margin-top: 8px; }
+  #pharmacyPage .ph-byv .ph-name-link { display: inline-flex; align-items: center; min-height: 32px; }
   #pharmacyPage .ph-msg-sent-table { width: 100%; border-collapse: collapse; font-size: var(--fs-12-5); }
   #pharmacyPage .ph-msg-sent-table th { text-align: left; font-size: var(--fs-10-5); text-transform: uppercase; letter-spacing: .04em; color: var(--ph-faint); padding: 7px 10px; border-bottom: 1px solid var(--ph-line); white-space: nowrap; }
   #pharmacyPage .ph-msg-sent-table td { padding: 9px 10px; border-bottom: 1px solid var(--ph-line); color: var(--ph-ink); white-space: nowrap; }
@@ -108823,11 +108829,90 @@ or changing anything in Cliniko.
   // open (if one is), then a More ▾ chip holding Compose · Templates · Prepared · Sent with their counts. The page still opens on
   // Due every time (her pick); nothing is removed, the four are one tap away
   const PH_COMM_FOLDED = ["compose", "templates", "prepared", "sent"];
+  // ==== BY VISIT (her 2026-12-17 "i want to see a visual table of when i saw patients, and their first sms followup message sent, pre
+  // appointment lcm intake link sent, etc. find out the sms i commonly send so i cna track it"; her pick 2026-12-18: a tab of this page).
+  // One row a visit (a clinic booking or a logged session, today and back), one column a kind of text: the day it went. Read from the
+  // send log and this device's Messages chat (nothing new is stored); blank = not recorded. ====
+  const PH_BYV_COLS = [["intake", "Intake"], ["reminder", "Reminder"], ["follow", "Follow-up"], ["herbs", "Herbs"], ["other", "Other"]];
+  let phByvDays = 60, phByvQ = "";
+  function phByvKind(m, meta) {
+    const t = `${m.subject || ""} ${m.body || ""}`.toLowerCase(), x = meta || {}, lbl = String(x.label || "").toLowerCase();
+    if (x.type === "intake" || x.type === "consent" || /intake\.html|intake form|new (patient|client) form|consent form/.test(t)) return "intake";
+    if (x.type === "reminder" || x.tag === "remind" || /\breminder\b|see you (tomorrow|today)|your appointment (is )?(tomorrow|today)/.test(t)) return "reminder";
+    if (x.tag === "move" || /\b(moving|we.ve moved|have moved|new address|new location|new number)\b|health hub/.test(t)) return "other:Move";
+    if (/happy birthday/.test(t)) return "other:Birthday";
+    if (x.tag === "checkin" || lbl.includes("check") || /how (are|have) you|how did (you|the)|how('s| is| are) (your|the)|how.{0,20}\bfeeling\b|check(ing)?[ -]in\b|since (your|our|the) (last )?(visit|treatment|session|appointment)/.test(t)) return "follow";
+    if (x.tag === "ready" || (x.context && x.context.type === "dispense") || /\bherbs?\b|\bformula\b|granules?|ready (for|to) (pick|collect)|posted|tracking number/.test(t)) return "herbs";
+    return "other";
+  }
+  // every outgoing message by patient: the chat's imported rows, then each logged send no imported copy already shows
+  function phByvMsgs() {
+    const by = new Map(), add = (k, m) => { let a = by.get(k); if (!a) by.set(k, a = []); a.push(m); };
+    if (phChatRows && phChatRowsOf === phLapOwner()) { const home = phChatHomer(); phChatRows.forEach(r => { if (r.dir !== "out") return; const h = home(r); if (!h.gone) add(h.k, { at: r.at, body: r.body, subject: r.subject, meta: null }); }); }
+    (PHARMACY.preparedMessages || []).filter(m => m.status === "sent" && m.sentAt).forEach(m => {
+      const words = phChatNorm(m.body), seen = (by.get(m.patientKey) || []).find(r => !r.meta && Math.abs(r.at - m.sentAt) <= PH_CHAT_SAME_MS && phChatNorm(r.body) === words);
+      if (seen) seen.meta = m; else add(m.patientKey, { at: m.sentAt, body: m.body, subject: m.subject, meta: m });
+    });
+    return by;
+  }
+  function phByvRows() {
+    const today = keyOf(TODAY), days = new Map(), names = new Map();
+    const visit = (name, d) => {
+      const k = phPatientKey(name); if (!k || !d || d > today || phFastIsMe(name) || phIsStudy(name)) return;
+      if (!days.has(k)) { days.set(k, new Set()); names.set(k, name); } days.get(k).add(d);
+    };
+    phApptList().forEach(a => { if (a && a.date && phHubOkAppt(a)) visit(String(a.patient).trim(), a.date); });
+    Object.keys(PHARMACY.patients || {}).forEach(k => ((PHARMACY.patients[k] || {}).acuSessions || []).forEach(x => { if (x && x.date && !x.noTreatment && days.has(k)) visit(names.get(k), x.date); }));
+    const msgs = phByvMsgs(), from = keyOf(new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() - phByvDays)), rows = [];
+    let older = 0;
+    days.forEach((set, k) => {
+      const ds = [...set].sort(), cells = new Map(ds.map(d => [d, {}]));
+      (msgs.get(k) || []).sort((a, b) => a.at - b.at).forEach(m => {
+        const meta = m.meta, md = keyOf(new Date(m.at)), raw = phByvKind(m, meta), col = raw.split(":")[0];
+        const gap = d => Math.round((parseKey(d) - parseKey(md)) / 86400000);   // + = the visit is after the message
+        const next = n => ds.find(d => d >= md && gap(d) <= n), last = n => [...ds].reverse().find(d => d <= md && -gap(d) <= n);
+        // a reminder belongs to the booking it was written for, a form to the visit it was sent ahead of, the rest to the visit before
+        const d = col === "reminder" ? (meta && meta.apptDate && cells.has(meta.apptDate) ? meta.apptDate : next(7)) : col === "intake" ? next(45) || last(14) : last(30) || next(3);
+        if (!d) return;
+        const c = cells.get(d), had = c[col];
+        if (had) had.n++; else c[col] = { d: md, n: 1, what: raw.split(":")[1] || "", words: phChatNorm(m.body || m.subject).slice(0, 300) };
+      });
+      ds.forEach(d => { if (d >= from) rows.push({ k, name: names.get(k), d, c: cells.get(d) }); else older++; });
+    });
+    rows.sort((a, b) => b.d.localeCompare(a.d) || phTitle(a.name).localeCompare(phTitle(b.name)));
+    return { rows, older };
+  }
+  const phByvDay = d => { const x = parseKey(d); return `${x.getDate()} ${MON_SHORT[x.getMonth()]}${x.getFullYear() !== TODAY.getFullYear() ? " " + x.getFullYear() : ""}`; };
+  function phByvBodyHtml() {
+    const { rows, older } = phByvRows(), q = phByvQ.trim().toLowerCase();
+    const shown = q ? rows.filter(r => presWordStartMatch(r.name, q)) : rows;
+    const cell = c => !c ? `<td></td>` : `<td><span class="ph-byv-on" title="${esc(c.words)}">${c.what ? esc(c.what) + " " : ""}${esc(phByvDay(c.d))}${c.n > 1 ? ` ×${c.n}` : ""}</span></td>`;
+    let last = "";
+    const tr = shown.map(r => { const day = r.d === last ? "" : phByvDay(r.d); last = r.d; return `<tr${day ? ` class="d"` : ""}><td>${esc(day)}</td><td><button type="button" class="ph-name-link" data-byv-open="${esc(r.name)}">${esc(phTitle(r.name))}</button></td>${PH_BYV_COLS.map(([id]) => cell(r.c[id])).join("")}</tr>`; }).join("");
+    return (shown.length ? `<div class="ph-widget ph-dash-card ph-byv-card"><table class="ph-msg-sent-table ph-byv"><thead><tr><th>Visit</th><th>Patient</th>${PH_BYV_COLS.map(([, l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${tr}</tbody></table></div>`
+      : `<div class="ph-widget ph-dash-card"><div class="ph-week-empty">${q ? "No matches" : "No visits"}</div></div>`)
+      + (older ? `<button type="button" class="ph-ltr-qual" data-byv-older="1">Older</button>` : "");
+  }
+  function phByvHtml() {
+    if (!phChatRows || phChatRowsOf !== phLapOwner()) phChatLoad().then(() => phByvPaint(), () => {});   // the chat lives in this device's own store
+    return `<div class="ph-comm-tools"><label class="ph-comm-search"><svg class="icn" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="phByvQ" value="${esc(phByvQ)}" placeholder="Patient" autocomplete="off" aria-label="Search visits by patient"></label></div>
+      <div id="phByvBody">${phByvBodyHtml()}</div>`;
+  }
+  function phByvPaint() { const b = document.getElementById("phByvBody"); if (b && phMsgSection === "byvisit") b.innerHTML = phByvBodyHtml(); }
+  document.addEventListener("input", e => { if (e.target && e.target.id === "phByvQ") { phByvQ = e.target.value; phByvPaint(); } });
+  document.addEventListener("click", e => {
+    if (!e.target.closest || !e.target.closest("#pharmacyPage")) return;
+    if (e.target.closest("[data-byv-older]")) { phByvDays += 60; phByvPaint(); return; }
+    const o = e.target.closest("[data-byv-open]"); if (!o) return;
+    const k = phPatientKey(o.dataset.byvOpen), x = (PRESC.items || []).find(p => p && !presIsFormula(p) && phPatientKey(presPatientFor(p) || p.name || "") === k);
+    if (!x) { phFlashShow("No file yet"); return; }
+    presGoToScript(x.id); presStage = "profile"; presAssessTab = "messages"; renderPresPanel();
+  });
   function phCommSectionStripHtml(sections, prepN, sentN) {
     const opt = ([id, label]) => `<button type="button" class="ph-msg-seg-opt${phMsgSection === id ? " on" : ""}" role="tab" aria-selected="${phMsgSection === id}" data-ph-msg-section="${id}">${label}</button>`;
     const counts = { templates: phMsgTemplates().length, prepared: prepN, sent: sentN };
     const folded = sections.filter(s => PH_COMM_FOLDED.includes(s[0]));
-    const shown = [sections[0]].concat(folded.filter(s => s[0] === phMsgSection));
+    const shown = sections.filter(s => !PH_COMM_FOLDED.includes(s[0])).concat(folded.filter(s => s[0] === phMsgSection));
     return `<div class="ph-comm-secrow">
       <div class="ph-msg-seg" role="tablist" aria-label="Communications section">${shown.map(opt).join("")}</div>
       <details class="ph-comm-more"><summary>More ▾</summary><div class="ddl">${folded.map(([id, label]) => `<button type="button"${phMsgSection === id ? ` class="on"` : ""} data-ph-msg-section="${id}">${label}${counts[id] != null ? `<em>${counts[id]}</em>` : ""}</button>`).join("")}</div></details>
@@ -109203,7 +109288,7 @@ or changing anything in Cliniko.
     const all = phCommDueRows(), live = all.filter(r => !r.done);
     const todayKey = keyOf(TODAY);
     const dueN = live.filter(r => r.on <= todayKey).length, overdueN = live.filter(r => r.on < todayKey || (r.kind === "quiet" && r.on <= todayKey)).length;   // the same test as the menu badge (phDashFuDue): Later rows are listed, not due
-    const sections = [["due", "Due"], ["compose", "Compose"], ["templates", "Templates"], ["prepared", "Prepared"], ["sent", "Sent"]];
+    const sections = [["due", "Due"], ["byvisit", "By visit"], ["compose", "Compose"], ["templates", "Templates"], ["prepared", "Prepared"], ["sent", "Sent"]];
     // one quiet REAL count per section (2026-09-08 header consistency) --
     // the sentence that used to sit here on four of five tabs was the one
     // header stat in the app that wasn't a number
@@ -109213,12 +109298,14 @@ or changing anything in Cliniko.
       phMsgSection === "templates" ? `${phMsgTemplates().length} template${phMsgTemplates().length === 1 ? "" : "s"}` :
       phMsgSection === "prepared" ? `${prepN()} prepared` :
       phMsgSection === "sent" ? `${sentN()} sent` :
+      phMsgSection === "byvisit" ? "" :
       `${dueN} due${overdueN ? ` · ${overdueN} overdue` : ""}`;
     headWrap.innerHTML = phShellHead("Communications", commMeta, "", "");
     const body =
       phMsgSection === "templates" ? phMsgTemplatesHtml() :
       phMsgSection === "prepared" ? phMsgPreparedHtml() :
       phMsgSection === "sent" ? phMsgSentHtml() :
+      phMsgSection === "byvisit" ? phByvHtml() :
       phMsgSection === "compose" ? phMsgComposeHtml() : phCommDueHtml(all, desktop, compact);
     // a full repaint can land mid-search (a sync, a Done tick from the
     // check-in panel) -- keep the caret where it was, the #presSearch rule
