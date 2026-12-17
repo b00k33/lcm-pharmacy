@@ -25542,3 +25542,38 @@ Her "add more than 1 number in case patients have internation numbers" (on the i
 - **Audits** (tap, style, voice, title bar, space, sheet) on Details, Messages, the check-in card and the intake review, beside the build before it: one new line only, at 1220 with two or more extra numbers the Messages band takes a second line (with one extra it stays on one); the other lines left were there before. patient-sweep and twice-audit were not run.
 - **Left as they are:** the Zanda list import still cuts a mobile to 10 characters; the CSV import and Cliniko bookmark bring one number; the list card and Up next call buttons ring the main number.
 - **Review fixes:** the sync merges the numbers as one set (`phPhonesMerge`); the Details rows keep their own boxes, so the cursor and caret stay put; "Make main" wording; +44 (0)7700 and +44 7700 are one number; a pasted overseas number stops before a second number or a street number; an import fills an empty main number; call buttons for extras sit after Text; the Contact and preferences head line shows the main number only. Re-run on the test copy at 1220 and 360 with made-up patients.
+
+## 2026-12-17 · synth22 steps 4 and 5
+
+- One logger `phMsgLogSent({ name, body, via, type, apptDate, label })`, also `window.phMsgLogSent` (console). via: sms | gmsg | copy | email. type: message | reminder | intake | consent | chart.
+  Words go to `PHARMACY.preparedMessages` (status sent, `logged: true`); a `rec.contactLog` mark (no words) only when a patient file exists. Same patient + same words + same day = one record. No words = nothing.
+- Called from: the profile composer and the check-in panel (through `phMsgSentMark`), the Messages page Copy / Open in Messages / Open in Mail (`phMsgRowSend`: a waiting row, planned ones too, becomes the sent record itself, with Undo; no second copy of its words), the intake / consent link dialog (Copy message, Text, Email, Messages) and the My Cycle link dialog (same four). Not from: the link-only Copy buttons, the booking card's bare `sms:`, Copy on an already-sent row.
+- A planned message ticked Sent / Done takes the place of the entry its own tap logged, and keeps that entry's type and booking date. A reminder's booking date is stored when the words are prepared; ticked after that day (or prepared before this build) no booking is claimed.
+- A repeat tap of the same words records nothing, and its Undo takes back only what that tap changed; the first record stays.
+- Profile Messages: a Sent list, last 5 (date · type · channel; tap for the words).
+- `phIntakeStateFor(name)` (also on window): "" | not sent | sent | filled | in file, from a status-only read of `intake_forms` beside the queue load; consent links left out. "sent" needs a logged send. A link made with no logged send, or a dismissed form, is "". "not sent" = no row and no send. Cleared on sign-out; a forced reload asked for during a load now runs after it.
+- Booking card: "Form" line for new clients only (Filled opens Review); "Reminder · sent <date>" only when one was logged for that booking's date.
+- Messages › Sent "From" column shows the type for logged sends.
+
+
+
+- **Change** (`phVsChangeData`, `phVsChgHtml`, `phVsChgPrint`, `phVsChgPaint`): under What you came in for, on screen, Print / PDF, Photo and
+  the text (Email / Messages). Complaint | First | Today, read from `phCsmPt` (the case table's figures). A complaint shows only when
+  today has a /10 or a word and an earlier visit has something to compare. Photos: the first day of a kind beside today's; tongue
+  until she picks others (joined bar). `rec.vsChg = { off, ph }`. On by default when there is something to compare.
+- **Send:** Print is now "Print / PDF"; new "Photo" draws the printed page to a PNG (`phCsmRasterPng`, split out of
+  `phCsmSharePng`), saved and copied (`phCsmSavePng`).
+- **Patient case table** (`phCsmOrg`, `phCsmRows`): Came for = Main, Health, Pain in Complaints' order; diagnosis complaints and
+  "Diagnosis:" signs go to Condition (no row; their stored marks stay). Row keys unchanged. Study cases unchanged.
+- **Share on patient cases:** Share in the bar and the phone's menu; Photos part (tongue only, off); Notes off. `phCsmScrub` takes her
+  name, written dates and ages out of the free text (see the review fixes below).
+- Fixed on the way: a patient's Notes part was greyed and would have read the history notes for the first visit.
+
+### Review fixes (same day)
+- `phCsmScrub` / `phCsmScrubDates`, every free-text line incl. formula and points: name words, bracket nickname, hyphen parts,
+  possessives and initials come out; herb / formula names and point codes are kept whole (`phCsmKeep`); everyday words
+  (May, Will, So...) only when capitalised. Ages ("34-year-old", "34 y/o", "Age: 34", "37F") and dates (dd-mm-yyyy,
+  "March 2025", "seen 12/3", "12/3:") added; whole month names only, so "Decoct", "decreased", "marked" stay.
+- PDF with Photos: tongue photos go in as data (`phCsmPhotosAsData`), not blob: links.
+- Not done on purpose: bare "34 yrs" (would delete durations, "5 yrs"); d/m with no date word beside it (would delete "1/2",
+  "7/10"). The preview is editable for anything left.
