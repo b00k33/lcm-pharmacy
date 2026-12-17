@@ -25412,3 +25412,12 @@ Her words: "how can i easily start or stop my fasting. the light coloring signif
 - **Code:** `phHxBodyHtml`, the `data-hx-nn` click, `PH_HISTORY_GROUPS`; CSS block "Medical history, noted only".
 - **Tested:** made-up patient at 1220 and 360 (Ask, tick, note focus, All, typed condition); design audits empty but for an older side-tab name.
 - **Not tested:** her devices, the intake form itself, her own record's page, an allergies-only patient.
+
+## 2026-12-17: the pencil asks "this formula, or all?"
+- **Why:** rewording a symptom for one formula had changed it on every formula that weighs it. Her yes to a question on the pencil.
+- **Now:** a pencil on a shared symptom asks: This formula (Compare: These 2) · All N · Cancel. "This formula" makes a new symptom with the new words at the same weight and takes the shared one off that formula only; Undo on the toast and on the card. An "A / B" line keeps scoring once (`fbrEdits[formula].sw`).
+- **Carried to the new symptom:** its references, its Ren | Bing pair, its "A / B" and implied lines, its body area. **Not carried:** intake and chart auto-ticks; it is ticked by her tap.
+- **Going back:** typing the old words on the new symptom joins the old one again (no twin). One that no formula weighs waits in `triLearn.parked` (not deleted), off every list, and comes back on undo (`phGdfPark`).
+- **Code:** `phGdfReword`, `phGdfRewordOnly`, `phGdfPark`, `phGdfCleanWords`; `phFbrEditsApply` (the line swap); `phAsk` takes `alt`. The ask box's buttons are now the standard 32px / 6px chips everywhere.
+- **Tested** on made-up data: card (by area and by importance), Compare, Cancel, Esc, both undos, Built-in, rejoin, an "A / B" line, an implied line, a Diagnosis row, reload; tap, style, voice and space audits empty on the box at 1280 and 360. Two independent code reviews; their findings are fixed.
+- **Not tested:** her devices, two devices syncing.

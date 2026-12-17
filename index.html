@@ -3542,17 +3542,17 @@
   #pharmacyPage .ins-hd { display: block; margin-top: 3px; font-size: var(--fs-13); color: var(--ph-ink); text-transform: none; letter-spacing: 0; }
   #pharmacyPage .ph-ask-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
   #pharmacyPage .ph-ask-yes {
-    font: inherit; font-size: var(--fs-14); font-weight: 700; color: var(--ph-cream);
-    background: var(--ph-green-deep); border: 1px solid var(--ph-green-deep); border-radius: 10px;
-    padding: 8px 16px; min-height: 40px; cursor: pointer; touch-action: manipulation;
+    font: inherit; font-size: var(--fs-13); font-weight: 600; color: #FFFFFF;
+    background: var(--ph-herb); border: 1px solid var(--ph-herb); border-radius: 6px;
+    padding: 0 14px; height: 32px; cursor: pointer; touch-action: manipulation;
   }
   #pharmacyPage .ph-ask-yes:hover { background: var(--ph-green-press); }
   #pharmacyPage .ph-ask-yes.danger { background: var(--ph-zero); border-color: var(--ph-zero); color: #FFFFFF; }
   #pharmacyPage .ph-ask-yes.danger:hover { background: var(--ph-zero-deep); }
   #pharmacyPage .ph-ask-no {
     font: inherit; font-size: var(--fs-13); font-weight: 600; color: var(--ph-ink);
-    background: var(--ph-white); border: 1px solid var(--ph-green); border-radius: 10px;
-    padding: 8px 16px; min-height: 40px; cursor: pointer; touch-action: manipulation;
+    background: var(--ph-white); border: 1px solid var(--ph-line); border-radius: 6px;
+    padding: 0 14px; height: 32px; cursor: pointer; touch-action: manipulation;
   }
   #pharmacyPage .ph-ask-no:hover { background: var(--ph-green-tint); }
   #pharmacyPage .ph-stocktake-start-h { font-family: var(--font-body); font-size: var(--fs-20); font-weight: 600; color: var(--ph-ink); text-align: center; margin: 0 0 6px; }
@@ -102706,7 +102706,8 @@ or changing anything in Cliniko.
      the app is shown inside another page -- there a Yes/No box answers "no" by
      itself and a type-a-value box answers "nothing", so the action silently
      did nothing).
-       phAsk({ title?, message, yes?, no?, danger?, input? }) -> Promise
+       phAsk({ title?, message, yes?, alt?, no?, danger?, input? }) -> Promise
+     `alt` adds a second answer beside Yes, resolving "alt"; Cancel / Esc stay No.
      A question resolves true / false. With `input: { type, value, ... }` it
      resolves the typed text, or null if she cancelled. Esc or a tap outside =
      No; Enter = Yes. Only one is ever open (asking again answers the old one
@@ -102736,6 +102737,7 @@ or changing anything in Cliniko.
             ${inp ? `<input class="ph-ask-input"${attrs} value="${esc(String(inp.value == null ? "" : inp.value))}">` : ""}
             <div class="ph-ask-acts">
               <button type="button" class="ph-ask-yes${o.danger ? " danger" : ""}" data-ph-ask-yes="1">${esc(o.yes || "OK")}</button>
+              ${o.alt ? `<button type="button" class="ph-ask-no" data-ph-ask-alt="1">${esc(o.alt)}</button>` : ""}
               <button type="button" class="ph-ask-no" data-ph-ask-no="1">${esc(o.no || "Cancel")}</button>
             </div>
           </div>
@@ -102746,12 +102748,13 @@ or changing anything in Cliniko.
         phAskFinish = null;
         document.removeEventListener("keydown", onKey, true);
         wrap.removeEventListener("click", onClick);
-        const v = inp ? (ok ? wrap.querySelector(".ph-ask-input").value : null) : !!ok;
+        const v = inp ? (ok ? wrap.querySelector(".ph-ask-input").value : null) : ok === "alt" ? "alt" : !!ok;
         wrap.hidden = true; wrap.innerHTML = "";
         resolve(v);
       };
       const onClick = e => {
         if (e.target.closest("[data-ph-ask-yes]")) done(true);
+        else if (e.target.closest("[data-ph-ask-alt]")) done("alt");
         else if (e.target.closest("[data-ph-ask-no]")) done(false);
       };
       const onKey = e => {
@@ -116307,20 +116310,21 @@ or changing anything in Cliniko.
   const PH_GDF_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.3v7.4l6-3.7z" fill="currentColor"/></svg>';
   // the wording of one sign, edited in the row itself: the Subject stays as it is, the field holds the descriptor only. Enter or leaving the field saves,
   // Escape puts it back, an empty field = back to the built-in wording. One component for the Guide card and for Compare.
-  function phGdfLabEdit(host, key) {
+  function phGdfLabEdit(host, key, side, id) {
     const p = phGdfSplit(phSignLabel(key)); if (!p[0]) return;
     host.innerHTML = `${host.closest(".gf-sj") ? "" : `<b>${esc(p[0])}:</b> `}<input type="text" class="field-bare gf-lin" maxlength="80" value="${esc(p[1])}" aria-label="${esc(p[0])}, its wording" autocomplete="off">`;
     const inp = host.querySelector("input"); let done = false;
-    const fin = ok => { if (done) return; done = true; if (ok) phGdfLabCommit(key, inp.value); else phGdfPaintAll(); };
+    const fin = ok => { if (done) return; done = true; if (ok) phGdfReword([id], side === "r" ? key : null, side === "r" ? null : key, inp.value, () => phGdfLabCommit(key, inp.value)); else phGdfPaintAll(); };
     inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); fin(true); } else if (e.key === "Escape") { e.preventDefault(); fin(false); } });
     inp.addEventListener("click", e => e.stopPropagation());
     inp.addEventListener("blur", () => fin(true));
     inp.focus(); inp.select();
   }
+  const phGdfCleanWords = text => String(text == null ? "" : text).replace(/[\u0000-\u001f]+/g, " ").replace(/;/g, ",").replace(/·/g, "-").replace(/\s+/g, " ").replace(/[?\s]+$/, "").trim().slice(0, 80);
   function phGdfLabCommit(key, text, silent) {
     // what a descriptor may not hold (a reader of the code found the places that parse it): a line break loses the Subject in the place / sex rules,
     // ";" and "·" are stripped by the tongue / pulse phrase, a trailing "?" is the question mark the Ren questions add themselves
-    key = String(key); text = String(text == null ? "" : text).replace(/[\u0000-\u001f]+/g, " ").replace(/;/g, ",").replace(/·/g, "-").replace(/\s+/g, " ").replace(/[?\s]+$/, "").trim().slice(0, 80);
+    key = String(key); text = phGdfCleanWords(text);
     const added = key.indexOf("a_") === 0 ? ((PHARMACY.triLearn || {}).added || []).find(x => "a_" + x.id === key) : null;
     const was = JSON.stringify((PHARMACY.fbrEdits || {})._labels || null), oldLab = added ? added.label : null, oldAt = (PHARMACY.fbrEditsAt || {})._labels;
     let changed = false;
@@ -116436,13 +116440,76 @@ or changing anything in Cliniko.
     phFbrEditsSync(); phSignLabelsBust(); phGdfPaintAll();
     presSavedToast(text ? "Wording changed" : "Back to the built-in wording", { undo: () => { restores.forEach(f => f()); if (savePharmacy() === false) presSavedToast(PH_PAT_SAVE_FAIL); phGdfPaintAll(); } });
   }
+  // her 2026-12-17 "i changed it because the symptom is exclusive to wen dan tang" (a reword had changed it on every formula): a symptom is shared by every
+  // formula that weighs it, so the pencil asks first. "This formula" makes the new words a symptom of their own there, at the same weight, and leaves the
+  // shared one to the others. `scope` = the card's formula, or the ones in Compare. No question when nobody else weighs it, or the box is emptied or unchanged.
+  function phGdfReword(scope, rKey, bKey, text, all) {
+    const words = phGdfCleanWords(text), was = phGdfSplit(phSignLabel(rKey || bKey))[1] || "";
+    const users = Object.keys(PH_FORMULAS).filter(id => (rKey && PH_FORMULAS[id].ren[rKey]) || (bKey && PH_FORMULAS[id].bing[bKey]));
+    const here = (scope || []).filter(id => users.indexOf(id) >= 0);
+    if (!words || words.toLowerCase() === was.toLowerCase() || !here.length) return all();
+    if (here.length === users.length) {   // hers alone: typing a shared symptom's words back on one she made joins that one again, never a twin that reads the same
+      const twin = [["r", rKey], ["b", bKey]].some(([side, k]) => k && k.indexOf("a_") === 0 && phGdfPool(side).some(r => r[0] !== k && r[1].toLowerCase() === (phGdfSplit(phSignLabel(k))[0] + ": " + words).toLowerCase()));
+      return twin ? phGdfRewordOnly(here, rKey, bKey, words) : all();
+    }
+    phAsk({ title: "Reword for", message: phSymCase(was) + " → " + phSymCase(words), yes: here.length === 1 ? "This formula" : "These " + here.length, alt: "All " + users.length }).then(pick => {
+      if (pick === true) phGdfRewordOnly(here, rKey, bKey, words); else if (pick === "alt") all(); else phGdfPaintAll();
+    });
+  }
+  function phGdfRewordOnly(ids, rKey, bKey, words) {
+    const plan = [["r", rKey], ["b", bKey]].filter(x => x[1]).map(([side, k]) => {
+      const label = phGdfSplit(phSignLabel(k))[0] + ": " + words, hit = phGdfPool(side).find(r => r[1].toLowerCase() === label.toLowerCase());
+      return { side, k, label, key: hit ? hit[0] : null };
+    });
+    if (plan.some(p => p.key && ids.some(id => PH_FORMULAS[id][phGdfTab(p.side)][p.key]))) { phGdfPaintAll(); presSavedToast("Already listed"); return; }
+    const before = ids.map(id => [id, phGdfSnap(id)]), tw = phFbrTwins(), twinned = !!(rKey && bKey && tw.b2r.get(bKey) === rKey);
+    plan.forEach(p => {
+      if (p.key) return;
+      const L = PHARMACY.triLearn || (PHARMACY.triLearn = { counts: {}, added: [] }), kind = p.side === "r" ? "p" : "d";
+      L.added = L.added || [];
+      let a = (L.parked || []).find(x => x.kind === kind && x.label.toLowerCase() === p.label.toLowerCase());   // made before and set aside: the same one again
+      if (!a) {
+        const src = L.added.find(x => "a_" + x.id === p.k);
+        a = { id: Date.now().toString(36) + p.side, kind, label: p.label, pts: 0, agreed: true, fam: "general", from: (src && src.from) || p.k };
+        L.added.push(a);
+      }
+      p.key = "a_" + a.id;
+    });
+    ids.forEach(id => {
+      plan.forEach(p => {
+        const tab = phGdfTab(p.side), w = PH_FORMULAS[id][tab][p.k];
+        if (!w) return;
+        const grouped = ((PH_FORMULAS[id].or || {})[tab] || []).concat(Object.values((PH_FORMULAS[id].imp || {})[tab] || {})).some(g => g.indexOf(p.k) >= 0);
+        phGdfWrite(id, p.side, p.key, w);
+        phGdfWrite(id, p.side, p.k, null);
+        if (grouped) { const e = PHARMACY.fbrEdits[id], sw = e.sw || (e.sw = {}); (sw[p.side] || (sw[p.side] = {}))[p.k] = p.key; }
+      });
+      phGdfTidy(id); phGdfStamp(id);
+    });
+    plan.forEach(p => {   // its references go with it
+      const src = phSignSources(p.k);
+      if (src.length && !phSignSources(p.key).length) { phSignSourcesSet(p.key, src.slice()); (PHARMACY.fbrEditsAt || (PHARMACY.fbrEditsAt = {}))._sources = Date.now(); }
+    });
+    if (twinned) {   // a Ren | Bing pair stays one row on the patient page
+      const c = PHARMACY.fbrTwins || (PHARMACY.fbrTwins = { off: [], add: [] }), pair = [plan[1].key, plan[0].key];
+      if (!(c.add || []).some(x => x.join("|") === pair.join("|"))) c.add = (c.add || []).concat([pair]);
+    }
+    const settle = () => { phFbrEditsSync(); phGdfPark(); phSignLabelsBust(); };
+    const restore = () => { before.forEach(([id, snap]) => phGdfRestore(id, snap)); settle(); };
+    settle();
+    if (savePharmacy() === false) { restore(); phGdfPaintAll(); presSavedToast(PH_PAT_SAVE_FAIL); return; }
+    before.forEach(([id, snap]) => (phGdfUndoSt[id] || (phGdfUndoSt[id] = [])).push({ snap, learned: null }));
+    phGdfFlash = ids[0] + "|" + plan[0].side + "|" + plan[0].key;
+    phGdfPaintAll();
+    presSavedToast("Changed here only", { undo: () => { ids.forEach(id => (phGdfUndoSt[id] || []).pop()); restore(); if (savePharmacy() === false) presSavedToast(PH_PAT_SAVE_FAIL); phGdfFlash = null; phGdfPaintAll(); } });
+  }
   // the same click-to-edit box as phGdfLabEdit, over the merged table's one shared label cell; Enter or leaving the field commits
   // to both sides' keys at once (phGdfMergeLabCommit), Escape repaints as it was
-  function phGdfMergeLabEdit(host, rKey, bKey) {
+  function phGdfMergeLabEdit(host, rKey, bKey, scope) {
     const cur = host.dataset.raw != null ? host.dataset.raw : host.textContent;   // the words as saved, not as shown (phSymCase): an untouched rename saves nothing
     host.innerHTML = `<input type="text" class="field-bare gf-lin" maxlength="80" value="${esc(cur)}" aria-label="The symptom's wording" autocomplete="off">`;
     const inp = host.querySelector("input"); let done = false;
-    const fin = ok => { if (done) return; done = true; if (ok) phGdfMergeLabCommit(rKey, bKey, inp.value); else phGdfPaintAll(); };
+    const fin = ok => { if (done) return; done = true; if (ok) phGdfReword(scope, rKey, bKey, inp.value, () => phGdfMergeLabCommit(rKey, bKey, inp.value)); else phGdfPaintAll(); };
     inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); fin(true); } else if (e.key === "Escape") { e.preventDefault(); fin(false); } });
     inp.addEventListener("click", e => e.stopPropagation());
     inp.addEventListener("blur", () => fin(true));
@@ -116508,7 +116575,18 @@ or changing anything in Cliniko.
     ["r", "b"].forEach(k => { if (e[k] && !Object.keys(e[k]).length) delete e[k]; });
     if (typeof e.c === "string" && e.c === (phFbrPristine[id].core || "")) delete e.c;
     delete e.at;
+    if (!e.r && !e.b && typeof e.c !== "string") delete e.sw;
     if (!Object.keys(e).length) delete S[id];
+  }
+  // a symptom made by "This formula" is listed only while a formula weighs it: an unused one waits in triLearn.parked (never deleted) and comes back on undo
+  function phGdfPark() {
+    const L = PHARMACY.triLearn; if (!L) return false;
+    const used = a => Object.keys(PH_FORMULAS).some(id => PH_FORMULAS[id].ren["a_" + a.id] || PH_FORMULAS[id].bing["a_" + a.id]);
+    const on = L.added || [], off = L.parked || [], sleep = on.filter(a => a.from && !used(a)), wake = off.filter(used);
+    if (!sleep.length && !wake.length) return false;
+    L.added = on.filter(a => sleep.indexOf(a) < 0).concat(wake.filter(w => !on.some(a => a.id === w.id)));
+    L.parked = off.filter(a => wake.indexOf(a) < 0 && !sleep.some(s => s.id === a.id)).concat(sleep);
+    return true;
   }
   function phGdfDropLearned(lid) {
     const L = PHARMACY.triLearn; if (!L || !L.added) return;
@@ -116529,6 +116607,7 @@ or changing anything in Cliniko.
     st.push({ snap: before, learned: opt.learned || null });
     if (st.length > 40) st.shift();
     phFbrEditsSync();
+    if (phGdfPark()) { phSignLabelsBust(); savePharmacy(); }
     phGdfFlash = opt.flash || null;
     phGdfPaintAll();
     if (msg) presSavedToast(msg, { undo: () => phGdfUndo(id) });
@@ -116537,6 +116616,7 @@ or changing anything in Cliniko.
     const st = phGdfUndoSt[id]; if (!st || !st.length) return;
     const e = st.pop();
     phGdfRestore(id, e.snap); phFbrEditsSync();   // the tables first: a symptom she made is only dropped once no formula uses it
+    if (phGdfPark()) phSignLabelsBust();
     if (e.learned) phGdfDropLearned(e.learned);
     if (savePharmacy() === false) presSavedToast(PH_PAT_SAVE_FAIL);
     phGdfFlash = null; phGdfPaintAll();
@@ -116894,7 +116974,7 @@ or changing anything in Cliniko.
         descrs.forEach(d => {
           const rr = rs.find(r => r.descr === d), br = bs.find(r => r.descr === d);
           const orTag = (rr && rr.or) || (br && br.or) ? `<span class="gf-mrg-or">OR</span>` : "";
-          const pen = edit && subj ? `<button type="button" class="gf-ib gf-mrg-pen" data-gdf-mlab-open="1" data-r="${esc(rr ? rr.k : "")}" data-b="${esc(br ? br.k : "")}" title="Change the wording" aria-label="Change the wording">${PH_GDF_PEN}</button>` : "";
+          const pen = edit && subj ? `<button type="button" class="gf-ib gf-mrg-pen" data-gdf-mlab-open="1" data-id="${esc(id)}" data-r="${esc(rr ? rr.k : "")}" data-b="${esc(br ? br.k : "")}" title="Change the wording" aria-label="Change the wording">${PH_GDF_PEN}</button>` : "";
           const srcRK = rr ? rr.k : "", srcBK = br ? br.k : "", srcKey = srcRK + "|" + srcBK, srcOpen = edit && subj && phGdfSrcOpen === srcKey;
           const srcN = edit && subj ? phGdfMergeSources(srcRK || null, srcBK || null).length : 0;
           const src = edit && subj ? `<button type="button" class="gf-ib gf-mrg-pen${srcN ? " has" : ""}" data-gdf-src-open="1" data-r="${esc(srcRK)}" data-b="${esc(srcBK)}" title="${srcN ? "Reference, " + srcN : "Add a reference"}" aria-label="${srcN ? "Reference, " + srcN : "Add a reference"}">${PH_GDF_BOOK}</button>${srcOpen ? phGdfSrcPopHtml(srcRK || null, srcBK || null) : ""}` : "";
@@ -117247,8 +117327,8 @@ or changing anything in Cliniko.
       if (inBox && phGdfSnap(d.id) !== before) phGdfPopW(key);
       return true;
     }
-    if ((el = T.closest("[data-gdf-lab]"))) { const row = el.closest(".gf-row"), host = row && row.querySelector(".gf-lab"); if (host) phGdfLabEdit(host, el.dataset.k); return true; }
-    if ((el = T.closest("[data-gdf-mlab-open]"))) { const row = el.closest("tr"), host = row && row.querySelector(".gf-mrg-labtxt"); if (host) phGdfMergeLabEdit(host, el.dataset.r || null, el.dataset.b || null); return true; }
+    if ((el = T.closest("[data-gdf-lab]"))) { const row = el.closest(".gf-row"), host = row && row.querySelector(".gf-lab"); if (host) phGdfLabEdit(host, el.dataset.k, el.dataset.side, el.dataset.id); return true; }
+    if ((el = T.closest("[data-gdf-mlab-open]"))) { const row = el.closest("tr"), host = row && row.querySelector(".gf-mrg-labtxt"); if (host) phGdfMergeLabEdit(host, el.dataset.r || null, el.dataset.b || null, [el.dataset.id]); return true; }
     if ((el = T.closest("[data-gdf-src-open]"))) {
       const r = el.dataset.r || "", b = el.dataset.b || "", key = r + "|" + b, was = phGdfSrcOpen === key;
       phGdfSrcClose(); phGdfEdClose();
@@ -127427,7 +127507,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if ((el = T.closest("[data-cmp-fam]"))) { phCmpOpen(el.dataset.cmpFam.split(",")); return true; }
     if (!T.closest(".ph-cmp")) return false;
     if (T.closest("[data-cmp-edit]")) { phCmp.edit = !phCmp.edit; phCmp.keep = null; phCmpPaintKeep(); return true; }
-    if ((el = T.closest("[data-cmp-mlab]"))) { const nm = el.closest(".nmr"), host = nm && nm.querySelector(".nm"); if (host) phGdfMergeLabEdit(host, el.dataset.r || null, el.dataset.b || null); return true; }   // the picture table's pen: the row's Ren and Bing wording
+    if ((el = T.closest("[data-cmp-mlab]"))) { const nm = el.closest(".nmr"), host = nm && nm.querySelector(".nm"); if (host) phGdfMergeLabEdit(host, el.dataset.r || null, el.dataset.b || null, phCmpIds()); return true; }   // the picture table's pen: the row's Ren and Bing wording
     if ((el = T.closest("[data-cmp-w]"))) { phCmpSet(el.dataset); return true; }
     if ((el = T.closest("[data-cmp-xw]"))) { phCmpDrop(el.dataset); return true; }
     if ((el = T.closest(".ph-cmp-tbl td.s[data-ks-pop]"))) { phCmpPicOpen(el); return true; }
@@ -160705,7 +160785,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const p = {};
     Object.keys(PH_FORMULAS).forEach(id => {
       const f = PH_FORMULAS[id], cp = g => (g ? g.map(x => x.slice()) : null);
-      p[id] = { ren: Object.assign({}, f.ren), bing: Object.assign({}, f.bing), core: f.core, or: f.or ? { ren: cp(f.or.ren), bing: cp(f.or.bing) } : null };
+      p[id] = { ren: Object.assign({}, f.ren), bing: Object.assign({}, f.bing), core: f.core, or: f.or ? { ren: cp(f.or.ren), bing: cp(f.or.bing) } : null, imp: f.imp ? JSON.stringify(f.imp) : null };
     });
     return p;
   })();
@@ -160793,9 +160873,18 @@ Difficult to sweat|no_sweat_tend:r`;
         });
         if (p.or && p.or[tab] && f.or && f.or[tab]) {   // an "A / B" line scores once while both halves are still on the formula; taking one off splits the pair
           const g = f.or[tab]; g.length = 0;
-          p.or[tab].forEach(grp => { const keep = grp.filter(k => t[k] != null && t[k] !== 0); if (keep.length > 1) g.push(keep); });
+          const sw = e && e.sw && e.sw[ek];   // a half reworded for this formula alone (phGdfRewordOnly): its new symptom stands in the line
+          p.or[tab].forEach(grp => { const keep = grp.map(k => { for (let n = 0; sw && !t[k] && sw[k] && n < 9; n++) k = sw[k]; return k; }).filter(k => t[k] != null && t[k] !== 0); if (keep.length > 1) g.push(keep); });
         }
       });
+      if (p.imp) {   // an implied line follows a half reworded for this formula alone, as the "A / B" lines do
+        const m = JSON.parse(p.imp);
+        [["ren", "r"], ["bing", "b"]].forEach(([tab, ek]) => {
+          const sw = e && e.sw && e.sw[ek]; if (!sw || !m[tab]) return;
+          Object.keys(m[tab]).forEach(k => { m[tab][k] = m[tab][k].map(x => { for (let n = 0; !f[tab][x] && sw[x] && n < 9; n++) x = sw[x]; return x; }); });
+        });
+        f.imp = m;
+      }
       if (e && typeof e.c === "string") f.core = e.c;
       else if (p.core === undefined) delete f.core;
       else f.core = p.core;
@@ -162275,10 +162364,12 @@ Difficult to sweat|no_sweat_tend:r`;
     const ck = kind + "|" + r[0];
     if (phFbrAreaMemo[ck] != null) return phFbrAreaMemo[ck];
     const subj = phSignSubj(r[1]);
-    let a = subj === "Diagnosis" ? PH_FBR_DX_AREA[r[0]] : PH_FBR_SUBJ_AREA[subj];
+    const made = String(r[0]).indexOf("a_") === 0 ? ((PHARMACY.triLearn || {}).added || []).find(x => "a_" + x.id === r[0]) : null, key = (made && made.from) || r[0];   // a reworded copy sits where its source does
+    let a = subj === "Diagnosis" ? PH_FBR_DX_AREA[key] : PH_FBR_SUBJ_AREA[subj];
     if (a == null) {
       const ix = kind === "d" ? PH_BING_GROUP_IX : PH_REN_GROUP_IX, gs = kind === "d" ? PH_BING_GROUPS : PH_REN_GROUPS, g = ix[r[0]] != null ? gs[ix[r[0]]] : null;
       a = g ? PH_FBR_OLDGRP_AREA[g.lab] : null;
+      if (a == null && key !== r[0] && ix[key] != null) a = PH_FBR_OLDGRP_AREA[gs[ix[key]].lab];
     }
     return (phFbrAreaMemo[ck] = a != null ? a : 0);
   }

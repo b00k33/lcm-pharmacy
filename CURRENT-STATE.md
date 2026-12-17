@@ -1587,6 +1587,9 @@ capitals, saved as written").
 columns; a tap on a number opens the same box with the five dots, − and × on top (`phGdfEdOpen`, one at a time; a dot sets it and
 closes it, the number pops). The card's top bar keeps every part whole and scrolls sideways. BUILD-NOTES "Guide card: Edit laid out
 like Study".
+**The pencil asks before rewording a shared symptom** (2026-12-17, `phGdfReword`): "This formula" (Compare: "These 2") makes the new
+words a symptom of their own there, at the same weight, and leaves the old one to the others; "All N" rewords it everywhere. No
+question for a symptom only that formula weighs. A symptom made this way is ticked by her own tap only (no intake or chart tick).
 **A herb's tile is narrower than the formula tiles under it** (her 2026-11-10 "give the herb a more narrow chip to differentiate from formulas", then "i mean herb": every herb): the family head and each herb On their own get `.gf-t.herb` (62% of the card, left-aligned; `phGdfTileHtml`); on the phone's pick bar tiles are already their own width, so it changes nothing there.
 Details and tests: [Guide Families].
 **The card's picture (her picks 2026-11-04; LIVE build 20261105-003400; BUILD-NOTES "Guide cards: the person, and the formula's story"):** `phFsHtml`, the `phFs*` functions.
