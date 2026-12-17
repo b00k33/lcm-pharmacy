@@ -25449,3 +25449,7 @@ Her "income tracking sheet in lcm - weekly income from mon - sun for cbd clinic.
 Her "work with debugger and optimiser to keep the app running smoothly". A typed week now counts on its Sunday (today while it runs), so month and year totals keep it; typed Admin on a blank week is kept; a half-typed "Admin until" date is ignored; the 30 June week sits in the new year; the other login shows a dash for herbs; Set rates lands on the rates. A week may carry `cost`, `hl`, `p65` (figures copied from her own sheet); Save keeps them while the Herbs or Service they belong to is unchanged.
 
 - Tested on a signed-out test copy with made-up data: totals, save, an old year, the date guard. The four page audits were not re-run (no layout change). NOT tested: a second device.
+
+## Money and Week pages: two speed fixes (2026-12-17)
+
+From the optimiser check she asked for. `phHubIdx` looks up each sold item once per build, not once per sale; `phHubM` reuses one number formatter. Same output; on a made-up full year the optimiser measured Money repaint falling from about 176 ms to 105-120 ms (before these, on headless Edge).
