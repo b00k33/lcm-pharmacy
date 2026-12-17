@@ -25621,3 +25621,7 @@ Her "add more than 1 number in case patients have internation numbers" (on the i
 ## Phone opening screen shows 44 (2026-12-17)
 
 Her ask: the number 44 visible when the app loads on her phone. A `html::after` in `#lcm-splash`, 640px and under only; it goes with the splash. Checked on a screenshot of the splash alone.
+
+## Phone: app logo on the opening screen, and a Fasting screen (2026-12-17)
+
+Her asks: "use the lcm logo"; opening Fasting on a phone shows "22 Fasting" full screen for a moment. The herb jar (inline SVG) sits above the 44 in `#lcm-splash`; `phFastIntro` runs from `renderPresPanelRun` when `.ph-fast-pg` appears at 640px and under, about a second, a tap ends it; a repaint of the page does not show it again. Checked at 390 on made-up data.
