@@ -25476,3 +25476,7 @@ Her "treatments at living chi - no charge" while the visit prices were filled. `
 
 ## 2026-12-17 - Patient file step switches faster (no stamp bump)
 - Measured on the laptop copy with her data: a step switch took 0.25-0.46 s. `phStudyByKey` (several hundred calls a switch) now caches each study's lowercased name; `phRecipeJarMap` lists the made formulas' jars once instead of once per recipe. Same results (compared in the running page on every name and recipe); lookup about 7x and jar map about 8x faster in that comparison.
+
+## 2026-12-17 - Opening the app: safety copies no longer rewritten (no stamp bump)
+- Measured on the laptop copy with her data: the screen froze about 2 s twice after opening. `phSnapsLoad` read the safety snapshots from IndexedDB and wrote them all back every time. It now writes only when old localStorage copies have to be moved across. Reading, keeping and restoring copies are unchanged.
+- Not changed (needs her word, it is the safety net): each new snapshot still rewrites the whole list of copies, at most once every 2 minutes.
