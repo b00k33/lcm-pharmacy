@@ -25776,3 +25776,6 @@ Her words: "When I want to send a patient a message, I want to write it in LCM a
 - Computed styles of every element compared old against new, 16 pages at 1440 and at 390: the same, apart from the signed-out
   status dot and one scrollbar timing difference that did not repeat.
 - Not done: the long tail of smaller `:has()` rules, and the time the app's own code takes on each tap.
+
+## Ren box on Came for (2026-12-18, her "give a ren box to organise ren signs", drawn first, "Build it")
+On the newer Complaints card (phCx2CardHtml) a sign of how the person is (kind "p", phCx2IsRen) sits in its own Ren box, a line a subject, a chip a sign, not under the complaint, diagnosis or subject lists. A tapped chip opens that sign's own row (rating, Goes with, More). Save visit gives an untapped Ren sign no word. The old table (phCxTblHtml) is unchanged. Tested with a made-up patient at 1220 and 360; tap, style, voice and space audits empty on the box.

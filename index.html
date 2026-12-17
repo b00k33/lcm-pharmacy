@@ -46840,6 +46840,12 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
 #pharmacyPage .ph-cx.c2 .sec > small { margin-left: auto; font: 400 var(--fs-11-5)/1.2 var(--font-body); color: #fff; }
 #pharmacyPage .ph-cx.c2 .g { display: grid; grid-template-columns: minmax(0, 1fr) 72px 100px 196px 50px; column-gap: 8px; align-items: center; min-height: 38px; padding: 0 10px; border-top: 1px solid var(--ph-line); font: 400 var(--fs-13)/1.3 var(--font-body); color: var(--ph-ink); }
 #pharmacyPage .ph-cx.c2 .main .g { padding: 0 8px; }
+#pharmacyPage .ph-cx.c2 .rn { display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--ph-line); }
+#pharmacyPage .ph-cx.c2 .sec + .rn { border-top: 0; }
+#pharmacyPage .ph-cx.c2 .rn > b { flex: none; width: 92px; padding-top: 8px; font: 700 var(--fs-10-5)/1.3 var(--font-body); color: var(--ph-herb); }
+#pharmacyPage .ph-cx.c2 .rn > span { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+#pharmacyPage#pharmacyPage .ph-cx.c2 .rn .ph-cx-chip { max-width: 100%; height: auto; min-height: 32px; white-space: normal; text-align: left; }
+@media (max-width: 640px) { #pharmacyPage .ph-cx.c2 .rn { flex-direction: column; gap: 4px; } #pharmacyPage .ph-cx.c2 .rn > b { width: auto; padding-top: 0; } #pharmacyPage .ph-cx.c2 .rn > span { max-width: 100%; } }
 #pharmacyPage .ph-cx.c2:not(.back) .g { grid-template-columns: minmax(0, 1fr) 72px 84px minmax(0, 1fr) 50px; }
 #pharmacyPage .ph-cx.c2 :is(.sec, .sub) + .g { border-top: 0; }
 #pharmacyPage .ph-cx.c2 .g:is(.cc, .dxh) { background: var(--ph-herb-tint); }
@@ -153212,8 +153218,11 @@ Difficult to sweat|no_sweat_tend:r`;
   // the rows she has seen or scored today (Save visit gives only these a word)
   function phCx2Seen(name, EM) {
     const C = phCx2Parts(EM.M), S = phCx2Sides[EM.M.key + "|" + EM.M.today], on = new Set(C.focus.flatMap(C.fam).map(r => r.key)), d = phCxDays(EM.M.rec)[EM.M.today];
-    return k => !EM.M.back || (S && S.size > 1) || on.has(k) || !!phCxEntry(d, k);
+    const rn = new Set(C.mine.filter(phCx2IsRen).map(r => r.key));
+    return k => rn.has(k) ? !!phCxEntry(d, k) : !EM.M.back || (S && S.size > 1) || on.has(k) || !!phCxEntry(d, k);
   }
+  // a sign of how the person is (Ren) rather than of what is wrong (Bing), by the sign's own mark (her 2026-12-18 "give a ren box")
+  const phCx2IsRen = r => r.kind === "sx" && r.x.kind === "p";
   const phCx2Nm = r => r.kind === "cc" ? (r.s.energy && !r.s.text ? "Energy" : phSymCase(r.s.text || "")) : phSymCase(r.x.label || "");
   // a tap on a name (her 2026-12-17 "i get overwhelmed when i click symptom and 3 lines of info added"): one line, the note and
   // Days | Goal | Goes with | Edit; each opens its own panel under it, one at a time
@@ -153346,7 +153355,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const sjOf = r => r.kind === "sx" ? r.x.subj || "" : "";
     const block = (c, kid) => {
       const ctx = phCxSubjOwn(rec, c), I = inh(c), cper = phCx2IsPer(c);
-      let h = row(c, { main: !kid, kid, cyt: cper ? cyT : "" }) + C.grp(c).filter(r => !C.dxOf(r) || C.up.has(r)).sort((a, b) => (sjOf(b) === ctx) - (sjOf(a) === ctx) || phAz(a.x.label, b.x.label)).map(r => row(r, { kid: true, ctx, cper, hl: I.hl, fq: I.fq })).join("");
+      let h = row(c, { main: !kid, kid, cyt: cper ? cyT : "" }) + C.grp(c).filter(r => !phCx2IsRen(r) && (!C.dxOf(r) || C.up.has(r))).sort((a, b) => (sjOf(b) === ctx) - (sjOf(a) === ctx) || phAz(a.x.label, b.x.label)).map(r => row(r, { kid: true, ctx, cper, hl: I.hl, fq: I.fq })).join("");
       if (!fpDone && c.key === fpK) { fpDone = true; h += !wide ? phFpCxListHtml(M) : `<div class="ph-cxt fp${M.back ? " back" : ""}"><table><tbody>${phFpCxRowsHtml(M, M.back ? 8 : 7, () => "<td></td>")}</tbody></table></div>`; }
       return h + C.kids(c).map(k => block(k, true)).join("");
     };
@@ -153354,17 +153363,26 @@ Difficult to sweat|no_sweat_tend:r`;
     M.plW = w;
     const simB = !M.at && !phFastIsMe(name) && phSimCcs(name).length ? `<button type="button" class="ph-cx-chip" data-sp-open="cases">Similar cases</button>` : "";
     const main = `<div class="main">${sec(C.focus.length > 1 ? "Main Complaints" : "Main Complaint", simB)}${C.focus.map(c => block(c)).join("") || `<div class="none">${C.chips.length ? "None picked" : "None"}</div>`}</div>`;
+    // the Ren box (her 2026-12-18 "give a ren box to organise ren signs"): a line a subject, a chip a sign; a tap opens that sign's own row under its line
+    const rn = {};
+    C.sx.filter(phCx2IsRen).forEach(r => { const s = phCxSubjOwn(rec, r); (rn[s] || (rn[s] = [])).push(r); });
+    const ren = Object.keys(rn).sort((a, b) => (a === "Other") - (b === "Other") || phAz(a, b)).map(s => {
+      const list = rn[s].sort((a, b) => phAz(phCx2Nm(a), phCx2Nm(b))), open = list.find(r => phCxEd.pk === pk && phCxEd.key === r.key);
+      const chips = list.map(r => { const lab = phSymCase(r.x.desc || r.x.label); return `<button type="button" class="ph-cx-chip${r === open ? " on" : ""}" data-cx-rn="${esc(r.key)}" aria-expanded="${r === open}" title="${esc(r.x.label)}">${esc(lab)}</button>`; }).join("");
+      return `<div class="rn"><b>${esc(phSymCase(s))}</b><span>${chips}</span></div>` + (open ? row(open, { kid: true, ctx: s }) : "");
+    }).join("");
+    const renB = ren ? `<div class="main ren">${sec("Ren")}${ren}</div>` : "";
     // diagnosis: each with the symptoms filed under it; one the main box already scores is only named
     const dx = C.dx.length + C.dsg.length ? sec("Diagnosis") + C.dx.map(d => {
-      const own = C.sx.filter(r => C.dxOf(r) === d.key), sh = own.filter(r => C.up.has(r)), ctx = phCxSubjOwn(rec, d);
+      const own = C.sx.filter(r => C.dxOf(r) === d.key && !phCx2IsRen(r)), sh = own.filter(r => C.up.has(r)), ctx = phCxSubjOwn(rec, d);
       return row(d, { dxh: true, shared: sh.map(r => phSymCase(r.x.desc || r.x.label)).join(", ") }) + own.filter(r => !C.up.has(r)).sort((a, b) => phAz(a.x.label, b.x.label)).map(r => row(r, { kid: true, ctx })).join("");
     }).join("") + (C.dsg.length ? `<div class="none">${C.dsg.map(r => esc(phSymCase(r.x.desc))).join(" · ")}</div>` : "") : "";
     // signs & symptoms by subject: the focus's own subjects first, then A to Z
     const fs = new Set(C.focus.flatMap(C.fam).flatMap(c => [phCxSubjOwn(rec, c)].concat(C.grp(c).map(sjOf)))), by = {};
-    C.rest.forEach(r => { const s = phCxSubjOwn(rec, r); (by[s] || (by[s] = [])).push(r); });
+    C.rest.filter(r => !phCx2IsRen(r)).forEach(r => { const s = phCxSubjOwn(rec, r); (by[s] || (by[s] = [])).push(r); });
     const rk = s => phCxGrpRank(rec, s) || 9, subs = Object.keys(by).sort((a, b) => rk(a) - rk(b) || (a === "Other") - (b === "Other") || fs.has(b) - fs.has(a) || phAz(a, b));
-    const asked = C.mine.filter(r => r.rated).length;
-    const signs = C.mine.length || M.hidden ? sec("Signs &amp; Symptoms", M.back && C.mine.length ? `${asked} of ${C.mine.length} asked` : "") + subs.map(s => `<div class="sub"><span>${esc(phSymCase(s))}</span>${phCxGrpRank(rec, s) ? phCxGprBtnHtml(s, phCxGrpRank(rec, s)) : ""}${cyT && by[s].some(phCx2IsPer) ? `<small>${esc(cyT)}</small>` : ""}</div>` + by[s].sort((a, b) => phAz(phCx2Nm(a), phCx2Nm(b))).map(r => row(r, { ctx: s })).join("")).join("") : "";
+    const mine = C.mine.filter(r => !phCx2IsRen(r)), asked = mine.filter(r => r.rated).length;
+    const signs = mine.length || M.hidden ? sec("Signs &amp; Symptoms", M.back && mine.length ? `${asked} of ${mine.length} asked` : "") + subs.map(s => `<div class="sub"><span>${esc(phSymCase(s))}</span>${phCxGrpRank(rec, s) ? phCxGprBtnHtml(s, phCxGrpRank(rec, s)) : ""}${cyT && by[s].some(phCx2IsPer) ? `<small>${esc(cyT)}</small>` : ""}</div>` + by[s].sort((a, b) => phAz(phCx2Nm(a), phCx2Nm(b))).map(r => row(r, { ctx: s })).join("")).join("") : "";
     const moreB = M.hidden && !M.more ? `<div class="none"><button type="button" class="ph-cx-chip" data-cx-more="1">+ ${M.hidden} more</button></div>` : "";
     // medical history: hers and the family's, allergies and surgery filed today, complaints she closed
     const has = new Set(C.dx.concat(C.tops).map(r => phDxNorm(r.s.text))), added = phSlBandList(M), addK = new Set(added.map(x => x.k).filter(Boolean));
@@ -153375,8 +153393,8 @@ Difficult to sweat|no_sweat_tend:r`;
     const pastH = pastL.length ? `<div class="none"><button type="button" class="ph-cx-chip${po ? " on" : ""}" data-ep-past="1" aria-expanded="${po}">Past complaints ${pastL.length} ▾</button></div>` + (po ? pastL.map(([k, l]) => `<div class="hist"><span class="t">${esc(phSymCase(l))}</span><small>${esc(phEpPastText(rec, k))}</small>${M.at ? "" : `<button type="button" class="ph-cx-chip" data-ep-again="${esc(k)}" aria-label="${esc(l)}: again">Again</button>`}</div>`).join("") : "") : "";
     const med = hist.length || pastL.length ? sec("Medical History") + (hist.length ? `<div class="hists">${hist.join("")}</div>` : "") + pastH : "";
     // the other side, one line
-    const on2 = C.oth.length + C.othC.length, fo = !!phCx2Fold[pk], ol = C.side === "health" ? "Pain" : "Health";
-    const fold = on2 ? `<button type="button" class="fold" data-keep-size data-cx2-fold="1" aria-expanded="${fo}"><span>${fo ? "▾" : "▸"} ${ol} · ${on2}</span><small>${C.othC.map(r => esc(phCx2Nm(r))).join(" · ")}</small></button>${fo ? C.othC.concat(C.oth).map(r => row(r)).join("") : ""}` : "";
+    const oth = C.oth.filter(r => !phCx2IsRen(r)), on2 = oth.length + C.othC.length, fo = !!phCx2Fold[pk], ol = C.side === "health" ? "Pain" : "Health";
+    const fold = on2 ? `<button type="button" class="fold" data-keep-size data-cx2-fold="1" aria-expanded="${fo}"><span>${fo ? "▾" : "▸"} ${ol} · ${on2}</span><small>${C.othC.map(r => esc(phCx2Nm(r))).join(" · ")}</small></button>${fo ? C.othC.concat(oth).map(r => row(r)).join("") : ""}` : "";
     // below: the visit's exam rows, tests, red flags, the chart and Save visit
     const svg = M.back ? phCxChartSvg(M, w) : "", copen = !!(svg && phCxChartOpen[pk] === true);
     let chart = "";
@@ -153402,7 +153420,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const atBand = M.at ? `<div class="ph-cx-atband" role="status"><span>Scoring ${esc(phDashShortDate(parseKey(M.at)) + phCxYr(M.at))}</span><button type="button" class="ph-cx-chip" data-cx-at="">‹ Today</button></div>` : "";
     const pm = M.pain ? ` data-pm-box="${esc(M.pain.pid)}" data-pm-name="${esc(name)}" data-cx-pain="1"${M.pain.mainIdx >= 0 ? ` data-cx-pmain="p:${esc(M.pain.list[M.pain.mainIdx].r + "|" + M.pain.list[M.pain.mainIdx].s)}"` : ""}` : "";
     setTimeout(phCxSettle, 0);
-    return `<div class="ph-cx b c2${M.back ? " back" : ""}" data-cx-host="1" data-cx-name="${esc(name)}" data-cx-plan="${esc(plan ? plan.id : "")}" data-cx-w="${w}" data-cx-ask="" data-cx-askk="" data-cx-day="${M.today}"${pm}><div class="top">${atBand}${today}<div class="line">${phCxsHtml(name)}${phCx2BpHtml(M)}</div>${phCx2BpListHtml(M)}</div><div class="cx2"><div>${main}</div><div>${dx}</div><div>${signs}${moreB}</div><div class="ask">${phCxAnHtml(name, rec, M, w < 880)}</div><div>${pbar}</div><div>${med}</div><div>${fold}</div></div><div>${chart}</div><div class="vis">${phCxDxStripHtml(name, plan, M)}${foot}</div>${bot}<template class="ph-cx-thmt">${menu}</template>${phCcDxListHtml()}<datalist id="phCxFqList">${["Constant", "Daily", "Most days", "2-3/wk", "Weekly", "Monthly", "Rare"].map(x => `<option value="${x}"></option>`).join("")}</datalist>${M.pain ? PH_PM_DX_LIST_HTML + PH_PM_SINCE_LIST_HTML : ""}</div>`;
+    return `<div class="ph-cx b c2${M.back ? " back" : ""}" data-cx-host="1" data-cx-name="${esc(name)}" data-cx-plan="${esc(plan ? plan.id : "")}" data-cx-w="${w}" data-cx-ask="" data-cx-askk="" data-cx-day="${M.today}"${pm}><div class="top">${atBand}${today}<div class="line">${phCxsHtml(name)}${phCx2BpHtml(M)}</div>${phCx2BpListHtml(M)}</div><div class="cx2"><div>${main}${renB}</div><div>${dx}</div><div>${signs}${moreB}</div><div class="ask">${phCxAnHtml(name, rec, M, w < 880)}</div><div>${pbar}</div><div>${med}</div><div>${fold}</div></div><div>${chart}</div><div class="vis">${phCxDxStripHtml(name, plan, M)}${foot}</div>${bot}<template class="ph-cx-thmt">${menu}</template>${phCcDxListHtml()}<datalist id="phCxFqList">${["Constant", "Daily", "Most days", "2-3/wk", "Weekly", "Monthly", "Rare"].map(x => `<option value="${x}"></option>`).join("")}</datalist>${M.pain ? PH_PM_DX_LIST_HTML + PH_PM_SINCE_LIST_HTML : ""}</div>`;
   }
   // a complaint picked for today: the same ticks Treated today wrote; the complaints under it go with it, the other side's picks stay
   function phCx2Focus(name, key) {
