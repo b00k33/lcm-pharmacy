@@ -25850,3 +25850,9 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 - **Visit columns.** On the c2 Complaints page a return visit's exam rows (Points, Tongue, Pulse, Formula, Abdomen, Medication) now sit in one column per earlier visit (older left, two shown) with Today at the right; a header row names the visits. Points are chips by side (Central, Right, Left), tongue is chips, pulse is a bar and a percent a visit; "Same" is a quiet word. Today holds the value or a "+ Row" chip. Every data attribute and handler is unchanged. The first visit, the narrow card and the legacy table keep their old layout.
 - **Cycle first.** The Cycle, IVF rows are the first thing on the page (`.ph-cx-cyc`), above the complaints; they no longer sit in the table or in the narrow card's rows.
 - Tested on a made-up patient at 1220 and 360; tap, style, voice, titlebar, space, sheet and twice audits match the build before (no new findings).
+
+## Visit table, follow-ups (her 2026-12-18)
+- **Every row is a table row.** Points, Tongue, Pulse, Formula, Symptom, Abdomen, Medication: an empty visit cell shows a quiet "+" (same door as the old add chip), Today keeps "+ Row". Formula shows for herb patients, Points not for a herbs-only visit. Nothing shows when an earlier visit is open and has nothing.
+- **Heads read the date only** ("7 Dec", "16 Dec", Today).
+- **Phone pulse** is the same bar and percent a visit (last three), not the line.
+- Tested on a made-up patient: Tongue and Pulse doors, a past-cell "+", Save visit, an earlier visit open; tap, style, voice, titlebar, space, sheet and twice audits at 1220 and 360 match the build before.
