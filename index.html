@@ -46308,6 +46308,9 @@ body.ph-cx-dragging { user-select: none; -webkit-user-select: none; cursor: grab
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-gal { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; align-content: start; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-gal figure { margin: 0; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-gal img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: var(--ph-grey-tint); }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-gal .cr { aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: var(--ph-grey-tint); }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-gal .cr img { aspect-ratio: auto; height: 100%; border-radius: 0; object-fit: contain; transform: scale(2.4); transform-origin: 50% 38%; }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-gal .cr.lips img { transform: scale(3); transform-origin: 50% 72%; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-gal figcaption { margin-top: 3px; color: var(--ph-soft); font: 600 var(--fs-10-5)/1.2 var(--font-body); }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-fig.pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-ex.draw > .csm-fig.t.pic { position: relative; flex: 0 0 140px; height: auto; min-height: 176px; align-self: stretch; }
@@ -125401,14 +125404,18 @@ Difficult to sweat|no_sweat_tend:r`;
       .sort((a, b) => (rank(a) - rank(b)) || ((b.createdAt || 0) - (a.createdAt || 0)))[0] || null;
   }
   // her 2026-12-18 "show tongue photos, both with flash and sublingual, throat, eyelid etc": the shared copy, with Photos on, shows every photo of that
-  // day that says something about the exam, each under its name (a face, a body or a facial-movement photo is left out: it names the person)
-  const PH_CSM_GAL = ["tongue", "throat", "eyes", "eyelid", "nails", "hands", "feet", "skin", "abdomen"];
+  // day that says something about the exam, each under its name (her 2026-12-18: the face is in too; a body or a facial-movement photo is left out)
+  const PH_CSM_GAL = ["tongue", "throat", "eyes", "eyelid", "face", "nails", "hands", "feet", "skin", "abdomen"];
   function phCsmPhotosAll(s, date) {
     if (!date) return [];
     const rank = r => { const shot = phRenShotOf(r), v = PH_TONGUE_SHOT_RANK[shot]; return PH_CSM_GAL.indexOf(r.kind) * 10 + (r.kind === "tongue" ? (v == null ? 9 : v) : 0); };
-    return (phRenPhotosFor(phCsmPhotoKey(s)) || []).filter(r => PH_CSM_GAL.includes(r.kind) && r.objectUrl && phRenDateKeyOf(r) === date).sort((a, b) => (rank(a) - rank(b)) || ((a.createdAt || 0) - (b.createdAt || 0)));
+    const all = (phRenPhotosFor(phCsmPhotoKey(s)) || []).filter(r => PH_CSM_GAL.includes(r.kind) && r.objectUrl && phRenDateKeyOf(r) === date).sort((a, b) => (rank(a) - rank(b)) || ((a.createdAt || 0) - (b.createdAt || 0)));
+    // her 2026-12-18 "use face photo to show lip and eyes photo": the face photo also stands in as a close-up of the eyes (when no eyes photo was taken that day) and of the lips
+    const face = all.find(r => r.kind === "face"), eyes = all.some(r => r.kind === "eyes" || r.kind === "eyelid");
+    return face ? all.concat(eyes ? [] : [Object.assign({}, face, { crop: "eyes" })], [Object.assign({}, face, { crop: "lips" })]) : all;
   }
-  const phCsmGalLabel = r => r.kind === "tongue" ? (PH_REN_SHOT_LABEL[phRenShotOf(r)] || "Tongue") : (PH_REN_TYPE_LABEL[r.kind] || r.kind);
+  const phCsmGalLabel = r => r.crop === "eyes" ? "Eyes" : r.crop === "lips" ? "Lips" : r.kind === "tongue" ? (PH_REN_SHOT_LABEL[phRenShotOf(r)] || "Tongue") : (PH_REN_TYPE_LABEL[r.kind] || r.kind);
+  const phCsmGalFig = r => `<figure>${r.crop ? `<div class="cr ${r.crop}"><img src="${esc(r.objectUrl)}" alt="${esc(phCsmGalLabel(r))} photo"></div>` : `<img src="${esc(r.objectUrl)}" alt="${esc(phCsmGalLabel(r))} photo">`}<figcaption>${esc(phCsmGalLabel(r))}</figcaption></figure>`;
   // the photos arrive after the page is drawn: only the tongue cells are swapped, so a box being typed in is left alone.
   // A photo from a date with no column draws the page again, a new symptom's typed words carried over
   function phCsmPhotosRefresh(patientKey) {
@@ -125757,7 +125764,7 @@ Difficult to sweat|no_sweat_tend:r`;
         const gal = part === "t" && sh && shPh ? phCsmPhotosAll(s, x.date) : [];
         if (gal.length) {
           const words = p ? p.words : shW("t") ? [(x.words || {}).t].filter(Boolean).map(phSymCase) : [];
-          put(c, at2, "csm-col csm-ex draw gal", `<div class="csm-txt">${words.map((w, j) => ed("w:" + x.id + ":t:" + j, w)).join("")}</div><div class="csm-gal">${gal.map(r => `<figure><img src="${esc(r.objectUrl)}" alt="${esc(phCsmGalLabel(r))} photo"><figcaption>${esc(phCsmGalLabel(r))}</figcaption></figure>`).join("")}</div>`);
+          put(c, at2, "csm-col csm-ex draw gal", `<div class="csm-txt">${words.map((w, j) => ed("w:" + x.id + ":t:" + j, w)).join("")}</div><div class="csm-gal">${gal.map(phCsmGalFig).join("")}</div>`);
           return;
         }
         if (pic && sh) {
