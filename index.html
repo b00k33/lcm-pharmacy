@@ -137531,7 +137531,7 @@ Difficult to sweat|no_sweat_tend:r`;
       + `<div class="ph-mo-kv">${line("Visits", `${M.days.length} · ${esc(phMoDays(M.days))}`)}`
       + line("Formula", fms.length ? `${esc(fms.join(" · "))} · ${disp.length} ${disp.length === 1 ? "dispense" : "dispenses"}` : "")
       + `${line("Tongue", tng)}${line("Pulse", pul)}</div>`
-      + `<div class="ph-mo-act"><span class="ph-tng2-seg" role="group" aria-label="Next month">${btn("cont", "Continue")}${btn("plan", "New plan")}${btn("fin", "Finish")}</span></div></div>`;
+      + `<div class="ph-mo-act"><span class="ph-tng2-seg" role="group" aria-label="Next month">${btn("cont", "Continue")}${PH_CARE_PLANS_HIDDEN ? "" : btn("plan", "New plan")}${btn("fin", "Finish")}</span></div></div>`;
   }
   document.addEventListener("click", e => {
     const b = e.target && e.target.closest ? e.target.closest("#pharmacyPage [data-month-pick]") : null;
@@ -141247,11 +141247,13 @@ Difficult to sweat|no_sweat_tend:r`;
     return true;
   }
   function phTpPregSyncAll(rec) {
+    if (PH_CARE_PLANS_HIDDEN) return false;
     let changed = false;
     ((rec && rec.treatmentPlans) || []).forEach(p => { if (phTpPregSyncPlan(rec, p)) changed = true; });
     return changed;
   }
   function phCycleSyncPlans(rec) {
+    if (PH_CARE_PLANS_HIDDEN) return false;   // her 2026-12-19 "retire feature": no plan is ever moved or written on its own (plans already saved stay as they are)
     let changed = false;
     (rec && rec.treatmentPlans || []).forEach(p => {
       if (phCycleSyncPlan(rec, p)) changed = true;
@@ -141332,7 +141334,7 @@ Difficult to sweat|no_sweat_tend:r`;
     return n > 0;
   }
   function phTpSyncPlansOnOpen(name) {
-    if (!name) return false;
+    if (!name || PH_CARE_PLANS_HIDDEN) return false;
     try { phTpNeutraliseWording(name); } catch (e) { /* called before the table exists (boot): nothing to fix yet */ }
     try { if (phTpSelfCloseSweep(name)) savePharmacy(); } catch (e) { /* plans close themselves: the sweep never blocks the open */ }
     const peek = phPatientPeek(name);
@@ -150164,7 +150166,7 @@ Difficult to sweat|no_sweat_tend:r`;
   var phCxSeedM = null;   // { name, plan, rev, M } from the card being painted, for the seed that follows it
   function phCcSeedSymptoms(name) {
     try {
-      if (!name) return false;
+      if (!name || PH_CARE_PLANS_HIDDEN) return false;   // her 2026-12-19 "retire feature": this copied every complaint and sign into the live plan phase on each visit (the daily growth); plans no longer take it
       const rec = phPatientRec(name); if (!rec) return false;
       const shown = phTpShownPlan(name); if (!shown) return false;
       const plan = (rec.treatmentPlans || []).find(p => p.id === shown.id); if (!plan) return false;
@@ -180409,6 +180411,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // her tap: the review writes itself, with what the tap did and what Undo puts back
   function phTpPrvWrite(name, plan, ph, planned, out, undo) {
+    if (PH_CARE_PLANS_HIDDEN) return;
     const sum = phTpPrvSum(name, plan), head = phTpPrvHead(ph, planned);
     plan.reviews = plan.reviews || [];
     plan.reviews.push({ id: uid(), date: keyOf(TODAY), note: [head, `${sum.b} better · ${sum.s} same · ${sum.w} worse`, sum.main, out].filter(Boolean).join(" · "), prv: Object.assign({ ph: ph.id, head, sum, out }, undo ? { undo } : {}) });
@@ -180567,6 +180570,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // the sweep: true when a plan closed or reopened itself (the caller saves)
   function phTpSelfCloseSweep(name) {
+    if (PH_CARE_PLANS_HIDDEN) return false;
     const rec = name ? phPatientPeek(name) : null; if (!rec) return false;
     if ((document.readyState === "loading" || window.__LCM_SYNC) && window.__lcmSyncFresh !== true && navigator.onLine) return false;   // its callers save at once: wait for the catch-up, like phIvfDaySync; the next open runs it
     const today = keyOf(TODAY), plans = rec.treatmentPlans || []; let changed = false;
@@ -181069,6 +181073,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // any active plan with an Early Pregnancy phase moves onto it (never pulls a
   // plan back from a later pregnancy phase)
   function phPregCascadeAny(rec) {
+    if (PH_CARE_PLANS_HIDDEN) return;   // a positive test no longer moves a plan (her 2026-12-19 "retire feature")
     (rec.treatmentPlans || []).forEach(plan => {
       if (plan.status !== "active") return;
       const phases = plan.phases || [];
@@ -182644,7 +182649,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // a NEW plan: the whole thing, then land on it exactly as presTpInlineCreate does
   function phIvfQApplyNew(Q) {
     const name = Q.name, S = Q.S, rec = phPatientRec(name);
-    if (!rec) return null;
+    if (!rec || PH_CARE_PLANS_HIDDEN) return null;
     if (typeof Q.pre === "function") Q.pre();
     const cur = phScripts().find(t => !presIsFormula(t) && phPatientKey(presPatientFor(t)) === phPatientKey(name));
     const plan = phTpNewPlan("cycle_ivf", { suggestFormula: (cur && presActualFormula(cur)) || "" });
@@ -182977,6 +182982,7 @@ Difficult to sweat|no_sweat_tend:r`;
     });
   });
   function presTpInlineCreate(name, templateId, alsoIds) {
+    if (PH_CARE_PLANS_HIDDEN) return;   // no new plan, from any door (her 2026-12-19 "retire feature")
     // picking IVF Protocol opens the questionnaire first; its answers decide the phases
     if (templateId === "cycle_ivf") { phIvfQOpen(name); return; }
     // her ask 2026-10-09: picking Pregnancy asks the due date first, so the plan opens
@@ -183027,6 +183033,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // staying inline; this one is still what the full-screen modal's start
   // mode calls via data-tp-create.)
   function phTpCreate(name, templateId) {
+    if (PH_CARE_PLANS_HIDDEN) return;
     if (templateId === "cycle_ivf") { phIvfQOpen(name, { from: "modal" }); return; }
     if (templateId === "pregnancy" && !phPregQSkip.delete(phPatientKey(name))) { phPregQOpen(name, templateId, { from: "modal" }); return; }
     const rec = phPatientRec(name);
@@ -196544,7 +196551,7 @@ Please let me know if you have any questions.`;
     // FILL, don't overwrite: this only writes the letter's own upserted
     // review row, never touches other reviews or a baseline she typed.
     const tongueAll = [phLtrFnd.tongueBody, phLtrFnd.tongueCoat && `coat: ${phLtrFnd.tongueCoat}`].filter(Boolean).join("; ");
-    if (tongueAll || phLtrFnd.pulse || phLtrFnd.abdomen) {
+    if (!PH_CARE_PLANS_HIDDEN && (tongueAll || phLtrFnd.pulse || phLtrFnd.abdomen)) {   // her 2026-12-19: a letter no longer opens or fills a plan; its findings stay on the letter entry
       rec.treatmentPlans = rec.treatmentPlans || [];
       let plan = rec.treatmentPlans.find(p => p.status === "active") || rec.treatmentPlans[0];
       if (!plan) { plan = phTpNewPlan(null, {}); plan.title = "Treatment record"; plan.hidden = true; rec.treatmentPlans.push(plan); }   // a quiet record, never a plan on Treat (one-month rhythm)

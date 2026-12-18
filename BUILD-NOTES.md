@@ -25960,3 +25960,8 @@ pick: she chooses the day herself.
 
 ### Case table opens at the 1st visit
 Opening a case no longer scrolls to the far right, so the 1st visit shows (it was hidden left of the labels with 4 visits). Adding a session still scrolls to it.
+
+## Care Plans retired: nothing writes a plan any more (her 2026-12-19 "retire feature")
+- **Why.** Every visit copied the patient's complaints and signs into the live phase of her active plan (`phCcSeedSymptoms`, about 32K of the main record in one day, the record is at the browser storage limit). The Care Plan doors were already hidden (`PH_CARE_PLANS_HIDDEN`, 2026-12-18); the automatic writes were not.
+- **Stopped, all behind `PH_CARE_PLANS_HIDDEN`:** the complaint and sign copy into plan phases, the cycle sync of plans (`phCycleSyncPlans`, and the open-time sync), the pregnancy plan sync and the positive test moving a plan, plans closing themselves (`phTpSelfCloseSweep`), review rows written at close (`phTpPrvWrite`), a letter creating or filling a plan, and every way to start a plan (`presTpInlineCreate`, `phTpCreate`, the IVF question's new plan). The month review lost its "New plan" button.
+- **Kept.** Plans already on a record are untouched and still readable (pregnancy timeline, phase reads for messages, letters, the cycle and pain pages). Flipping the flag to false brings the writes back. Her pregnancy page reads `rec.pregnancy.start` only and is unchanged.
