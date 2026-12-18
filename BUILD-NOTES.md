@@ -25833,3 +25833,5 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 - 2026-12-18 Complaints look, her pick A (soft), synth22 "improve the visual": section bars a tint of the theme colour (color-mix on --ph-herb, so every theme follows), the focus chips round, complaint names 16px, the Main box a rounded 1px line, Medical History rows a little taller. CSS only; the audits list the same items as before. Laptop only.
 
 - 2026-12-18 Complaints, her "im lost": the focus chips wrap and show their whole name (no "IVF Tr..."); the Fang Bing Ren strip (best formula and the next signs to ask) has its own bar named Fang Bing Ren / Best fit · Ask next and its cells wrap instead of ending in "..."; the signs taken from her notes are grouped under "From notes" (was "Notes"). Laptop only.
+
+- 2026-12-18 Complaints order, her ask: the Diagnosis box moves to the top, on the same line as Add or search (half each; on a phone it wraps under the search); Overall (Better / Same / Worse) sits under that line (it was the table's first row, computer only as before); the Fang Bing Ren block sits right above the Formula row. Laptop only.
