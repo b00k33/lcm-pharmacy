@@ -25841,3 +25841,7 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 - 2026-12-18 Complaints, her "drag a row onto another complaint": a complaint or a symptom is dragged by its name onto a top complaint's row and files under it (a complaint through phCxPrSet "under", a symptom through phCxGrpSet; the same writes as the Goes with chips). The target row is ringed while dragging; the main complaint and a diagnosis row are not draggable; a computer only (no touch drag), the Goes with chips stay for the phone. Laptop only.
 
 - 2026-12-18 Complaints, her "instead of showing it here, give option to open side panel" and "when it slides i dont want it to narrow the main page": the Fang Bing Ren strip on the card is one bar (name, the leading formula and its fit, an Open chip); the questions and formulas open in the side panel (data-sp-open fbr), which now slides over the page instead of narrowing it (Herbs and Similar cases still make room). Laptop only.
+
+## 2026-12-18 - Focus chips: a shown complaint reads as x, not its name again (from the daily-pages audit)
+- Her screenshot of two main complaints showed each name twice (the focus chip, then the card below). Her pick: shorten the chip to x once its card is shown; the chip not yet picked still reads its full name; the x carries the full name in its title and the same tap to unpick
+- Checked with a made-up patient (two complaints) at 1220 and 360: the twice-audit no longer flags the complaint names; the two pre-existing lines (Lower Back Ache, Same) are untouched
