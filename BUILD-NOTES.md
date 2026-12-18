@@ -25984,3 +25984,6 @@ pregnancy page (`phPregPageHtml`), so a patient 54 weeks on kept it and lost her
 ## Photo relay: study photos stay on the laptop, one bad name no longer blocks the queue (her 2026-12-19 "build it")
 - **Cause.** A study case's name ends with U+2063, the app's own marker; the relay put it in the storage path and storage answered 400. The 11 stuck items were all study photos; the retry stopped at the first failure and blocked real patient photos on every load.
 - **Fix.** Study photos (a key with U+2063) are never sent: stamped relayed and taken off the queue, the photo itself stays in its store. A computer only receives: its queued items are stamped relayed and cleared, nothing uploads. A bad name answered with 400 skips that item and the queue goes on; a network error still stops it. Folder names lose invisible and control characters in the path (`phCapRelayPath`, `phRenRelayUpload`). The receive path (`phCapAutoImport`) is untouched. The queue key `daybook-cap-relayq` is already inside the records backup.
+
+### Case table: a visit's prescribed-only formula shows
+A script written on a visit and never dispensed now fills that visit's Formula cell in the case table ("Name · not dispensed"), as the Complaints page already did (phCxtScriptOnly).
