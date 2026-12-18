@@ -45700,6 +45700,8 @@ body:has(#phQx) #pharmacyPage #phRenCropModal { z-index: 9002; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-xbar > .t > i { display: block; height: 100%; border-radius: 5px; background: var(--ph-herb); }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-xbar > b { flex: none; font-weight: 700; font-size: var(--fs-13); }
 #pharmacyPage .ph-cx.c2 > .ph-cx-cyc { padding: 8px 8px 0; }
+#pharmacyPage#pharmacyPage .ph-cx-row.ivf .ph-cx-ivx { display: contents; }
+#pharmacyPage#pharmacyPage .ph-cx-row.ivf .ph-cx-ivp { font-weight: inherit; cursor: pointer; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-xplus { min-width: 32px; padding: 0 10px; color: var(--ph-faint); }
 #pharmacyPage#pharmacyPage .ph-cx-plb { display: flex; align-items: center; gap: 10px; }
 #pharmacyPage#pharmacyPage .ph-cx-plb .ph-xvs { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -153965,6 +153967,18 @@ Difficult to sweat|no_sweat_tend:r`;
     return !!((preg && phPregWk(preg)) || phCycleTracked(rec));
   }
   // nC = the table's columns; none = the phone's list (phCxPartsHtml) and the card before her first complaint, as rows of a list
+  // her 2026-12-18: each fact once. The IVF part is dropped from the name when it says what the Cycle row says (both Pregnant); a different
+  // IVF state joins the Cycle row's name as its own tappable piece; IVF past is a short tail. Every piece keeps its own door (IVF: data-flow-prof)
+  function phCxIvfJoin(P) {
+    const by = k => P.find(x => x.k === k), cy = by("Cycle"), iv = by("IVF"), ps = by("IVF past"), head = cy || iv || ps;
+    if (!head) return "";
+    const norm = x => String(x || "").split(" · ")[0].trim().toLowerCase(), same = !!(cy && iv && norm(iv.nm) === norm(cy.nm));
+    const rest = [iv, ps].filter(x => x && x !== head), names = rest.filter(x => !(x === iv && same));
+    const piece = x => ` <b class="ph-cx-ivp" data-flow-prof="ivf" tabindex="0">· ${esc(x.nm)}</b>`;
+    const cells = (head.cells || "") + rest.map(x => x.cells ? `<span class="ph-cx-ivx" data-flow-prof="ivf">${x.cells}</span>` : "").join("");
+    const tt = esc([head.nm, ...names.map(x => x.nm)].join(" · ") + [head, ...rest].map(x => x.words).filter(Boolean).map(w => " · " + w).join(""));
+    return `<div class="ph-cx-row ivf" ${head.go} tabindex="0" title="${tt}"><span class="k">${head.k}</span><span class="t">${esc(head.nm)}${names.map(piece).join("")}</span><span class="iv"><div class="ph-cx-ivg">${cells}</div></span></div>`;
+  }
   function phCxIvfRowsHtml(M, name, nC) {
     const rec = M.rec;
     if (M.at || !rec) return "";
@@ -153980,25 +153994,26 @@ Difficult to sweat|no_sweat_tend:r`;
         : `<div class="ph-cx-row ivf" ${go} tabindex="0" title="${tt}"><span class="k">${k}</span><span class="t">${esc(nm)}</span><span class="iv">${g}</span></div>`;
     };
     let html = "";
+    const P = [], push = (k, go, nm, cells, words) => { if (nC) html += row(k, go, nm, cells, words); else P.push({ k, go, nm, cells, words }); };   // the card joins its rows (phCxIvfJoin); the table keeps them apart
     // Cycle: the cycle day (pregnant: her weeks), the last period and the usual length; the phase only outside a round (a medicated
     // or transfer cycle does not follow the natural one)
     const preg = phPregAnchor(rec), wk = preg ? phPregWk(preg) : "";
     const now = ivf ? phCxIvfNow(rec) : null;
-    if (wk) html += row("Cycle", `data-flow-go="cycle"`, `Pregnant · ${wk}`, "", "");
+    if (wk) push("Cycle", `data-flow-go="cycle"`, `Pregnant · ${wk}`, "", "");
     else if (phCycleTracked(rec)) {
       const c = phCycleComp(rec), cy = rec.cycle || {};
       // a period more than 3 days past her length reads "late", as the app's other cycle lines do (not on the pill, a hormonal IUD or
       // an implant), and a late cycle shows no phase; no period date yet = "No period logged" (the app's words), the row logs it on Cycle
       const late = !!(c && c.overdue && !phCycleSuppressed(rec));
       const lmp = cy.lmp ? phIvfDm(cy.lmp) : "", len = c && c.cycleLen ? `${c.cycleLen} d` : "", reg = cy.regular === true ? "Regular" : cy.regular === false ? "Irregular" : "", ph = now || late ? "" : (c && c.phaseLabel) || "";
-      if (c && c.day) html += row("Cycle", `data-flow-go="cycle"`, `CD ${c.day}${late ? " · late" : ""}`, cel("LMP", esc(lmp)) + cel("Length", esc(len)) + cel("", esc(reg)) + cel("Phase", esc(ph)), [lmp ? `LMP ${lmp}` : "", len, reg, ph].filter(Boolean).join(" · "));
-      else html += row("Cycle", `data-flow-go="cycle"`, "+ Period", "", "");
+      if (c && c.day) push("Cycle", `data-flow-go="cycle"`, `CD ${c.day}${late ? " · late" : ""}`, cel("LMP", esc(lmp)) + cel("Length", esc(len)) + cel("", esc(reg)) + cel("Phase", esc(ph)), [lmp ? `LMP ${lmp}` : "", len, reg, ph].filter(Boolean).join(" · "));
+      else push("Cycle", `data-flow-go="cycle"`, "+ Period", "", "");
     }
     // IVF: the round as her IVF history draws it (the same steps, small), then where she is and what comes next
     if (now) {
       const mini = `<span class="ivm" aria-hidden="true">${now.steps.map((s, i) => `${i ? `<u class="${i <= now.last ? "dn" : ""}"></u>` : ""}<i class="${i <= now.last ? "dn" : i === now.last + 1 ? "cu" : ""}"><svg><use href="#${s.ic}"/></svg></i>`).join("")}</span>`;
       const mc = now.more.slice(0, 2).map(m => /^Beta /.test(m) ? cel("Beta", esc(m.slice(5))) : cel("", esc(m))).join("");
-      html += row("IVF", `data-flow-prof="ivf"`, now.now, `<span class="c w2">${mini}</span>${mc}`, now.more.join(" · "));
+      push("IVF", `data-flow-prof="ivf"`, now.now, `<span class="c w2">${mini}</span>${mc}`, now.more.join(" · "));
     }
     // History: every transfer's outcome as a mark (its word and date on hover), the embryos still frozen, PGT normal
     if (rows.length) {
@@ -154007,9 +154022,9 @@ Difficult to sweat|no_sweat_tend:r`;
       const nm = `${rows.length} ${rows.every(r => r.kind === "freeze") ? "egg freeze" : "collection"}${rows.length === 1 ? "" : "s"}`;
       const mk = trs.map(t => { const o = t.outcome || "awaiting", w = PH_CX_IVF_OUT[o] || o; return `<b class="mk ${PH_IVC_OUT_CLS[o] || ""}" title="${esc(w + (t.date ? " · " + phIvfDm(t.date) : ""))}">${esc(PH_CX_IVF_MARK[o] || w)}</b>`; }).join("");
       const words = [trs.length ? `${trs.length} transfer${trs.length === 1 ? "" : "s"}: ${trs.map(t => PH_CX_IVF_OUT[t.outcome || "awaiting"] || "").filter(Boolean).join(", ")}` : "", frz ? `${frz} frozen` : "", pgt ? `PGT ${pgt} normal` : ""].filter(Boolean).join(" · ");
-      html += row("IVF past", `data-flow-prof="ivf"`, nm, cel("Transfers", mk ? `<span class="mks">${mk}</span>` : "", "w2") + cel("Frozen", frz ? String(frz) : "") + cel("PGT ok", pgt ? String(pgt) : ""), words);
+      push("IVF past", `data-flow-prof="ivf"`, nm, cel("Transfers", mk ? `<span class="mks">${mk}</span>` : "", "w2") + cel("Frozen", frz ? String(frz) : "") + cel("PGT ok", pgt ? String(pgt) : ""), words);
     }
-    return html;
+    return nC ? html : phCxIvfJoin(P);
   }
   // her synth22 2026-12-04 pick "Link chip per item": a Came-for item typed as words (no Fang Bing Ren sign behind it, so it ticks nothing) shows a quiet
   // Link chip where a linked one shows its FBR / Ren mark. A tap lists the signs its words match (the add box's own search, a box to change the words);
