@@ -25779,3 +25779,6 @@ Her words: "When I want to send a patient a message, I want to write it in LCM a
 
 ## Ren box on Came for (2026-12-18, her "give a ren box to organise ren signs", drawn first, "Build it")
 On the newer Complaints card (phCx2CardHtml) a sign of how the person is (kind "p", phCx2IsRen) sits in its own Ren box, a line a subject, a chip a sign, not under the complaint, diagnosis or subject lists. A tapped chip opens that sign's own row (rating, Goes with, More). Save visit gives an untapped Ren sign no word. The old table (phCxTblHtml) is unchanged. Tested with a made-up patient at 1220 and 360; tap, style, voice and space audits empty on the box.
+
+## 2026-12-18 - Picked colour back on the supplier star and the Sent tick (hourly run)
+- The speed change left two `:has(input:checked)` selectors (`.ph-hsup-def`, `.ph-msg-senttick`) reading `.ph-hs-on`, but the SPEED script listed only `.ph-pm-opt`, so neither showed as picked. Both added to that entry. Checked on a made-up copy: each takes its picked colour and follows a click.
