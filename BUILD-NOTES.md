@@ -25789,3 +25789,9 @@ On the newer Complaints card (phCx2CardHtml) a sign of how the person is (kind "
 - **Patient links fix.** Intake and cycle chart links made on the laptop copy pointed at localhost: `phPublicBase` sends the website address.
 - Not in the file yet: study entries and pictures, imported pages; photos still go by the weekly copy. A real-size restore into an empty profile is still to be tested before sync is switched off.
 - Tested with made-up patients on a spare port: files written, unchanged skipped, USB copy (pretend drive). Not yet run on her real laptop copy.
+
+## 2026-12-18 - Three protections (not a build: no stamp bump, rides the next publish)
+- "Sign out without saving" saves a safety file first; no file, no sign-out.
+- sw.js keeps the CDN libraries in `lcm-lib`, which updates do not delete, so an update on a poor line cannot lose the sign-in library.
+- Intake Apply and Dismiss count only when the cloud returns the row; otherwise the form stays listed as "Not marked yet" with Retry, and is not applied again.
+- Checked: scripts parse; the marking functions against a fake cloud; sw.js install and activate were tested against fake caches in the scratch build. Not tried in the running app or with a real service worker.

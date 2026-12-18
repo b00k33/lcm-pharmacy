@@ -196660,7 +196660,9 @@ Please let me know if you have any questions.`;
         }
         throw error;
       }
-      phIntakeQueueRows = await phCnpLinkApply(sb, (data || []).map(phIntakeRowClean));
+      const fresh = [];
+      for (const r of (data || []).map(phIntakeRowClean)) if (!phIntakeUnmarked(r) || !(await phIntakeMark(r))) fresh.push(r);   // one not marked before is marked now
+      phIntakeQueueRows = await phCnpLinkApply(sb, fresh);
       try {   // her 2026-12-08 pick: the forms she applied in the last 30 days, newest first
         const rv = await sb.from("intake_forms").select("*").eq("owner", uid).eq("status", "applied").gte("applied_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("applied_at", { ascending: false }).limit(60);
         phIntakeDoneRows = rv.error ? [] : (rv.data || []).map(phIntakeRowClean);
@@ -196730,9 +196732,9 @@ Please let me know if you have any questions.`;
     return `<div class="ph-listing ph-intake-qrow">
       <div class="ph-intake-qrow-main">
         <span class="ph-intake-qrow-name">${esc(phTitle(r.patient_name))}</span>
-        <span class="ph-intake-qrow-meta">${r.applied_at ? "Updated" : "Submitted"} ${esc(phIntakeRelTime(r.submitted_at))}${phPatientPeek(r.patient_name) ? "" : " · new patient"}</span>
+        <span class="ph-intake-qrow-meta">${phIntakeUnmarked(r) ? "Not marked yet" : `${r.applied_at ? "Updated" : "Submitted"} ${esc(phIntakeRelTime(r.submitted_at))}${phPatientPeek(r.patient_name) ? "" : " · new patient"}`}</span>
       </div>
-      <button type="button" class="ph-load-btn on" data-intake-review-open="${esc(r.id)}">Review</button>
+      <button type="button" class="ph-load-btn on" data-intake-review-open="${esc(r.id)}">${phIntakeUnmarked(r) ? "Retry" : "Review"}</button>
     </div>`;
   }
   // ---- FORMS WAITING (her 2026-12-15 "Yes, start"): the intake forms waiting for her, shown where she already works. The calendar's strip
@@ -196747,12 +196749,12 @@ Please let me know if you have any questions.`;
     const k = phPatientKey(name);
     return k ? phFrmRows().filter(r => phPatientKey(r.patient_name) === k && !(noConsent && phFrmIsConsent(r))) : [];
   }
-  function phFrmSig() { return phFrmRows().map(r => r.id + "|" + phPatientKey(r.patient_name) + "|" + (phFrmIsConsent(r) ? 1 : 0)).join(","); }
+  function phFrmSig() { return phFrmRows().map(r => r.id + "|" + phPatientKey(r.patient_name) + "|" + (phFrmIsConsent(r) ? 1 : 0) + (phIntakeUnmarked(r) ? "u" : "")).join(","); }
   function phFrmStripHtml() {
     const rows = phFrmRows();
     if (!rows.length) return "";
     return `<div class="ph-frm" id="phFrmStrip"><div class="ph-frm-hd">Forms waiting · ${rows.length}</div><div class="ph-frm-ls">${rows.map(r =>
-      `<div class="ph-frm-row"><span class="nm">${esc(phTitle(r.patient_name))}</span><span class="wh">${esc(phIntakeRelTime(r.submitted_at))}</span><button type="button" class="ph-frm-b" data-frm-open="${esc(r.id)}">Review</button></div>`).join("")}</div></div>`;
+      `<div class="ph-frm-row"><span class="nm">${esc(phTitle(r.patient_name))}</span><span class="wh">${phIntakeUnmarked(r) ? "Not marked yet" : esc(phIntakeRelTime(r.submitted_at))}</span><button type="button" class="ph-frm-b" data-frm-open="${esc(r.id)}">${phIntakeUnmarked(r) ? "Retry" : "Review"}</button></div>`).join("")}</div></div>`;
   }
   // inBtn: the booking name is itself a button (the Today page), so the dot is a span there, never a button inside a button
   function phFrmDotHtml(a, inBtn) {
@@ -197015,9 +197017,49 @@ Please let me know if you have any questions.`;
     return { rec, demoNew, demoConflicts, historyNew, historyConflicts, cycleNew, cycleConflicts, ivfNew, ivfConflicts, fbrNew, fbrData, suppNew, ccNew, consentNew, consentData, hasCycle: !!Object.keys(cyc).length };
   }
   let phIntakeReviewRow = null, phIntakeReviewDiffData = null, phIntakeReviewChoices = {}, phIntakeReviewBusy = false;
+  // FORMS NOT MARKED (the cloud did not take the status): remembered on this device by form id, so a form already applied is never
+  // applied again; only the marking is tried again. Not daybook-prefixed: never synced, holds no patient details.
+  const PH_UNMARKED_KEY = "lcm-intake-unmarked";
+  let phUnmarkedMem = null;   // used when storage is too full to take it
+  function phUnmarked() { if (phUnmarkedMem) return phUnmarkedMem; try { return JSON.parse(localStorage.getItem(PH_UNMARKED_KEY)) || {}; } catch (e) { return {}; } }
+  function phUnmarkedSet(id, mark) {
+    const m = Object.assign({}, phUnmarked());
+    if (mark) m[id] = mark; else delete m[id];
+    try { localStorage.setItem(PH_UNMARKED_KEY, JSON.stringify(m)); phUnmarkedMem = null; } catch (e) { phUnmarkedMem = m; }
+  }
+  function phIntakeUnmarked(row) { const m = row && phUnmarked()[row.id]; return m && m.sub === row.submitted_at ? m : null; }
+  // what was applied has left this device unsynced (sign-out, restore, cloud copy taken): those forms are offered again
+  function phIntakeDropApplied() { const m = phUnmarked(); Object.keys(m).forEach(id => { if (m[id] && m[id].status === "applied") phUnmarkedSet(id, null); }); }
+  window.__lcmIntakeDropApplied = phIntakeDropApplied;
+  // true only when the cloud accepted it (supabase-js answers {error}, it does not throw)
+  async function phIntakeMark(row) {
+    const m = phIntakeUnmarked(row);
+    if (!m) return true;
+    try {
+      const sb = phRenRelayClient();
+      if (!sb) return false;
+      // a row must come back: an update that matches nothing (signed out under row security) is no error either
+      const r = await sb.from("intake_forms").update(m.status === "applied" ? { status: "applied", applied_at: m.at } : { status: m.status }).eq("id", row.id).eq("submitted_at", row.submitted_at).select("id");
+      if (!r || r.error || !r.data || !r.data.length) return false;
+    } catch (e) { return false; }
+    phUnmarkedSet(row.id, null);
+    return true;
+  }
+  async function phIntakeRemark(row) {
+    if (phIntakeReviewBusy) return;
+    phIntakeReviewBusy = true;
+    const ok = await phIntakeMark(row);
+    phIntakeReviewBusy = false;
+    if (!ok) { phFlashShow("Not marked yet"); return; }
+    phFlashShow("✓ Marked");
+    phFrmDrop(row.id);
+    phIntakeQueueLoad(true);
+    phFrmRepaint();
+  }
   function phIntakeReviewOpen(id) {
     const row = (phIntakeQueueRows || []).find(r => String(r.id) === String(id));
     if (!row) return;
+    if (phIntakeUnmarked(row)) { phIntakeRemark(row); return; }
     phIntakeReviewRow = row;
     phIntakeReviewDiffData = phIntakeComputeDiff(row);
     phIntakeReviewChoices = {};
@@ -197203,13 +197245,14 @@ Please let me know if you have any questions.`;
       }
       if (row.src === "cliniko") phClkApplyExtra(rec, row, d);
       savePharmacy();
-      const sb = row.src === "cliniko" ? null : phRenRelayClient();
-      if (sb) await sb.from("intake_forms").update({ status: "applied", applied_at: new Date().toISOString() }).eq("id", row.id).eq("submitted_at", row.submitted_at);
+      // noted before the cloud is asked: a window closed in between must not offer the form again
+      let marked = true;
+      if (row.src !== "cliniko") { phUnmarkedSet(row.id, { status: "applied", at: new Date().toISOString(), sub: row.submitted_at }); marked = await phIntakeMark(row); }
       if (row.src === "cliniko") presSavedToast("✓ Applied to " + phTitle(row.patient_name), { undo: () => phClkUndoApply(row, undoSnap), ms: 12000 });
-      else phFlashShow("✓ Applied to " + esc(phTitle(row.patient_name)));
+      else phFlashShow(marked ? "✓ Applied to " + esc(phTitle(row.patient_name)) : "Applied · not marked yet");
       phIntakeReviewClose();
-      phFrmDrop(row.id);
-      phIntakeQueueLoad(true);
+      if (marked) { phFrmDrop(row.id); phIntakeQueueLoad(true); }
+      else renderPhIntakePage();
       if (PHARMACY.activeTab === "prescriptions") renderPrescriptions();
       phFrmRepaint();
     } catch (e) {
@@ -197240,11 +197283,11 @@ Please let me know if you have any questions.`;
     if (row.src === "cliniko") { phIntakeReviewClose(); return; }
     phIntakeReviewBusy = true; renderIntakeReviewScreen();
     try {
-      const sb = phRenRelayClient();
-      if (sb) await sb.from("intake_forms").update({ status: "dismissed" }).eq("id", row.id).eq("submitted_at", row.submitted_at);
+      phUnmarkedSet(row.id, { status: "dismissed", sub: row.submitted_at });
+      const marked = await phIntakeMark(row);
       phIntakeReviewClose();
-      phFrmDrop(row.id);
-      phIntakeQueueLoad(true);
+      if (marked) { phFrmDrop(row.id); phIntakeQueueLoad(true); }
+      else { phFlashShow("Not marked yet"); renderPhIntakePage(); }
       if (PHARMACY.activeTab === "prescriptions") renderPrescriptions();
       phFrmRepaint();
     } catch (e) {
@@ -207563,6 +207606,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
         return;
       }
       if (meWas) phMePushSoon();   // sent in a moment; if the reload below comes first, the dirty stamp sends it on the next sync
+      if (ch.inventory) phIntakeDropApplied();   // the restored records may not hold what an unmarked form added
       // photos live in IndexedDB, entirely separate from the localStorage
       // writes above -- her spec's merge policy for phRenPhotoPut elsewhere
       // (e.g. patient merge, line ~52086) is upsert-by-id, so this reuses
@@ -210424,7 +210468,10 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       saveReg(reg); renderSwitcher();
     }, function () {});
   }
+  // a form applied here but not marked in the cloud is offered again once the unsynced work holding it is given up
+  function dropIntakeApplied() { if (window.__lcmIntakeDropApplied) try { window.__lcmIntakeDropApplied(); } catch (e) {} }
   function clearLocalData() {
+    if (unsentToken()) dropIntakeApplied();
     var ks = [];
     for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("daybook") === 0 && !/^daybook-ph-(rxck|trip)-ntf(-sent)?$|^daybook-ph-rxck-sent$|^daybook-ph-(bdp|bdp-bak|ppl|own)$/.test(k)) ks.push(k); }   // her own reminders' switches belong to this device, not to a login
     ks.push(BASE_KEY);   // the sync merge base is this login's bookkeeping too -- must not survive a switch/sign-out
@@ -210585,6 +210632,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   // reintroduced once she said "yes" to it directly.
   function doSignOutNoSave() {
     var go = function () {
+      if (!downloadSafetyCopy(null, "before-sign-out")) { showSyncNote("Safety file failed: not signed out"); return; }   // nothing is cleared without it
       menuOpen = false; ready = false;
       overlay('<p style="color:#BCCFD6;font-size:var(--fs-14);margin:12px 0">Signing out…</p>');
       saveReg([]);
@@ -210895,14 +210943,15 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
         ", " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
     } catch (e) { return iso || ""; }
   }
-  function downloadSafetyCopy() {
+  function downloadSafetyCopy(data, label) {
     try {
-      var blob = new Blob([JSON.stringify({ app: "LCM - Linh Chinese Medicine", exported: new Date().toISOString(), data: gather() }, null, 1)], { type: "application/json" });
+      var blob = new Blob([JSON.stringify({ app: "LCM - Linh Chinese Medicine", exported: new Date().toISOString(), data: data || gather() }, null, 1)], { type: "application/json" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "LCM-pharmacy-before-restore-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.download = "LCM-pharmacy-" + (label || "before-restore") + "-" + new Date().toISOString().slice(0, 10) + ".json";
       document.body.appendChild(a); a.click(); a.remove();
-    } catch (e) {}
+      return true;
+    } catch (e) { return false; }
   }
   // the one-time database setup, shown here until it has been run (the same words as supabase/backup_setup.sql)
   var BACKUP_SQL = [
@@ -211042,6 +211091,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
         if (!ownerOk()) { hideOverlay(); return; }
         window.__lcmAllowShrinkUntil = Date.now() + 20000;
         apply(composed);
+        dropIntakeApplied();
         markUnsent();   // apply() does not mark
         refreshApp();
         sb.from("settings").upsert({ data: composed }, { onConflict: "owner" }).select("updated_at").then(function (r) {

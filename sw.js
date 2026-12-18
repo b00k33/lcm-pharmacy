@@ -13,6 +13,10 @@
 // tells it to go, via postMessage({type:"SKIP_WAITING"}) -- see the
 // "message" listener below and phDoControlledUpdate's STEP 4.
 var CACHE_VERSION = "lcm-20261218-102629";
+// the CDN libraries live in a cache of their own that no update sweeps: an update installed on a poor line must not leave
+// the app without its sign-in library
+var LIB_CACHE = "lcm-lib";
+function isLib(url) { return url.indexOf("https://cdn.jsdelivr.net/") === 0; }
 
 var SHELL = ["./", "./index.html", "./manifest.json", "./dx-names.json?d=20261130", "./icons/icon-192-v2.png", "./icons/icon-512-v2.png", "./icons/apple-touch-icon-v2.png", "./icons/favicon-32-v2.png", "./icons/favicon-32-light-v2.png",
   // her 2026-10-30 "i want it to operate without internet including opening": the sign-in library and the PDF reader are kept
@@ -24,20 +28,37 @@ var SHELL = ["./", "./index.html", "./manifest.json", "./dx-names.json?d=2026113
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
-    caches.open(CACHE_VERSION).then(function (c) {
-      return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
+    Promise.all([caches.open(CACHE_VERSION), caches.open(LIB_CACHE)]).then(function (cs) {
+      // a failed library download leaves the copy already held in LIB_CACHE as it was
+      return Promise.all(SHELL.map(function (u) { return cs[isLib(u) ? 1 : 0].add(u).catch(function () {}); }));
     })
     // deliberately NOT calling self.skipWaiting() here -- see header comment
   );
 });
+
+// before an old version's cache goes: any library it holds that LIB_CACHE lacks is moved across
+function keepLibs(olds) {
+  return caches.open(LIB_CACHE).then(function (lib) {
+    return Promise.all(SHELL.filter(isLib).map(function (u) {
+      return lib.match(u).then(function (have) {
+        if (have) return;
+        return olds.reduce(function (p, name) {
+          return p.then(function (found) { return found || caches.open(name).then(function (c) { return c.match(u); }); });
+        }, Promise.resolve(null)).then(function (res) { if (res) return lib.put(u, res); });
+      });
+    }));
+  });
+}
 
 self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       // Only LCM's own old caches ("lcm-..."): every app on b00k33.github.io shares one Cache Storage,
       // and sweeping all of it wiped C22's "b33-" and C7's "c7-" caches (found 2026-10-25).
-      var olds = keys.filter(function (k) { return k.indexOf("lcm-") === 0 && k !== CACHE_VERSION; });
-      return Promise.all(olds.map(function (name) { return caches.delete(name); }));
+      var olds = keys.filter(function (k) { return k.indexOf("lcm-") === 0 && k !== CACHE_VERSION && k !== LIB_CACHE; });
+      return keepLibs(olds).then(function () {
+        return Promise.all(olds.map(function (name) { return caches.delete(name); }));
+      }, function () {});   // not moved: the old caches stay (the page is still read from this version's cache first)
     }).then(function () { return self.clients.claim(); })
   );
 });
@@ -159,7 +180,8 @@ self.addEventListener("fetch", function (e) {
             }).catch(function () {})
           );
         } catch (err) { /* event already settled -- never let this break the load */ }
-        return caches.match(navKey).then(function (c) { return c || caches.match(req); }).then(function (c) { return c || caches.match("./"); });
+        // this version's page first: caches.match alone searches oldest first, so a kept old cache would win with an old build
+        return caches.open(CACHE_VERSION).then(function (cur) { return cur.match(navKey); }).then(function (c) { return c || caches.match(navKey); }).then(function (c) { return c || caches.match(req); }).then(function (c) { return c || caches.match("./"); });
       })
     );
     return;
@@ -174,7 +196,7 @@ self.addEventListener("fetch", function (e) {
       return cached || fetch(req).then(function (res) {
         if (res && (res.status === 200 || res.type === "opaque")) {
           var copy = res.clone();
-          caches.open(CACHE_VERSION).then(function (c) { c.put(req, copy); });
+          caches.open(isLib(req.url) ? LIB_CACHE : CACHE_VERSION).then(function (c) { c.put(req, copy); });
         }
         return res;
       }).catch(function () {
