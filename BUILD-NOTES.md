@@ -25823,3 +25823,5 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 - A Case part joins Records on a patient's File (after Visits): the same case summary as the Case button on the profile card (data-ph-case-pt). Out of the previous/next walk (nowalk); the jump search lists it. Not on study cases or her own record.
 
 - 2026-12-18 Consent sign sheet: Type button (the typed name is the signature, saved typed:true) and Paste keeps a photo of a whole signed form (1000px JPEG, consent.photo) when it is not just a signature. The Consent page shows the typed name or the photo. Laptop only.
+
+- 2026-12-18 Search: Insomnia and Sleep are one word in the Came for search (typing sleep finds Insomnia; typing insomnia finds it by name).
