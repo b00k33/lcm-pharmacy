@@ -46304,6 +46304,11 @@ body.ph-cx-dragging { user-select: none; -webkit-user-select: none; cursor: grab
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-grid > .csm-ex:not(.empty) { min-height: 68px; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-grid > .csm-ex.draw { min-height: 110px; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-ex > :is(.csm-fig.t, .csm-fig.a) { align-self: center; height: 104px; }   /* one drawing size, however many words stand beside it */
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-ex.gal { flex-wrap: wrap; align-items: flex-start; }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-gal { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; align-content: start; }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-gal figure { margin: 0; }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-gal img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: var(--ph-grey-tint); }
+  #pharmacyPage :is(#phCsm, #phCsmSh) .csm-gal figcaption { margin-top: 3px; color: var(--ph-soft); font: 600 var(--fs-10-5)/1.2 var(--font-body); }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-fig.pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-ex.draw > .csm-fig.t.pic { position: relative; flex: 0 0 140px; height: auto; min-height: 176px; align-self: stretch; }
   #pharmacyPage :is(#phCsm, #phCsmSh) .csm-ex.draw:has(> .pic) > .csm-txt { flex: 1 1 0; }
@@ -125395,6 +125400,15 @@ Difficult to sweat|no_sweat_tend:r`;
     return (phRenPhotosFor(phCsmPhotoKey(s)) || []).filter(r => r.kind === "tongue" && r.objectUrl && phRenDateKeyOf(r) === date)
       .sort((a, b) => (rank(a) - rank(b)) || ((b.createdAt || 0) - (a.createdAt || 0)))[0] || null;
   }
+  // her 2026-12-18 "show tongue photos, both with flash and sublingual, throat, eyelid etc": the shared copy, with Photos on, shows every photo of that
+  // day that says something about the exam, each under its name (a face, a body or a facial-movement photo is left out: it names the person)
+  const PH_CSM_GAL = ["tongue", "throat", "eyes", "eyelid", "nails", "hands", "feet", "skin", "abdomen"];
+  function phCsmPhotosAll(s, date) {
+    if (!date) return [];
+    const rank = r => { const shot = phRenShotOf(r), v = PH_TONGUE_SHOT_RANK[shot]; return PH_CSM_GAL.indexOf(r.kind) * 10 + (r.kind === "tongue" ? (v == null ? 9 : v) : 0); };
+    return (phRenPhotosFor(phCsmPhotoKey(s)) || []).filter(r => PH_CSM_GAL.includes(r.kind) && r.objectUrl && phRenDateKeyOf(r) === date).sort((a, b) => (rank(a) - rank(b)) || ((a.createdAt || 0) - (b.createdAt || 0)));
+  }
+  const phCsmGalLabel = r => r.kind === "tongue" ? (PH_REN_SHOT_LABEL[phRenShotOf(r)] || "Tongue") : (PH_REN_TYPE_LABEL[r.kind] || r.kind);
   // the photos arrive after the page is drawn: only the tongue cells are swapped, so a box being typed in is left alone.
   // A photo from a date with no column draws the page again, a new symptom's typed words carried over
   function phCsmPhotosRefresh(patientKey) {
@@ -125740,6 +125754,12 @@ Difficult to sweat|no_sweat_tend:r`;
           return;
         }
         const p = shW(part) ? phCsmPart(ex, part) : null, pic = part === "t" && (!sh || shPh) ? phCsmPhoto(s, x.date) : null, tng = part === "t" && !sh ? `data-csm-tng="${esc(x.id)}"` : "";
+        const gal = part === "t" && sh && shPh ? phCsmPhotosAll(s, x.date) : [];
+        if (gal.length) {
+          const words = p ? p.words : shW("t") ? [(x.words || {}).t].filter(Boolean).map(phSymCase) : [];
+          put(c, at2, "csm-col csm-ex draw gal", `<div class="csm-txt">${words.map((w, j) => ed("w:" + x.id + ":t:" + j, w)).join("")}</div><div class="csm-gal">${gal.map(r => `<figure><img src="${esc(r.objectUrl)}" alt="${esc(phCsmGalLabel(r))} photo"><figcaption>${esc(phCsmGalLabel(r))}</figcaption></figure>`).join("")}</div>`);
+          return;
+        }
         if (pic && sh) {
           const words = p ? p.words : shW("t") ? [(x.words || {}).t].filter(Boolean).map(phSymCase) : [];
           put(c, at2, "csm-col csm-ex draw", `<div class="csm-txt">${words.map((w, j) => ed("w:" + x.id + ":t:" + j, w)).join("")}</div><div class="csm-fig t pic"><img src="${esc(pic.objectUrl)}" alt="Tongue photo"></div>`);
@@ -126176,7 +126196,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCsmShareHas(s) {
     const list = phCsmList(s), r = s.rec || {}, fromF = phCsmFromF(s), some = f => list.some((x, i) => String(f(x, i) || "").trim());
     const exam = part => list.some(x => phCsmPart(phCsmExam(s, x), part) || (s.pt && (x.words || {})[part]));
-    return { ph: !!s.pt && list.some(x => phCsmPhoto(s, x.date)), h: phHxItems(r).length > 0, med: (phCsmShare && !phCsmShare.on.h ? phMedsTaking(r) : phCsmMeds(r)).length > 0, dx: !!String((s.sum && s.sum.dx) || "").trim(), sym: phCsmRows(s).length > 0 || some(x => x.overall),
+    return { ph: !!s.pt && list.some(x => phCsmPhotosAll(s, x.date).length), h: phHxItems(r).length > 0, med: (phCsmShare && !phCsmShare.on.h ? phMedsTaking(r) : phCsmMeds(r)).length > 0, dx: !!String((s.sum && s.sum.dx) || "").trim(), sym: phCsmRows(s).length > 0 || some(x => x.overall),
       t: exam("t"), p: exam("p"), a: exam("a"), f: some((x, i) => (x.f != null ? x.f : i ? "" : fromF)), pts: some(x => x.pts), n: some((x, i) => (s.pt || i ? x.notes : r.medicalHistoryNotes)) };
   }
   function phCsmShareHtml(s, per) {
