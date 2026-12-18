@@ -25947,3 +25947,8 @@ pick: she chooses the day herself.
 - Her report: tapping Points on an earlier visit jumped to the Treat page (today's chart). With an earlier day chosen in the Visit bar, the Points row now opens its box in place (add box, chips of that day's points, ticks from the visit before): nothing leaves the page, no point picker, and the points file under that day (`phCxPtsDay`, `phCxPtsSet` day mode). A booked day with no visit record gets one on the first point added (date, booking link). Today is unchanged.
 - Still jump to another page on an earlier visit: Symptom / Signs, Medication, the Diagnosis arrow, Tests and scans rows (not changed, awaiting her word).
 - Checked on a made-up patient, 8 of 8; audits no new findings at 1220 and 360.
+
+## 2026-12-18 - Design audit: Start fast is the one chip box
+- Today: Start fast / End fast 32px, 1px line, 13px at 600 (was 44px, 2px, 18px, 700); the week letters button carries the 600 weight. Laptop copy; no stamp bump.
+- Left for her: round ticks (her mock), Day / Week pair alone on a phone line.
+- Checked on a made-up record: tap, style, voice, space, title bar at 1220 and 360.
