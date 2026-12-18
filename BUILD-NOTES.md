@@ -25856,3 +25856,7 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 - **Heads read the date only** ("7 Dec", "16 Dec", Today).
 - **Phone pulse** is the same bar and percent a visit (last three), not the line.
 - Tested on a made-up patient: Tongue and Pulse doors, a past-cell "+", Save visit, an earlier visit open; tap, style, voice, titlebar, space, sheet and twice audits at 1220 and 360 match the build before.
+
+## 2026-12-18 - Prescribed only button (laptop copy; no stamp bump)
+- Treat foot bar: **Prescribed only** marks a script given for herbs the patient already has (`rxOnlyAt` on the prescription). No stock taken, no log entry, no sale. The bottle row and step 4 say "Prescribed only"; the visit note (Copy for Cliniko) carries the Formula block with a "Prescribed only, not dispensed" line; the Complaints visit table says "prescribed only". Tap again or Undo clears it; a real Dispense and Log clears it.
+- Checked in the real app on a scratch server with invented patient and herbs: 8 of 8 points. Not run at 360 wide. A script made on an earlier day then marked today shows in the note but sits under its creation day in the table.

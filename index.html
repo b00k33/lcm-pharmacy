@@ -46716,6 +46716,9 @@ body:has(#phQx) #pharmacyPage #phRenCropModal { z-index: 9002; }
 #pharmacyPage#pharmacyPage .ph-bn-bar .ph-bn-go { flex: none; display: flex; margin-left: 4px; }
 #pharmacyPage#pharmacyPage .ph-bn-bar .ph-bn-next { width: 128px; height: 32px; min-height: 0; margin: 0; padding: 0; border: 1px solid var(--ph-herb); border-radius: 6px; background: var(--ph-herb); color: #fff; font: 600 var(--fs-13)/1 var(--font-body); white-space: nowrap; cursor: pointer; }
 #pharmacyPage#pharmacyPage .ph-bn-bar .ph-bn-next:disabled { opacity: .45; cursor: default; }
+#pharmacyPage#pharmacyPage .ph-bn-bar .ph-bn-rxo { height: 32px; min-height: 0; margin: 0 6px 0 0; padding: 0 10px; border: 1px solid var(--ph-line); border-radius: 6px; background: #fff; color: var(--ph-ink); font: 600 var(--fs-13)/1 var(--font-body); white-space: nowrap; cursor: pointer; }
+#pharmacyPage#pharmacyPage .ph-bn-bar .ph-bn-rxo.on { border-color: var(--ph-herb); box-shadow: inset 0 0 0 1px var(--ph-herb); }
+@media (max-width: 640px) { #pharmacyPage#pharmacyPage .ph-bn-bar .ph-bn-rxo { padding: 0 6px; font-size: var(--fs-11-5); } }
 @media (max-width: 640px) { #pharmacyPage#pharmacyPage .ph-bn-bar .ph-bn-next { width: 108px; } }
 #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-pres-panel:has(.ph-bn-bar) { overflow: clip !important; }
 #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage .ph-pres-panel .ph-pres-body:has(+ .ph-bn-bar) > .ph-pres-col-right > .ph-pres-stage-next { display: none !important; }
@@ -154046,7 +154049,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (d === keyOf(TODAY)) return "";
     try {
       const own = (schedPresForPatient(name) || []).filter(sc => keyOf(new Date(presScriptCreatedAt(sc))) === d && !sc.lastDispensedAt && (presActualFormula(sc) || presRxHasIngs(sc)));
-      return [...new Set(own.map(sc => presActualFormula(sc) || (n => n + (n === 1 ? " herb" : " herbs"))(sc.ingredients.filter(i => i && i.herb).length)))].map(x => x + " · not dispensed").join(" + ");
+      return [...new Set(own.map(sc => (presActualFormula(sc) || (n => n + (n === 1 ? " herb" : " herbs"))(sc.ingredients.filter(i => i && i.herb).length)) + (sc.rxOnlyAt ? " · prescribed only" : " · not dispensed")))].join(" + ");
     } catch (e) { return ""; }
   }
   function phCxtVisit(name, rec, d, F) {
@@ -154222,7 +154225,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const rxL = !M.at && !TV.formula ? presRxLast(name) : null;
     const rxNew = !M.at && !TV.formula ? schedPresForPatient(name).find(sc => keyOf(new Date(presScriptCreatedAt(sc))) === M.today && (presActualFormula(sc) || presRxHasIngs(sc))) : null;
     const sameF = rxL && !rxNew ? `<button type="button" class="ph-cx-chip" data-cx-sameform="1" title="${esc(presActualFormula(rxL) || "")}">Same as last</button>` : "";
-    if (rxNew) TV.formula = `${presActualFormula(rxNew) || (n => n + (n === 1 ? " herb" : " herbs"))(rxNew.ingredients.filter(i => i && i.herb).length)} · not dispensed`;   // made today, nothing poured yet
+    if (rxNew) TV.formula = `${presActualFormula(rxNew) || (n => n + (n === 1 ? " herb" : " herbs"))(rxNew.ingredients.filter(i => i && i.herb).length)} · ${rxNew.rxOnlyAt ? "prescribed only" : "not dispensed"}`;   // made today, nothing poured yet
     // Same as last points: into today's own draft (filed like any point she ticks), never over another plan's draft
     const dr = rec.acuDraft, drToday = dr && keyOf(new Date(dr.savedAt || 0)) === M.today, planNow = (phTpPlanForToday(name) || {}).id || null;
     // what the Log would file: her ticked points; with none ticked or unticked yet, the plan phase's (a pain visit: its Musculoskeletal
@@ -157097,7 +157100,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCnScripts(name, t, rec, plan) {
     const today = keyOf(TODAY), on = v => !!v && keyOf(new Date(v)) === today;
     const hasIngs = s => !!s && presEffectiveIngs(s).some(i => i && (i.herb || i.name));
-    return (schedPresForPatient(name) || []).filter(s => (on(s.lastDispensedAt) || on(s.pendingDispensedAt)) && hasIngs(s));
+    return (schedPresForPatient(name) || []).filter(s => (on(s.lastDispensedAt) || on(s.pendingDispensedAt) || on(s.rxOnlyAt)) && hasIngs(s));
   }
   // her 2026-12-03 ("for the formula, I want it to be similar to the prescription label minus the price"; then her pick "Drop those three",
   // Date, Use Before and Patient): one formula as her label prints it, her own label template and the label's own values
@@ -157122,7 +157125,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const v = presLabelValuesCore({ name: phDispName(s.name, false), formulaLine, objective: (s.formula || "").trim() || formulaLine, items, gp: gpR, price: 0,
       dosage: schedPrepDosageText(s), instr: schedPrepInstructionText(s), now: new Date() });
     const txt = presLabelRenderTemplate(phCnLabelTpl(PHARMACY.labelTemplate || PH_LABEL_DEFAULT_TEMPLATE), v).text;
-    return ["Formula:"].concat(txt.replace(/^\s*\n+/, "").replace(/\n+\s*$/, "").split("\n"));
+    return ["Formula:"].concat(!out && !s.pendingDispensedAt && s.rxOnlyAt ? ["Prescribed only, not dispensed"] : [], txt.replace(/^\s*\n+/, "").replace(/\n+\s*$/, "").split("\n"));
   }
   // Care Plan part 2, step 7 (her pick "Copy notes carries the plan", mock section 8): the plan under the visit, each line the Care
   // Plan's own read: Treat (each concern with its target), Dx (her words, else the patterns, main first), Watch (first → latest and its
@@ -198460,7 +198463,7 @@ Please let me know if you have any questions.`;
     if (guard) { presGuardResume = () => presAddBottle(id); presGuardShow(guard); return; }
     const src = phScripts().find(x => x.id === id); if (!src) return;
     const c = JSON.parse(JSON.stringify(src));
-    ["lastDispensedAt", "lastDispensedGrams", "lastDispenseLogId", "pendingDispensedAt", "pendingDispensedNotes", "pendingDispensedItems", "pendingSubbed", "pendingBtl", "leftUnloggedOn", "fuReviewNote", "fuReviewDate", "fuCheckInDate", "editedAt", "notes", "presetPrice", "phaseTag", "formula", "actualFormula", "formulaName", "templateId", "templateName"].forEach(k => { delete c[k]; });
+    ["lastDispensedAt", "lastDispensedGrams", "lastDispenseLogId", "pendingDispensedAt", "pendingDispensedNotes", "pendingDispensedItems", "pendingSubbed", "pendingBtl", "leftUnloggedOn", "rxOnlyAt", "fuReviewNote", "fuReviewDate", "fuCheckInDate", "editedAt", "notes", "presetPrice", "phaseTag", "formula", "actualFormula", "formulaName", "templateId", "templateName"].forEach(k => { delete c[k]; });
     c.id = uid(); c.createdAt = Date.now(); c.ingredients = []; c.totalGrams = 0;
     PRESC.items.unshift(c); savePresc();
     presOpenScript(c.id); presStage = "dispense"; presStageForId = c.id; presRenderPanelSmooth();
@@ -198470,7 +198473,7 @@ Please let me know if you have any questions.`;
     if (guard) { presGuardResume = () => presRepeatLast(name, stay, srcId); presGuardShow(guard); return; }
     const src = srcId ? (schedPresForPatient(name) || []).find(s => s.id === srcId && presRxHasIngs(s)) : presRxLast(name); if (!src) return;
     const c = JSON.parse(JSON.stringify(src));
-    ["lastDispensedAt", "lastDispensedGrams", "lastDispenseLogId", "pendingDispensedAt", "pendingDispensedNotes", "pendingDispensedItems", "pendingSubbed", "pendingBtl", "leftUnloggedOn", "fuReviewNote", "fuReviewDate", "fuCheckInDate", "editedAt"].forEach(k => { delete c[k]; });
+    ["lastDispensedAt", "lastDispensedGrams", "lastDispenseLogId", "pendingDispensedAt", "pendingDispensedNotes", "pendingDispensedItems", "pendingSubbed", "pendingBtl", "leftUnloggedOn", "rxOnlyAt", "fuReviewNote", "fuReviewDate", "fuCheckInDate", "editedAt"].forEach(k => { delete c[k]; });
     c.id = uid(); c.createdAt = Date.now();
     c.ingredients = (c.ingredients || []).filter(i => i && !i.addOn);
     c.totalGrams = phRound2(c.ingredients.reduce((a, i) => a + (i.grams || 0), 0));
@@ -198657,7 +198660,7 @@ Please let me know if you have any questions.`;
     const rows = btl.map((s, i) => {
       const L = presBtlLetter(i), on = s.id === t.id, x = presRxState(s), has = presRxHasIngs(s);
       const f = presActualFormula(s) || (has ? "Formula" : "Empty");
-      const stx = x === "pend" ? "Not logged" : x === "ok" ? `✓ Dispensed ${presBandDay(new Date(s.lastDispensedAt))}` : "Not dispensed";
+      const stx = x === "pend" ? "Not logged" : x === "ok" ? `✓ Dispensed ${presBandDay(new Date(s.lastDispensedAt))}` : s.rxOnlyAt ? "Prescribed only" : "Not dispensed";
       const go = on ? "" : ` data-pres-open="${s.id}"`;
       const main = `<div class="ph-btl-main"><button type="button" class="ph-btl-l"${on ? ` aria-current="true"` : go} title="Bottle ${L}" aria-label="Bottle ${L}">${L}</button><span class="ph-btl-t"${go}><b>${esc(f)}</b><span${x === "ok" ? ` class="ok"` : ""}>${esc(stx)}</span></span></div>`;
       let act = "";
@@ -198677,7 +198680,7 @@ Please let me know if you have any questions.`;
     if (guard) { presGuardResume = () => presFillBottle(id, srcId); presGuardShow(guard); return; }
     const t = phScripts().find(x => x.id === id), src = phScripts().find(x => x.id === srcId); if (!t || !src) return;
     const prev = JSON.parse(JSON.stringify(t)), c = JSON.parse(JSON.stringify(src));
-    ["id", "createdAt", "lastDispensedAt", "lastDispensedGrams", "lastDispenseLogId", "pendingDispensedAt", "pendingDispensedNotes", "pendingDispensedItems", "pendingSubbed", "pendingBtl", "leftUnloggedOn", "fuReviewNote", "fuReviewDate", "fuCheckInDate", "editedAt"].forEach(k => { delete c[k]; });
+    ["id", "createdAt", "lastDispensedAt", "lastDispensedGrams", "lastDispenseLogId", "pendingDispensedAt", "pendingDispensedNotes", "pendingDispensedItems", "pendingSubbed", "pendingBtl", "leftUnloggedOn", "rxOnlyAt", "fuReviewNote", "fuReviewDate", "fuCheckInDate", "editedAt"].forEach(k => { delete c[k]; });
     c.ingredients = (c.ingredients || []).filter(i => i && !i.addOn);
     c.totalGrams = phRound2(c.ingredients.reduce((a, i) => a + (i.grams || 0), 0));
     Object.assign(t, c); savePresc();
@@ -201906,7 +201909,7 @@ Dosage: {dosage}
   }
   // her 2026-12-15 pick C-11a: the step chips and the ONE next button sit in a sticky foot bar, the button always in the same place
   var presBnBeat = 0;   // the short dead beat after a press, so a double tap never runs on into Log
-  function presBnNextHtml(k, ph) { return `<span class="ph-bn-go"><button type="button" class="ph-bn-next" data-bn4-next="${k}"${Date.now() < presBnBeat ? " disabled" : ""}>${ph && k === 3 ? "Dispense" : ["Copy notes", "Done", "Print", "Weighed", "Log"][k]}</button></span>`; }
+  function presBnNextHtml(k, ph) { return `<span class="ph-bn-go"><button type="button" class="ph-bn-rxo" data-bn4-rxo="1" title="Not dispensed here: puts the formula in the visit note">Prescribed only</button><button type="button" class="ph-bn-next" data-bn4-next="${k}"${Date.now() < presBnBeat ? " disabled" : ""}>${ph && k === 3 ? "Dispense" : ["Copy notes", "Done", "Print", "Weighed", "Log"][k]}</button></span>`; }
   function presBnBarHtml() {
     return `<nav class="ph-bn-bar" aria-label="Steps">${[1, 2, 3, 4].map(n => `<button type="button" data-bn4-go="${n}"><i aria-hidden="true">${n}</i>${PH_BN_NM[n]}</button>`).join("")}${presBnNextHtml(1)}</nav>`;
   }
@@ -201982,7 +201985,7 @@ Dosage: {dosage}
       1: [g ? phFmtG(g) + " g" : "", n ? n + (n === 1 ? " herb" : " herbs") : "", ldN ? `lasts ${ldN} d` : "", tot.trim()].filter(Boolean).join(" · "),
       2: S.printed ? "Printed " + presBnTime(S.printed) : "",
       3: out ? (outN ? `${n || outN} of ${n || outN} · out of ${shN} jars` : "Not taken from stock") : n ? (wd ? `${wd} of ${n}` : `${n} ${n === 1 ? "herb" : "herbs"}`) : "",
-      4: logged ? "Logged " + presBnTime(t.lastDispensedAt) : pending ? "Not logged" : "",
+      4: logged ? "Logged " + presBnTime(t.lastDispensedAt) : pending ? "Not logged" : t.rxOnlyAt ? "Prescribed only" : "",
     };
     const act = { 1: "Edit", 2: "Undo", 3: "Undo", 4: "Undo" };   // her 2026-12-15 pick C-11a: a row keeps only Undo / Edit once done
     const nk = presBn4User.sel && !done[presBn4User.sel] ? presBn4User.sel : logged ? 0 : cur;   // the foot button: the step she picked, else the next one; logged = Copy notes
@@ -202002,6 +202005,7 @@ Dosage: {dosage}
     });
     const nb = body.parentElement.querySelector(".ph-bn-bar .ph-bn-next");
     if (nb) { nb.dataset.bn4Next = nk; put(nb, ["Copy notes", "Done", "Print", "Weighed", "Log"][nk]); nb.disabled = Date.now() < presBnBeat; }
+    const rb = body.parentElement.querySelector(".ph-bn-bar .ph-bn-rxo"); if (rb) { put(rb, t.rxOnlyAt ? "✓ Prescribed only" : "Prescribed only"); rb.classList.toggle("on", !!t.rxOnlyAt); rb.hidden = out; }
     body.parentElement.querySelectorAll(".ph-bn-bar [data-bn4-go]").forEach(x => {
       const k = +x.dataset.bn4Go; x.classList.toggle("d", !!done[k]); x.classList.toggle("o", k === nk);
       if (k === nk) x.setAttribute("aria-current", "step"); else x.removeAttribute("aria-current");
@@ -202013,6 +202017,17 @@ Dosage: {dosage}
   function presBnPress(attr, val) {
     const host = document.getElementById("pharmacyPage"); if (!host) return;
     const b = document.createElement("button"); b.type = "button"; b.hidden = true; b.setAttribute(attr, val); host.appendChild(b); b.click(); b.remove();
+  }
+  // Prescribed only (her 2026-12-18): a script given for herbs the patient already has. Nothing is taken from stock and no sale is logged;
+  // the mark rides on the prescription (rxOnlyAt) and puts the formula in the visit note and the visit table.
+  function presBnRxOnly() {
+    const t = phScripts().find(x => x.id === presOpenId); if (!t) return;
+    if ((presPending[t.id] || []).length || (t.lastDispensedAt && keyOf(new Date(t.lastDispensedAt)) === keyOf(TODAY))) { presSavedToast("Already dispensed"); return; }
+    const was = t.rxOnlyAt || null;
+    if (!was) { try { presCommitTemplateFields(t, { allowEmptyIngs: true }); } catch (e) {} if (!presRxHasIngs(t)) { presSavedToast("Add a herb first"); return; } }
+    const set = v => { if (v) t.rxOnlyAt = v; else delete t.rxOnlyAt; savePresc(); const pn = presPatientFor(t); presBn4Sync(); if (document.querySelector("#pharmacyPage [data-cx-host]")) { phCxRefresh(pn); presFlowRailRefresh(); } else presRenderPanelSmooth(); };
+    set(was ? null : Date.now());
+    if (!was) presSavedToast("✓ Prescribed only, in the visit note", { undo: () => set(null) });
   }
   function presBnAct(k) {
     const t = phScripts().find(x => x.id === presOpenId); if (!t) return;
@@ -202040,6 +202055,7 @@ Dosage: {dosage}
     const el = e.target instanceof Element ? e.target : null; if (!el) return;
     const b = el.closest("[data-bn4-tog]");
     if (b) { const col = b.closest(".ph-bn-hd").parentElement; const open = col.classList.contains("fold"); presBn4User.o[b.dataset.bn4Tog] = open; presBn4User.sel = open ? +b.dataset.bn4Tog : 0; presBn4Sync(); return; }
+    if (el.closest("[data-bn4-rxo]")) { presBnRxOnly(); return; }
     const nx = el.closest("[data-bn4-next]");   // her 2026-12-15 pick C-11a
     if (nx) {
       if (Date.now() < presBnBeat) return;
@@ -203243,6 +203259,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     // leaving it in place would keep the guard silent while stock walks out
     // again. Cleared here so the guard is live for every dispense.
     delete t.leftUnloggedOn;
+    delete t.rxOnlyAt;
     // her data-integrity report (2026-09-21): the durable twin of the three
     // volatile maps above -- see the note on presPendingAt's declaration.
     // Persisted via savePresc() below, in the SAME atomic pair as the stock
@@ -203636,6 +203653,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     // her §5: pressing Save & log on a script she'd previously left unlogged
     // clears the stamp and logs normally.
     delete t.leftUnloggedOn;
+    delete t.rxOnlyAt;
     const okPh = savePharmacy();
     const okPr = okPh ? savePresc() : false;
     if (!okPh || !okPr) {
