@@ -25925,3 +25925,6 @@ pick: she chooses the day herself.
 - 2026-12-18 Appointment card, her "mock better pregnant signs" (pick D, icon, same colours): a pregnant patient's card keeps its colour and gets a small white tag at the right, a rose pregnant figure and the weeks ("16w"), where it had the rose dot. IVF-day and Review stay dots. Text is ink (the colour law); the figure is the one rose. Laptop only.
 
 - 2026-12-18 Pregnant tag on the appointment card, her "i like this chip": just the week ("16w") in dark rose on a white pill, no figure (it had the figure and ink text). The colour audit lists the rose text; it is her pick. Laptop only.
+
+## No cross on a selected chip (her 2026-12-18 "i dont like when its selected and its a cross")
+- **Chips keep their name.** The complaint chips above the search (the rose circles) show the name when picked, solid rose with white words, no x; a second tap unpicks (aria-pressed true or false), same handler. The Points chips under Today ("LI4") lose their x the same way (tap still takes the point off). Checked on a made-up patient at 1220 and 375; the twice audit now lists a picked complaint's name twice (chip and row), by her choice.
