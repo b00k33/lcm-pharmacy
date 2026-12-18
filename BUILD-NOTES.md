@@ -25845,3 +25845,8 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 ## 2026-12-18 - Focus chips: a shown complaint reads as x, not its name again (from the daily-pages audit)
 - Her screenshot of two main complaints showed each name twice (the focus chip, then the card below). Her pick: shorten the chip to x once its card is shown; the chip not yet picked still reads its full name; the x carries the full name in its title and the same tap to unpick
 - Checked with a made-up patient (two complaints) at 1220 and 360: the twice-audit no longer flags the complaint names; the two pre-existing lines (Lower Back Ache, Same) are untouched
+
+## Visit page as a table (her 2026-12-18 "build it", table mock)
+- **Visit columns.** On the c2 Complaints page a return visit's exam rows (Points, Tongue, Pulse, Formula, Abdomen, Medication) now sit in one column per earlier visit (older left, two shown) with Today at the right; a header row names the visits. Points are chips by side (Central, Right, Left), tongue is chips, pulse is a bar and a percent a visit; "Same" is a quiet word. Today holds the value or a "+ Row" chip. Every data attribute and handler is unchanged. The first visit, the narrow card and the legacy table keep their old layout.
+- **Cycle first.** The Cycle, IVF rows are the first thing on the page (`.ph-cx-cyc`), above the complaints; they no longer sit in the table or in the narrow card's rows.
+- Tested on a made-up patient at 1220 and 360; tap, style, voice, titlebar, space, sheet and twice audits match the build before (no new findings).
