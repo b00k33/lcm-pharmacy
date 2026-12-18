@@ -25886,3 +25886,8 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 
 - 2026-12-18 Care Plans hidden on appointments too (her "hide the appointment care plan wording too"): with PH_CARE_PLANS_HIDDEN the appointment popover and side card read the visit's Came for (no plan pill, no phase line, no Treatment Care Plan heading), the patient's appointment list has no Care Plan column, the gold tag reads Review, and the card's tooltip names the type only. Laptop only.
 - Her 2026-12-18 "only appointment days get a tab": the Visit bar lists a booking, a logged treatment or an imported Cliniko visit only. A day with just a score, note or dispense has no tab.
+
+## Multi select and drag onto the cycle groups (her 2026-12-18 "let me multi select symptoms to drag")
+- **Select.** A cycle patient's Main Complaints header has a Select chip: a 32px tick box on each complaint and symptom row, shift-click for a range, ctrl or cmd-click to add (also outside the mode), a bar "N selected" with Move to, Clear, Done.
+- **Move.** Drag the picked rows (or the one grabbed) onto a group band, another row, or the group strip that shows while dragging; touch picks up on a 450 ms long press; on a phone, Move to lists the groups. Her moves are stored on the record (`rec.cxGroup[row key] = group`) and win over the word map; a move changes no complaint data, scores or order. An Undo toast restores. Men and no-cycle patients see no change.
+- Checked on a made-up patient at 1220 and 375: select, range, Move to, mouse drag, touch long press, Undo, reload; tap, style, voice, space and twice audits show nothing from this change.
