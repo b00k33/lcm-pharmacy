@@ -25795,3 +25795,8 @@ On the newer Complaints card (phCx2CardHtml) a sign of how the person is (kind "
 - sw.js keeps the CDN libraries in `lcm-lib`, which updates do not delete, so an update on a poor line cannot lose the sign-in library.
 - Intake Apply and Dismiss count only when the cloud returns the row; otherwise the form stays listed as "Not marked yet" with Retry, and is not applied again.
 - Checked: scripts parse; the marking functions against a fake cloud; sw.js install and activate were tested against fake caches in the scratch build. Not tried in the running app or with a real service worker.
+
+## Phone: Personal week and day table (18 Dec 2026)
+- The desktop Personal habit table (phApptCalHabitHtml) now draws on the phone and up to 900px: Day and Week buttons on the phone Today page open it; Today in its toolbar goes back. Narrow weeks use short forms (16h, 8.4k, chip time).
+- Phone: the Personal hour grid is no longer reachable. A blank past routine cell shows a faint dashed box (one tap records an extra day).
+- Open: Day view has no row for a routine not scheduled that day.
