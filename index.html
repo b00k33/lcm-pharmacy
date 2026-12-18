@@ -4337,6 +4337,8 @@
   #pharmacyPage .ph-vr-hd:has(.ph-vr-cov) { flex-wrap: wrap; height: auto; min-height: 32px; padding-top: 4px; padding-bottom: 4px; box-sizing: border-box; }
   #pharmacyPage .ph-vr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   #pharmacyPage .ph-vr-r { display: grid; grid-template-columns: minmax(72px, 100px) minmax(0, 1fr); gap: 8px; align-items: center; padding: 4px 12px; min-height: 40px; }
+  #pharmacyPage#pharmacyPage .ph-vr-also .v { flex-direction: row; align-items: center; gap: 8px; min-height: 0; padding: 0; }   /* a day's notes filed here: its date, then the picker */
+  #pharmacyPage#pharmacyPage .ph-vr-also .v > select { flex: none; width: auto; margin: 0; }
   #pharmacyPage .ph-vr-r .k { font: 700 var(--fs-10-5) var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ph-soft); }
   #pharmacyPage .ph-vr-r .v { min-width: 0; display: flex; flex-direction: column; padding: 4px 0; font: 600 var(--fs-13) var(--font-body); color: var(--ph-ink); overflow-wrap: anywhere; }
   #pharmacyPage .ph-vr-r .v small { font: 400 var(--fs-11-5) var(--font-body); color: var(--ph-faint); }
@@ -154216,10 +154218,8 @@ Difficult to sweat|no_sweat_tend:r`;
   // her 2026-12-18 ("let me choose at top of page"): the visit being written, one joined bar at the very top: every visit day, oldest left,
   // Today last. A pick files the scores, How often and More info under that appointment day, not the day she types (phCxDayOf)
   function phCxVisitDays(name, rec, M) {
-    const today = keyOf(TODAY), s = new Set(phPastBookDays(name));
-    (rec.acuSessions || []).forEach(x => { if (x && x.date) s.add(x.date); });
-    (rec.clinikoVisits || []).forEach(x => { if (x && x.d) s.add(x.d); });
-    return [...s].filter(d => d && d < today).sort();
+    const today = keyOf(TODAY);
+    return phApptDays(name, rec).filter(d => d < today).reverse();   // the one list (phApptDays), the days before today, oldest first
   }
   function phCxVisitBarHtml(name, rec, M, narrow) {
     if (narrow || !M || (!M.back && !M.at)) return "";
@@ -158069,14 +158069,34 @@ Difficult to sweat|no_sweat_tend:r`;
     return `<div class="ph-vr-r"><span class="k">${esc(lb)}</span>${ctl}</div>`;
   }
   // the days a patient has a visit on: the imported visits, the logged sessions, dispenses, her own boxes, and today
-  function phVrDays(rec, name) {
-    const today = keyOf(TODAY), key = phPatientKey(name), s = new Set([today]);
+  // APPOINTMENT DAYS (her 2026-12-18 "stop including notes based on different days, only appointment days"; agreed with 7 PA CBD and
+  // 7 PA Lotus): the one list of a patient's visit days, newest first, Today always in it: a booking, an imported Cliniko or Halaxy visit
+  // (Telehealth is a booking), or a logged treatment. A note, dispense or script on any other day makes no tab: it files under the nearest
+  // EARLIER appointment day (the first later one when none is earlier) unless she picked a day (rec.vfile[date]); nothing is moved or
+  // deleted, the real date stays on the item
+  function phApptDays(name, rec) {
+    const today = keyOf(TODAY), s = new Set([today]);
+    phPastBookDays(name).forEach(d => s.add(d));
     (rec.clinikoVisits || []).forEach(v => { if (v && v.d) s.add(v.d); });
     (rec.acuSessions || []).forEach(x => { if (x && x.date) s.add(x.date); });
+    return [...s].filter(d => d && d <= today).sort().reverse();
+  }
+  // the appointment day a date's items show under
+  function phApptFile(name, rec, d) {
+    const A = phApptDays(name, rec);
+    if (A.includes(d)) return d;
+    const pick = rec.vfile && rec.vfile[d];
+    if (pick && A.includes(pick)) return pick;
+    return A.find(a => a < d) || A.slice().reverse().find(a => a > d) || A[0];
+  }
+  // the days with a note or a dispense and no appointment (what files under an appointment day)
+  function phApptOffDays(name, rec) {
+    const A = new Set(phApptDays(name, rec)), key = phPatientKey(name), s = new Set(), today = keyOf(TODAY);
     Object.keys(rec.vrec || {}).forEach(d => s.add(d));
     (PHARMACY.log || []).forEach(e => { if (e && e.kind === "dispense" && e.date && phPatientKey(e.patient) === key) s.add(e.date); });
-    return [...s].filter(d => d <= today).sort().reverse().slice(0, 20);
+    return [...s].filter(d => d && d <= today && !A.has(d)).sort();
   }
+  function phVrDays(rec, name) { return phApptDays(name, rec).slice(0, 20); }
   function phVrHxLine(rec) {
     try { return phHxApplicableItems(rec).filter(it => phHxVal(rec, it.k) === "yes").map(it => it.label).sort(phAz).join(", "); } catch (e) { return ""; }
   }
@@ -158089,11 +158109,14 @@ Difficult to sweat|no_sweat_tend:r`;
     const exam = cv.ex ? [cv.ex.t && `Tongue: ${cv.ex.t}`, cv.ex.p && `Pulse: ${cv.ex.p}`, cv.ex.a && `Abdomen: ${cv.ex.a}`].filter(Boolean).join(" · ") : "";
     let found = ""; if (isT) { try { found = phFindingsRead(rec, name, "short").map(x => x.line).join(" · "); } catch (e) { found = ""; } }
     const pts = ses.map(x => Array.isArray(x.points) ? x.points.join(", ") : String(x.points || "")).filter(Boolean).join("; ");
-    const herbs = (PHARMACY.log || []).filter(e => e && e.kind === "dispense" && e.date === day && phPatientKey(e.patient) === phPatientKey(name)).map(e => [e.formula || e.what, e.dosage].filter(Boolean).join(", ")).filter(Boolean).join("; ");
+    const herbs = (PHARMACY.log || []).filter(e => e && e.kind === "dispense" && e.date && phPatientKey(e.patient) === phPatientKey(name) && phApptFile(name, rec, e.date) === day).map(e => [e.formula || e.what, e.dosage].filter(Boolean).join(", ") + (e.date !== day ? ` (${phShortDate(e.date)})` : "")).filter(x => x.trim() && !/^\s*\(/.test(x)).join("; ");
     const out = ses.map(x => typeof x.outcome === "string" ? x.outcome.trim() : "").filter(Boolean).join("; ");
     const supp = isT ? phSuppTaking(rec).map(x => [x.name, x.dose].filter(Boolean).join(" ")).concat(phSuppAdvised(rec).map(x => [x.name, x.dose].filter(Boolean).join(" ") + " (advised)")).join(", ") : "";
+    // a note on a day with no appointment, filed here: it fills a box this visit leaves empty
+    const own2 = Object.assign({}, own);
+    phApptOffDays(name, rec).filter(d => phApptFile(name, rec, d) === day).forEach(d => { const o = phVrOf(rec, d); PH_VR.forEach(([k]) => { if (!phVrShow(k, own2[k]) && phVrShow(k, o[k])) own2[k] = o[k]; }); });
     return { cc: one(F.cc) || cv.cc || "", found: found || exam, dx: one(F.means) || cv.dx || "", pts: pts || cv.pt || "", herbs: herbs || cv.hb || "", supp,
-      plan: one(F.plan) || cv.pl || "", out, own, imported: !!cv.d };
+      plan: one(F.plan) || cv.pl || "", out, own: own2, imported: !!cv.d };
   }
   function phVrCardHtml(name, day) {
     const rec = phPatientPeek(name) || {}, C = phVrCompose(name, rec, day), isT = day === keyOf(TODAY), hx = phVrHxLine(rec), cn = rec.consent && rec.consent.on ? rec.consent : null;
@@ -158106,8 +158129,26 @@ Difficult to sweat|no_sweat_tend:r`;
     return `<div class="ph-vr" data-vr-host="rec" data-vr-n="${esc(name)}" data-vr-day="${esc(day)}"><div class="ph-vr-hd"><span>${isT ? "Today" : "Visit"} · ${esc(phShortDate(day))}</span><span class="ph-vr-cov">${cov}</span></div>`
       + row("Came for", C.cc, hx ? `History: ${hx}` : "") + row("Found", C.found) + ed("rs") + row("Diagnosis", C.dx) + ed("pr")
       + row("Treatment", treat, C.supp ? `Supplements: ${C.supp}` : "") + ed("ad") + phVrTwo(ed("av"), ed("rf")) + row("Plan", C.plan) + row("Outcome", C.out) + am
+      + phVrAlsoHtml(name, rec, day)
       + `</div>`;
   }
+  // the days with a note or a dispense and no appointment that show under this visit, each with a picker for the appointment day it
+  // belongs to (her 2026-12-18 "pick on each item": the day's notes and herbs move together)
+  function phVrAlsoHtml(name, rec, day) {
+    const offs = phApptOffDays(name, rec).filter(d => phApptFile(name, rec, d) === day);
+    if (!offs.length) return "";
+    const A = phApptDays(name, rec);
+    return offs.map(d => `<div class="ph-vr-r ph-vr-also"><span class="k">Also</span><span class="v">${esc(phShortDate(d))}<select class="ph-vr-in" data-vf-date="${esc(d)}" data-vf-name="${esc(name)}" aria-label="Show ${esc(phShortDate(d))} under">${A.map(a => `<option value="${esc(a)}"${a === day ? " selected" : ""}>${a === keyOf(TODAY) ? "Today" : esc(phShortDate(a))}</option>`).join("")}</select></span></div>`).join("");
+  }
+  document.addEventListener("change", e => {
+    const s = e.target instanceof Element ? e.target.closest("select[data-vf-date]") : null; if (!s) return;
+    const name = s.dataset.vfName, rec = phPatientRec(name); if (!rec) return;
+    const d = s.dataset.vfDate, was = rec.vfile && rec.vfile[d];
+    rec.vfile = rec.vfile || {}; rec.vfile[d] = s.value;
+    if (savePharmacy() === false) { presSavedToast(PH_PAT_SAVE_FAIL); return; }
+    presSavedToast(`✓ ${phShortDate(d)} under ${phShortDate(s.value)}`, { undo: () => { const r = phPatientRec(name); if (!r) return; r.vfile = r.vfile || {}; if (was) r.vfile[d] = was; else delete r.vfile[d]; savePharmacy(); try { renderPresPanel(); } catch (x) { /* not drawn */ } } });
+    try { renderPresPanel(); } catch (x) { /* not drawn */ }
+  });
   function phVrPageHtml(name) {
     const rec = phPatientPeek(name) || {};
     return `<div class="ph-vr-page">${phVrDays(rec, name).map(d => phVrCardHtml(name, d)).join("")}</div>`;

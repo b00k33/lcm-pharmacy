@@ -25893,3 +25893,23 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 - Checked on a made-up patient at 1220 and 375: select, range, Move to, mouse drag, touch long press, Undo, reload; tap, style, voice, space and twice audits show nothing from this change.
 
 - 2026-12-18 Communications is its own tab, not step 5 (her "communications tab is its own, not step 5"): the step is nf like File (no number, a mail icon), so the rail reads 1 Complaints, 2 Exam, 3 Diagnosis, 4 Treat, then Comms and File as icon tabs; the profile card strip lists the four numbered steps only. Laptop only.
+
+## 2026-12-18 · Visit days are appointment days only
+
+Her words: "stop including notes based on different days, only appointment days. check with 7 pa cbd and 7 pa lotus" (her screenshot: a
+patient's Visit bar with 16 Dec and 17 Dec tabs and a herbs history that read as three prescriptions). Agreed with 7 PA CBD and 7 PA
+Lotus (their cross-session answers): tabs = a booking, an imported Cliniko or Halaxy visit (Telehealth is a booking), a logged
+treatment, and Today pinned; anything else files under the nearest EARLIER appointment day (the first later one if none earlier). Her
+pick: she chooses the day herself.
+- **One list:** `phApptDays(name, rec)`; `phVrDays` returns it (20 newest) and `phCxVisitDays` (7 PA CBD's Visit bar) reads it too.
+- **Filing:** `phApptFile(name, rec, date)`: an appointment day is its own; else her pick `rec.vfile[date]`; else the nearest earlier.
+  `phVrCompose(day)` takes the day's dispenses by that rule (a dispense from another day reads "Wen Dan Tang, bd (14 Dec 2026)", so the real
+  date stays) and fills the visit's empty record boxes (Reasoning, Principle, Advice, Adverse, Referral) from the notes filed there.
+- **The picker:** the visit card (File › Visits) gets one "Also <date> [day ▾]" row per filed day, listing the patient's appointment
+  days and Today; a pick is saved as `rec.vfile[date]` (the whole day's notes and herbs move together), with an Undo toast.
+- **Nothing deleted or moved:** `vrec`, the dispense log and the sessions are unchanged; remove `vfile` and it reads as before.
+- **Not done:** a prescribed-only script on a day with no visit still shows only in the Herbs panel (the card's herbs read the dispense
+  log, as before).
+- **Tested** in the sandbox with a made-up patient: days, filing before / after / override, herbs and boxes on the right card, the picker
+  at 1220 (one 40px row) and its change handler (saves, moves the day's items). Not run through the full audits or on her devices.
+  Saved on session-a; not live until her "push live".

@@ -291,7 +291,9 @@ describes a plan where one exists.
 **Treat with no plan is one chart (2026-12-04, her "redesign this page in context of clinical medical charting", pick "A · Chart form";
 BUILD-NOTES "Treat as a chart"):** with no Care Plan the Treatment tab is ONE table (`phTxcHtml`, drawn by `phTpNoPlanTreatHtml`; its root
 is `.ph-acu-open.ph-txc[data-acu-chart]`, so `presAcuOpenRefresh` rebuilds it in place): a label column, Today, and the last visit under
-its date (the newest earlier day: `phTxcLast` over `phVrDays` / `phVrCompose`). Numbered bands: 1 Assessment (Came for · Findings once
+its date (the newest earlier day: `phTxcLast` over `phVrDays` / `phVrCompose`; **visit days are appointment days only since her 2026-12-18**:
+`phApptDays` = a booking, an imported Cliniko / Halaxy visit or a logged treatment, Today pinned; a note or dispense on any other day files
+under the nearest earlier one, `phApptFile`, or the day she picks with the "Also" picker, `rec.vfile[date]`). Numbered bands: 1 Assessment (Came for · Findings once
 examined · Diagnosis) · 2 Acupuncture (Today | None on the band; Points · Therapies ▾, ticks inside, the chip saying what is picked; the
 add box and each picked therapy's note on sub-rows) · 3 Herbs (Prescription) · 4 Plan (Advice · Adverse · Referral · Consent) · 5 Notes
 (Subjective · Comments), then Save draft (its status after it) and Done · Copy for Cliniko (at 900px and under Done has its own line, so
