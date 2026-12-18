@@ -154432,13 +154432,40 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!edit) return val;
     if (phCxPtsOpen !== M.key) return val || `<button type="button" class="ph-cx-chip" data-cx-ptsopen="1">+ Points</button>`;
     const now = R.drPts, last = R.lastPts, ticks = last ? phAcuSplitTyped(last.v).filter((p, i, a) => a.indexOf(p) === i && !now.includes(p)) : [];
-    return `<div class="ph-cx-pto"><div class="l"><input type="text" class="ph-cxt-in ph-cx-pts" data-cx-ptsadd="1" value="${esc(phCxPtsTyped.k === M.key ? phCxPtsTyped.v : "")}" placeholder="Add points" autocomplete="off" aria-label="Add points"><button type="button" class="ph-cx-chip ph-cx-ptsgo" data-keep-size data-flow-go="treatment" title="Point picker" aria-label="Point picker">›</button></div>
-      ${now.length ? `<div class="l"><span class="k">Today</span>${now.map(p => `<button type="button" class="ph-cx-chip pt on" data-cx-ptsrm="${esc(p)}" aria-label="Remove ${esc(p)}" aria-pressed="true">${esc(p)}</button>`).join("")}</div>` : ""}
+    return `<div class="ph-cx-pto"><div class="l"><input type="text" class="ph-cxt-in ph-cx-pts" data-cx-ptsadd="1" value="${esc(phCxPtsTyped.k === M.key ? phCxPtsTyped.v : "")}" placeholder="Add points" autocomplete="off" aria-label="Add points">${M.at ? "" : `<button type="button" class="ph-cx-chip ph-cx-ptsgo" data-keep-size data-flow-go="treatment" title="Point picker" aria-label="Point picker">›</button>`}</div>
+      ${now.length ? `<div class="l"><span class="k">${M.at ? esc(phCycShortLbl(M.at)) : "Today"}</span>${now.map(p => `<button type="button" class="ph-cx-chip pt on" data-cx-ptsrm="${esc(p)}" aria-label="Remove ${esc(p)}" aria-pressed="true">${esc(p)}</button>`).join("")}</div>` : ""}
       ${ticks.length ? `<div class="l"><span class="k">Last · ${esc(phCycShortLbl(last.d))}</span>${ticks.map(p => `<button type="button" class="ph-cx-chip pt" role="checkbox" aria-checked="false" data-cx-ptstk="${esc(p)}"><i aria-hidden="true"></i>${esc(p)}</button>`).join("")}</div>` : ""}</div>`;
   }
   // today's points as she now has them: typed added to, a chip taken off, last visit's ticked
-  function phCxPtsNow(name) { const M = phCxPrModel(name); return phCxRxParts(name, phCxPlanOf(phScripts().find(x => x.id === presOpenId) || {}, name), M, {}).drPts; }
+  // an earlier visit day chosen in the Visit bar: its points are read off that day's own sessions (an imported note's points when it has none)
+  function phCxPtsDay(name, day) {
+    const rec = phPatientPeek(name) || {}, ses = (rec.acuSessions || []).filter(s => s && s.date === day && !s.noTreatment);
+    let l = ses.flatMap(s => phAcuSplitTyped(String(s.points || "")));
+    if (!ses.length) { const cv = (rec.clinikoVisits || []).find(v => v && v.d === day); l = cv && cv.pt ? String(cv.pt).split(/\s*[·,]\s*/).filter(Boolean) : []; }
+    return [...new Set(l)];
+  }
+  function phCxPtsNow(name) {
+    const day = phCxDayOf(name); if (day < keyOf(TODAY)) return phCxPtsDay(name, day);
+    const M = phCxPrModel(name); return phCxRxParts(name, phCxPlanOf(phScripts().find(x => x.id === presOpenId) || {}, name), M, {}).drPts;
+  }
   function phCxPtsSet(name, list) {
+    const day = phCxDayOf(name);
+    if (day < keyOf(TODAY)) {   // an earlier visit: filed under that day, never today's draft
+      const rec = phPatientRec(name); if (!rec) return;
+      const ses = (rec.acuSessions || []).filter(s => s && s.date === day && !s.noTreatment).sort((a, b) => (a.at || 0) - (b.at || 0)), last = ses[ses.length - 1];
+      if (last) {
+        ses.slice(0, -1).forEach(s => { s.points = phAcuSplitTyped(String(s.points || "")).filter(p => list.includes(p)).join(", "); });   // a point taken off goes from every session of the day
+        last.points = list.join(", ");
+      } else if (list.length) {
+        const pk = phPatientKey(name), s = { id: uid(), date: day, at: new Date(day + "T12:00").getTime(), points: list.join(", "), outcome: "" };
+        const ap = phApptList().filter(a => a.service !== "Break" && phPatientKey(a.patient) === pk && a.date === day).sort((a, b) => (a.time || "").localeCompare(b.time || ""))[0];
+        if (ap) s.apptId = ap.id;
+        rec.acuSessions.push(s);
+        if (!rec.acuEnabled) rec.acuEnabled = true;
+      }
+      savePharmacy();
+      return;
+    }
     const planId = (phTpPlanForToday(name) || {}).id || null, ctx = presAcuCtx(name, planId), base = phAcuSplitList(ctx && ctx.treatedPhase && ctx.treatedPhase.points);
     const w = phTimers["acuDraft:" + name]; if (w) { clearTimeout(w.t); phTimers["acuDraft:" + name] = null; }
     presAcuPointsCustom = list.filter(p => !base.includes(p)); presAcuPointsChecked = new Set(list); if (list.length) presAcuNoTreatment = false;
@@ -154487,6 +154514,7 @@ Difficult to sweat|no_sweat_tend:r`;
       const ph = P ? ((dr.phaseId && (P.phases || []).find(p => p.id === dr.phaseId)) || phTpLivePhase(rec, P)) : null;
       drPts = [...new Set((msk.length ? msk : phAcuSplitList(ph && ph.points)).concat(drPts))];
     }
+    if (M.at) drPts = phCxPtsDay(name, M.at);   // an earlier visit: that day's own points, never today's draft
     if (!M.at && !TV.points && drPts.length) TV.points = drPts.join(" · ");
     // points typed here (her 2026-12-14) go to today's draft: never once today's visit is saved, over another plan's draft, or on a no-treatment day
     const ptsBox = !M.at && phVisitKind(name).k !== "herb" && !(rec.acuSessions || []).some(x => x && x.date === M.today) && !(dr && dr.noTreatment) && !(dr && dr.planId && dr.planId !== planNow)
@@ -154494,7 +154522,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const lastPts = (rec.acuSessions || []).filter(x => x && x.date < M.today && !x.noTreatment).map(x => ({ d: x.date, v: [...new Set([].concat(x.points || [], (x.mskAreas || []).flatMap(a => (a && a.pts) || [])).flatMap(t => phAcuSplitTyped(t)))].join(", ") })).filter(x => x.v).sort((a, b) => b.d.localeCompare(a.d))[0];
     const sameP = lastPts && !M.at && !TV.points && !(rec.acuSessions || []).some(x => x && x.date === M.today) && !(dr && dr.noTreatment) && !(dr && dr.planId && dr.planId !== planNow) ? `<button type="button" class="ph-cx-chip" data-cx-samepts="${esc(lastPts.v)}" title="${esc(lastPts.v)}">Same as last</button>` : "";
     // points recorded some other way (an imported note) are shown as they are, never hidden behind the box
-    return { sameF, drPts, sameP, lastPts, ptsBox: !TV.points || TV.points === drPts.join(" · ") ? ptsBox : "" };
+    return { sameF, drPts, sameP, lastPts, ptsBox: M.at ? (phVisitKind(name).k !== "herb" ? "1" : "") : !TV.points || TV.points === drPts.join(" · ") ? ptsBox : "" };   // an earlier visit: always editable in place (filed under that day)
   }
   function phCxTblHtml(M, name, plan) {
     const EP = phEpModel(M), back = M.back, rec = M.rec, grpOf = r => M.groups.find(g => g.id === r.gid);

@@ -25942,3 +25942,8 @@ pick: she chooses the day herself.
 - **Done only saves the visit.** No clipboard copy, no Copy notes page opens (Copy notes stays in the left menu). Row names: Formula, Her words.
 - A visit filed for an earlier day reads nothing from today: outcome, Musculoskeletal and pains snapshot, plan progress, the draft's findings and the exam mirror are skipped (`back` in presAcuLogNow); the Findings row hides on an earlier day. The draft keeps its values when the Visit day changes (`draft.day`).
 - Checked on made-up patients: Visit row, filing under 14 Dec only, Done on Today unchanged, Checks, draft, 360 wide; five audits empty at 1220 and 360 except the older lone arrow button at 360. Herbs dispensed in the prescription step keep their dispense date.
+
+## 2026-12-18 - Points edited in place on an earlier visit (laptop copy; no stamp bump)
+- Her report: tapping Points on an earlier visit jumped to the Treat page (today's chart). With an earlier day chosen in the Visit bar, the Points row now opens its box in place (add box, chips of that day's points, ticks from the visit before): nothing leaves the page, no point picker, and the points file under that day (`phCxPtsDay`, `phCxPtsSet` day mode). A booked day with no visit record gets one on the first point added (date, booking link). Today is unchanged.
+- Still jump to another page on an earlier visit: Symptom / Signs, Medication, the Diagnosis arrow, Tests and scans rows (not changed, awaiting her word).
+- Checked on a made-up patient, 8 of 8; audits no new findings at 1220 and 360.
