@@ -25829,3 +25829,5 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 - 2026-12-18 Fang Bing Ren sign search: insomnia, sleeplessness and sleep all list the same 12 Sleep signs (phCxsSleepQ). Laptop only.
 
 - 2026-12-18 Complaints: a sign answered for a complaint the complaint already stands for (for example Wakes under "Trouble Getting Back to Sleep") was saved but drawn nowhere. It now shows on that complaint's own line as "Sign ...". The "Signs & Symptoms" bar no longer shows with no rows under it. Laptop only.
+
+- 2026-12-18 Complaints look, her pick A (soft), synth22 "improve the visual": section bars a tint of the theme colour (color-mix on --ph-herb, so every theme follows), the focus chips round, complaint names 16px, the Main box a rounded 1px line, Medical History rows a little taller. CSS only; the audits list the same items as before. Laptop only.
