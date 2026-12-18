@@ -140882,7 +140882,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // A positive pregnancy test (Pregnant? button, or an IVF transfer result)
   // means no period is expected, so the cycle is never "overdue" for her.
   const phCyclePregnantPositive = rec => !!(rec && (phPregPositive(rec) ||
-    (Array.isArray(rec.ivfCycles) && rec.ivfCycles.some(r => (r.transfers || []).some(t => t && t.pregResult === "positive" && !phIvfPregEnded(t) && !(rec.pregTest && rec.pregTest.result === "negative" && (rec.pregTest.date || "") >= phIvfSortKey(t.pregTestDate || t.date)))))));
+    (Array.isArray(rec.ivfCycles) && rec.ivfCycles.some(r => (r.transfers || []).some(t => t && t.pregResult === "positive" && !phIvfPregEnded(t) && (!t.pregTestDate || phPregRecent(phTpDayAdd(t.pregTestDate, -28))) && !(rec.pregTest && rec.pregTest.result === "negative" && (rec.pregTest.date || "") >= phIvfSortKey(t.pregTestDate || t.date)))))));
   // her 2026-10-13 ask ("pregnant patients dont need to track menstrual details anymore"): once a pregnancy test or transfer result is
   // positive, nothing asks her to log the cycle -- no Cycle tile / page / checklist step, no "Cycle -- reported, not examined" rows on the
   // Treatment table, no cycle block on the plan, no "gone quiet" nudge. Display gate only: the cycle data and the phase sync are untouched,
@@ -174432,7 +174432,17 @@ Difficult to sweat|no_sweat_tend:r`;
     }));
     return tr;
   }
+  // A PREGNANCY ENDS (her 2026-12-19 "why does cycle page look like this? what happened to my cycle page": a patient whose pregnancy
+  // started 5 Dec 2025 read "Pregnant · 54w 1d" a year on, and her Cycle page was the pregnancy page): nothing records the birth, so a
+  // start more than 300 days (43 weeks) back is a finished pregnancy: not pregnant, the cycle page and tracking come back. Nothing is
+  // deleted; a new start or a new positive test makes her pregnant again
+  const PH_PREG_MAX_DAYS = 300;
+  const phPregRecent = k => /^\d{4}-\d{2}-\d{2}$/.test(k || "") && Math.round((parseKey(keyOf(TODAY)) - parseKey(k)) / 86400000) <= PH_PREG_MAX_DAYS;
   function phPregStartOf(rec) {
+    const s = phPregStartRaw(rec);
+    return s && phPregRecent(s) ? s : null;
+  }
+  function phPregStartRaw(rec) {
     if (!rec) return null;
     const own = rec.pregnancy && rec.pregnancy.start;
     if (/^\d{4}-\d{2}-\d{2}$/.test(own || "")) return own;
@@ -174442,7 +174452,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const tr = phPregTransferPos(rec);
     return tr ? phTpDayAdd(tr.pregTestDate, -28) : null;
   }
-  const phPregPositive = rec => !!phPregStartOf(rec) || !!(rec && rec.pregTest && rec.pregTest.result === "positive");
+  const phPregPositive = rec => !!phPregStartOf(rec) || !!(rec && rec.pregTest && rec.pregTest.result === "positive" && (!/^\d{4}-\d{2}-\d{2}$/.test(rec.pregTest.date || "") || phPregRecent(phTpDayAdd(rec.pregTest.date, -28))));
   // the "4 weeks" anchor every week badge reads (phPregWk), from the one start
   const phPregAnchor = rec => { const s = phPregStartOf(rec); return s ? phTpDayAdd(s, 28) : ""; };
   function phTpPregFor(rec) { const p = (rec && rec.pregnancy) || {}, start = phPregStartOf(rec); return start && start !== p.start ? Object.assign({}, p, { start, derived: true }) : p; }

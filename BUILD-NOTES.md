@@ -25965,3 +25965,18 @@ Opening a case no longer scrolls to the far right, so the 1st visit shows (it wa
 - **Why.** Every visit copied the patient's complaints and signs into the live phase of her active plan (`phCcSeedSymptoms`, about 32K of the main record in one day, the record is at the browser storage limit). The Care Plan doors were already hidden (`PH_CARE_PLANS_HIDDEN`, 2026-12-18); the automatic writes were not.
 - **Stopped, all behind `PH_CARE_PLANS_HIDDEN`:** the complaint and sign copy into plan phases, the cycle sync of plans (`phCycleSyncPlans`, and the open-time sync), the pregnancy plan sync and the positive test moving a plan, plans closing themselves (`phTpSelfCloseSweep`), review rows written at close (`phTpPrvWrite`), a letter creating or filling a plan, and every way to start a plan (`presTpInlineCreate`, `phTpCreate`, the IVF question's new plan). The month review lost its "New plan" button.
 - **Kept.** Plans already on a record are untouched and still readable (pregnancy timeline, phase reads for messages, letters, the cycle and pain pages). Flipping the flag to false brings the writes back. Her pregnancy page reads `rec.pregnancy.start` only and is unchanged.
+
+## 2026-12-19 · A pregnancy ends: the Cycle page comes back
+
+Her words: "why does cycle page look like this? what happened to my cycle page" (her screenshot: Exam › Cycle for a patient reading "Pregnant ·
+54w 1d", LMP Dec 2025, due Sep 2026, "Left 0w 0d", over a list of acupuncture points). Cause: nothing records a birth, so a pregnancy
+start (`rec.pregnancy.start`, or a positive test or transfer) counted for ever; since 2026-12-18 a pregnant patient's Cycle page is the
+pregnancy page (`phPregPageHtml`), so a patient 54 weeks on kept it and lost her cycle chart and tracking.
+- **The rule:** a pregnancy counts for 300 days (43 weeks) from its start (`PH_PREG_MAX_DAYS`, `phPregRecent`). `phPregStartOf` now
+  returns null beyond that (`phPregStartRaw` is the old read), `phPregPositive` ignores a positive test whose start is that old, and an
+  IVF transfer's positive result counts only inside it. Past that she is not pregnant: `phCycleTracked` is true again, so her Cycle page,
+  the cycle row on Complaints and the cycle groups return.
+- **Nothing deleted:** the start, test and transfer stay in the record; a new start or test makes her pregnant again.
+- **Tested** in the sandbox on made-up records: a start 100 and 299 days back (still pregnant, cycle off), 5 Dec 2025 (not pregnant,
+  cycle on), a positive test 60 days back (pregnant) and one from Dec 2025 (not). Not opened on her real patient (download budget);
+  not run through the audits. Saved on session-a; not live until her "push live".
