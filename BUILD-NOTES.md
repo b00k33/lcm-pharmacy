@@ -25923,3 +25923,5 @@ pick: she chooses the day herself.
 - Checked on a made-up patient, 8 of 8 (today's stores byte identical after every edit, 12 Dec with no finding made new entries inside that day, Esc leaves nothing done today). Tap, style, voice, titlebar and space audits not run on the sheet yet.
 
 - 2026-12-18 Appointment card, her "mock better pregnant signs" (pick D, icon, same colours): a pregnant patient's card keeps its colour and gets a small white tag at the right, a rose pregnant figure and the weeks ("16w"), where it had the rose dot. IVF-day and Review stay dots. Text is ink (the colour law); the figure is the one rose. Laptop only.
+
+- 2026-12-18 Pregnant tag on the appointment card, her "i like this chip": just the week ("16w") in dark rose on a white pill, no figure (it had the figure and ink text). The colour audit lists the rose text; it is her pick. Laptop only.
