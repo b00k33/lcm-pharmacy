@@ -25835,3 +25835,5 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 - 2026-12-18 Complaints, her "im lost": the focus chips wrap and show their whole name (no "IVF Tr..."); the Fang Bing Ren strip (best formula and the next signs to ask) has its own bar named Fang Bing Ren / Best fit · Ask next and its cells wrap instead of ending in "..."; the signs taken from her notes are grouped under "From notes" (was "Notes"). Laptop only.
 
 - 2026-12-18 Complaints order, her ask: the Diagnosis box moves to the top, on the same line as Add or search (half each; on a phone it wraps under the search); Overall (Better / Same / Worse) sits under that line (it was the table's first row, computer only as before); the Fang Bing Ren block sits right above the Formula row. Laptop only.
+
+- 2026-12-18 Complaints, her "easier way to organise symptoms instead of clicking twice to click on Goes with": tapping a row's name now opens its details with the Goes with chips already showing (the tab is lit), so filing a complaint or symptom under another is two taps (name, then the complaint) not three. Days, Goal and Edit still open on a tap. Laptop only.
