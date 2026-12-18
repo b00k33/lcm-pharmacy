@@ -25863,3 +25863,8 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 
 ## Visit table row order (her 2026-12-18)
 - **Visit table row order.** Points, Tongue, Pulse, Formula, Symptom, Abdomen, Medication (Formula was first). Layout only. Checked at 1220 and 360 on a made-up patient; tap and twice audits as before.
+
+## 2026-12-18 - Visit chooser at the top of Complaints (laptop copy; no stamp bump)
+- Her ask: treatment notes belong to the appointment date, not the day they are typed. **A "Visit" bar sits at the very top of the Complaints card** (joined bar: every visit day, oldest left, Today last; "Earlier" menu past four). A pick sets the visit being written (`phCxAt`, the same state as the date head's menu); the gold "Scoring" band is gone, the bar says it. Wide windows only (a phone still scores today).
+- On an earlier visit **How often is editable** (its box under the row's Days tab) like the complaint score and More info already were; all file under the chosen day (`phCxDayOf`), nothing under today. A symptom (sign) still scores only on today by design.
+- Still read only on an earlier visit: Tongue, Pulse, Abdomen, Points, Formula (charts and dispensing, not typed text).
