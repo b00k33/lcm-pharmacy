@@ -25860,3 +25860,6 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 ## 2026-12-18 - Prescribed only button (laptop copy; no stamp bump)
 - Treat foot bar: **Prescribed only** marks a script given for herbs the patient already has (`rxOnlyAt` on the prescription). No stock taken, no log entry, no sale. The bottle row and step 4 say "Prescribed only"; the visit note (Copy for Cliniko) carries the Formula block with a "Prescribed only, not dispensed" line; the Complaints visit table says "prescribed only". Tap again or Undo clears it; a real Dispense and Log clears it.
 - Checked in the real app on a scratch server with invented patient and herbs: 8 of 8 points. Not run at 360 wide. A script made on an earlier day then marked today shows in the note but sits under its creation day in the table.
+
+## Visit table row order (her 2026-12-18)
+- **Visit table row order.** Points, Tongue, Pulse, Formula, Symptom, Abdomen, Medication (Formula was first). Layout only. Checked at 1220 and 360 on a made-up patient; tap and twice audits as before.
