@@ -25952,3 +25952,8 @@ pick: she chooses the day herself.
 - Today: Start fast / End fast 32px, 1px line, 13px at 600 (was 44px, 2px, 18px, 700); the week letters button carries the 600 weight. Laptop copy; no stamp bump.
 - Left for her: round ticks (her mock), Day / Week pair alone on a phone line.
 - Checked on a made-up record: tap, style, voice, space, title bar at 1220 and 360.
+
+## 2026-12-18 - Earlier visit stays on the page (laptop copy; no stamp bump)
+- Her word "keep all of them on the page too": while an earlier day is chosen in the Visit bar nothing in the Complaints card navigates (`phCxDayDoor`, plus a click guard on any data-flow door inside the card). Symptom / Signs hidden (signs are today's live ticks); Medication, History, Medical history and Tests and scans read only (no door); the Diagnosis arrow is gone (read only); Cycle, IVF and Compass doors do nothing. Points, Tongue, Pulse, Abdomen and Formula open in place. Today is unchanged.
+- Those profile pages (Medication, Medical history, tests) cannot be hosted in a sheet cheaply, so they stay read only on an earlier visit; edit them from Today.
+- Checked on a made-up patient, 5 of 5; audits no new findings at 1220 and 360.
