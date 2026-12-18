@@ -111814,7 +111814,7 @@ or changing anything in Cliniko.
     if (!sb) throw new Error("Not signed in to cloud sync — can't send to desktop right now.");
     const uid = await phRenRelayUid(sb);
     if (!uid) throw new Error("Not signed in to cloud sync — can't send to desktop right now.");
-    const path = `${uid}/${patientKey}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const path = `${uid}/${phCapSafeSeg(patientKey)}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
     const { error } = await sb.storage.from(PH_REN_BUCKET).upload(path, blob, { contentType: "image/jpeg" });
     if (error) throw error;
     return path;
@@ -112042,7 +112042,12 @@ or changing anything in Cliniko.
   // before and simply ignores the suffix -- the photo arrives as a plain
   // tongue photo rather than being stranded in the bucket, which is what a new
   // TYPE key would have caused (an old build files an unknown kind as "other").
-  const phCapRelayPath = (uid0, patientKey, type, dateKey, shot, meal, rid, thr) => `${uid0}/${patientKey}/${Date.now()}-cap_${type}_${dateKey}_d${phCapDeviceId()}_${Math.random().toString(36).slice(2, 8)}${shot && PH_REN_SHOT_LABEL[shot] ? `_s${shot}` : ""}${/^[blds]$/.test(meal || "") ? `${/^[a-z0-9]+$/.test(rid || "") ? `_r${rid}` : ""}_m${meal}` : ""}${thr && !(shot && PH_REN_SHOT_LABEL[shot]) ? `_h${phRenThroatCode(thr)}` : ""}.jpg`;   // _r<id>: a meal photo's first id, so its dots (FOOD ON THE PHOTO) find it on her computer
+  // her 2026-12-19 "photo relay fix": a study case's name ends with U+2063 (the app's own marker), and storage answers 400 to it in a path. Study photos are
+  // laptop only (never relayed); every folder name loses invisible and control characters as a safety net
+  const phCapBadKey = k => /\u2063/.test(String(k || ""));
+  const phCapSafeSeg = s => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, "");
+  const phCapBadName = error => !!error && (String(error.statusCode || error.status || "") === "400" || /invalid (key|name|path)|bad (name|key)/i.test(String(error.message || "")));
+  const phCapRelayPath = (uid0, patientKey, type, dateKey, shot, meal, rid, thr) => `${uid0}/${phCapSafeSeg(patientKey)}/${Date.now()}-cap_${type}_${dateKey}_d${phCapDeviceId()}_${Math.random().toString(36).slice(2, 8)}${shot && PH_REN_SHOT_LABEL[shot] ? `_s${shot}` : ""}${/^[blds]$/.test(meal || "") ? `${/^[a-z0-9]+$/.test(rid || "") ? `_r${rid}` : ""}_m${meal}` : ""}${thr && !(shot && PH_REN_SHOT_LABEL[shot]) ? `_h${phRenThroatCode(thr)}` : ""}.jpg`;   // _r<id>: a meal photo's first id, so its dots (FOOD ON THE PHOTO) find it on her computer
   // Device ROLES (her answer 2026-09-08 pm: "this laptop, in Chrome" is where
   // phone photos land). Until now every device both sent AND received, and
   // "first device to poll wins, then the cloud copy is deleted" -- so a
@@ -112077,6 +112082,7 @@ or changing anything in Cliniko.
     // a computer is the receiver: its own photos stay where they are (born
     // relayed) instead of going up to a cloud drawer nobody would empty
     if (phCapRole() === "desktop") { phCapMarkRelayed(cap.patientKey, recId); return; }
+    if (phCapBadKey(cap.patientKey)) { phCapMarkRelayed(cap.patientKey, recId); return; }   // a study photo stays on the laptop
     const queueIt = () => { const q = phCapQLoad(); if (!q.some(x => x.recId === recId)) { q.push({ patientKey: cap.patientKey, type: cap.type, dateKey: cap.dateKey, recId }); phCapQSave(q); } };
     if (!navigator.onLine) { queueIt(); return; }
     try {
@@ -112098,8 +112104,11 @@ or changing anything in Cliniko.
     if (!window.__LCM_SYNC || !navigator.onLine) return;
     let q = phCapQLoad();
     if (!q.length) return;
+    // a computer only receives (its own photos are born relayed): stamp whatever is queued as relayed and clear it, the photos stay where they are
+    if (phCapRole() === "desktop") { for (const it of q) await phCapMarkRelayed(it.patientKey, it.recId); phCapQSave([]); return; }
     for (const item of q.slice()) {
       try {
+        if (phCapBadKey(item.patientKey)) { await phCapMarkRelayed(item.patientKey, item.recId); q = q.filter(x => x.recId !== item.recId); phCapQSave(q); continue; }   // study photo: laptop only
         const photos = await phRenPhotoGetAllForPatient(item.patientKey);
         const rec = photos.find(p => p.id === item.recId);
         if (!rec || !rec.blob) { q = q.filter(x => x.recId !== item.recId); phCapQSave(q); continue; }   // photo since deleted -> drop
@@ -112109,7 +112118,7 @@ or changing anything in Cliniko.
         // by an older build has no shot on it, and the record is authoritative
         const path = phCapRelayPath(uid0, item.patientKey, item.type, item.dateKey, phRenShotOf(rec), rec.meal, rec.srcId || rec.id, rec.throat);
         const { error } = await sb.storage.from(PH_REN_BUCKET).upload(path, rec.blob, { contentType: "image/jpeg" });
-        if (error) { phCapRelayNoteError(error); return; }
+        if (error) { phCapRelayNoteError(error); if (phCapBadName(error)) continue; return; }   // a bad name skips this one; a network error still stops the queue
         phCapOwnUploads.add(path);
         await phCapMarkRelayed(item.patientKey, item.recId);
         q = q.filter(x => x.recId !== item.recId);
@@ -112137,10 +112146,11 @@ or changing anything in Cliniko.
       const all = (await phRenPhotoGetAll())
         .filter(r => r && r.blob && !r.relayedAt && !/^phone-/.test(r.filename || "") && !q.some(x => x.recId === r.id))
         .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-      for (const rec of all) {
+      for (const rec of all.filter(r => phCapBadKey(r.patientKey))) await phCapMarkRelayed(rec.patientKey, rec.id);   // study photos: laptop only, stamped and never sent
+      for (const rec of all.filter(r => !phCapBadKey(r.patientKey))) {
         const path = phCapRelayPath(uid0, rec.patientKey, rec.kind === "meal" || PH_MBT_SHOTS.some(s => s[0] === rec.kind) ? rec.kind : phRenTypeOf(rec), phRenDateKeyOf(rec), phRenShotOf(rec), rec.meal, rec.srcId || rec.id, rec.throat);
         const { error } = await sb.storage.from(PH_REN_BUCKET).upload(path, rec.blob, { contentType: "image/jpeg" });
-        if (error) { phCapRelayNoteError(error); break; }
+        if (error) { phCapRelayNoteError(error); if (phCapBadName(error)) continue; break; }
         phCapOwnUploads.add(path);
         await phCapMarkRelayed(rec.patientKey, rec.id);
         sent++;
