@@ -25805,3 +25805,7 @@ On the newer Complaints card (phCx2CardHtml) a sign of how the person is (kind "
 - **Copy all of Acupreg.** Menu button, laptop copy only. She types that login's password; `__lcmReadFull` reads with a second client (no persistence, SELECT only): settings, chart links and days, intake forms, daily copies, photos waiting in the relay; checks it is Acupreg and every row count. Saved by `lcm-local/serve.ps1` `/records-backup/acupreg` to `LCM-backups\records\LCM-acupreg-full-DAY.json`. No password kept. Nothing online is changed.
 - Next step, not built: put the copy onto the main login's patient profiles without overwriting.
 - Tested with a stand-in client; the real sign-in has not been run.
+
+## 2026-12-18 - Past Formula line shows a script not dispensed (not a build: no stamp bump, rides the next publish)
+- Complaints visit table: a past visit's Formula line read only the dispensed log, else the Cliniko note. A script written that day and never dispensed (herbs already at home) now shows as "<name> · not dispensed", before the note line. Today is unchanged.
+- Checked: the helper against made-up scripts (one not dispensed, one dispensed, one other day). Not looked at on a real patient page.

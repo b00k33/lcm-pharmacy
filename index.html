@@ -153887,11 +153887,20 @@ Difficult to sweat|no_sweat_tend:r`;
     else if (e.key === "Enter") { e.preventDefault(); const b = el.parentElement && el.parentElement.querySelector("[data-cx-lnkpick]"); if (b) b.click(); }
   });
   // one visit's formula, points, tongue, pulse, abdomen and outcome, read on draw (F = each part's findings by day)
+  // a script written on that day and never dispensed (she gave it for herbs the patient already has): its name and "not dispensed", so the past
+  // Formula line shows what was prescribed, not only what was poured. Today is left to phCxRxParts.
+  function phCxtScriptOnly(name, d) {
+    if (d === keyOf(TODAY)) return "";
+    try {
+      const own = (schedPresForPatient(name) || []).filter(sc => keyOf(new Date(presScriptCreatedAt(sc))) === d && !sc.lastDispensedAt && (presActualFormula(sc) || presRxHasIngs(sc)));
+      return [...new Set(own.map(sc => presActualFormula(sc) || (n => n + (n === 1 ? " herb" : " herbs"))(sc.ingredients.filter(i => i && i.herb).length)))].map(x => x + " · not dispensed").join(" + ");
+    } catch (e) { return ""; }
+  }
   function phCxtVisit(name, rec, d, F) {
     const key = phPatientKey(name), cv = (rec.clinikoVisits || []).find(v => v && v.d === d) || {}, ex = cv.ex || {};
     const ses = (rec.acuSessions || []).filter(s => s && s.date === d && !s.noTreatment);
     const fm = [...new Set((PHARMACY.log || []).filter(e => e && (!e.kind || e.kind === "dispense") && e.date === d && phPatientKey(e.patient) === key)
-      .map(e => String(e.formula || e.what || "").trim()).filter(x => x && phPatientKey(x) !== key))].join(" + ") || cv.hb || "";
+      .map(e => String(e.formula || e.what || "").trim()).filter(x => x && phPatientKey(x) !== key))].join(" + ") || [phCxtScriptOnly(name, d), cv.hb].filter(Boolean).join(" · ");
     const pts = [...new Set(ses.flatMap(s => [].concat(s.points || [], (s.mskAreas || []).flatMap(a => (a && a.pts) || [])))
       .flatMap(x => phAcuPointsFix(x).split(", ")).filter(Boolean))].join(" · ") || cv.pt || "";
     const one = (p, w) => { const x = F[p].find(y => y.date === d); return (x && phFndText(x, p)) || w || ""; };
