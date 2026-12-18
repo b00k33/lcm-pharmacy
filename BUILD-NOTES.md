@@ -25871,3 +25871,5 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 
 ## Cycle and IVF rows, each fact once (her 2026-12-18)
 - **One row.** On the Complaints card the Cycle, IVF and IVF past rows are one row: the IVF part is left out when it says what the Cycle row says (both Pregnant); a different IVF state joins the name as its own tappable piece ("Transfer +3", "Collection +8"); IVF past is a short tail ("1 collection"). Each IVF piece keeps its own door (`data-flow-prof="ivf"`), the row keeps Cycle's. With no Cycle row the IVF row leads. The table form is unchanged. Checked on made-up patients at 1220 and 360; tap and twice audits as before.
+
+- 2026-12-18 Treat ⋯ menu, her "dont need copy notes or this prescription": Copy notes and the "This prescription" Phase picker are gone from it (Schedule and the plan actions stay; Copy notes is its own step on the rail, a prescription keeps its phase tag). Laptop only.
