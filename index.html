@@ -28436,6 +28436,9 @@
   #pharmacyPage .ph-byv-on { display: inline-block; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--ph-win, #2E8B57) 14%, transparent); color: var(--ph-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
   #pharmacyPage .ph-byv-card + .ph-ltr-qual { margin-top: 8px; }
   #pharmacyPage .ph-byv .ph-name-link { display: inline-flex; align-items: center; min-height: 32px; }
+  .ph-acf { display: grid; gap: 8px; margin-bottom: 10px; }
+  .ph-acf input { height: 32px; padding: 0 10px; border: 1px solid var(--ph-line); border-radius: 6px; font: 500 var(--fs-13) var(--font-body); }
+  .ph-acf button { height: 32px; }
   #pharmacyPage .ph-msg-sent-table { width: 100%; border-collapse: collapse; font-size: var(--fs-12-5); }
   #pharmacyPage .ph-msg-sent-table th { text-align: left; font-size: var(--fs-10-5); text-transform: uppercase; letter-spacing: .04em; color: var(--ph-faint); padding: 7px 10px; border-bottom: 1px solid var(--ph-line); white-space: nowrap; }
   #pharmacyPage .ph-msg-sent-table td { padding: 9px 10px; border-bottom: 1px solid var(--ph-line); color: var(--ph-ink); white-space: nowrap; }
@@ -47252,6 +47255,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
           <button type="button" id="phBackup" class="ph-nav-item" data-ph-tip="Back up" title="Download all your pharmacy data as one backup .json — import it into the synced LCM - Linh Chinese Medicine, or keep it safe"><span class="ph-nav-ic"><svg class="icn"><use href="#i-download"/></svg></span><span class="ph-nav-label">Back up</span></button>
           <button type="button" id="phRestoreBtn" class="ph-nav-item" data-ph-tip="Restore" title="Restore from an earlier automatic backup, or load a backup .json file"><span class="ph-nav-ic"><svg class="icn"><use href="#i-undo"/></svg></span><span class="ph-nav-label">Restore</span></button>
           <button type="button" id="phAcInBtn" class="ph-nav-item" data-ph-tip="Bring in Acupreg" title="Bring the Acupreg login's herbs, patients and appointments into this one (CBD login only). Adds only; nothing is deleted."><span class="ph-nav-ic"><svg class="icn"><use href="#i-download"/></svg></span><span class="ph-nav-label">Bring in Acupreg</span></button>
+          <button type="button" id="phAcFullBtn" class="ph-nav-item" data-ph-tip="Copy all of Acupreg" hidden><span class="ph-nav-ic"><svg class="icn"><use href="#i-download"/></svg></span><span class="ph-nav-label">Copy all of Acupreg</span></button>
           <button type="button" id="phInstallBtn" class="ph-nav-item" data-ph-tip="Install app" title="Install LCM - Linh Chinese Medicine as an app on this computer or phone — its own window, its own icon, works offline" hidden><span class="ph-nav-ic"><svg class="icn"><use href="#i-home"/></svg></span><span class="ph-nav-label">Install app</span></button>
           </div>
         </div>
@@ -71539,6 +71543,40 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   }
   document.addEventListener("click", e => { if (e.target instanceof Element && e.target.closest("#phAcInBtn")) phAcMoveIn(); });
   window.phAcPlan = phAcPlan; window.phAcMoveIn = phAcMoveIn;
+  // COPY ALL OF ACUPREG (her 2026-12-18 "acupreg delete yes" + "this records should attach to the patient profil"): first the untouched copy
+  // on disk (LCM-backups\records), so nothing can be lost; putting it onto the profiles reads that copy.
+  function phAcFullCounts(R) {
+    const get = k => { try { return JSON.parse((R.settings.data || {})[k] || "null") || {}; } catch (e) { return {}; } };
+    const P = get("daybook-pharmacy"), Q = get("daybook-prescriptions");
+    return [["Patients", Object.keys(P.patients || {}).length], ["Appointments", (P.appointments || []).length], ["Prescriptions", (Q.items || []).length], ["Cycle charts", R.chartLinks.length], ["Chart days", R.chartDays.length], ["Intake forms", R.intakeForms.length], ["Waiting photos", (R.waitingPhotos || []).length], ["Daily copies", (R.dailyCopies || []).length]];
+  }
+  function phAcFullOpen() {
+    let host = document.getElementById("phAcSheet");
+    if (!host) { host = document.createElement("div"); host.id = "phAcSheet"; host.className = "ph-lk-sheet"; (document.getElementById("pharmacyPage") || document.body).appendChild(host); }
+    host.innerHTML = `<div class="ph-lk-backdrop" data-ac-close="1"></div><div class="ph-lk-card ph-ac-card" role="dialog" aria-label="Copy all of Acupreg">
+      <div class="ph-lk-card-hd"><h3>Copy all of Acupreg</h3><button type="button" data-ac-close="1" aria-label="Close">✕</button></div>
+      <form id="phAcFullForm" class="ph-acf"><input type="email" id="phAcFullEm" placeholder="Acupreg email" aria-label="Acupreg email" autocomplete="off"><input type="password" id="phAcFullPw" placeholder="Password" aria-label="Acupreg password" autocomplete="new-password"><button type="submit" class="btn-save">Copy</button></form>
+      <div id="phAcFullOut" role="status"></div></div>`;
+    host.hidden = false;
+  }
+  document.addEventListener("submit", async e => {
+    if (!e.target || e.target.id !== "phAcFullForm") return;
+    e.preventDefault();
+    const em = document.getElementById("phAcFullEm"), pw = document.getElementById("phAcFullPw"), out = document.getElementById("phAcFullOut"), go = e.target.querySelector("button");
+    if (!em.value.trim() || !pw.value || go.disabled) return;
+    go.disabled = true; out.textContent = "Reading…";
+    try {
+      const R = await window.__lcmReadFull(em.value.trim(), pw.value);
+      pw.value = "";
+      const res = await fetch(`/records-backup/acupreg?day=${keyOf(new Date())}`, { method: "POST", body: JSON.stringify(Object.assign({ app: "LCM - Linh Chinese Medicine", acupregFull: true, exported: new Date().toISOString() }, R)) });
+      if (!res.ok) throw new Error("Could not save the copy to disk.");
+      const f = await res.json();
+      if (!String(f.file || "").startsWith("LCM-acupreg-")) throw new Error("Could not save the copy to disk.");
+      out.innerHTML = `<table class="ph-ac-tbl"><tbody>${phAcFullCounts(R).map(([l, n]) => `<tr><td>${l}</td><td>${n}</td></tr>`).join("")}</tbody></table><div class="ph-lk-card-sub">Saved${f.usb ? " · USB" : ""}</div>`;
+    } catch (x) { pw.value = ""; out.textContent = String((x && x.message) || x); } finally { go.disabled = false; }
+  });
+  document.addEventListener("click", e => { if (e.target instanceof Element && e.target.closest("#phAcFullBtn")) phAcFullOpen(); });
+  setTimeout(() => { const b = document.getElementById("phAcFullBtn"); if (b && location.port === "47334") b.hidden = false; }, 1500);
   window.phOthTake = (email, P, me) => {
     if (!email || !P || typeof P !== "object" || !me || email === me || localStorage.getItem("lcm-data-owner") !== me) return;
     const acupreg = /acu\s*preg|acupuncture\s+pregnancy/i.test(String(P.locName || ""));
@@ -211257,6 +211295,53 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   setInterval(function () { if (document.visibilityState === "visible") othRead(false); }, 300000);
   // Bring in Acupreg (her 2026-11-21 one-login move): the same second client, ONE select of the other login's pharmacy core, handed to the
   // importer; read only, never an upsert, never signOut(); the saved login's rotated tokens go back into REG_KEY exactly as othRead does
+  // Copy all of Acupreg (her 2026-12-18 "yes build it"): everything that login holds online, read once with the password she types into her
+  // own app. A second client, nothing kept (no persistence), SELECT only: never a write, never a switch, this login untouched.
+  window.__lcmReadFull = async function (email, password) {
+    var cfg = loadCfg();
+    if (!cfg || !window.supabase || !navigator.onLine) throw new Error("This tab isn't ready or is offline.");
+    var oc = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "lcm-full-auth" } });
+    var a = await oc.auth.signInWithPassword({ email: email, password: password });
+    if (a.error || !a.data || !a.data.user) throw new Error("Acupreg would not sign in. Check the email and password.");
+    if (a.data.user.email === myEmail) throw new Error("That is the login already open.");
+    async function all(table, order, mayBeAbsent) {   // every row this login may see, counted: a short read stops everything
+      var out = [], total = null;
+      for (;;) {
+        var q = oc.from(table).select("*", { count: "exact" }); order.forEach(function (c) { q = q.order(c); });
+        var r = await q.range(out.length, out.length + 999);
+        if (r.error) { if (mayBeAbsent && !out.length && (r.error.code === "42P01" || r.error.code === "PGRST205")) return []; throw new Error("Could not read " + table + ". Nothing was saved."); }
+        if (total === null) total = r.count;
+        out = out.concat(r.data || []);
+        if (!r.data || !r.data.length || (total !== null && out.length >= total)) break;
+      }
+      if (total === null || out.length < total) throw new Error("Only part of " + table + " could be read. Nothing was saved.");
+      return out;
+    }
+    // photos still waiting in the phone relay, each as it is
+    async function files(folder) {
+      var out = [], bucket = oc.storage.from("ren-photo-inbox");
+      for (var off = 0; ; off += 100) {
+        var l = await bucket.list(folder, { limit: 100, offset: off, sortBy: { column: "name", order: "asc" } });
+        if (l.error) throw new Error("Could not list the waiting photos. Nothing was saved.");
+        for (var k = 0; k < (l.data || []).length; k++) {
+          var it = l.data[k], path = folder + "/" + it.name;
+          if (!it.id) { out = out.concat(await files(path)); continue; }   // a folder
+          var d = await bucket.download(path);
+          if (d.error || !d.data) throw new Error("Could not fetch a waiting photo. Nothing was saved.");
+          var url = await new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = function () { rej(fr.error); }; fr.readAsDataURL(d.data); });
+          out.push({ path: path, dataUrl: url });
+        }
+        if (!l.data || l.data.length < 100) return out;
+      }
+    }
+    var s = await oc.from("settings").select("data,updated_at").maybeSingle();
+    if (s.error || !s.data || !s.data.data) throw new Error("Could not read the Acupreg records. Nothing was saved.");
+    var loc = "";
+    try { loc = String(JSON.parse(s.data.data[PH_KEY] || "null").locName || ""); } catch (e) {}
+    if (!/acu\s*preg|acupuncture\s+pregnancy/i.test(loc)) throw new Error("That login is not Acupreg. Nothing was saved.");
+    return { email: a.data.user.email, settings: s.data, chartLinks: await all("chart_links", ["id"]), chartDays: await all("chart_days", ["link_id", "day"]), intakeForms: await all("intake_forms", ["id"]),
+      dailyCopies: await all("lcm_backups", ["day"], true), waitingPhotos: await files(a.data.user.id) };
+  };
   window.__lcmReadOther = function () {
     return new Promise(function (resolve, reject) {
       if (othBusy || switching || !ready || offlineMode || !navigator.onLine || !ownerOk()) return reject(new Error("This tab isn't ready or is offline."));

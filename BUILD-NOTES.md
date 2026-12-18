@@ -25800,3 +25800,8 @@ On the newer Complaints card (phCx2CardHtml) a sign of how the person is (kind "
 - The desktop Personal habit table (phApptCalHabitHtml) now draws on the phone and up to 900px: Day and Week buttons on the phone Today page open it; Today in its toolbar goes back. Narrow weeks use short forms (16h, 8.4k, chip time).
 - Phone: the Personal hour grid is no longer reachable. A blank past routine cell shows a faint dashed box (one tap records an extra day).
 - Open: Day view has no row for a routine not scheduled that day.
+
+## Copy all of Acupreg to disk (her 2026-12-18 "acupreg delete yes", "yes build it")
+- **Copy all of Acupreg.** Menu button, laptop copy only. She types that login's password; `__lcmReadFull` reads with a second client (no persistence, SELECT only): settings, chart links and days, intake forms, daily copies, photos waiting in the relay; checks it is Acupreg and every row count. Saved by `lcm-local/serve.ps1` `/records-backup/acupreg` to `LCM-backups\records\LCM-acupreg-full-DAY.json`. No password kept. Nothing online is changed.
+- Next step, not built: put the copy onto the main login's patient profiles without overwriting.
+- Tested with a stand-in client; the real sign-in has not been run.
