@@ -25987,3 +25987,8 @@ pregnancy page (`phPregPageHtml`), so a patient 54 weeks on kept it and lost her
 
 ### Case table: a visit's prescribed-only formula shows
 A script written on a visit and never dispensed now fills that visit's Formula cell in the case table ("Name · not dispensed"), as the Complaints page already did (phCxtScriptOnly).
+
+## 2026-12-19 - Rolling dispensing log archive (storage relief; laptop copy, runs on any device)
+- Her laptop hit "exceeded the quota" (stored record 3.89M, cap about 4.97M chars, 0.48M free) while storing a merged cloud copy. The first archive (before 2025-01-01) runs only once per device, so it never moved newer rows. Now `phArc.roll` moves every dispensing log row older than 90 days into the larger store (IndexedDB) about once a week, after load, when the archive is caught up and nothing is held or saving. Frees about 0.5 MB (made-up record her size: 515,216 chars; headroom 0.27M to 0.79M).
+- Safety: a full copy of the stored record and note goes to `log-arc-pre:<at>` first and is read back; the new complete archive is read back word for word; the joined record must be character for character the same afterwards, else everything is restored. No archive copy is ever deleted. The cloud row and the phone's reads are unchanged (the joined record still holds every row).
+- Checked on a made-up record (5.24M joined, 4307 log rows): 9 of 9 (join identical, edits and deletes of archived rows kept, failure rollbacks, with the notes archive in both orders, a write that failed before now fits). Test hook `window.__lcmLogRoll.run()`.

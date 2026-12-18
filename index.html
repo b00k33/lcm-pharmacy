@@ -48335,7 +48335,12 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
      back. While the note is there and the copy is not yet read (the first moments of a load, another tab's move) the cloud sync
      waits (window.__lcmLogArc.held) and no rolling backup is taken; the copy is never deleted. A note from another login is not
      this data's and is never joined. */
-  const PH_ARC_NOTE = "lcm-log-arc", PH_ARC_IDB = "log-arc:", PH_ARC_BEFORE = "2025-01-01";
+  /* Rolling (2026-12-19): once the note is there and the copy is read, the same move runs again about once a week so the stored log
+     keeps only the last PH_ARC_KEEP_DAYS days. First a whole safety copy of the stored record and the note goes to IndexedDB
+     ("log-arc-pre:<at>", read back equal), then a new complete copy ("log-arc:<at>", every row before the new cut, the old ones too),
+     then the note and the shorter record, and the whole record read back through the join must match character for character,
+     else the old record and note are put back. No older copy is ever deleted. window.__lcmLogRoll.run() forces one (tests). */
+  const PH_ARC_NOTE = "lcm-log-arc", PH_ARC_IDB = "log-arc:", PH_ARC_BEFORE = "2025-01-01", PH_ARC_KEEP_DAYS = 90, PH_ARC_PRE = "log-arc-pre:";
   const phArc = (function () {
     const SP = Storage.prototype, getB = SP.getItem, setB = SP.setItem, delB = SP.removeItem, PK = "daybook-pharmacy";
     let mem = null, state = "none", memo = null, loading = null;
@@ -48349,7 +48354,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     function build(v) {   // the stored copy, made ready to join: id -> its words; anchor id -> the moved rows that sat right before that row
       const ids = new Map(), groups = new Map();
       v.rows.forEach((r, i) => { const id = rowId(r); ids.set(id, JSON.stringify(r)); const a = v.anch[i] == null ? "" : String(v.anch[i]); if (!groups.has(a)) groups.set(a, []); groups.get(a).push(i); });
-      return { at: v.at, rows: v.rows, ids, groups };
+      return { at: v.at, rows: v.rows, ids, groups, before: typeof v.before === "string" ? v.before : "" };
     }
     function join(s, n) {
       const o = JSON.parse(s);
@@ -48471,16 +48476,89 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
       return true;
     }
+    // the rolling move: the stored log keeps the last PH_ARC_KEEP_DAYS days, everything older goes to a new complete copy
+    let rolling = false;
+    const dayBack = days => { const d = new Date(); d.setDate(d.getDate() - days); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    const waitingElsewhere = () => {   // the other archive, the sync copy or a save in flight: not now
+      try { if (phArc.held() || (window.__lcmLogArc && window.__lcmLogArc.held())) return true; } catch (e) { return true; }
+      try { if (typeof phSaveHeld !== "undefined" && phSaveHeld) return true; } catch (e) { return true; }
+      return false;
+    };
+    async function roll(force) {
+      if (rolling) return false;
+      rolling = true;
+      try {
+        if (!phIDB.available || state !== "ok" || (window.__LCM_SYNC && !owner())) return false;
+        const n0 = note(), nr0 = noteRaw();
+        if (!n0 || !ready(n0) || nr0 == null || waitingElsewhere()) return false;
+        if (!force && n0.rolled != null && !(Date.now() - n0.rolled >= 7 * 86400000)) return false;   // rolled in the last 7 days
+        const was = raw(PK), who = owner();
+        let os, jl, o;
+        try { os = JSON.parse(was); jl = join(was, n0); o = JSON.parse(jl); } catch (e) { return false; }   // jl: the whole log as every reader has it
+        if (!os || !Array.isArray(os.log) || !o || !Array.isArray(o.log) || JSON.stringify(o) !== jl) return false;
+        const oldCut = mem.before || PH_ARC_BEFORE, newCut = dayBack(PH_ARC_KEEP_DAYS), cut = newCut > oldCut ? newCut : oldCut;
+        let waiting = 0;
+        os.log.forEach(r => { const d = r && typeof r.date === "string" ? r.date : ""; if (/^\d{4}-\d{2}-\d{2}/.test(d) && d < cut) waiting++; });
+        if (!force && waiting < 50) return false;
+        // which rows go: exactly as move() does, over the whole joined log
+        const L = o.log, count = new Map();
+        L.forEach(r => { const id = rowId(r); if (id != null) count.set(id, (count.get(id) || 0) + 1); });
+        const take = new Array(L.length).fill(false), anchAt = new Array(L.length).fill(null);
+        let next = null, nextOk = true;
+        for (let i = L.length - 1; i >= 0; i--) {
+          const r = L[i], id = rowId(r), d = r && typeof r.date === "string" ? r.date : "";
+          if (id != null && count.get(id) === 1 && /^\d{4}-\d{2}-\d{2}/.test(d) && d < cut && nextOk) { take[i] = true; anchAt[i] = next; }
+          else { next = id; nextOk = id != null && count.get(id) === 1; }
+        }
+        const rows = [], anch = []; let fresh = 0;
+        L.forEach((r, i) => { if (take[i]) { rows.push(r); anch.push(anchAt[i]); if (!mem.ids.has(rowId(r))) fresh++; } });
+        if (fresh < (force ? 1 : 50)) return false;
+        const at = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), made = new Date().toISOString();
+        // 1. the safety copy first: the whole stored record and the note, read back equal
+        const pre = { at, made, pk: was, note: nr0 };
+        if (!(await phIDB.set(PH_ARC_PRE + at, pre))) return false;
+        const pb = await phIDB.get(PH_ARC_PRE + at);
+        if (!pb || pb.at !== at || pb.pk !== was || pb.note !== nr0) return false;
+        // 2. the new complete copy, read back word for word
+        const rec = { at, owner: who, before: cut, made, rows, anch };
+        const words = JSON.stringify(rec);
+        if (!(await phIDB.set(PH_ARC_IDB + at, rec))) return false;
+        const back = await phIDB.get(PH_ARC_IDB + at);
+        if (!back || JSON.stringify(back) !== words) return false;
+        // from here on, nothing waits: no other code runs between these lines
+        const n1 = note();
+        if (raw(PK) !== was || noteRaw() !== nr0 || owner() !== who || !n1 || !ready(n1) || state !== "ok" || waitingElsewhere()) return false;   // changed meanwhile: next time
+        const keepMem = mem, seen = localStorage.getItem(PK), nn = { at, n: rows.length, owner: who, gone: [], rolled: Date.now() };   // gone: the joined log already lacks the rows she deleted, so the new copy has none of them
+        try {
+          setB.call(localStorage, PH_ARC_NOTE, JSON.stringify(nn));   // the note first: a stop between the two writes only leaves rows stored twice
+          mem = build(back); state = "ok"; memo = null;
+          o.log = L.filter((r, i) => !take[i]);
+          setB.call(localStorage, PK, JSON.stringify(o));
+          if (join(raw(PK), nn) !== jl || localStorage.getItem(PK) !== seen) throw new Error("join");
+        } catch (e) {
+          try { if (raw(PK) !== was) setB.call(localStorage, PK, was); } catch (e2) {}
+          if (raw(PK) === was) {   // the record is back: the old note goes back with it; if not, the new note stays (it matches the new copy)
+            try { setB.call(localStorage, PH_ARC_NOTE, nr0); } catch (e2) {}
+            if (noteRaw() === nr0) mem = keepMem;
+          }
+          state = "ok"; memo = null;
+          return false;
+        }
+        return true;
+      } finally { rolling = false; }
+    }
     function moveSoon() {
       prime().then(() => {
+        if (state === "ok") { setTimeout(() => { roll(false).then(ok => { if (ok) try { phStorageWarnCheck(); } catch (e) {} }, () => {}); }, 4000); return; }
         if (state !== "none") return;
         setTimeout(() => { move().then(ok => { if (ok) try { phStorageWarnCheck(); } catch (e) {} }, () => {}); }, 4000);
       });
     }
-    return { prime, move, moveSoon, raw, rawSet: (k, v) => setB.call(localStorage, k, v), rawDel: k => delB.call(localStorage, k), held: () => { const n = note(); return !!n && !ready(n); }, failed: () => { const n = note(); return state === "fail" && !!n && !ready(n); } };
+    return { prime, move, moveSoon, roll, raw, rawSet: (k, v) => setB.call(localStorage, k, v), rawDel: k => delB.call(localStorage, k), held: () => { const n = note(); return !!n && !ready(n); }, failed: () => { const n = note(); return state === "fail" && !!n && !ready(n); } };
   })();
   phArc.prime();
   window.__lcmLogArc = { held: phArc.held, failed: phArc.failed };
+  window.__lcmLogRoll = { run: () => phArc.roll(true) };   // for tests: skips the 7 day and 50 row guards, never the safety copy or the read back
   const phLsRaw = k => phArc.raw(k);   // what is really stored (the storage figures count this, never the joined record)
   window.addEventListener("load", () => phArc.moveSoon(), { once: true });
   /* ---- Older treatment notes on this device's larger store (her "ok" 2026-12-11, the second half of the storage relief) ----
