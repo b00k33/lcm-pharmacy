@@ -25913,3 +25913,6 @@ pick: she chooses the day herself.
 - **Tested** in the sandbox with a made-up patient: days, filing before / after / override, herbs and boxes on the right card, the picker
   at 1220 (one 40px row) and its change handler (saves, moves the day's items). Not run through the full audits or on her devices.
   Saved on session-a; not live until her "push live".
+
+## Visit table reads appointment days only (on top of phVrDays, her coordinator's 2026-12-18 re-check)
+- **One list.** The table's visit columns come from the appointment days (`phApptDays`), not from every day with a score. An off day has no column: its dispense, points, tongue, pulse and abdomen file under the nearest earlier appointment day (`phApptFile`) in `phCxtVisit`, and a pulse charted on an off day files the same way on the table and the phone bars (`phCxXPulseMap`). Checked on a made-up patient with visits on appointment days and a dispense, note, score and pulse on an off day, at 1220 and 375: right columns, date heads, + cells, Today, phone bars, Select and drag; tap, style, voice and twice audits empty.

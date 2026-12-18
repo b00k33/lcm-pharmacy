@@ -153392,7 +153392,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCxQxChipsHtml(name, rec, plan, M) {
     const TV = phCxtVisit(name, rec, M.today, { tongue: [], pulse: [], abdomen: [] });
     const herbs = phHerbsOn(rec, plan) ? `<button type="button" class="ph-cx-chip" data-sp-open="herbs">Herbs</button>` : "";
-    const pp = phCxPulsePts(rec, M.today).slice(-3);   // her 2026-12-18: the phone shows the same bar and percent a visit as the table
+    const pp = [...phCxXPulseMap(name, rec, phCxPulsePts(rec, M.today)).entries()].slice(-3);   // her 2026-12-18: the phone shows the same bar and percent a visit as the table
     const pulse = pp.length ? `<div class="ph-cx-plrow ph-cx-plb" data-cx-qx="pulse" role="button" tabindex="0"><span class="k">Pulse</span><span class="ph-xvs">${pp.map(([d, v]) => `<span class="ph-xv"><small>${esc(phCycShortLbl(d))}</small>${phCxXBar(v)}</span>`).join("")}</span></div>` : "";
     const R = phCxRxParts(name, plan, M, TV), ptsE = R.ptsBox;
     const pts = phVisitKind(name).k !== "herb" ? `<div class="ph-cx-ptsrow"><button type="button" class="k" data-keep-size ${ptsE ? `data-cx-ptsopen="1" aria-expanded="${phCxPtsOpen === M.key}"` : `data-flow-go="treatment"`}>Points</button>${phCxPtsHtml(M, R, TV, !!ptsE)}</div>` : "";
@@ -154205,12 +154205,13 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   function phCxtVisit(name, rec, d, F) {
     const key = phPatientKey(name), cv = (rec.clinikoVisits || []).find(v => v && v.d === d) || {}, ex = cv.ex || {};
-    const ses = (rec.acuSessions || []).filter(s => s && s.date === d && !s.noTreatment);
-    const fm = [...new Set((PHARMACY.log || []).filter(e => e && (!e.kind || e.kind === "dispense") && e.date === d && phPatientKey(e.patient) === key)
+    const A = phApptDays(name, rec), at = x => A.includes(x) ? x : phApptFile(name, rec, x);   // an off day's items show under its appointment day
+    const ses = (rec.acuSessions || []).filter(s => s && at(s.date) === d && !s.noTreatment);
+    const fm = [...new Set((PHARMACY.log || []).filter(e => e && (!e.kind || e.kind === "dispense") && at(e.date) === d && phPatientKey(e.patient) === key)
       .map(e => String(e.formula || e.what || "").trim()).filter(x => x && phPatientKey(x) !== key))].join(" + ") || [phCxtScriptOnly(name, d), cv.hb].filter(Boolean).join(" · ");
     const pts = [...new Set(ses.flatMap(s => [].concat(s.points || [], (s.mskAreas || []).flatMap(a => (a && a.pts) || [])))
       .flatMap(x => phAcuPointsFix(x).split(", ")).filter(Boolean))].join(" · ") || cv.pt || "";
-    const one = (p, w) => { const x = F[p].find(y => y.date === d); return (x && phFndText(x, p)) || w || ""; };
+    const one = (p, w) => { const x = F[p].find(y => at(y.date) === d); return (x && phFndText(x, p)) || w || ""; };
     return { formula: fm, points: pts, tongue: one("tongue", ex.t), pulse: one("pulse", ex.p), abdomen: one("abdomen", [ex.a, ex.at].filter(Boolean).join(" · ")),
       out: ses.map(s => String(s.outcome || "").trim()).filter(Boolean).pop() || "" };
   }
@@ -154317,6 +154318,7 @@ Difficult to sweat|no_sweat_tend:r`;
     return G.map(g => `<div class="ph-xg">${sided ? `<i>${g.s === "R" ? "Right" : g.s === "L" ? "Left" : "Central"}</i>` : ""}${phCxXChips(g.t)}</div>`).join("");
   }
   const phCxXFmt = (k, t) => k === "points" ? phCxXPts(t) : k === "tongue" ? phCxXChips(String(t).split(/\s*[,;·]\s*/).filter(Boolean).map(phSymCase)) : esc(t);
+  function phCxXPulseMap(name, rec, pts) { const A = phApptDays(name, rec), m = new Map(); pts.forEach(([d, v]) => m.set(A.includes(d) ? d : phApptFile(name, rec, d), v)); return m; }   // a pulse charted on an off day files under its appointment day
   const phCxXBar = v => `<span class="ph-xbar"><span class="t"><i style="width:${v}%"></i></span><b>${v}%</b></span>`;
   function phCxPulsePts(rec, upTo) {
     const by = new Map(), today = keyOf(TODAY), put = (d, m) => { const v = phPulseNormalPct(m); if (v != null && d <= upTo) by.set(d, v); };
@@ -154413,7 +154415,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCxTblHtml(M, name, plan) {
     const EP = phEpModel(M), back = M.back, rec = M.rec, grpOf = r => M.groups.find(g => g.id === r.gid);
     // a return visit: the last two visits before the one being scored, a column each (1st, 2nd ... nth)
-    const allV = back ? [...new Set([...(M.seen || []), ...Object.keys(phCxDays(rec)), ...(rec.clinikoVisits || []).map(v => v && v.d)])].filter(d => d && d < M.today).sort() : [];
+    const allV = back ? phApptDays(name, rec).filter(d => d && d < M.today).sort() : [];   // the one list of appointment days (phApptDays); an off day has no column, its items file under the nearest earlier visit (phCxtVisit)
     const vis = allV.slice(-2), nV = vis.length, nC = (back ? 7 + nV : 7) - (M.dxCol === false ? 1 : 0);   // + the Dx column (her pick 2026-12-14)
     const ordN = i => allV.length - nV + i + 1;
     const nCls = i => nV > 1 && !i ? " n1" : "";   // the older column: the first to go on a narrow table
@@ -154634,7 +154636,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const plW = Math.max(300, Math.min(640, (+M.plW || 900) - 190)), plSvg = phCxPulseLineHtml(rec, M.today, plW);
     let pulseRow = "";
     if (plSvg && xt) {
-      const pp = new Map(phCxPulsePts(rec, M.today)), cellL = i => pp.has(vis[i]) ? phCxXBar(pp.get(vis[i])) : PV[i].pulse ? esc(PV[i].pulse) : "";
+      const pp = phCxXPulseMap(name, rec, phCxPulsePts(rec, M.today)), cellL = i => pp.has(vis[i]) ? phCxXBar(pp.get(vis[i])) : PV[i].pulse ? esc(PV[i].pulse) : "";
       xtRows++;
       pulseRow = `<tr class="vf go xt pl" data-cx-qx="pulse" tabindex="0" title="Pulse"><td class="lab" colspan="${M.dxCol === false ? 3 : 4}"><span class="ph-cxt-go">Pulse</span></td>${vis.map((d, i) => `<td class="n${nCls(i)}">${cellL(i) ? `<span class="ph-cxt-val" data-voice-skip>${cellL(i)}</span>` : M.at ? "" : `<button type="button" class="ph-cx-chip ph-xplus" data-cx-qx="pulse" aria-label="Add Pulse">+</button>`}</td>`).join("")}<td class="ch" colspan="3">${pp.has(M.today) ? phCxXBar(pp.get(M.today)) : TV.pulse ? esc(TV.pulse) : M.at ? "" : chipTo(`data-cx-qx="pulse"`, "+ Pulse")}</td></tr>`;
     } else if (plSvg) {
