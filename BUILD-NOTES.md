@@ -25916,3 +25916,8 @@ pick: she chooses the day herself.
 
 ## Visit table reads appointment days only (on top of phVrDays, her coordinator's 2026-12-18 re-check)
 - **One list.** The table's visit columns come from the appointment days (`phApptDays`), not from every day with a score. An off day has no column: its dispense, points, tongue, pulse and abdomen file under the nearest earlier appointment day (`phApptFile`) in `phCxtVisit`, and a pulse charted on an off day files the same way on the table and the phone bars (`phCxXPulseMap`). Checked on a made-up patient with visits on appointment days and a dispense, note, score and pulse on an off day, at 1220 and 375: right columns, date heads, + cells, Today, phone bars, Select and drag; tap, style, voice and twice audits empty.
+
+## 2026-12-18 - Tongue, Pulse and Abdomen editable on an earlier visit (laptop copy; no stamp bump)
+- Her ask. With an earlier visit chosen in the Visit bar, tapping Tongue, Pulse or Abdomen (or its "+" chip) opens the same quick sheet for THAT day (header shows the date; no Full page, no photos strip). Edits file under that day only (`phFndPut`: the visit's own copy when a treatment was logged that day, else a tongue review or a dated history entry at noon of that day). Today's live charts are never swapped or touched; view state `phDayEd`.
+- Not carried in a past day: the abdomen note and a pulse description (not dated). The abdomen sheet's Last / Both / Today toggle still says Today while D's chart shows.
+- Checked on a made-up patient, 8 of 8 (today's stores byte identical after every edit, 12 Dec with no finding made new entries inside that day, Esc leaves nothing done today). Tap, style, voice, titlebar and space audits not run on the sheet yet.
