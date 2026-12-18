@@ -46950,6 +46950,10 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cx.c2 .today > button { border: 1px solid color-mix(in srgb, var(--ph-herb) 30%, #fff); border-radius: 999px; height: 32px; background: #fff; color: var(--ph-herb); font-weight: 600; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cx.c2 .today > button.on { background: var(--ph-herb); color: #fff; border-color: var(--ph-herb); }
 #pharmacyPage#pharmacyPage .ph-cx.c2 .hist { min-height: 38px; }
+/* her 2026-12-18 "drag a row onto another complaint": a row's name is the handle; the complaint it would join is ringed */
+#pharmacyPage .ph-cx.c2 [data-cx-rn][draggable="true"] { cursor: grab; }
+#pharmacyPage#pharmacyPage .ph-cx.c2 .g.dragging { opacity: .45; }
+#pharmacyPage#pharmacyPage .ph-cx.c2 .g.cc.dropok { background: var(--ph-herb-tint); box-shadow: inset 0 0 0 2px var(--ph-herb); }
 /* her 2026-12-18 ("diagnosis ... should be at the top, same line as add or search, split in half each"; "put the Fang Bing Ren above the formula line";
    "overall just under the add or search and diagnosis line"): the Diagnosis box shares the search line half and half, Overall sits under that
    line, and the Fang Bing Ren block sits right above the Formula row */
@@ -153513,7 +153517,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const sideV = String((phEpTr(rec).side || {})[key] || ""), dxv = cc && !dx && /^(main$|s:|p:)/.test(key) ? phCxDxOf(rec, S, key) || "" : "", goal = dx ? "" : phCxGoalToLineHtml(phCxGoalToGet(rec, key, cc ? S : undefined), cc ? S : null);
     const last = phCxNotesBefore(rec, key, M.today)[0], note = M.back && !ed ? phCxNoteToday(M, name, key) : "", wkT = ed && phCx2Tab.k === M.key + "|" + key && phCx2Tab.t === "days", wk = M.back && !dx && !en ? phCxWkParts(M, key, nm, wkT) : null;
     const sub = [sideV && !(cc && S.pain) ? `<span>${esc(PH_CX_SIDE[sideV][0])}</span>` : "", dxv ? `<span>${esc(dxv)}</span>` : "", goal, ...(cc && !dx && !en && !M.at ? phCx2OwnSigns(rec, name, key, nm).map(t => `<span><b>Sign</b> ${esc(t)}</span>`) : []), last ? `<span title="${esc(last.n)}"><b>${esc(phCycShortLbl(last.day))}</b> ${esc(last.n)}</span>` : "", note ? `<span><b>Today</b> ${esc(note)}</span>` : "", o.shared ? `<span>${esc(o.shared)}</span>` : "", o.cyt ? `<span>${esc(o.cyt)}</span>` : ""].filter(Boolean);
-    let h = `<div class="g${o.main ? " cc" : ""}${o.kid ? " kid" : ""}${o.dxh ? " dxh" : ""}${W.v === "g" ? " gone" : ""}${ed ? " edon" : ""}" data-cx-row="${k}"><span class="cell"><span class="nm" data-cx-rn="${k}" title="${esc(nm)}"><span class="t">${esc(words)}</span></span>${plus}</span><span class="for">${hl}</span><span class="prog">${prog}</span><span class="rt">${bar}</span><span class="tn">${box}</span></div>`;
+    let h = `<div class="g${o.main ? " cc" : ""}${o.kid ? " kid" : ""}${o.dxh ? " dxh" : ""}${W.v === "g" ? " gone" : ""}${ed ? " edon" : ""}" data-cx-row="${k}"><span class="cell"><span class="nm" data-cx-rn="${k}" title="${esc(nm)}"${!M.at && !o.dxh && !dx && !en && !r.bar && key !== "main" ? ` draggable="true"` : ""}><span class="t">${esc(words)}</span></span>${plus}</span><span class="for">${hl}</span><span class="prog">${prog}</span><span class="rt">${bar}</span><span class="tn">${box}</span></div>`;
     if (sub.length) h += `<div class="sb${o.kid ? " kid" : ""}" data-voice-skip>${sub.join("")}</div>`;
     if (wk && wk.strip && !wkT && phCxWk(day.wk)) h += `<div class="sb wks">${wk.strip}</div>`;
     if (ed) h += phCx2DetHtml(M, name, r, o, nm, wk, hl, !M.at && PH_CX_ACHE.test(nm) && !(cc && S.pain) && !dx ? `<button type="button" class="ph-cx-chip cxsd${sideV ? " on" : ""}" data-cx-side="${k}" data-v="${sideV}" aria-label="Side, ${esc(nm)}: ${PH_CX_SIDE[sideV][1]}">${PH_CX_SIDE[sideV][0]}</button>` : "");
@@ -153560,6 +153564,34 @@ Difficult to sweat|no_sweat_tend:r`;
     const side = phCx2Side[phPatientKey(h.dataset.cxName || "")] || "health";
     sw.querySelectorAll("[data-cx2-side]").forEach(b => { const on = b.dataset.cx2Side === side; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   }
+  // her 2026-12-18 "drag a row onto another complaint": a complaint or a symptom is dragged by its name onto a top complaint's row and files
+  // under it (the same writes as the Goes with chips: phCxPrSet "under" for a complaint, phCxGrpSet for a symptom). A computer only (no touch drag).
+  var phCxDrag = null;
+  function phCxDropTo(t) {
+    const row = phCxDrag && t && t.closest ? t.closest("#pharmacyPage .ph-cx.c2 .g.cc[data-cx-row]") : null; if (!row) return null;
+    const to = row.dataset.cxRow; if (!to || to === phCxDrag.key || phCxNameOf(row) !== phCxDrag.name) return null;
+    if (!/^x:/.test(phCxDrag.key)) { const M = phCxPrModel(phCxDrag.name), kids = ((M && M.parts && M.parts.kids) || {})[phCxDrag.key] || []; if (kids.some(c => c.key === to)) return null; }
+    return { row, to };
+  }
+  const phCxDragClear = () => document.querySelectorAll("#pharmacyPage .ph-cx.c2 .g.dragging, #pharmacyPage .ph-cx.c2 .g.dropok").forEach(g => g.classList.remove("dragging", "dropok"));
+  document.addEventListener("dragstart", e => {
+    const n = e.target && e.target.closest ? e.target.closest("#pharmacyPage .ph-cx.c2 [data-cx-rn][draggable='true']") : null, row = n && n.closest("[data-cx-row]"); if (!row) return;
+    phCxDrag = { key: n.dataset.cxRn, name: phCxNameOf(n) };
+    try { e.dataTransfer.setData("text/plain", phCxDrag.key); e.dataTransfer.effectAllowed = "move"; } catch (x) {}
+    row.classList.add("dragging");
+  });
+  document.addEventListener("dragover", e => {
+    const d = phCxDropTo(e.target); if (!d) return;
+    e.preventDefault(); try { e.dataTransfer.dropEffect = "move"; } catch (x) {}
+    if (!d.row.classList.contains("dropok")) { document.querySelectorAll("#pharmacyPage .ph-cx.c2 .g.dropok").forEach(g => g.classList.remove("dropok")); d.row.classList.add("dropok"); }
+  });
+  document.addEventListener("drop", e => {
+    const d = phCxDropTo(e.target); if (!d) return;
+    e.preventDefault();
+    const k = phCxDrag.key, name = phCxDrag.name; phCxDrag = null; phCxDragClear();
+    if (/^x:/.test(k)) phCxGrpSet(name, k.slice(2), d.to, true); else if (k !== "main") phCxPrSet(name, k, "under", d.to);
+  });
+  document.addEventListener("dragend", () => { phCxDrag = null; phCxDragClear(); });
   // the Overall verdict (Better / Same / Worse), under the search and Diagnosis line (her 2026-12-18); it was the table's first row
   function phCx2OvHtml(M) {
     const rec = M.rec; if (!M.back || !(M.parts.main.length || M.parts.also.length)) return "";
