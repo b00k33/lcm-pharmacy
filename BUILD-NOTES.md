@@ -25818,3 +25818,6 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 - **+ Bottle X** sits on the last row (today: `presAddBottle`; an older day open: a new empty one, `presStartNew`).
 - **Head** (computer): History, Switch (fertility), Schedule, Fang Bing Ren, ⋯. The name chip, "Repeat last", "+ B" and "New" are gone. **Phone band**: the numbered 1 2 3 cards and "+" are gone for a patient's prescription (formulas and her own record keep them); History and ⋯ stay in the band above the rows.
 - Checked in the sandbox on a made-up patient at 1220 and 360: add, Repeat on an empty bottle, Remove with Yes / No, older day, phone. tap, style, titlebar audits empty at both; voice empty but the sandbox's "not in the inventory" line; space empty at 1220; at 360 left: the band's History / ⋯ (before this build) and each row's buttons on a line of their own when the formula name is long (the approved layout). Not run: patient-sweep, app-sweep, print, her devices.
+
+## Case in the File Records list (18 Dec 2026)
+- A Case part joins Records on a patient's File (after Visits): the same case summary as the Case button on the profile card (data-ph-case-pt). Out of the previous/next walk (nowalk); the jump search lists it. Not on study cases or her own record.
