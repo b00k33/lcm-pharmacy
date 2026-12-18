@@ -25782,3 +25782,10 @@ On the newer Complaints card (phCx2CardHtml) a sign of how the person is (kind "
 
 ## 2026-12-18 - Picked colour back on the supplier star and the Sent tick (hourly run)
 - The speed change left two `:has(input:checked)` selectors (`.ph-hsup-def`, `.ph-msg-senttick`) reading `.ph-hs-on`, but the SPEED script listed only `.ph-pm-opt`, so neither showed as picked. Both added to that entry. Checked on a made-up copy: each takes its picked colour and follows a click.
+
+## Records backup to disk, daily; patient links from the laptop copy (her 2026-12-18 "records on the laptop only", "start")
+- **Daily records backup.** Laptop copy only: `phRecordsBackupRun` (checks every 30 min, writes when something changed, 2 h apart) sends the Back up file without photos to `lcm-local/serve.ps1` `/records-backup/put`: `%USERPROFILE%\LCM-backups\records` (outside OneDrive), plus any USB drive. First copy of a day is never written over; later ones are the day's "latest". Waits while old history, the Guide or seminar cases are not loaded.
+- **Restore** now takes a file's Guide on a fresh laptop too.
+- **Patient links fix.** Intake and cycle chart links made on the laptop copy pointed at localhost: `phPublicBase` sends the website address.
+- Not in the file yet: study entries and pictures, imported pages; photos still go by the weekly copy. A real-size restore into an empty profile is still to be tested before sync is switched off.
+- Tested with made-up patients on a spare port: files written, unchanged skipped, USB copy (pretend drive). Not yet run on her real laptop copy.

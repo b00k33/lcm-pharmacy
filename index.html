@@ -108045,7 +108045,7 @@ or changing anything in Cliniko.
     phChartBusy = true; phChartError = ""; renderChartLinkScreen();
     try {
       const id = await phChartEnsureLink(name, (phPatientRec(name) || {}).chartGoal || "ttc");
-      const base = location.origin + location.pathname.replace(/[^/]*$/, "");
+      const base = phPublicBase();
       phChartResult = `${base}chart.html?c=${id}`;
     } catch (e) {
       phChartError = (e && e.message) || "Couldn't create the link — try again.";
@@ -111975,10 +111975,44 @@ or changing anything in Cliniko.
     } catch (e) { fails++; } finally { phCbkBusy = false; }
     return { added, total, fails };
   }
+  // DAILY RECORDS BACKUP (her 2026-12-18 "keep the photo sync, records on the laptop only" + "start"): on the laptop copy, once a day, the
+  // Back up file without the photos goes to disk through serve.ps1: a folder outside OneDrive, and a USB drive when one is in. A file is
+  // never written over. Restore > Backup file reads it. Photos keep their own weekly copy above.
+  const PH_RBK_KEY = "lcm-records-backup";
+  const phRbkLast = () => { try { return JSON.parse(localStorage.getItem(PH_RBK_KEY) || "null"); } catch (e) { return null; } };
+  let phRbkBusy = false, phRbkTold = false;
+  const phRbkSig = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + "." + s.length; };
+  async function phRecordsBackupRun(force) {
+    if (!phPbkOn() || phRbkBusy) return null;
+    const last = phRbkLast(), who = phLapOwner(), day = keyOf(new Date()), mine = last && last.who === who ? last : null;
+    if (!force && mine && mine.day === day && Date.now() - mine.at < 72e5) return null;
+    // nothing to copy (signed out, or a fresh browser): a near-empty file must not read as today's backup
+    const n = Object.keys(PHARMACY.patients || {}).length;
+    if (!n) return null;
+    phRbkBusy = true;
+    try {
+      const got = await phDownloadBackupFile("", true);
+      if (!got) throw new Error("not ready");
+      const sig = phRbkSig(got.json.replace(/"exported": "[^"]*",/, ""));
+      if (!force && mine && mine.day === day && mine.sig === sig) { localStorage.setItem(PH_RBK_KEY, JSON.stringify(Object.assign(mine, { at: Date.now() }))); return null; }
+      const r = await fetch(`/records-backup/put?day=${day}`, { method: "POST", body: got.json });
+      if (!r.ok) throw new Error(r.status);
+      const out = await r.json();
+      if (got.chatLost) presSavedToast("Messages not in this backup");
+      localStorage.setItem(PH_RBK_KEY, JSON.stringify({ day, at: Date.now(), sig: got.chatLost ? "" : sig, who, n, usb: !!out.usb }));
+      return out;
+    } catch (e) {
+      // more than a day without a copy: she is told once a visit
+      if (!phRbkTold && mine && Date.now() - mine.at > 1728e5) { phRbkTold = true; presSavedToast("Records backup is not running"); }
+      return { error: String((e && e.message) || e) };
+    } finally { phRbkBusy = false; }
+  }
+  if (phPbkOn()) { setTimeout(phRecordsBackupRun, 60000); setInterval(phRecordsBackupRun, 18e5); }
   function phPhotoBackupNote() {
     if (!phPbkOn()) return "";
     const l = phPbkLast(), s = phCbkLast(), c = s && s.who === phLapOwner() ? s : null;
-    return l ? ` Backed up ${esc(phShortDate(new Date(l.at - new Date(l.at).getTimezoneOffset() * 6e4).toISOString().slice(0, 10)))} · ${l.n} photo${l.n === 1 ? "" : "s"}${c ? ` · ${c.n} message${c.n === 1 ? "" : "s"}` : ""}.` : " Backup: not yet.";
+    const rb = phRbkLast(), rbW = rb && rb.who === phLapOwner() ? ` Records ${esc(phShortDate(rb.day))}${rb.usb ? " · USB" : " · no USB"}.` : " Records: not yet.";
+    return rbW + (l ? ` Backed up ${esc(phShortDate(new Date(l.at - new Date(l.at).getTimezoneOffset() * 6e4).toISOString().slice(0, 10)))} · ${l.n} photo${l.n === 1 ? "" : "s"}${c ? ` · ${c.n} message${c.n === 1 ? "" : "s"}` : ""}.` : " Backup: not yet.");
   }
   const phPbkBoth = () => phPhotoBackupRun().then(() => phChatBackupRun());
   if (phPbkOn()) { setTimeout(phPbkBoth, 90000); setInterval(phPbkBoth, 6 * 36e5); }
@@ -196491,7 +196525,7 @@ Please let me know if you have any questions.`;
         }
         throw error;
       }
-      const base = location.origin + location.pathname.replace(/[^/]*$/, "");
+      const base = phPublicBase();
       phIntakeResult = `${base}intake.html?t=${data.id}${phIntakeKind === "consent" ? "&c=1" : ""}`;
       // the card knows of this link at once, so it never says "Not sent" about one just made
       if (!phIntakeKind && phIntakeStates) { phIntakeStates.push({ k: phPatientKey(name), s: "pending" }); phApptMsgSync(); }
@@ -207242,7 +207276,14 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
      destructive action (overwriting everything with an older/other copy)
      must never happen without a fresh safety copy of what's about to be
      replaced landing in her downloads first. */
-  async function phDownloadBackupFile(suffix) {
+  // a link sent to a patient opens the website: the laptop copy's own address (localhost) means nothing on their phone
+  function phPublicBase() { return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "https://b00k33.github.io/lcm-pharmacy/" : location.origin + location.pathname.replace(/[^/]*$/, ""); }
+  async function phDownloadBackupFile(suffix, asText) {   // asText: the daily records copy (no photos, nothing downloaded, no Back up stamp)
+    if (asText) {   // the daily copy waits rather than save a short one: old history read back, the Guide and seminar cases loaded
+      if (window.__lcmLogArc && window.__lcmLogArc.held()) return null;
+      if (PHARMACY.guideOnPc && !(phGuidePc && phGuideReady)) return null;
+      try { if ((await phLapRows()).filter(r => r.owner === phLapOwner() && r.s).length > phLapMem.size) return null; } catch (e) { return null; }
+    }
     const data = {};
     Object.keys(localStorage).filter(k => k.startsWith("daybook")).sort()
       .forEach(k => { data[k] = localStorage.getItem(k); });
@@ -207256,7 +207297,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     // unaffected and stays photo-less.
     let renPhotos = [], photoLost = 0;
     try {
-      const raw = await phRenPhotoGetAll();
+      const raw = asText ? [] : await phRenPhotoGetAll();
       // her 2026-10-29 "Yes, fix it too": each photo's own fields ride along (until now a file restore dropped every photo's date,
       // tongue shot, profile mark and file name: the 27 Oct backup's 398 tongue photos all came back unlabelled)
       // one photo that cannot be read is left out and counted (it used to empty the whole list while the app said "Saved")
@@ -207284,6 +207325,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     try { chat = await phChatExport(); } catch (e) { chatLost = true; }
     if (chatLost) setTimeout(() => presSavedToast("Messages not in this backup"), 900);
     const json = JSON.stringify({ app: "LCM - Linh Chinese Medicine", exported: new Date().toISOString(), data, renPhotos, ...(chat.length ? { chat } : {}), ...(me ? { me } : {}), ...(guide ? { guide } : {}), ...(phLapMem.size ? { lap: [...phLapMem.values()] } : {}), ...(boundaries ? { boundaries } : {}) }, null, 1);
+    if (asText) return { json, chatLost };
     const fname = `LCM-pharmacy-${keyOf(new Date())}${suffix ? "-" + suffix : ""}.json`;
     if (photoLost) setTimeout(() => presSavedToast(photoLost < 0 ? "Photos could not be read: this backup has none" : `${photoLost} photo${photoLost === 1 ? "" : "s"} could not be read: not in this backup`), 600);
     try { localStorage.setItem(PH_EXPORT_AT_KEY, new Date().toISOString()); } catch (e) {}
@@ -207489,7 +207531,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       // even runs. See the long note in mergeSections.
       window.__lcmAllowShrinkUntil = Date.now() + 20000;
       // the Guide on the PC only (2026-11-26): a file's Guide (its "guide" key, or an older file's Guide inside the data) is taken in by this PC after the reload
-      if (ch.inventory && phGuidePc && PHARMACY.guideOnPc) {
+      if (ch.inventory && phGuidePc && (PHARMACY.guideOnPc || pending.guide)) {
         try {
           let g = pending.guide;
           if (!g) { const d = phGuidePick(JSON.parse(pending.norm[PHARMACY_KEY] || "{}")); if (Object.keys(d).length) g = d; }
