@@ -25873,3 +25873,8 @@ Her "this is confusing. i just want to easily manage bottle a or b", mock `mocks
 - **One row.** On the Complaints card the Cycle, IVF and IVF past rows are one row: the IVF part is left out when it says what the Cycle row says (both Pregnant); a different IVF state joins the name as its own tappable piece ("Transfer +3", "Collection +8"); IVF past is a short tail ("1 collection"). Each IVF piece keeps its own door (`data-flow-prof="ivf"`), the row keeps Cycle's. With no Cycle row the IVF row leads. The table form is unchanged. Checked on made-up patients at 1220 and 360; tap and twice audits as before.
 
 - 2026-12-18 Treat ⋯ menu, her "dont need copy notes or this prescription": Copy notes and the "This prescription" Phase picker are gone from it (Schedule and the plan actions stay; Copy notes is its own step on the rail, a prescription keeps its phase tag). Laptop only.
+
+## Fertility cycle grouping and phase bar (her 2026-12-18 "build the fertility cycle grouping")
+- **Phase bar.** For a patient with a cycle day (not pregnant, no LMP = none), a bar at the very top: Period, Follicular, Ovulation, Luteal, today's phase marked, a dot on today's cycle day. Not tappable; the Cycle line sits under it.
+- **Groups.** The complaints shown under Main Complaints sit under bands Period, Before the period, Whole cycle, Fertility and IVF, Other complaints (a small word map `PH_CX_CYG`; her own order stays inside a group; empty groups not shown; nothing dropped). Same test as the Cycle row (`phCxCycShows`); men and no-cycle patients keep the plain list. The chips above the search and every control are unchanged.
+- Checked on a made-up patient at 1220 and 360; tap, style, voice, space, sheet and twice audits show nothing from this change.
