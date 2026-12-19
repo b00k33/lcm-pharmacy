@@ -26033,3 +26033,11 @@ A positive test from a finished pregnancy (over 300 days) read "54w" on appointm
 - Tested on a scratch build, made-up patient: earlier day with a session (points added, one session), earlier day without one via
   presAcuLogNow() (filed on that day with its apptId, no session on the day typed). Taking a point OFF stays on Complaints (edit in place).
 - Phone pages: none touched (patient records page only).
+
+## 2026-12-20 Phone downloads: steps 1 to 3
+- Step 1: an open no longer pulls the whole cloud row twice; the second check reuses the copy fetched or confirmed under 20 s ago (single use).
+- Step 2: the cloud copy is kept in IndexedDB (cloud-copy:<login>, with its stamp). An open uses it only when same login, stamp moves, under 6 h old and its stamp equals the cloud's stamp (stamp only request); otherwise a whole pull first, then the normal merge. After a confirmed push the kept copy takes the new stamp.
+- Step 3: the other saved login keeps its own copy (oth-copy:<login>) under the same rule, so its bookings still reach the calendar.
+- Sign out / clear drops every kept copy (lcm-kept-idx). Known limit: a kept copy is trusted while the stamp matches; 6 h cap.
+- Tested on a fake cloud, made-up data: unchanged open 0 whole pulls (was 2), changed open 1 whole (was 2 to 3), device 2 weeks behind pulls whole first and both sides survive, race on push retries once.
+- Phone pages: sync layer only, no page changed.

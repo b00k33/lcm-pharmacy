@@ -211042,6 +211042,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   // Now a real error actually rejects, so callers can tell the two apart.
   function fetchCloud() {
     var who = myEmail;
+    pstat("whole");
     return sb.from("settings").select("data,updated_at").maybeSingle().then(function (r) {
       if (r.error) throw new Error(r.error.message || "Couldn't read the cloud database.");
       var row = r.data || null;
@@ -211056,13 +211057,73 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
      old, or a write that left the stamp where it was = the whole row, as before. Signing in, and the send before a switch or
      sign-out, always read the whole row. The merge sees the same row either way. */
   var cloudCopy = null, stampMoves = false, COPY_MAX_MS = 6 * 3600 * 1000;
-  function keepCopy(at, data) {
+  /* 2026-12-19 (her yes, fewer downloads on the phone): the copy is also kept in this device's IndexedDB, so a fresh page can ask
+     for the stamp alone. A kept copy is used ONLY when its stamp equals the cloud's right now, it is under 6 hours old and a stamp
+     was seen to move before ("moves"); anything else = the whole row, then the ordinary merge. A kept copy never decides a push:
+     the version a push expects always comes from a stamp check or whole pull made in this page. The copy fetched at open is
+     handed to the first merge once (under 20 s old), so open downloads the row once, not twice. */
+  var openCopy = false, kept = {};
+  function pstat(k) { try { var s = window.__lcmPullStats || (window.__lcmPullStats = { whole: 0, stamp: 0, persistedHit: 0 }); s[k]++; } catch (e) {} }
+  // the exact IDB keys written, listed in localStorage (not a daybook key) so a sign out can drop them without the saved logins
+  function keptIdx() { try { var a = JSON.parse(localStorage.getItem("lcm-kept-idx")); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function keptIdxSet(a) { try { if (a.length) _setItem.call(localStorage, "lcm-kept-idx", JSON.stringify(a)); else localStorage.removeItem("lcm-kept-idx"); } catch (e) {} }
+  function keptPut(key, rec, force) {   // never blocks, never throws; at most once per 20 s (force = now), only when the stamp or the moves flag changed
+    try {
+      var db = window.__lcmIDB, k = kept[key], now = Date.now();
+      if (!db || !db.available || !rec || !rec.at) return;
+      if (k && k.at === rec.at && k.moves === rec.moves) return;
+      if (k && !force && now - k.w < 20000) return;
+      kept[key] = { at: rec.at, moves: rec.moves, w: now };
+      var ix = keptIdx(); if (ix.indexOf(key) < 0) { ix.push(key); keptIdxSet(ix); }
+      recsSoon(db.set(key, rec)).then(function (ok) { if (ok !== true && kept[key] && kept[key].at === rec.at) delete kept[key]; }, function () {});
+    } catch (e) {}
+  }
+  function keptDrop(email) {   // forget the kept copies of this login (stamp not moving); no email = every kept copy in the index (sign out, switch, new owner)
+    try {
+      var ix = keptIdx(), rm = email ? ["cloud-copy:" + email, "oth-copy:" + email] : ix.slice();
+      rm.forEach(function (k) {
+        delete kept[k];
+        if (window.__lcmIDB && window.__lcmIDB.available) recsSoon(window.__lcmIDB.del(k));
+      });
+      keptIdxSet(email ? ix.filter(function (k) { return rm.indexOf(k) < 0; }) : []);
+    } catch (e) {}
+  }
+  function keepCopy(at, data, force) {   // force: the app's own confirmed write (the row now in the cloud): kept at once
+    var wasMoves = stampMoves;
     if (cloudCopy && cloudCopy.who === myEmail && at && at !== cloudCopy.at) stampMoves = true;
-    cloudCopy = at && data ? { at: at, data: Object.assign({}, data), who: myEmail, t: Date.now() } : null;
+    var first = openCopy; openCopy = false;
+    cloudCopy = at && data ? { at: at, data: Object.assign({}, data), who: myEmail, t: Date.now(), first: first } : null;
+    if (cloudCopy && cloudCopy.who) keptPut("cloud-copy:" + cloudCopy.who, { who: cloudCopy.who, at: cloudCopy.at, data: cloudCopy.data, t: cloudCopy.t, moves: stampMoves }, force || wasMoves !== stampMoves);
+    else if (force && !cloudCopy) keptDrop(myEmail);   // the write gave no new stamp: never leave a stale kept copy
+  }
+  // at open: ask for the stamp alone when a recent kept copy exists; equal = that copy, anything else or any error = the whole row
+  function fetchOpen() {
+    var who = myEmail, db = window.__lcmIDB;
+    function whole() { openCopy = true; return fetchCloud().then(function (row) { openCopy = false; return row; }, function (e) { openCopy = false; throw e; }); }
+    try {
+      if (cloudCopy || !who || !db || !db.available) return whole();
+      return recsSoon(db.get("cloud-copy:" + who)).then(function (p) {
+        if (!p || p.who !== who || !p.moves || !p.at || !p.data || typeof p.t !== "number" || Date.now() - p.t > COPY_MAX_MS) return whole();
+        pstat("stamp");
+        return sb.from("settings").select("updated_at").maybeSingle().then(function (r) {
+          if (r.error || !r.data || r.data.updated_at !== p.at || who !== myEmail || cloudCopy) return whole();
+          pstat("persistedHit");
+          var now = Date.now();
+          cloudCopy = { at: p.at, data: Object.assign({}, p.data), who: who, t: now, first: true };
+          stampMoves = true;
+          kept["cloud-copy:" + who] = { at: p.at, moves: true, w: now };
+          if (now - p.t > 600000) { p.t = now; recsSoon(db.set("cloud-copy:" + who, p)); }   // confirmed now: the age restarts
+          return { data: Object.assign({}, p.data), updated_at: p.at };
+        }, function () { return whole(); });
+      }, function () { return whole(); });
+    } catch (e) { return whole(); }
   }
   function fetchIfChanged() {
     var c = cloudCopy;
+    // the copy this page fetched or confirmed at open, under 20 s old, for this login: used once as is, no request
+    if (c && c.first && c.who === myEmail && Date.now() - c.t < 20000) { c.first = false; return Promise.resolve({ data: Object.assign({}, c.data), updated_at: c.at }); }
     if (!c || !stampMoves || c.who !== myEmail || Date.now() - c.t > COPY_MAX_MS) return fetchCloud();
+    pstat("stamp");
     return sb.from("settings").select("updated_at").maybeSingle().then(function (r) {
       if (r.error) throw new Error(r.error.message || "Couldn't read the cloud database.");
       if (c === cloudCopy && c.who === myEmail && r.data && r.data.updated_at === c.at) return { data: Object.assign({}, c.data), updated_at: c.at };
@@ -211250,8 +211311,8 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
           lastSavedAt = (r.data && r.data[0] && r.data[0].updated_at) || new Date().toISOString();
           if (r.data && r.data[0]) sessionStorage.setItem(APPLIED, r.data[0].updated_at);
           var wrote = r.data && r.data[0] && r.data[0].updated_at;
-          if (wrote && wrote === expectedVersion) { stampMoves = false; othCopy = null; }   // the database kept the old stamp: never trust it
-          keepCopy(wrote, payload.data);
+          if (wrote && wrote === expectedVersion) { stampMoves = false; othCopy = null; keptDrop(myEmail); }   // the database kept the old stamp: never trust it (nor a kept copy)
+          keepCopy(wrote, payload.data, true);
           setLive(true); renderSavedAt();
           return true;
         }, function () { onPushFail(json); return false; });
@@ -211545,6 +211606,11 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     if (window.__lcmIDB) recsQueue = recsQueue.then(function () { return recsSoon(window.__lcmIDB.del(FULL_IDB)); }).catch(function () {});
     cloudCopy = null;
     othCopy = null;
+    try {   // the kept copies of every login known here go too (sign out, switch, new data owner)
+      var gone = {};
+      keptDrop();   // every key in the index, even after the saved logins were cleared
+      [myEmail, dataOwner()].concat(loadReg().map(function (x) { return x && x.email; })).forEach(function (m) { if (m && !gone[m]) { gone[m] = 1; keptDrop(m); } });
+    } catch (e) {}
     if (wasAt && window.__lcmIDB) recsQueue = recsQueue.then(function () { return recsSoon(window.__lcmIDB.del(REC_IDB + wasAt)); }).catch(function () {});
     ks.push("lcm-appt-digest");
     ks.push("lcm-oth-cache");   // the other clinic as THIS login last read it (BOTH CLINICS ON ONE CALENDAR)   // the bookings handed to C22 (lcm-appt-digest, see "C22 ON THE APPOINTMENTS GRID") belong to this login too
@@ -212201,22 +212267,46 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
      move (either row: one table, one trigger), for the same two logins, up to 6 hours; otherwise the whole row, as before.
      The app still gets a fresh copy every round, so a hand-off waiting for this login's catch-up is taken on a later one. */
   function othPharmacy(oc, email, me) {
+    var key = "oth-copy:" + email, db = window.__lcmIDB;
     function whole() {
+      pstat("whole");
       return oc.from("settings").select("data,updated_at").maybeSingle().then(function (r) {
         if (!r || r.error || !r.data || !r.data.data || myEmail !== me) return null;
         var at = r.data.updated_at, ph = r.data.data[PH_KEY] || null;
         if (othCopy && othCopy.email === email && at && at !== othCopy.at) stampMoves = true;
         othCopy = at && ph ? { email: email, me: me, at: at, ph: ph, t: Date.now() } : null;
+        if (othCopy) keptPut(key, { email: email, me: me, at: at, ph: ph, t: othCopy.t, moves: stampMoves });   // kept for the next open
         return ph;
       });
     }
-    var c = othCopy;
-    if (!c || !stampMoves || c.email !== email || c.me !== me || Date.now() - c.t > COPY_MAX_MS) return whole();
-    return oc.from("settings").select("updated_at").maybeSingle().then(function (r) {
-      if (!r || r.error) return null;                       // couldn't ask: the next round tries again
-      if (c === othCopy && myEmail === me && r.data && r.data.updated_at === c.at) return c.ph;
-      return whole();
-    });
+    function ask() {
+      var c = othCopy;
+      if (!c || !stampMoves || c.email !== email || c.me !== me || Date.now() - c.t > COPY_MAX_MS) return whole();
+      pstat("stamp");
+      return oc.from("settings").select("updated_at").maybeSingle().then(function (r) {
+        if (!r || r.error) return null;                       // couldn't ask: the next round tries again
+        if (c === othCopy && myEmail === me && r.data && r.data.updated_at === c.at) {
+          if (c.fromKept) {   // a copy kept by an earlier open, confirmed by the stamp now: the age restarts
+            c.fromKept = false; pstat("persistedHit");
+            if (Date.now() - c.t > 600000) { c.t = Date.now(); try { recsSoon(db.set(key, { email: email, me: me, at: c.at, ph: c.ph, t: c.t, moves: true })); } catch (e) {} }
+          }
+          return c.ph;
+        }
+        return whole();
+      });
+    }
+    if (othCopy || !db || !db.available) return ask();
+    // first use in this page: the copy kept by an earlier open (it is trusted only if the stamp still matches, see ask)
+    return recsSoon(db.get(key)).then(function (p) {
+      try {
+        if (!othCopy && p && p.email === email && p.me === me && p.moves && p.at && p.ph && typeof p.t === "number" && Date.now() - p.t <= COPY_MAX_MS) {
+          othCopy = { email: email, me: me, at: p.at, ph: p.ph, t: p.t, fromKept: true };
+          stampMoves = true;
+          kept[key] = { at: p.at, moves: true, w: Date.now() };
+        }
+      } catch (e) { othCopy = null; }
+      return ask();
+    }, function () { return ask(); });
   }
   function othEntry() {
     var reg = loadReg();
@@ -212355,7 +212445,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
         if (owner && owner !== email) { try { downloadSafetyCopy(); } catch (e) {} clearLocalData(); sessionStorage.removeItem(APPLIED); lastPushed = ""; }
         myEmail = email; setDataOwner(email);
       }
-      return fetchCloud();
+      return fetchOpen();   // a kept copy whose stamp still matches, else the whole row (as before)
     }).then(function (row) {
       // she was let in on this device's copy while the cloud was away: the cloud answered after all, so catch up the way
       // reconnecting does (if that has not run already); go() here would mark her offline edits as already sent
