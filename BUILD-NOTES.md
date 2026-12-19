@@ -26021,3 +26021,15 @@ A positive test from a finished pregnancy (over 300 days) read "54w" on appointm
 ## 2026-12-19 - Appointments List column order (laptop copy; wide List only)
 - Her order: Time, Patient, Chief complaint, Prescription, Grams, Age, then Last, Fang Bing Ren, Cycle, Goal (the four after Age kept in their old order; a column empty for every row still drops out). `PH_APPT_LT_COLS` and the cell order in `phApptLtRowHtml`. The narrow list (under 900 wide, the phone) is unchanged.
 - Checked on made-up bookings: header and cells match, Grams right aligned, day and gap rows span the width, no scroll at 1220, five audits no new finding at 1220 and 360.
+
+## 2026-12-19: Treat chart on an earlier visit files under THAT visit (Treat seat, from 6 PA REC Note Sync's report)
+- Cause: only two places create a visit (presAcuLogNow, and Complaints' points in place). Done on the Treat chart's earlier day
+  worked while that day had no session, but (1) a Save made from the chart without Done's day (the band's save button, any call to
+  presAcuLogNow with no date) filed under the day she typed, with no booking link; (2) Done on an earlier day that ALREADY had its
+  session dropped the typed points, her words and comments silently.
+- Fix: presAcuLogNow with no date reads the Treat chart's day (phTxcDraftDay) so every save made from the chart files under that
+  visit and its booking; phTxcMergeDay adds the typed points, her words, comments and therapies to the earlier day's own session
+  (no second session, nothing dropped), clears the draft and returns the chart to today.
+- Tested on a scratch build, made-up patient: earlier day with a session (points added, one session), earlier day without one via
+  presAcuLogNow() (filed on that day with its apptId, no session on the day typed). Taking a point OFF stays on Complaints (edit in place).
+- Phone pages: none touched (patient records page only).

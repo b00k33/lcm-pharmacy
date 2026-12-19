@@ -182440,6 +182440,21 @@ Difficult to sweat|no_sweat_tend:r`;
     }
     return !phCnNoAcu(name) && phCnAcuLines(rec, plan, name).length > 0;
   }
+  // Done on the Treat chart's earlier visit that already has its own session: the points, her words and comments she typed are added to
+  // THAT session (nothing is dropped, nothing new is filed under the day she typed)
+  function phTxcMergeDay(name, day, mine) {
+    const rec = phPatientPeek(name); if (!rec) return;
+    const all = (rec.acuSessions || []).filter(s => s && s.date === day && mine(s)).sort((a, b) => (a.at || 0) - (b.at || 0));
+    const t = all.filter(s => !s.noTreatment).pop() || all.pop(); if (!t) return;
+    const typed = (presAcuPointsCustom || []).slice(), have = phAcuSplitTyped(String(t.points || "")), add = typed.filter(p => !have.includes(p));
+    if (add.length && !t.noTreatment) t.points = have.concat(add).join(", ");
+    const more = (cur, v) => { v = String(v || "").trim(); cur = String(cur || "").trim(); return !v || cur.includes(v) ? cur : cur ? cur + "; " + v : v; };
+    if (presAcuAskNote) t.askNote = more(t.askNote, presAcuAskNote);
+    if (presAcuComment) t.comments = more(t.comments, presAcuComment);
+    if (!t.noTreatment && !t.treatmentTherapies && presAcuTherapiesDraft.some(x => x && x.on)) t.treatmentTherapies = JSON.parse(JSON.stringify(presAcuTherapiesDraft));
+    presAcuPointsCustom = []; presAcuPointsChecked = null; presAcuAskNote = ""; presAcuComment = ""; presAcuTherapiesDraft = [];
+    presAcuDraftClear(name); phTxcSet(name, null); savePharmacy();
+  }
   function phVisitDone(btn) {
     const wrap = btn && btn.closest(".ph-acu-open[data-acu-name]");
     const ot = phScripts().find(x => x.id === presOpenId);
@@ -182458,7 +182473,7 @@ Difficult to sweat|no_sweat_tend:r`;
       if (!rec0.acuEnabled && phAcuTyped()) presAcuNoTreatment = false;   // tracking off forces the toggle on; it was never her choice
       if (!presAcuNoTreatment && (!rec0.acuEnabled || (ap && phApptHerbsOnly(ap))) && !phAcuSeen(name, rec0, plan)) presAcuNoTreatment = true;
       if (!presAcuLogNow({ name, planId: plan && plan.id, date: D || undefined, after: () => {} })) return;
-    }
+    } else if (D) phTxcMergeDay(name, D, mine);   // that visit already has its session: what she typed is added to it, no second session
     const s = ((phPatientPeek(name) || {}).acuSessions || []).filter(mine).pop();
     const nx = plan ? phTpNextDue(name, plan) : null, nap = nx && nx.k === "booked" ? phApptList().find(a => a.id === nx.id) : null;
     const when = nx ? `${nx.k === "booked" ? "" : "~"}${phTpDayLabel(nx.date)}${nap && nap.time ? " " + phCkTime12(nap.time) : ""}` : "";
@@ -201381,6 +201396,8 @@ Then send:
     const ctx = presAcuCtx(opts.name, opts.planId);
     if (ctx) {
       const { name, rec, activePlan, calendarPhase, treatedPhase } = ctx;
+      // the Treat chart open on an earlier visit: any save made from it files under THAT visit (its booking), never the day she types
+      if (!opts.date) { const dd = phTxcDraftDay(name); if (dd) opts.date = dd; }
       // the typed boxes are read only off THIS patient's own form on screen (Done on Today's visit, or a visit filed on opening,
       // has no form; a box left in the page for someone else must never be read)
       const liveW = presAcuLiveWrap(), byId = id => (liveW && liveW.dataset.acuName === name ? liveW.querySelector("#" + id) : null);
