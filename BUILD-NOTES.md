@@ -26041,3 +26041,10 @@ A positive test from a finished pregnancy (over 300 days) read "54w" on appointm
 - Sign out / clear drops every kept copy (lcm-kept-idx). Known limit: a kept copy is trusted while the stamp matches; 6 h cap.
 - Tested on a fake cloud, made-up data: unchanged open 0 whole pulls (was 2), changed open 1 whole (was 2 to 3), device 2 weeks behind pulls whole first and both sides survive, race on push retries once.
 - Phone pages: sync layer only, no page changed.
+
+## 2026-12-20 Phone downloads: review fixes
+- Only the open catch up may use the 20 s open copy (openTake); a realtime or focus pull right after open asks the stamp again, so another device's save is not missed.
+- Kept copy writes after a push are throttled (one now, one trailing, flush on pagehide); a record always holds its own stamp and data together.
+- Sign out: kept keys leave lcm-kept-idx only after the IndexedDB delete is confirmed; unlisted cloud-copy and oth-copy keys are swept at sign in and at a signed out boot.
+- A kept copy dated in the future counts as expired (copyOld), with the 6 h cap.
+- Tested on a fake cloud, made-up data. Phone pages: none touched.

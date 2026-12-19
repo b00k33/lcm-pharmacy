@@ -48324,6 +48324,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       get(k) { return run("readonly", s => s.get(k)); },
       set(k, v) { return run("readwrite", s => s.put(v, k)).then(r => r !== null, () => false); },   // run answers null when the write failed
       del(k) { return run("readwrite", s => s.delete(k)); },
+      keys() { return run("readonly", s => s.getAllKeys()); },
     };
   })();
   window.__lcmIDB = phIDB;   // the sync layer keeps its per-record merge base here (saveRecs, 2026-11-27)
@@ -211062,38 +211063,81 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
      was seen to move before ("moves"); anything else = the whole row, then the ordinary merge. A kept copy never decides a push:
      the version a push expects always comes from a stamp check or whole pull made in this page. The copy fetched at open is
      handed to the first merge once (under 20 s old), so open downloads the row once, not twice. */
-  var openCopy = false, kept = {};
+  var openCopy = false, openTake = false, kept = {};
   function pstat(k) { try { var s = window.__lcmPullStats || (window.__lcmPullStats = { whole: 0, stamp: 0, persistedHit: 0 }); s[k]++; } catch (e) {} }
   // the exact IDB keys written, listed in localStorage (not a daybook key) so a sign out can drop them without the saved logins
   function keptIdx() { try { var a = JSON.parse(localStorage.getItem("lcm-kept-idx")); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function keptIdxSet(a) { try { if (a.length) _setItem.call(localStorage, "lcm-kept-idx", JSON.stringify(a)); else localStorage.removeItem("lcm-kept-idx"); } catch (e) {} }
-  function keptPut(key, rec, force) {   // never blocks, never throws; at most once per 20 s (force = now), only when the stamp or the moves flag changed
+  /* writes are at most one per 20 s per record, the newest waiting one trails; a hidden page writes it at once. A waiting record
+     always holds its own stamp and its own data together, so a kept copy is never newer in stamp than in data; a write not yet made
+     only leaves the older record, whose stamp then differs from the cloud's = the whole row. */
+  var KEPT_GAP = 20000, keptPend = {}, keptTimer = {};
+  function keptWrite(key, rec) {
+    var db = window.__lcmIDB;
+    if (keptTimer[key]) { clearTimeout(keptTimer[key]); keptTimer[key] = 0; }
+    delete keptPend[key];
+    kept[key] = { at: rec.at, moves: rec.moves, w: Date.now() };
+    var ix = keptIdx(); if (ix.indexOf(key) < 0) { ix.push(key); keptIdxSet(ix); }
+    recsSoon(db.set(key, rec)).then(function (ok) { if (ok !== true && kept[key] && kept[key].at === rec.at) delete kept[key]; }, function () {});
+  }
+  function keptFlush() { try { Object.keys(keptPend).forEach(function (k) { var r = keptPend[k]; if (r) keptWrite(k, r); }); } catch (e) {} }
+  window.addEventListener("pagehide", keptFlush);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) keptFlush(); });
+  function keptPut(key, rec) {   // never blocks, never throws; only when the stamp or the moves flag changed
     try {
       var db = window.__lcmIDB, k = kept[key], now = Date.now();
       if (!db || !db.available || !rec || !rec.at) return;
       if (k && k.at === rec.at && k.moves === rec.moves) return;
-      if (k && !force && now - k.w < 20000) return;
-      kept[key] = { at: rec.at, moves: rec.moves, w: now };
-      var ix = keptIdx(); if (ix.indexOf(key) < 0) { ix.push(key); keptIdxSet(ix); }
-      recsSoon(db.set(key, rec)).then(function (ok) { if (ok !== true && kept[key] && kept[key].at === rec.at) delete kept[key]; }, function () {});
+      if (k && now - k.w < KEPT_GAP) {
+        keptPend[key] = rec;
+        if (!keptTimer[key]) keptTimer[key] = setTimeout(function () { keptTimer[key] = 0; var r = keptPend[key]; if (r) keptWrite(key, r); }, KEPT_GAP - (now - k.w) + 50);
+        return;
+      }
+      keptWrite(key, rec);
     } catch (e) {}
   }
+  // the index loses a key only after its delete has been confirmed, so a reload mid-delete still finds the key listed
   function keptDrop(email) {   // forget the kept copies of this login (stamp not moving); no email = every kept copy in the index (sign out, switch, new owner)
     try {
-      var ix = keptIdx(), rm = email ? ["cloud-copy:" + email, "oth-copy:" + email] : ix.slice();
+      var ix = keptIdx(), rm = email ? ["cloud-copy:" + email, "oth-copy:" + email] : ix.slice(), live = window.__lcmIDB && window.__lcmIDB.available;
       rm.forEach(function (k) {
-        delete kept[k];
-        if (window.__lcmIDB && window.__lcmIDB.available) recsSoon(window.__lcmIDB.del(k));
+        delete kept[k]; delete keptPend[k];
+        if (keptTimer[k]) { clearTimeout(keptTimer[k]); keptTimer[k] = 0; }
       });
-      keptIdxSet(email ? ix.filter(function (k) { return rm.indexOf(k) < 0; }) : []);
+      if (!live) { keptIdxSet(email ? ix.filter(function (k) { return rm.indexOf(k) < 0; }) : []); return; }
+      Promise.all(rm.map(function (k) { return recsSoon(window.__lcmIDB.del(k)).then(function (v) { return v === null ? null : k; }, function () { return null; }); })).then(function (done) {
+        var ok = done.filter(function (k) { return k && !kept[k]; });   // a key written again meanwhile stays listed
+        if (ok.length) keptIdxSet(keptIdx().filter(function (k) { return ok.indexOf(k) < 0; }));
+      });
     } catch (e) {}
   }
+  // orphans (a reload before a delete finished, an older build): signed out = every kept copy goes; signed in = those not in the index
+  function keptSweep(all) {
+    try {
+      var db = window.__lcmIDB; if (!db || !db.available || !db.keys) return;
+      recsSoon(db.keys()).then(function (ks) {
+        if (!Array.isArray(ks)) return;
+        var ix = keptIdx(), jobs = [];
+        ks.forEach(function (k) {
+          if (typeof k !== "string" || !/^(cloud|oth)-copy:/.test(k)) return;
+          if (!all && (ix.indexOf(k) >= 0 || kept[k])) return;
+          delete kept[k]; delete keptPend[k];
+          jobs.push(recsSoon(db.del(k)).then(function (v) { return v === null ? null : k; }));
+        });
+        if (all) Promise.all(jobs).then(function (done) {   // signed out: the index keeps only a key that is still there
+          var still = jobs.length ? done.filter(function (k) { return !k; }).length : 0;
+          keptIdxSet(still ? keptIdx().filter(function (k) { return ks.indexOf(k) >= 0 && done.indexOf(k) < 0; }) : []);
+        });
+      });
+    } catch (e) {}
+  }
+  function copyOld(t) { var n = Date.now(); return typeof t !== "number" || t > n || n - t > COPY_MAX_MS; }   // a time in the future (clock change) is as old as it gets
   function keepCopy(at, data, force) {   // force: the app's own confirmed write (the row now in the cloud): kept at once
     var wasMoves = stampMoves;
     if (cloudCopy && cloudCopy.who === myEmail && at && at !== cloudCopy.at) stampMoves = true;
     var first = openCopy; openCopy = false;
     cloudCopy = at && data ? { at: at, data: Object.assign({}, data), who: myEmail, t: Date.now(), first: first } : null;
-    if (cloudCopy && cloudCopy.who) keptPut("cloud-copy:" + cloudCopy.who, { who: cloudCopy.who, at: cloudCopy.at, data: cloudCopy.data, t: cloudCopy.t, moves: stampMoves }, force || wasMoves !== stampMoves);
+    if (cloudCopy && cloudCopy.who) keptPut("cloud-copy:" + cloudCopy.who, { who: cloudCopy.who, at: cloudCopy.at, data: cloudCopy.data, t: cloudCopy.t, moves: stampMoves });
     else if (force && !cloudCopy) keptDrop(myEmail);   // the write gave no new stamp: never leave a stale kept copy
   }
   // at open: ask for the stamp alone when a recent kept copy exists; equal = that copy, anything else or any error = the whole row
@@ -211103,7 +211147,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     try {
       if (cloudCopy || !who || !db || !db.available) return whole();
       return recsSoon(db.get("cloud-copy:" + who)).then(function (p) {
-        if (!p || p.who !== who || !p.moves || !p.at || !p.data || typeof p.t !== "number" || Date.now() - p.t > COPY_MAX_MS) return whole();
+        if (!p || p.who !== who || !p.moves || !p.at || !p.data || copyOld(p.t)) return whole();
         pstat("stamp");
         return sb.from("settings").select("updated_at").maybeSingle().then(function (r) {
           if (r.error || !r.data || r.data.updated_at !== p.at || who !== myEmail || cloudCopy) return whole();
@@ -211111,7 +211155,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
           var now = Date.now();
           cloudCopy = { at: p.at, data: Object.assign({}, p.data), who: who, t: now, first: true };
           stampMoves = true;
-          kept["cloud-copy:" + who] = { at: p.at, moves: true, w: now };
+          kept["cloud-copy:" + who] = { at: p.at, moves: true, w: 0 };
           if (now - p.t > 600000) { p.t = now; recsSoon(db.set("cloud-copy:" + who, p)); }   // confirmed now: the age restarts
           return { data: Object.assign({}, p.data), updated_at: p.at };
         }, function () { return whole(); });
@@ -211119,10 +211163,11 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     } catch (e) { return whole(); }
   }
   function fetchIfChanged() {
-    var c = cloudCopy;
-    // the copy this page fetched or confirmed at open, under 20 s old, for this login: used once as is, no request
-    if (c && c.first && c.who === myEmail && Date.now() - c.t < 20000) { c.first = false; return Promise.resolve({ data: Object.assign({}, c.data), updated_at: c.at }); }
-    if (!c || !stampMoves || c.who !== myEmail || Date.now() - c.t > COPY_MAX_MS) return fetchCloud();
+    var c = cloudCopy, take = openTake; openTake = false;
+    // the copy this page fetched or confirmed at open, under 20 s old, for this login: used once as is, no request, and only by the
+    // open's own first catch-up (go()); a realtime or focus pull after it asks the stamp (or the whole row)
+    if (take && c && c.first && c.who === myEmail && c.t <= Date.now() && Date.now() - c.t < 20000) { c.first = false; return Promise.resolve({ data: Object.assign({}, c.data), updated_at: c.at }); }
+    if (!c || !stampMoves || c.who !== myEmail || copyOld(c.t)) return fetchCloud();
     pstat("stamp");
     return sb.from("settings").select("updated_at").maybeSingle().then(function (r) {
       if (r.error) throw new Error(r.error.message || "Couldn't read the cloud database.");
@@ -212281,7 +212326,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     }
     function ask() {
       var c = othCopy;
-      if (!c || !stampMoves || c.email !== email || c.me !== me || Date.now() - c.t > COPY_MAX_MS) return whole();
+      if (!c || !stampMoves || c.email !== email || c.me !== me || copyOld(c.t)) return whole();
       pstat("stamp");
       return oc.from("settings").select("updated_at").maybeSingle().then(function (r) {
         if (!r || r.error) return null;                       // couldn't ask: the next round tries again
@@ -212299,7 +212344,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     // first use in this page: the copy kept by an earlier open (it is trusted only if the stamp still matches, see ask)
     return recsSoon(db.get(key)).then(function (p) {
       try {
-        if (!othCopy && p && p.email === email && p.me === me && p.moves && p.at && p.ph && typeof p.t === "number" && Date.now() - p.t <= COPY_MAX_MS) {
+        if (!othCopy && p && p.email === email && p.me === me && p.moves && p.at && p.ph && !copyOld(p.t)) {
           othCopy = { email: email, me: me, at: p.at, ph: p.ph, t: p.t, fromKept: true };
           stampMoves = true;
           kept[key] = { at: p.at, moves: true, w: Date.now() };
@@ -212431,6 +212476,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     switchTo(e);
   };
   function afterAuth() {
+    keptSweep(false);   // kept copies not in the index (a sign out reloaded before its deletes finished)
     // Cloud is the source of truth. If it has data, adopt it; else offer first import.
     // (already let in on this device's copy, the cloud slow or away: no cover over her work)
     if (!(openedLocal && ready)) overlay('<p style="color:#BCCFD6;font-size:var(--fs-14);margin:12px 0">Loading your pharmacy…</p>');
@@ -212511,6 +212557,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     // lets that first pull compare against the true last-agreed state.
     if (!localStorage.getItem(BASE_KEY)) setBaseFrom(sectionsFrom(localSnapshotObj()));
     hideOverlay(); badge(); renderSwitcher(); recordSession(); subscribe(); renderSavedAt();
+    openTake = true;   // the copy fetched at open is for this first catch-up only
     pullMergePush(false).then(armIfUnsent);   // catch up on anything that changed while this device was away
     setTimeout(function () { othRead(true); }, 2500);   // the other clinic's bookings (BOTH CLINICS ON ONE CALENDAR)
   }
@@ -212566,7 +212613,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
       // no session + no network (offline, or the refresh failed for want of one) + local data: let her in rather than an
       // unanswerable login wall (passwords can't be checked offline); already in = stay in
       else if (localReady() && (!navigator.onLine || netFail(r && r.error))) { if (!ready) goLocalOffline(); }
-      else screenAuth();
+      else { keptSweep(true); screenAuth(); }   // signed out: no kept copy may stay on this device
     });
     sb.auth.onAuthStateChange(function (_e, s) {
       if (!s) {
