@@ -25995,3 +25995,5 @@ A script written on a visit and never dispensed now fills that visit's Formula c
 
 ### Appointment chip: no weeks past 43
 A positive test from a finished pregnancy (over 300 days) read "54w" on appointment cards. phApptPregTxt now returns nothing past 43 weeks.
+
+- 2026-12-19 Complaints card: a complaint's symptoms sit under small body-system headings (a system with two or more first, the single ones under Other; no group of two = no headings). Her pick B. Laptop only.
