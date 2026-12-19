@@ -25997,3 +25997,7 @@ A script written on a visit and never dispensed now fills that visit's Formula c
 A positive test from a finished pregnancy (over 300 days) read "54w" on appointment cards. phApptPregTxt now returns nothing past 43 weeks.
 
 - 2026-12-19 Complaints card: a complaint's symptoms sit under small body-system headings (a system with two or more first, the single ones under Other; no group of two = no headings). Her pick B. Laptop only.
+
+## Visit table: tap a Formula to edit it (her 2026-12-19 "how do i edit the formula prescribed?")
+- **Before.** The Herbs side panel only shows a formula and repeats it; a prescribed only formula was edited on the Herbs page (the panel's Full page, or the Herbs step).
+- **Now.** In the Formula row, the words of a visit's formula (today's or an earlier visit's, "prescribed only" included) are a tap. It opens that prescription on the Herbs page, the same editor the prescriptions bar opens (herbs and grams, name, remove, prescribed only or dispensed). No data changes, no new editor; the row's other taps are unchanged.

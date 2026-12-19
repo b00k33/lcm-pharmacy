@@ -45728,6 +45728,8 @@ body:has(#phQx) #pharmacyPage #phRenCropModal { z-index: 9002; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-xg > i { flex: 0 0 100%; font: 400 var(--fs-11-5)/1.2 var(--font-body); font-style: normal; color: var(--ph-soft); }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-xk { box-sizing: border-box; display: inline-flex; align-items: center; min-height: 26px; padding: 0 8px; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); font: 400 var(--fs-13) var(--font-body); color: var(--ph-ink); }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-xsame { font: 400 var(--fs-13) var(--font-body); color: var(--ph-faint); }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cxt-fmgo { display: block; width: 100%; min-height: 26px; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cxt-fmgo:hover, #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cxt-fmgo:focus-visible { text-decoration: underline; text-decoration-color: var(--ph-line); text-underline-offset: 3px; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-xbar { display: flex; align-items: center; gap: 8px; min-height: 26px; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-xbar > .t { flex: 1 1 auto; min-width: 40px; height: 10px; border-radius: 5px; background: var(--ph-line); overflow: hidden; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-xbar > .t > i { display: block; height: 100%; border-radius: 5px; background: var(--ph-herb); }
@@ -154391,6 +154393,16 @@ Difficult to sweat|no_sweat_tend:r`;
       return [...new Set(own.map(sc => (presActualFormula(sc) || (n => n + (n === 1 ? " herb" : " herbs"))(sc.ingredients.filter(i => i && i.herb).length)) + (sc.rxOnlyAt ? " · prescribed only" : " · not dispensed")))].join(" + ");
     } catch (e) { return ""; }
   }
+  // a tap on a visit's Formula opens that prescription in the Herbs page, the same editor as the prescriptions bar (herbs and grams, name, remove, dispense)
+  document.addEventListener("click", e => {
+    const b = e.target instanceof Element ? e.target.closest("#pharmacyPage [data-cx-fmedit]") : null; if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = String(b.dataset.cxFmedit || "").split(",")[0]; if (!id) return;
+    try { if (typeof phSp !== "undefined" && phSp) phSpClose(true); } catch (x) { /* the side panel is a convenience */ }
+    if (phTimers.presTmpl) { clearTimeout(phTimers.presTmpl); phTimers.presTmpl = null; presFlushTemplate(); }
+    presOpenScript(id); presStage = "dispense"; presStageForId = id;
+    presRenderPanelSmooth();
+  }, true);
   function phCxtVisit(name, rec, d, F) {
     const key = phPatientKey(name), cv = (rec.clinikoVisits || []).find(v => v && v.d === d) || {}, ex = cv.ex || {};
     const A = phApptDays(name, rec), at = x => A.includes(x) ? x : phApptFile(name, rec, x);   // an off day's items show under its appointment day
@@ -154400,7 +154412,9 @@ Difficult to sweat|no_sweat_tend:r`;
     const pts = [...new Set(ses.flatMap(s => [].concat(s.points || [], (s.mskAreas || []).flatMap(a => (a && a.pts) || [])))
       .flatMap(x => phAcuPointsFix(x).split(", ")).filter(Boolean))].join(" · ") || cv.pt || "";
     const one = (p, w) => { const x = F[p].find(y => at(y.date) === d); return (x && phFndText(x, p)) || w || ""; };
-    return { formula: fm, points: pts, tongue: one("tongue", ex.t), pulse: one("pulse", ex.p), abdomen: one("abdomen", [ex.a, ex.at].filter(Boolean).join(" · ")),
+    // the prescriptions of that day (written, or dispensed, on it): the Formula cell opens the first in the Herbs page editor (her 2026-12-19 "how do i edit the formula prescribed?")
+    let fmIds = []; try { fmIds = (schedPresForPatient(name) || []).filter(sc => sc && presRxHasIngs(sc) && (at(keyOf(new Date(presScriptCreatedAt(sc)))) === d || (sc.lastDispensedAt && at(keyOf(new Date(sc.lastDispensedAt))) === d))).map(sc => sc.id); } catch (e) { fmIds = []; }
+    return { formula: fm, fmIds, points: pts, tongue: one("tongue", ex.t), pulse: one("pulse", ex.p), abdomen: one("abdomen", [ex.a, ex.at].filter(Boolean).join(" · ")),
       out: ses.map(s => String(s.outcome || "").trim()).filter(Boolean).pop() || "" };
   }
   // her pick 2026-12-14: the visit Diagnosis, one strip over the complaints at every width; same store + writer (phTsStripCommit)
@@ -154825,8 +154839,9 @@ Difficult to sweat|no_sweat_tend:r`;
     const qx = attr => !M.at || /data-cx-qx/.test(attr);   // on an earlier visit only Tongue / Pulse / Abdomen (the quick sheet) can still be added
     const foot = (k, lab, attr, pre) => {
       if (!xt && !TV[k] && !PV.some(p => p[k])) { if (qx(attr)) adds.push(`<span class="ph-cxv-pair">${chipTo(attr, "+ " + lab)}${pre || ""}</span>`); return ""; }
-      const past = i => PV[i][k] ? (i && PV[i][k] === PV[i - 1][k] ? `<span class="ph-xsame">Same</span>` : xt ? phCxXFmt(k, PV[i][k]) : esc(PV[i][k])) : "";
-      return row(lab, attr, vis.map((d, i) => past(i)), TV[k] ? (xt ? `<span class="ph-cxt-val" data-voice-skip>${phCxXFmt(k, TV[k])}</span>` : val(TV[k])) : !qx(attr) ? "" : (xt ? chipTo(attr, "+ " + lab) : "") + (pre || ""));
+      const fmGo = (h, ids) => k === "formula" && h && ids && ids.length ? `<button type="button" class="ph-cxt-fmgo" data-keep-size data-cx-fmedit="${esc(ids.join(","))}" title="Edit this formula">${h}</button>` : h;
+      const past = i => PV[i][k] ? fmGo(i && PV[i][k] === PV[i - 1][k] ? `<span class="ph-xsame">Same</span>` : xt ? phCxXFmt(k, PV[i][k]) : esc(PV[i][k]), PV[i].fmIds) : "";
+      return row(lab, attr, vis.map((d, i) => past(i)), TV[k] ? (xt ? fmGo(`<span class="ph-cxt-val" data-voice-skip>${phCxXFmt(k, TV[k])}</span>`, TV.fmIds) : val(TV[k])) : !qx(attr) ? "" : (xt ? chipTo(attr, "+ " + lab) : "") + (pre || ""));
     };
     const any = k => !!TV[k] || PV.some(p => p[k]);
     const R = phCxRxParts(name, plan, M, TV), { sameF, ptsBox } = R;
@@ -158769,7 +158784,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!T.closest("#pharmacyPage")) { if (phSp) setTimeout(() => phSpCheck(true), 60); return; }
     const eat = () => { e.preventDefault(); e.stopPropagation(); };
     const op = T.closest("[data-sp-open]");
-    if (op && !T.closest("[data-cx-sameform], [data-cx-samepts], input")) { eat(); phSpOpen(op.dataset.spOpen, phSp ? phSp.name : ""); return; }
+    if (op && !T.closest("[data-cx-sameform], [data-cx-samepts], [data-cx-fmedit], input")) { eat(); phSpOpen(op.dataset.spOpen, phSp ? phSp.name : ""); return; }
     if (!phSp) return;
     let el;
     if (T.closest("#phSp")) {
