@@ -26117,3 +26117,6 @@ On the wide Complaints table (the c2 page with a column a visit) the Tongue, Pul
 
 ### Treat chart: an earlier visit's comment can be edited
 Picking an earlier day on the Treat chart loads that visit's own comment (saved session text, else the imported note's plan) into Comments. Done writes her edit back to that visit, replacing the old text; unchanged text saves nothing (phTxcCmLoad, phTxcOwnCm).
+
+### Treat chart: an earlier visit's formula can be edited
+On an earlier day the Formula row starts with that visit's formula words in a box (dispensed formula, else the imported note's). A change saves as a dated amendment on that visit (vrec[day].hb, with the one Undo) and the visit now reads it everywhere (phVrCompose, the next visit's grey column).
