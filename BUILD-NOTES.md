@@ -26123,3 +26123,6 @@ On an earlier day the Formula row starts with that visit's formula words in a bo
 
 ### Treat chart and case table agree on an earlier visit
 Editing an earlier visit's formula or comment on the Treat chart now shows in the case table; clearing either works (kept as a "cleared" mark, vrec[day].hb / .pl = {k:"x"}, so the imported words do not read back). The case table reads a visit's saved comment instead of the imported plan, as the Treat chart does. The Treat formula list no longer runs over the rows under it (the bar grows while it is open).
+
+### Design audit 2026-12-21
+Two small slips, both from the five audits. The Treat table's "✓ Given today" and "Next · ✓ date" words had no size of their own and drew at 16px: now 13px / 400. The Visit bar's "VISIT" capital label on the Today page was 11px: now the 10.5 capital-label size. Nothing else changed; the older flags (round ticks on Today, Guide row, Dispense steps on the phone) wait on her word.
