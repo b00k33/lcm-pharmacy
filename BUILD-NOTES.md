@@ -26078,3 +26078,10 @@ A positive test from a finished pregnancy (over 300 days) read "54w" on appointm
 - Against the nearest earlier visit with that exam: a word still there is plain, a new word is bold green on a pale green cell, a word that left is grey struck through once, in the first visit after it left. First visit has no marks. Pulse: a row per position. Abdomen: Strength, Temp, Seen, Sounds, Feel, None.
 - Collapsed rows, Share copy, notes and stored data are unchanged. Seminar studies render the same way.
 - Tested on a scratch build, made up patients: two visits as her mock, one visit, three visits (a returning word shows new again), pulse and abdomen with different places, seminar case, arrows and picture taps; tap, style, voice audits empty at 1220 and 360 on the Case page, space audit only the existing folds. Phone pages: none touched.
+
+## 2026-12-20 - Website: no intake, exam or diagnosis on a patient's phone view
+- Her word: "i dont do patient intake questions on my phone. i dont need fang bing ren or exam diagnosis patients on my phone"
+- `presNavBuild`: the Complaints ("today"), Exam and Diagnosis (Fang Bing Ren, Similar cases, Diagnosis) steps are left out of a patient's rail, phone step bar and File group when `phWebOnly()`; Treat, Communications, File and Essentials are unchanged
+- Treat's chart head (`presHeadRxHtml`) and its diagnosis card's Diagnosis/Fang Bing Ren buttons also drop on the website, for a patient; her own Me record keeps all of it everywhere (`!phFastIsMe(name)`)
+- Checked with a made-up patient at 1220 and 360, website simulated (`lcm-site-test=phone`): the three steps and every Fang Bing Ren button gone; the laptop copy (not simulated) keeps the full rail and Fang Bing Ren unchanged
+- Not reached: a few other Fang Bing Ren buttons sit inside the Exam, Diagnosis and Complaints pages themselves (now unreachable on the website) or on the Study/Guide side of the app, untouched; a direct link from outside those pages was not found besides the two closed here
