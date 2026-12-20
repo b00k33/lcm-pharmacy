@@ -173894,9 +173894,20 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // the Visit row's day chips and Earlier list: the chart changes day; what is typed (points, therapies, her words, comments, the draft) stays on screen,
   // only the day it files under changes (the draft keeps the day, phTxcDraftDay)
+  // an earlier visit opened on the Treat chart loads that visit's own comment into the Comments box (her 2026-12-20 "when i click on the 16th there is no way to edit the text"):
+  // what it held (a saved session's comments, else the imported note's plan) is the text; Done writes her edit back to that visit, replacing it
+  let phTxcCmLoad = null;   // { pk, day, text }
+  function phTxcOwnCm(name, rec, day) {
+    const ses = (rec.acuSessions || []).filter(x => x && x.date === day && !x.noTreatment);
+    return ses.map(x => String(x.comments || "").trim()).filter(Boolean).join("; ") || String((phVrCompose(name, rec, day) || {}).plan || "").trim();
+  }
   function phTxcPick(host, day) {
     const name = host && host.dataset.acuName; if (!name) return;
+    const pk = phPatientKey(name), rec = phPatientPeek(name);
+    if (phTxcCmLoad && phTxcCmLoad.pk === pk && presAcuComment === phTxcCmLoad.text) presAcuComment = "";   // the old day's loaded text never follows her to another day
+    phTxcCmLoad = null;
     phTxcSet(name, day);
+    if (day && rec && !presAcuComment) { const tx = phTxcOwnCm(name, rec, day); if (tx) { presAcuComment = tx; phTxcCmLoad = { pk, day, text: tx }; } }
     host.querySelectorAll("input[id^='phTxcVr-']").forEach(el => el.removeAttribute("id"));   // the refresh must not carry the old day's typed box into the new day's
     presAcuOpenRefresh();
   }
@@ -182668,7 +182679,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (add.length && !t.noTreatment) t.points = have.concat(add).join(", ");
     const more = (cur, v) => { v = String(v || "").trim(); cur = String(cur || "").trim(); return !v || cur.includes(v) ? cur : cur ? cur + "; " + v : v; };
     if (presAcuAskNote) t.askNote = more(t.askNote, presAcuAskNote);
-    if (presAcuComment) t.comments = more(t.comments, presAcuComment);
+    if (presAcuComment) t.comments = phTxcCmLoad && phTxcCmLoad.day === day ? presAcuComment : more(t.comments, presAcuComment);   // a loaded text she edited replaces the old one
     if (!t.noTreatment && !t.treatmentTherapies && presAcuTherapiesDraft.some(x => x && x.on)) t.treatmentTherapies = JSON.parse(JSON.stringify(presAcuTherapiesDraft));
     presAcuPointsCustom = []; presAcuPointsChecked = null; presAcuAskNote = ""; presAcuComment = ""; presAcuTherapiesDraft = [];
     presAcuDraftClear(name); phTxcSet(name, null); savePharmacy();
@@ -182683,6 +182694,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const plan = (planId && phTpFindPlan(name, planId)) || phTpPlanForToday(name, null);
     // the Treat chart's Visit row: an earlier day files that day's visit (presAcuLogNow opts.date: its booking, its date); anywhere else it is today
     const D = btn && btn.closest(".ph-txc") ? phTxcSel(name) : null;
+    if (D && phTxcCmLoad && phTxcCmLoad.day === D && presAcuComment === phTxcCmLoad.text) presAcuComment = "";   // loaded and not changed: nothing to save
     const today = D || keyOf(TODAY), mine = s => !!s && s.date === today && (!plan || !s.planId || s.planId === plan.id);
     const rec0 = phPatientPeek(name) || {};
     if (!(rec0.acuSessions || []).some(mine)) {
