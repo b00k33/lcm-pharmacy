@@ -26093,3 +26093,6 @@ A positive test from a finished pregnancy (over 300 days) read "54w" on appointm
 
 ## 2026-12-20 Case page: bigger tongue photo in the open Tongue row
 - Her word: "make tongue photos larger". The photo box in an open Tongue row is up to 260 x 300 (was 140 x 104 after Build A, 200 x 150 before it); the group lines under it are unchanged. Display only; the box keeps `object-fit: contain`. Looked at in the page's code and CSS only, not drawn on a real photo.
+
+## 2026-12-20 Case page: bigger abdomen and pulse pictures in the open rows
+- Her word: "same with abdomen and pulse". In an open row the abdomen drawing is up to 260 x 240 (was 140 x 104) and the pulse chart 340 wide (was 256, zoom .53 instead of .4); a phone keeps its own size. Display only. Not drawn on a real case: the CSS was read against the page's rules only.
