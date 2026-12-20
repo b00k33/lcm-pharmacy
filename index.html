@@ -42034,6 +42034,9 @@ body:has(#phQx) #pharmacyPage #phRenCropModal { z-index: 9002; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-txc .ph-txc-hb { gap: 0; box-sizing: border-box; height: 32px; align-items: stretch; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-txc .ph-txc-hb > button { height: auto; border: 0; border-radius: 0; border-right: 1px solid var(--ph-line); box-shadow: none; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-txc .ph-txc-hb > button:last-of-type { border-right: 0; }
+/* her 2026-12-20 "see the problem?": the formula list opened inside the 32px bar and ran down over the rows under it; with the list open the bar grows to hold it */
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-txc .ph-txc-hb:has(.ph-acu-fpick) { height: auto; flex-wrap: wrap; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-txc .ph-txc-hb:has(.ph-acu-fpick) > .ph-acu-fpick { flex: 1 1 100%; max-width: none; border: 0; border-top: 1px solid var(--ph-line); border-radius: 0 0 6px 6px; }
 #pharmacyPage .ph-txc .ph-txc-hp { padding: 2px 0; color: var(--ph-soft); }
 #pharmacyPage .ph-txc :is(.ph-txc-done, .ph-txc-txt, .ph-txc-fnd) { color: var(--ph-ink); }
 #pharmacyPage .ph-txc .ph-txc-fnd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -126941,8 +126944,8 @@ Difficult to sweat|no_sweat_tend:r`;
       const scr = srcDays(d).concat(d).map(y => phCxtScriptOnly(name, y)).filter(Boolean).join(" + "), lcmF = !!(given.some(Boolean) || scr), fromNote = !lcmF && v.some(y => String(y.hb || "").trim()), noteSrc = !a.some(y => String(y.comments || "").trim()) && v.some(y => String(y.pl || "").trim());
       const rc = rec.recheck && fileOf(rec.recheck.date) === d && ["better", "same", "worse"].indexOf(rec.recheck.change) >= 0 ? rec.recheck.change : "";
       return { id: d, date: d, cd: phCsmCycleDay(rec, d), overall: "overall" in m ? m.overall : a.map(y => y.outcome).filter(Boolean).pop() || rc, st, seen, sc: Object.assign({}, m.sc || {}, sc), x, words,
-        f: [[...new Map(given.concat(lcmF ? [] : v.flatMap(y => String(y.hb || "").split(";")).filter(f => !have.has(bare(f)))).map(f => String(f || "").trim()).filter(Boolean).map(f => [bare(f), f])).values()].join(" · "), scr].filter(Boolean).join(" · "), fromNote, noteSrc,
-        pts: uniq(a.flatMap(y => [].concat(y.points || [], (y.mskAreas || []).flatMap(q => (q && q.pts) || []))).concat(v.map(y => y.pt), drawn).flatMap(t => String(phAcuPointsFix(t) || "").split(", "))), notes: uniq(a.map(y => y.comments).concat(v.map(y => y.pl))) };
+        f: phVrOf(rec, d).hb ? phVrShow("hb", phVrOf(rec, d).hb) : [[...new Map(given.concat(lcmF ? [] : v.flatMap(y => String(y.hb || "").split(";")).filter(f => !have.has(bare(f)))).map(f => String(f || "").trim()).filter(Boolean).map(f => [bare(f), f])).values()].join(" · "), scr].filter(Boolean).join(" · "), fromNote, noteSrc,
+        pts: uniq(a.flatMap(y => [].concat(y.points || [], (y.mskAreas || []).flatMap(q => (q && q.pts) || []))).concat(v.map(y => y.pt), drawn).flatMap(t => String(phAcuPointsFix(t) || "").split(", "))), notes: phVrOf(rec, d).pl ? [phVrShow("pl", phVrOf(rec, d).pl)].filter(Boolean) : a.some(y => String(y.comments || "").trim()) ? uniq(a.map(y => y.comments)) : uniq(v.map(y => y.pl)) };   // a saved comment on the visit replaces the imported note's plan, as the Treat chart reads it
     });
     list.pt = true;
     const dxv = ck.slice().sort((a, b) => String(b.d).localeCompare(String(a.d))).find(y => y.dx);
@@ -158580,7 +158583,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // history, the findings read, Diagnosis, points, dispensed herbs, supplements, the Care Plan's four, the imported Cliniko visit for a row
   // still empty) and never stores that composition. A visit older than its day keeps what it said: an edit then adds a dated amendment
   // (rec.vrec[day].am = [{ at, k, from, to }]) and the one toast Undo takes it back. Consent is read from rec.consent, never asked here.
-  const PH_VR = [["rs", "Reasoning", "dx"], ["pr", "Principle", "dx"], ["ad", "Advice", "tx"], ["av", "Adverse", "tx"], ["rf", "Referral", "tx"], ["hb", "Formula", "hb"]];   // hb: an earlier visit's formula words, edited on the Treat chart (no box group of its own)
+  const PH_VR = [["rs", "Reasoning", "dx"], ["pr", "Principle", "dx"], ["ad", "Advice", "tx"], ["av", "Adverse", "tx"], ["rf", "Referral", "tx"], ["hb", "Formula", "hb"], ["pl", "Comment", "pl"]];   // hb: an earlier visit's formula words, edited on the Treat chart (no box group of its own)
   const PH_VR_OPTS = { av: [["n", "None"], ["y", "Yes"]], rf: [["n", "None"], ["gp", "GP"], ["o", "Other"]] };
   const phVrOf = (rec, day) => (rec && rec.vrec && rec.vrec[day]) || {};
   function phVrShow(k, v) {
@@ -158592,8 +158595,10 @@ Difficult to sweat|no_sweat_tend:r`;
   // the one write door for the five boxes; a past day writes an amendment too and offers the one Undo
   function phVrWrite(name, day, k, val) {
     const rec = phPatientRec(name); if (!rec) return false;
+    // an emptied formula or comment of an earlier visit is kept as a "cleared" mark ({ k: "x" }), else the imported words would read back
+    if ((k === "hb" || k === "pl") && val === "" && day < keyOf(TODAY)) val = { k: "x" };
     const was = phVrShow(k, phVrOf(rec, day)[k]), now = phVrShow(k, val);
-    if (was === now) return false;
+    if (was === now && !(val && typeof val === "object" && !phVrOf(rec, day)[k])) return false;
     const snap = rec.vrec && rec.vrec[day] ? JSON.parse(JSON.stringify(rec.vrec[day])) : null;
     rec.vrec = rec.vrec || {};
     const cur = rec.vrec[day] = rec.vrec[day] || {};
@@ -158671,8 +158676,8 @@ Difficult to sweat|no_sweat_tend:r`;
     // a note on a day with no appointment, filed here: it fills a box this visit leaves empty
     const own2 = Object.assign({}, own);
     phApptOffDays(name, rec).filter(d => phApptFile(name, rec, d) === day).forEach(d => { const o = phVrOf(rec, d); PH_VR.forEach(([k]) => { if (!phVrShow(k, own2[k]) && phVrShow(k, o[k])) own2[k] = o[k]; }); });
-    return { cc: one(F.cc) || cv.cc || "", found: found || exam, dx: one(F.means) || cv.dx || "", pts: pts || cv.pt || "", herbs: phVrShow("hb", own.hb) || herbs || cv.hb || "", supp,
-      plan: one(F.plan) || cv.pl || "", out, own: own2, imported: !!cv.d };
+    return { cc: one(F.cc) || cv.cc || "", found: found || exam, dx: one(F.means) || cv.dx || "", pts: pts || cv.pt || "", herbs: own.hb ? phVrShow("hb", own.hb) : herbs || cv.hb || "", supp,
+      plan: own.pl ? phVrShow("pl", own.pl) : one(F.plan) || cv.pl || "", out, own: own2, imported: !!cv.d };
   }
   function phVrCardHtml(name, day) {
     const rec = phPatientPeek(name) || {}, C = phVrCompose(name, rec, day), isT = day === keyOf(TODAY), hx = phVrHxLine(rec), cn = rec.consent && rec.consent.on ? rec.consent : null;
@@ -173807,7 +173812,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // the five visit-record boxes' controls (one write door, phVrWrite), each inside a host the record's handlers find
     const vr = k => {
       const x = PH_VR.find(p => p[0] === k), w = document.createElement("div");
-      w.innerHTML = phVrRowHtml(k, x[1], k === "hb" ? phVrShow(k, phVrOf(rec, today)[k]) || phVrCompose(name, rec, today).herbs : phVrOf(rec, today)[k]);
+      w.innerHTML = phVrRowHtml(k, x[1], k === "hb" ? phVrOf(rec, today)[k] ? phVrShow(k, phVrOf(rec, today)[k]) : phVrCompose(name, rec, today).herbs : phVrOf(rec, today)[k]);
       const r = w.firstElementChild; if (r) { const lb = r.querySelector(".k"); if (lb) lb.remove(); const inp = r.querySelector("input.ph-vr-in"); if (inp) { inp.id = "phTxcVr-" + k; inp.placeholder = x[1]; } }
       return `<div class="ph-txc-vr" data-vr-host="tx" data-txc="1" data-vr-n="${esc(name)}" data-vr-day="${esc(today)}">${r ? r.innerHTML : ""}</div>`;
     };
@@ -182679,6 +182684,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (add.length && !t.noTreatment) t.points = have.concat(add).join(", ");
     const more = (cur, v) => { v = String(v || "").trim(); cur = String(cur || "").trim(); return !v || cur.includes(v) ? cur : cur ? cur + "; " + v : v; };
     if (presAcuAskNote) t.askNote = more(t.askNote, presAcuAskNote);
+    if (!presAcuComment && phTxcCmLoad && phTxcCmLoad.day === day && phTxcCmLoad.cleared) t.comments = "";
     if (presAcuComment) t.comments = phTxcCmLoad && phTxcCmLoad.day === day ? presAcuComment : more(t.comments, presAcuComment);   // a loaded text she edited replaces the old one
     if (!t.noTreatment && !t.treatmentTherapies && presAcuTherapiesDraft.some(x => x && x.on)) t.treatmentTherapies = JSON.parse(JSON.stringify(presAcuTherapiesDraft));
     presAcuPointsCustom = []; presAcuPointsChecked = null; presAcuAskNote = ""; presAcuComment = ""; presAcuTherapiesDraft = [];
@@ -182694,7 +182700,8 @@ Difficult to sweat|no_sweat_tend:r`;
     const plan = (planId && phTpFindPlan(name, planId)) || phTpPlanForToday(name, null);
     // the Treat chart's Visit row: an earlier day files that day's visit (presAcuLogNow opts.date: its booking, its date); anywhere else it is today
     const D = btn && btn.closest(".ph-txc") ? phTxcSel(name) : null;
-    if (D && phTxcCmLoad && phTxcCmLoad.day === D && presAcuComment === phTxcCmLoad.text) presAcuComment = "";   // loaded and not changed: nothing to save
+    const cmL = D && phTxcCmLoad && phTxcCmLoad.day === D ? phTxcCmLoad : null;
+    if (cmL) { if (presAcuComment === cmL.text) presAcuComment = ""; else { cmL.cleared = !presAcuComment; phVrWrite(name, D, "pl", presAcuComment); } }   // unchanged saves nothing; changed, even emptied, is that visit's comment everywhere (the case table reads it too)
     const today = D || keyOf(TODAY), mine = s => !!s && s.date === today && (!plan || !s.planId || s.planId === plan.id);
     const rec0 = phPatientPeek(name) || {};
     if (!(rec0.acuSessions || []).some(mine)) {

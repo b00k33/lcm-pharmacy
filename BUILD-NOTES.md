@@ -26120,3 +26120,6 @@ Picking an earlier day on the Treat chart loads that visit's own comment (saved 
 
 ### Treat chart: an earlier visit's formula can be edited
 On an earlier day the Formula row starts with that visit's formula words in a box (dispensed formula, else the imported note's). A change saves as a dated amendment on that visit (vrec[day].hb, with the one Undo) and the visit now reads it everywhere (phVrCompose, the next visit's grey column).
+
+### Treat chart and case table agree on an earlier visit
+Editing an earlier visit's formula or comment on the Treat chart now shows in the case table; clearing either works (kept as a "cleared" mark, vrec[day].hb / .pl = {k:"x"}, so the imported words do not read back). The case table reads a visit's saved comment instead of the imported plan, as the Treat chart does. The Treat formula list no longer runs over the rows under it (the bar grows while it is open).
