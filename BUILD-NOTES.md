@@ -26102,3 +26102,6 @@ A positive test from a finished pregnancy (over 300 days) read "54w" on appointm
 - A tap on Complaints repaints that day (the Visit bar follows). On Tongue, Pulse or Abdomen an earlier day opens that day's quick sheet (`phQxOpen`, filed under that day); Today closes it. The exam PAGES themselves still show and edit today's chart: only the sheet writes to an earlier day.
 - The Complaints Visit bar is kept (her answer was not given; to remove it later is one line in `phCxVisitBarHtml`).
 - Checked on a scratch copy with a made-up patient (appointments today and 10 Dec): tabs draw, tap on Complaints, tap on the Abdomen page opens "Abdomen 10 Dec"; tap, style, voice and space audits empty on the binder at 1024; at 360 the column is hidden. Not run: titlebar, sheet and twice audits (scripts missing or not touched).
+
+## 2026-12-20: Case page Formula and Notes follow the LCM prescription
+The imported note herbs line now shows only when LCM has no dispense and no script for that day; the Formula and Notes cells carry a "from the imported note" hover mark when they come from the import. Checked on made-up data (10 Dec import only, 16 Dec dispense plus import). Not run: the five audits (no layout change). Treat cleanup and Complaints pictures are still to build.
