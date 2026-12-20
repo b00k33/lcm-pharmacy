@@ -26055,3 +26055,9 @@ A positive test from a finished pregnancy (over 300 days) read "54w" on appointm
 - **Done:** `phCcSecSignOptions` keeps the same list and only orders it: a sign that says none / absent / no / not / never / without / cannot goes after the rest unless she typed one of those words, then shortest name, then A–Z. `phSynToks` reads "cant" as "can't" (shared by every sign search box).
 - **Tried and dropped:** weighting by how few signs hold a typed word (51 to 55 first, but the right sign fell out of the top 3 for two phrases).
 - **Tested:** same 63 phrases after: 54 first, 62 in the top 3, none worse than before. Left: composite phrases ("wake up hot", "bloated after eating", "anxiety at night": the context words pull other signs) and "dry eyes" (no sign). No layout, size, colour or wording changed, so the five audits do not apply. Phone pages: Complaints sits in a patient's file (the website opens it); the change is the order of one list.
+
+## 2026-12-20 Case page: a column only for an appointment day
+- A patient's Case page columns are appointment days only (past bookings except Break, Numerology and Astrology; logged treatments; imported visits; today only with a booking or session today). The Complaints Visit bar follows the same rule.
+- Any other day's exam, dispense, photo, Complaints entry or pain score shows inside its appointment day (phApptFile); nothing is moved or deleted. The appointment day's own entry wins over a stray day's.
+- A patient with no appointment day shows the header and an empty grid, no made up today column. Seminar case studies and their + Session chip are unchanged.
+- Tested on a scratch build, made up patients: stray 17 Dec data files under 16 Dec, a 17 Dec booking brings the third column back, today with and without a booking, no appointment patient does not throw, photo filing, cell edit saves on the appointment day. Audits not run (need the full harness). Phone pages: none touched.

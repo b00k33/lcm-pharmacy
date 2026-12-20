@@ -125387,7 +125387,7 @@ Difficult to sweat|no_sweat_tend:r`;
   const phCsmStudy = () => (phCsmId.indexOf("pt:") === 0 ? phCsmPt(phCsmId.slice(3)) : (PHARMACY.studies || []).find(s => s.id === phCsmId) || null);
   const phCsmCopy = x => JSON.parse(JSON.stringify(x));
   const phCsmFirstDay = s => ({ id: "s1", date: keyOf(new Date(s.at || Date.now())), overall: "", st: {}, sc: {}, notes: "" });
-  const phCsmList = s => (s.sum && s.sum.list && s.sum.list.length ? s.sum.list : [phCsmFirstDay(s)]);
+  const phCsmList = s => (s.sum && s.sum.list && (s.sum.list.length || s.pt) ? s.sum.list : [phCsmFirstDay(s)]);
   const phCsmLive = s => { if (s.pt) return ""; const l = phCsmList(s); return s.sum && l.some(x => x.id === s.sum.live) ? s.sum.live : l[l.length - 1].id; };
   function phCsmEnsure(s) {
     const u = s.sum || (s.sum = {});
@@ -125531,7 +125531,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCsmPhoto(s, date) {
     if (!date) return null;
     const rank = r => { const shot = phRenShotOf(r), v = PH_TONGUE_SHOT_RANK[shot]; return shot === "sublingual" ? 8 : v == null ? 9 : v; };
-    return (phRenPhotosFor(phCsmPhotoKey(s)) || []).filter(r => r.kind === "tongue" && r.objectUrl && phRenDateKeyOf(r) === date)
+    return (phRenPhotosFor(phCsmPhotoKey(s)) || []).filter(r => r.kind === "tongue" && r.objectUrl && (s.fileOf ? s.fileOf(phRenDateKeyOf(r)) : phRenDateKeyOf(r)) === date)
       .sort((a, b) => (rank(a) - rank(b)) || ((b.createdAt || 0) - (a.createdAt || 0)))[0] || null;
   }
   // her 2026-12-18 "show tongue photos, both with flash and sublingual, throat, eyelid etc": the shared copy, with Photos on, shows every photo of that
@@ -125540,7 +125540,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCsmPhotosAll(s, date) {
     if (!date) return [];
     const rank = r => { const shot = phRenShotOf(r), v = PH_TONGUE_SHOT_RANK[shot]; return PH_CSM_GAL.indexOf(r.kind) * 10 + (r.kind === "tongue" ? (v == null ? 9 : v) : 0); };
-    const all = (phRenPhotosFor(phCsmPhotoKey(s)) || []).filter(r => PH_CSM_GAL.includes(r.kind) && r.objectUrl && phRenDateKeyOf(r) === date).sort((a, b) => (rank(a) - rank(b)) || ((a.createdAt || 0) - (b.createdAt || 0)));
+    const all = (phRenPhotosFor(phCsmPhotoKey(s)) || []).filter(r => PH_CSM_GAL.includes(r.kind) && r.objectUrl && (s.fileOf ? s.fileOf(phRenDateKeyOf(r)) : phRenDateKeyOf(r)) === date).sort((a, b) => (rank(a) - rank(b)) || ((a.createdAt || 0) - (b.createdAt || 0)));
     // her 2026-12-18 "use face photo to show lip and eyes photo": the face photo also stands in as a close-up of the eyes (when no eyes photo was taken that day) and of the lips
     const face = all.find(r => r.kind === "face"), eyes = all.some(r => r.kind === "eyes" || r.kind === "eyelid");
     return face ? all.concat(eyes ? [] : [Object.assign({}, face, { crop: "eyes" })], [Object.assign({}, face, { crop: "lips" })]) : all;
@@ -125750,6 +125750,8 @@ Difficult to sweat|no_sweat_tend:r`;
     const list = phCsmList(s), n = list.length, rows = phCsmRows(s), r = s.rec || {}, ph = !sh && phCsmPhone();
     const from0 = sh ? sh.from : 0, cols = sh ? Math.min(sh.per || 2, n - from0) : n;   // a shared copy: per = sessions across (all for the preview and Photo, 2 for the PDF's A4 pages)
     const ed = (k, v, cls) => `<span class="${cls || "csm-w"}" contenteditable="plaintext-only" spellcheck="false" data-csm-sh="${esc(k)}">${esc(sh.ed[k] != null ? sh.ed[k] : s.pt ? phCsmScrub(v, s.name) : v || "")}</span>`;
+    // a patient with no appointment day has no session to show: the bar and an empty grid, never a made-up column (her 2026-12-20)
+    if (!n && s.pt && !sh) return `<div class="csm-bar"><button type="button" class="csm-chip" data-csm-close>‹ Back</button><h1>Case</h1><strong class="csm-who">${esc(phPtLabel({ name: s.name }))}</strong></div><div class="csm-work"><div class="csm-grid"></div></div><div class="csm-pop" hidden></div>`;
     if (!list.some(x => x.id === phCsmSel)) phCsmSel = list[n - 1].id;
     const at = list.findIndex(x => x.id === phCsmSel);
     // the panel: the ranking for the session she is reading; its matches numbered in page order
@@ -126738,7 +126740,20 @@ Difficult to sweat|no_sweat_tend:r`;
     Object.keys(phCxDays(rec)).forEach(d => dates.add(d));
     const cx = phCxItems(name), pst = cx.length ? phCxPainState(name, rec, cx) : null, pains = pst ? phCxPainItems(rec, pst) : [];
     pains.forEach(p => p.hist.forEach(x => dates.add(x.day)));
-    const days = [...dates].filter(d => d && d <= today).sort(); if (!days.length) days.push(today);
+    // her 2026-12-20 "without an appointment, there shouldn't be a session at all": a column is an APPOINTMENT DAY only (the Complaints Visit bar's list:
+    // past bookings, logged treatments, imported visits; today only with a booking or a session today). Any other day's exam, dispense, photo, Complaints
+    // entry or pain score files under its appointment day (phApptFile); nothing is moved or deleted. No appointment day at all = no column
+    const aSet = new Set(); phApptList().forEach(a => { if (a && a.date && a.date < today && a.service !== "Break" && !phApptIsNs(a.service) && phPatientKey(a.patient) === key) aSet.add(a.date); });
+    ck.forEach(v => { if (v && v.d) aSet.add(v.d); }); acu.forEach(x => { if (x && x.date) aSet.add(x.date); });
+    if (phApptList().some(a => a && a.date === today && a.service !== "Break" && !phApptIsNs(a.service) && phPatientKey(a.patient) === key)) aSet.add(today);
+    const days = [...aSet].filter(d => d && d <= today).sort(), fcache = new Map();
+    const fileOf = d => {
+      if (!d) return "";
+      if (!fcache.has(d)) { const r = phApptFile(name, rec, d); fcache.set(d, days.includes(r) ? r : days.slice().reverse().find(a => a < d) || days.find(a => a > d) || ""); }
+      return fcache.get(d);
+    };
+    const srcDays = d => [...dates].filter(x => x && x <= today && x !== d && fileOf(x) === d).sort();   // the other days that file under d
+    const pickOn = (l, d) => { const e = l.filter(y => fileOf(y.date) === d); return e.find(y => y.date === d) || e.sort((p, q) => String(p.date).localeCompare(q.date)).pop(); };
     const marks = rec.caseMarks || {}, md = marks.d || {};
     const uniq = arr => [...new Set(arr.map(x => String(x || "").trim()).filter(Boolean))].join(" · ");
     const cvLab = {};
@@ -126769,14 +126784,14 @@ Difficult to sweat|no_sweat_tend:r`;
       });
     };
     const list = days.map(d => {
-      const a = acu.filter(x => x.date === d && !x.noTreatment), v = ck.filter(x => x.d === d), ds = disp.filter(e => e.date === d), m = md[d] || {}, st = {}, x = {};
+      const a = acu.filter(x => x.date === d && !x.noTreatment), v = ck.filter(x => x.d === d), ds = disp.filter(e => fileOf(e.date) === d), m = md[d] || {}, st = {}, x = {};
       const dr = rec.acuDraft, drawn = !a.length && d === today && dr && !dr.noTreatment && keyOf(new Date(dr.savedAt || 0)) === d ? dr.pointsCustom || [] : [];
       v.forEach(y => (y.s || []).forEach(([l]) => { const k = "cv:" + String(l).toLowerCase(); cvLab[k] = l; st[k] = "present"; }));
       const seen = Object.keys(st);   // the headings this visit's notes hold, before her own marks
-      const sc = {}, T = {}; tracked(d, T, sc);
+      const sc = {}, T = {}; srcDays(d).concat(d).forEach(y => tracked(y, T, sc));   // the stray days first, the appointment day's own last
       Object.assign(st, m.st || {});
       Object.keys(T).forEach(k => { if (st[k] === "new" || st[k] === "") return; if (T[k] !== "present" || !st[k]) st[k] = T[k]; });
-      const t = tng.find(y => y.date === d), b = abd.find(y => y.date === d), p = pul.find(y => y.date === d);
+      const t = pickOn(tng, d), b = pickOn(abd, d), p = pickOn(pul, d);
       if (t) x.tongueExam = t.tng;
       if (b) x.abdomen = { chart: b.abd, normal: !!b.abdNormal };
       if (p) x.constitPulse = { pulse: p.pulse };
@@ -126784,9 +126799,9 @@ Difficult to sweat|no_sweat_tend:r`;
       // the same formula written again with only brackets, punctuation or capitals changed is the dispensed one
       const bare = f => String(f || "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|（[^）]*）/g, "").replace(/[^\p{L}\p{N}+]+/gu, "");
       const given = ds.map(e => (phPatientKey(e.formula || e.what) === key ? "" : e.formula || e.what)), have = new Set(given.map(bare).filter(Boolean));
-      const rc = rec.recheck && rec.recheck.date === d && ["better", "same", "worse"].indexOf(rec.recheck.change) >= 0 ? rec.recheck.change : "";
+      const rc = rec.recheck && fileOf(rec.recheck.date) === d && ["better", "same", "worse"].indexOf(rec.recheck.change) >= 0 ? rec.recheck.change : "";
       return { id: d, date: d, cd: phCsmCycleDay(rec, d), overall: "overall" in m ? m.overall : a.map(y => y.outcome).filter(Boolean).pop() || rc, st, seen, sc: Object.assign({}, m.sc || {}, sc), x, words,
-        f: [[...new Map(given.concat(v.flatMap(y => String(y.hb || "").split(";")).filter(f => !have.has(bare(f)))).map(f => String(f || "").trim()).filter(Boolean).map(f => [bare(f), f])).values()].join(" · "), phCxtScriptOnly(name, d)].filter(Boolean).join(" · "),
+        f: [[...new Map(given.concat(v.flatMap(y => String(y.hb || "").split(";")).filter(f => !have.has(bare(f)))).map(f => String(f || "").trim()).filter(Boolean).map(f => [bare(f), f])).values()].join(" · "), srcDays(d).concat(d).map(y => phCxtScriptOnly(name, y)).filter(Boolean).join(" + ")].filter(Boolean).join(" · "),
         pts: uniq(a.flatMap(y => [].concat(y.points || [], (y.mskAreas || []).flatMap(q => (q && q.pts) || []))).concat(v.map(y => y.pt), drawn).flatMap(t => String(phAcuPointsFix(t) || "").split(", "))), notes: uniq(a.map(y => y.comments).concat(v.map(y => y.pl))) };
     });
     list.pt = true;
@@ -126794,7 +126809,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const cc0 = rec.complaint || {}, dxSaid = phDxVisit(name, rec) || (dxv ? dxv.dx : "");
     const org = phCsmOrg(name, rec);
     const track = {}; Object.keys(rowOf).forEach(k => { if (!track[rowOf[k]]) track[rowOf[k]] = k; });
-    const out = phCsmJoin({ id: "pt:" + key, pt: true, key, name, rec, cvLab, track, own, org, about: phCsmAbout(name, rec, cx, pst, pains), hidden: cx.filter(it => pst && pst.hide.has(it.key)).map(it => String(it.text || "").trim().toLowerCase()), pains: pains.map(p => p.text), painAt: pains.reduce((m, p) => { m[p.key] = { pid: p.pain.pid, idx: p.pain.idx }; return m; }, {}), sum: { dx: "", extra: marks.extra || [], live: "", list } });
+    const out = phCsmJoin({ id: "pt:" + key, pt: true, fileOf, key, name, rec, cvLab, track, own, org, about: phCsmAbout(name, rec, cx, pst, pains), hidden: cx.filter(it => pst && pst.hide.has(it.key)).map(it => String(it.text || "").trim().toLowerCase()), pains: pains.map(p => p.text), painAt: pains.reduce((m, p) => { m[p.key] = { pid: p.pain.pid, idx: p.pain.idx }; return m; }, {}), sum: { dx: "", extra: marks.extra || [], live: "", list } });
     // Condition: the diagnoses said on the visits and complaints, then Complaints' Diagnosis rows; each once
     const dxAll = String(dxSaid).split(";").concat([cc0.dx], (cc0.secondary || []).map(x => x && x.dx), pains.map(p => p.pain.p && p.pain.p.dx), Object.values(org.dx), out.dxSigns || []).map(t => String(t || "").trim().replace(/\.+$/, "")).filter(Boolean);
     const dxOnce = [...new Map(dxAll.map(t => [t.toLowerCase(), t])).values()];
