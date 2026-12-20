@@ -42024,6 +42024,12 @@ body:has(#phQx) #pharmacyPage #phRenCropModal { z-index: 9002; }
 #pharmacyPage .ph-txc tr.sub > td.v > .ph-tng2-seg { display: inline-flex; max-width: 100%; }
 #pharmacyPage .ph-txc .ph-txc-hb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 #pharmacyPage .ph-txc .ph-txc-hb .ph-acu-herbcol { display: contents; }
+/* Complaints: the day's tongue photo, abdomen chart and pulse chart under its words (her 2026-12-20 "include pic and chart") */
+#pharmacyPage .ph-cxfig { display: block; margin-top: 6px; }
+#pharmacyPage .ph-cxfig.t.pic img { display: block; height: 130px; width: auto; max-width: 100%; border-radius: 6px; }
+#pharmacyPage .ph-cxfig.t:not(.pic) svg, #pharmacyPage .ph-cxfig.a svg { display: block; width: auto; max-width: 100%; height: 130px; }
+#pharmacyPage .ph-cxfig.p { overflow: hidden; }
+#pharmacyPage .ph-cxfig.p > div { zoom: .34; }
 /* her 2026-12-20 pick "one joined bar": Formula ▾ · Dispense · Still taking are one bar (6px ends, one line between), not three boxes */
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-txc .ph-txc-hb { gap: 0; box-sizing: border-box; height: 32px; align-items: stretch; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-txc .ph-txc-hb > button { height: auto; border: 0; border-radius: 0; border-right: 1px solid var(--ph-line); box-shadow: none; }
@@ -154636,7 +154642,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const A = phApptDays(name, rec), at = x => A.includes(x) ? x : phApptFile(name, rec, x);   // an off day's items show under its appointment day
     const ses = (rec.acuSessions || []).filter(s => s && at(s.date) === d && !s.noTreatment);
     const fm = [...new Set((PHARMACY.log || []).filter(e => e && (!e.kind || e.kind === "dispense") && at(e.date) === d && phPatientKey(e.patient) === key)
-      .map(e => String(e.formula || e.what || "").trim()).filter(x => x && phPatientKey(x) !== key))].join(" + ") || [phCxtScriptOnly(name, d), cv.hb].filter(Boolean).join(" · ");
+      .map(e => String(e.formula || e.what || "").trim()).filter(x => x && phPatientKey(x) !== key))].join(" + ") || phCxtScriptOnly(name, d) || cv.hb || "";   // a prescription that day wins; the imported note's herbs line only when LCM has none (her 2026-12-20 "doesnt match prescription")
     const pts = [...new Set(ses.flatMap(s => [].concat(s.points || [], (s.mskAreas || []).flatMap(a => (a && a.pts) || [])))
       .flatMap(x => phAcuPointsFix(x).split(", ")).filter(Boolean))].join(" · ") || cv.pt || "";
     const one = (p, w) => { const x = F[p].find(y => at(y.date) === d); return (x && phFndText(x, p)) || w || ""; };
@@ -155065,11 +155071,23 @@ Difficult to sweat|no_sweat_tend:r`;
     };
     const val = text => `<span class="ph-cxt-val" data-voice-skip>${esc(text)}</span>`;
     const qx = attr => !M.at || /data-cx-qx/.test(attr);   // on an earlier visit only Tongue / Pulse / Abdomen (the quick sheet) can still be added
+    // her 2026-12-20 "same as case view, include pic and chart": a Tongue, Pulse or Abdomen cell also shows that day's picture or chart (the Case page's own, read only)
+    const csmS = (() => { let c; return () => c === undefined ? (c = (() => { try { return phCsmPt(phPatientKey(name)); } catch (e) { return null; } })()) : c; })();
+    const figF = (k, d, now) => {
+      const part = { tongue: "t", pulse: "p", abdomen: "a" }[k]; if (!part) return "";
+      try {
+        const s = csmS(); let ex = null;
+        if (now && !d) ex = rec; else { const e = s && s.sum && s.sum.list.find(y => y.date === d); ex = e && e.x; }
+        const p = ex && phCsmPart(ex, part), pic = part === "t" && s ? phCsmPhoto(s, d || M.today) : null;
+        if (pic) return `<div class="ph-cxfig t pic"><img src="${esc(pic.objectUrl)}" alt="Tongue photo"></div>`;
+        return p ? `<div class="ph-cxfig ${part}">${p.fig}</div>` : "";
+      } catch (e) { return ""; }
+    };
     const foot = (k, lab, attr, pre) => {
       if (!xt && !TV[k] && !PV.some(p => p[k])) { if (qx(attr)) adds.push(`<span class="ph-cxv-pair">${chipTo(attr, "+ " + lab)}${pre || ""}</span>`); return ""; }
       const fmGo = (h, ids) => k === "formula" && h && ids && ids.length ? `<button type="button" class="ph-cxt-fmgo" data-keep-size data-cx-fmedit="${esc(ids.join(","))}" title="Edit this formula">${h}</button>` : h;
-      const past = i => PV[i][k] ? fmGo(i && PV[i][k] === PV[i - 1][k] ? `<span class="ph-xsame">Same</span>` : xt ? phCxXFmt(k, PV[i][k]) : esc(PV[i][k]), PV[i].fmIds) : "";
-      return row(lab, attr, vis.map((d, i) => past(i)), TV[k] ? (xt ? fmGo(`<span class="ph-cxt-val" data-voice-skip>${phCxXFmt(k, TV[k])}</span>`, TV.fmIds) : val(TV[k])) : !qx(attr) ? "" : (xt ? chipTo(attr, "+ " + lab) : "") + (pre || ""));
+      const past = i => (PV[i][k] ? fmGo(i && PV[i][k] === PV[i - 1][k] ? `<span class="ph-xsame">Same</span>` : xt ? phCxXFmt(k, PV[i][k]) : esc(PV[i][k]), PV[i].fmIds) : "") + (xt ? figF(k, vis[i]) : "");
+      return row(lab, attr, vis.map((d, i) => past(i)), (TV[k] ? (xt ? fmGo(`<span class="ph-cxt-val" data-voice-skip>${phCxXFmt(k, TV[k])}</span>`, TV.fmIds) : val(TV[k])) : !qx(attr) ? "" : (xt ? chipTo(attr, "+ " + lab) : "") + (pre || "")) + (xt ? figF(k, M.at || "", true) : ""));
     };
     const any = k => !!TV[k] || PV.some(p => p[k]);
     const R = phCxRxParts(name, plan, M, TV), { sameF, ptsBox } = R;
@@ -155097,9 +155115,9 @@ Difficult to sweat|no_sweat_tend:r`;
     const plW = Math.max(300, Math.min(640, (+M.plW || 900) - 190)), plSvg = phCxPulseLineHtml(rec, M.today, plW);
     let pulseRow = "";
     if (plSvg && xt) {
-      const pp = phCxXPulseMap(name, rec, phCxPulsePts(rec, M.today)), cellL = i => pp.has(vis[i]) ? phCxXBar(pp.get(vis[i])) : PV[i].pulse ? esc(PV[i].pulse) : "";
+      const pp = phCxXPulseMap(name, rec, phCxPulsePts(rec, M.today)), cellL = i => (pp.has(vis[i]) ? phCxXBar(pp.get(vis[i])) : PV[i].pulse ? esc(PV[i].pulse) : "") + figF("pulse", vis[i]);
       xtRows++;
-      pulseRow = `<tr class="vf go xt pl" data-cx-qx="pulse" tabindex="0" title="Pulse"><td class="lab" colspan="${M.dxCol === false ? 3 : 4}"><span class="ph-cxt-go">Pulse</span></td>${vis.map((d, i) => `<td class="n${nCls(i)}">${cellL(i) ? `<span class="ph-cxt-val" data-voice-skip>${cellL(i)}</span>` : M.at ? "" : `<button type="button" class="ph-cx-chip ph-xplus" data-cx-qx="pulse" aria-label="Add Pulse">+</button>`}</td>`).join("")}<td class="ch" colspan="3">${pp.has(M.today) ? phCxXBar(pp.get(M.today)) : TV.pulse ? esc(TV.pulse) : chipTo(`data-cx-qx="pulse"`, "+ Pulse")}</td></tr>`;
+      pulseRow = `<tr class="vf go xt pl" data-cx-qx="pulse" tabindex="0" title="Pulse"><td class="lab" colspan="${M.dxCol === false ? 3 : 4}"><span class="ph-cxt-go">Pulse</span></td>${vis.map((d, i) => `<td class="n${nCls(i)}">${cellL(i) ? `<span class="ph-cxt-val" data-voice-skip>${cellL(i)}</span>` : M.at ? "" : `<button type="button" class="ph-cx-chip ph-xplus" data-cx-qx="pulse" aria-label="Add Pulse">+</button>`}</td>`).join("")}<td class="ch" colspan="3">${(pp.has(M.today) ? phCxXBar(pp.get(M.today)) : TV.pulse ? esc(TV.pulse) : chipTo(`data-cx-qx="pulse"`, "+ Pulse")) + figF("pulse", M.at || "", true)}</td></tr>`;
     } else if (plSvg) {
       const marked = new Set(phCxPulsePts(rec, M.today).map(p => p[0]));
       const words = vis.map((d, i) => !marked.has(d) && PV[i].pulse ? [d, PV[i].pulse] : null).concat(!marked.has(M.today) && TV.pulse ? [[M.today, TV.pulse]] : []).filter(Boolean);
