@@ -26108,3 +26108,6 @@ The imported note herbs line now shows only when LCM has no dispense and no scri
 
 ## 2026-12-20: Treat has one day picker (the binder date tabs)
 Where the left-edge date tabs show (901px and up) the Treat chart no longer draws its own Visit row; a tab tap also sets the Treat chart day (phTxcPick). Under 901px the Visit row stays. Checked in the scratch copy: row hidden at 1024, kept at 360, tab 16 Dec moves the chart to 16 Dec. Tap, style, voice and space audits empty at 1024; at 360 style and space empty, tap lists only the app shell icons. Known: choosing an earlier day does not load that day comments into the Comments box (as before). Not done from the plan: Came for / Diagnosis overlap (it is her typed words), empty previous column, Formula controls merge, sub-steps repeat.
+
+## 2026-12-20: Treat Formula row is one joined bar
+Formula, Dispense and Still taking draw as one 32px joined bar (6px ends, one line between) on the Treat chart (CSS only; same buttons, same taps; Still taking checked on and off). Her pick: one joined bar. Scratch copy, 1024 and 360: tap, style, voice (1024) and space audits empty; at 360 the tap list holds only the app shell icons. Titlebar audit not run.
