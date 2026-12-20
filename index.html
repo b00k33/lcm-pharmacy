@@ -150859,7 +150859,17 @@ Difficult to sweat|no_sweat_tend:r`;
   // Only the best-scoring signs stay, as on the Fang Bing Ren list ("period pain" lists the period-pain signs, not every pain).
   // The Care Plan type is still read from her words (phCcSetWords).
   const PH_CC_NOT_CC = ["Pulse", "Tongue", "Tongue coat"];
+  // her 2026-12-20 "fix the misses": "bloated after eating", "mouth dry at night", "anxiety at night" are a symptom plus when it happens. When no sign holds
+  // every typed word, the symptom (the words before "after" / "before" / "during" / "at night" / "in the morning" ...) is searched on its own and its signs
+  // lead; the full phrase's signs follow. When one sign holds every word ("worse after eating" = Digestion: worse after eating) the full phrase alone stands.
   function phCcSecSignOptions(q) {
+    const full = phCcSecSignOptions0(q), m = /^(.+?)\s+(?:(?:after|before|during)\s+.+|at night|in the (?:morning|evening|afternoon)|all (?:the )?time|every .+)$/i.exec(String(q || "").trim());
+    if (!m || (full.top || 0) >= (full.n || 0)) return full;
+    const head = phCcSecSignOptions0(m[1]); if (!head.length) return full;
+    const seen = new Set(head.map(o => o.r[0]));
+    return head.concat(full.filter(o => !seen.has(o.r[0]))).slice(0, 8);
+  }
+  function phCcSecSignOptions0(q) {
     const name = phPfwName(), rec = (name && phPatientPeek(name)) || {};
     const toks = phCsToks(q); if (!toks.length) return [];
     const all = PH_BING_SIGNS.filter(r => phSignSexOk(rec.sex, r[0], r[1]) && !PH_CC_NOT_CC.includes(phSignSubj(r[1])))
@@ -150870,7 +150880,14 @@ Difficult to sweat|no_sweat_tend:r`;
     // her 2026-12-20 "fix the ranking": among equals a sign that says none / absent / not goes after the rest unless she typed that word
     // ("thirsty" = Thirst: present, never Thirst: none); then the plainest name, then A–Z. Which signs are listed is unchanged (the best score).
     const neg = /\b(none|absent|no|not|never|without|cannot)\b/, said = neg.test(" " + String(q).toLowerCase().replace(/[^a-z']+/g, " ") + " "), ng = o => !said && neg.test(o.r[1].toLowerCase()) ? 1 : 0;
-    return all.filter(o => o.score === top).sort((a, b) => ng(a) - ng(b) || a.r[1].length - b.r[1].length || a.r[1].localeCompare(b.r[1])).slice(0, 8);
+    // her typed words as the sign's whole name after "Subject: " lead ("migraine" = Head: migraine); then a sign whose own name holds every typed word once read as its
+    // meaning ("can't concentrate" = Mind & mood: hard to concentrate, not Head: feels heavy), then the earlier rules
+    const own = String(q).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const lit = o => own && o.r[1].toLowerCase().split(": ").pop().replace(/[^a-z0-9]+/g, " ").trim() === own ? 0 : 1;
+    const run = o => toks.length > 1 && toks.every(t => phSynCanonStr(o.r[1]).includes(" " + t)) ? 0 : 1;
+    const res = all.filter(o => o.score === top).sort((a, b) => lit(a) - lit(b) || run(a) - run(b) || ng(a) - ng(b) || a.r[1].length - b.r[1].length || a.r[1].localeCompare(b.r[1])).slice(0, 8);
+    res.top = top; res.n = toks.length;
+    return res;
   }
   // the complaint boxes search conditions too (her 2026-12-13): signs first, unless what she typed IS a condition's name
   function phCcDxMix(inp, repaint) {
