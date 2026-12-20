@@ -26096,3 +26096,9 @@ A positive test from a finished pregnancy (over 300 days) read "54w" on appointm
 
 ## 2026-12-20 Case page: bigger abdomen and pulse pictures in the open rows
 - Her word: "same with abdomen and pulse". In an open row the abdomen drawing is up to 260 x 240 (was 140 x 104) and the pulse chart 340 wide (was 256, zoom .53 instead of .4); a phone keeps its own size. Display only. Not drawn on a real case: the CSS was read against the page's rules only.
+
+## 2026-12-20 Binder: visit dates on the left edge (her "add dates on the left side of the binder so i can select which appointment dates i am editing")
+- A patient's binder (computer, from 901px) hangs paper date tabs under the visit tag on its left edge: Today, the three newest appointment days before today (a big day number over its month), and Older for the rest (a dashed dropdown). Same list as the Complaints Visit bar (`phCxVisitDays`), same state (`phCxAt`); the open tab is pale with a light-teal ring. `presBndDaysHtml`, `presBndDaySet`, CSS in the tag's block (`.ph-bnd-lcol` holds tag + dates, one column). A phone and her own record have none.
+- A tap on Complaints repaints that day (the Visit bar follows). On Tongue, Pulse or Abdomen an earlier day opens that day's quick sheet (`phQxOpen`, filed under that day); Today closes it. The exam PAGES themselves still show and edit today's chart: only the sheet writes to an earlier day.
+- The Complaints Visit bar is kept (her answer was not given; to remove it later is one line in `phCxVisitBarHtml`).
+- Checked on a scratch copy with a made-up patient (appointments today and 10 Dec): tabs draw, tap on Complaints, tap on the Abdomen page opens "Abdomen 10 Dec"; tap, style, voice and space audits empty on the binder at 1024; at 360 the column is hidden. Not run: titlebar, sheet and twice audits (scripts missing or not touched).
