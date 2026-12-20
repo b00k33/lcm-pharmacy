@@ -26105,3 +26105,6 @@ A positive test from a finished pregnancy (over 300 days) read "54w" on appointm
 
 ## 2026-12-20: Case page Formula and Notes follow the LCM prescription
 The imported note herbs line now shows only when LCM has no dispense and no script for that day; the Formula and Notes cells carry a "from the imported note" hover mark when they come from the import. Checked on made-up data (10 Dec import only, 16 Dec dispense plus import). Not run: the five audits (no layout change). Treat cleanup and Complaints pictures are still to build.
+
+## 2026-12-20: Treat has one day picker (the binder date tabs)
+Where the left-edge date tabs show (901px and up) the Treat chart no longer draws its own Visit row; a tab tap also sets the Treat chart day (phTxcPick). Under 901px the Visit row stays. Checked in the scratch copy: row hidden at 1024, kept at 360, tab 16 Dec moves the chart to 16 Dec. Tap, style, voice and space audits empty at 1024; at 360 style and space empty, tap lists only the app shell icons. Known: choosing an earlier day does not load that day comments into the Comments box (as before). Not done from the plan: Came for / Diagnosis overlap (it is her typed words), empty previous column, Formula controls merge, sub-steps repeat.
