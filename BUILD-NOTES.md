@@ -26129,3 +26129,6 @@ Two small slips, both from the five audits. The Treat table's "✓ Given today" 
 
 ### Complaints shows an edited earlier formula; one patient's loaded comment stays theirs (2026-12-21, hourly run)
 The Complaints visit column (phCxtVisit) ignored vrec[day].hb, so a formula edited or cleared on the Treat chart still showed the old words there. It now reads it, as the case table does. Done on an earlier visit also checks phTxcCmLoad.pk, so a comment loaded for one patient is never applied to another. No look change.
+
+### CBD income as a table (2026-12-22)
+Her ask: "i want it in table format". The CBD income sheet now opens as a table: a row a week, her columns across (Herbs, Cost, Herbs Linh, Admin, Service, the split, Total), a Paid note, and **Edit** on each row; a line a month; the year at the foot. A **Table | Months** switch sits in the header; Months is the earlier list, unchanged. Weeks with no figures are left out of the table, months too. On a narrow screen the table scrolls sideways with the week name held at the left, and the week editor stays inside the screen width. No figures, no new storage; the choice lasts for the visit. Tested at 1220 and 380 with large figures on a signed-out copy.
