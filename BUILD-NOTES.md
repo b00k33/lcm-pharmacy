@@ -26135,4 +26135,4 @@ Her ask: "i want it in table format". The CBD income sheet now opens as a table:
 Order (same day): the table now runs earliest at the top to latest at the bottom; the Months list is unchanged (newest first).
 The table keeps its column headings (and the year line) in view while the weeks scroll, like a frozen top row in a spreadsheet.
 The table scrolls on past the last week, so the latest row can be brought up under the top row.
-Herbs Linh, Admin and the split columns of the table are tinted green.
+Herbs Linh, Admin and the split columns of the table are tinted green (a true green, not the app teal).
