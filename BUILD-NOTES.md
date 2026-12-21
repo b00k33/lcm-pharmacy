@@ -26126,3 +26126,6 @@ Editing an earlier visit's formula or comment on the Treat chart now shows in th
 
 ### Design audit 2026-12-21
 Two small slips, both from the five audits. The Treat table's "✓ Given today" and "Next · ✓ date" words had no size of their own and drew at 16px: now 13px / 400. The Visit bar's "VISIT" capital label on the Today page was 11px: now the 10.5 capital-label size. Nothing else changed; the older flags (round ticks on Today, Guide row, Dispense steps on the phone) wait on her word.
+
+### Complaints shows an edited earlier formula; one patient's loaded comment stays theirs (2026-12-21, hourly run)
+The Complaints visit column (phCxtVisit) ignored vrec[day].hb, so a formula edited or cleared on the Treat chart still showed the old words there. It now reads it, as the case table does. Done on an earlier visit also checks phTxcCmLoad.pk, so a comment loaded for one patient is never applied to another. No look change.

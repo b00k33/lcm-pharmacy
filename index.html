@@ -154645,8 +154645,10 @@ Difficult to sweat|no_sweat_tend:r`;
     const key = phPatientKey(name), cv = (rec.clinikoVisits || []).find(v => v && v.d === d) || {}, ex = cv.ex || {};
     const A = phApptDays(name, rec), at = x => A.includes(x) ? x : phApptFile(name, rec, x);   // an off day's items show under its appointment day
     const ses = (rec.acuSessions || []).filter(s => s && at(s.date) === d && !s.noTreatment);
-    const fm = [...new Set((PHARMACY.log || []).filter(e => e && (!e.kind || e.kind === "dispense") && at(e.date) === d && phPatientKey(e.patient) === key)
-      .map(e => String(e.formula || e.what || "").trim()).filter(x => x && phPatientKey(x) !== key))].join(" + ") || phCxtScriptOnly(name, d) || cv.hb || "";   // a prescription that day wins; the imported note's herbs line only when LCM has none (her 2026-12-20 "doesnt match prescription")
+    let fm = [...new Set((PHARMACY.log || []).filter(e => e && (!e.kind || e.kind === "dispense") && at(e.date) === d && phPatientKey(e.patient) === key)
+      .map(e => String(e.formula || e.what || "").trim()).filter(x => x && phPatientKey(x) !== key))].join(" + ") || phCxtScriptOnly(name, d) || cv.hb || "";
+    const hbOwn = phVrOf(rec, d).hb; if (hbOwn) fm = phVrShow("hb", hbOwn);   // her own edit of an earlier visit's formula words (Treat chart) shows here too, even emptied
+    // a prescription that day wins; the imported note's herbs line only when LCM has none (her 2026-12-20 "doesnt match prescription")
     const pts = [...new Set(ses.flatMap(s => [].concat(s.points || [], (s.mskAreas || []).flatMap(a => (a && a.pts) || [])))
       .flatMap(x => phAcuPointsFix(x).split(", ")).filter(Boolean))].join(" · ") || cv.pt || "";
     const one = (p, w) => { const x = F[p].find(y => at(y.date) === d); return (x && phFndText(x, p)) || w || ""; };
@@ -182685,8 +182687,8 @@ Difficult to sweat|no_sweat_tend:r`;
     if (add.length && !t.noTreatment) t.points = have.concat(add).join(", ");
     const more = (cur, v) => { v = String(v || "").trim(); cur = String(cur || "").trim(); return !v || cur.includes(v) ? cur : cur ? cur + "; " + v : v; };
     if (presAcuAskNote) t.askNote = more(t.askNote, presAcuAskNote);
-    if (!presAcuComment && phTxcCmLoad && phTxcCmLoad.day === day && phTxcCmLoad.cleared) t.comments = "";
-    if (presAcuComment) t.comments = phTxcCmLoad && phTxcCmLoad.day === day ? presAcuComment : more(t.comments, presAcuComment);   // a loaded text she edited replaces the old one
+    if (!presAcuComment && phTxcCmLoad && phTxcCmLoad.pk === phPatientKey(name) && phTxcCmLoad.day === day && phTxcCmLoad.cleared) t.comments = "";
+    if (presAcuComment) t.comments = phTxcCmLoad && phTxcCmLoad.pk === phPatientKey(name) && phTxcCmLoad.day === day ? presAcuComment : more(t.comments, presAcuComment);   // a loaded text she edited replaces the old one
     if (!t.noTreatment && !t.treatmentTherapies && presAcuTherapiesDraft.some(x => x && x.on)) t.treatmentTherapies = JSON.parse(JSON.stringify(presAcuTherapiesDraft));
     presAcuPointsCustom = []; presAcuPointsChecked = null; presAcuAskNote = ""; presAcuComment = ""; presAcuTherapiesDraft = [];
     presAcuDraftClear(name); phTxcSet(name, null); savePharmacy();
@@ -182701,7 +182703,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const plan = (planId && phTpFindPlan(name, planId)) || phTpPlanForToday(name, null);
     // the Treat chart's Visit row: an earlier day files that day's visit (presAcuLogNow opts.date: its booking, its date); anywhere else it is today
     const D = btn && btn.closest(".ph-txc") ? phTxcSel(name) : null;
-    const cmL = D && phTxcCmLoad && phTxcCmLoad.day === D ? phTxcCmLoad : null;
+    const cmL = D && phTxcCmLoad && phTxcCmLoad.day === D && phTxcCmLoad.pk === phPatientKey(name) ? phTxcCmLoad : null;   // never another patient's loaded text
     if (cmL) { if (presAcuComment === cmL.text) presAcuComment = ""; else { cmL.cleared = !presAcuComment; phVrWrite(name, D, "pl", presAcuComment); } }   // unchanged saves nothing; changed, even emptied, is that visit's comment everywhere (the case table reads it too)
     const today = D || keyOf(TODAY), mine = s => !!s && s.date === today && (!plan || !s.planId || s.planId === plan.id);
     const rec0 = phPatientPeek(name) || {};
