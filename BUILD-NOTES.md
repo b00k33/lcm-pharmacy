@@ -26133,6 +26133,6 @@ The Complaints visit column (phCxtVisit) ignored vrec[day].hb, so a formula edit
 ### CBD income as a table (2026-12-22)
 Her ask: "i want it in table format". The CBD income sheet now opens as a table: a row a week, her columns across (Herbs, Cost, Herbs Linh, Admin, Service, the split, Total), a Paid note, and **Edit** on each row; a line a month; the year at the foot. A **Table | Months** switch sits in the header; Months is the earlier list, unchanged. Weeks with no figures are left out of the table, months too. On a narrow screen the table scrolls sideways with the week name held at the left, and the week editor stays inside the screen width. No figures, no new storage; the choice lasts for the visit. Tested at 1220 and 380 with large figures on a signed-out copy.
 Order (same day): the table now runs earliest at the top to latest at the bottom; the Months list is unchanged (newest first).
-The table keeps its column headings (and the year line) in view while the weeks scroll, like a frozen top row in a spreadsheet.
+The table keeps its column headings in view while the weeks scroll, like a frozen top row in a spreadsheet.
 The table scrolls on past the last week, so the latest row can be brought up under the top row.
 Herbs Linh, Admin and the split columns of the table are tinted green (a true green, not the app teal).
