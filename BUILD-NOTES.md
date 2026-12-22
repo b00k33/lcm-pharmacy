@@ -26172,3 +26172,6 @@ Her 2026-12-22 "add the recipe check to CBD too": a made in house formula on the
 
 ### Numbers & Stars: the Universal Day is her own sum
 The day kept whole + the month's digits + the year's digits, down to one digit; 11, 22 and 33 stay, a total of 28 shows as 28 / 1 (`phNsUd`). 22 Dec 2026 = 35 = 8; 15 Dec 2026 = 28. Before, C22's way made the year one digit first and missed the 28 days (and gave some days two numbers). Personal Year, Month, Day and Life Path are unchanged. C22 itself still counts its own way.
+
+### The shelf view: the recipe check
+Her 2026-12-22 "add it to the shelf picture view too": the menu on a lid she makes in house has Recipe with Can make / Short N / Count N; it opens the recipe under the Formulas board (every clinic, computer and phone), Close shuts it. The buttons read Move short, Order short, Making sheet and share the title line. Fixed: on a phone the recipe table was stacked into unlabelled lines (Lotus and Acupreg sheets as well).
