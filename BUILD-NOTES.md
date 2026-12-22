@@ -26357,3 +26357,14 @@ Her words: "improve this view. looks weird, can be more organised"; "i prefer in
 - **Audits:** tap, style, voice, space, title bar on Work, Herbs & stock, Study, a made-up patient (acumsk) and her own record at 1220 and 360, before and after; no new line from these changes. The harness had shown Today for Week, and one Study tab for all four; both now open the real page.
 - **Left, named.** Today's 32px clock and 2px round ticks are in the mock she picked (`personal-today-mock-2026-12-14`). Income greens: her columns. Study's folder tabs and title row, the Cases heads (their filter menus read as long heads), the binder's Older dropdown, body-map cards, hollow empty Me pages: older. Complaints, Case, Exam photos and tongue sheet lines: not touched, other sessions committed there within two hours.
 - **Not tested:** the income table with real figures (masked in the test), 641 to 900px, a printer.
+
+### Complaints: the progress list, a coloured cell a visit (2026-12-22)
+
+Her "i want a clear visual progression of signs symptoms from first treatment overtime", pick C (mock `symptom-progress-c-colour`). A return visit at computer width only (`M.pg`, `phCxPgCols`); the phone, a narrow page and a first visit are drawn as before.
+
+- Health and Signs & Symptoms are one list by body area, a complaint first in its area; Pain keeps its own fold in the same look. Same rows (`phCx2Row`, `o.pg`), so tick, marks, drag, Select, notes, goals and + Sx write as before. Nothing new is stored.
+- `phCxPgLine` reads the marks: the word compares with the visit before, the colour with the first visit (3 as it started, 2 and 1 better, 0 gone, 4 worse than the start). A score decides the colour when there are two. A visit with no mark is blank. A mark on a day with no appointment shows under its visit (`phApptFile`).
+- Overall row: how many are better than at the start, the last known mark carried forward.
+- As many visits as fit: the 1st and the latest; "+ N visits" (`data-cx-pgall`) opens every one as letters.
+- Under 820px the bar is one letter a word and How long sits beside the name.
+- The visit table shows the same visits (`M.pg.past`). `phCxPgSync` stands it on the list's columns when they are 110px or wider, else spreads it over the page, as tongue and pulse charts need the room.
