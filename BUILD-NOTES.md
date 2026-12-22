@@ -26336,3 +26336,4 @@ Her words: "improve this view. looks weird, can be more organised"; "i prefer in
 - Findings read as words with commas; only a NEW finding is a chip. Abdomen is keyed Strength / Temp / Seen / Sounds / Feel / None (`phCxXSigns`), as on the Case page.
 - Pulse: "Normal" + a 240px bar, then Cun / Guan / Chi for Right and Left (`phCxXPulseWords`), shown from 360px.
 - Signs names the signs (was "7 signs"). Medication and Medical history share one History row. Ren is a row (`.renr`), no box.
+- Two visits side by side (`.two`): even halves, so the older one is not squeezed.
