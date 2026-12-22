@@ -104073,6 +104073,8 @@ or changing anything in Cliniko.
     // reset above has run, so it hydrates into a genuinely blank slate rather
     // than being immediately overwritten by the resets that follow it.
     if (identName) { phVisitFileStale(identName); presAcuDraftRestore(identName); try { const ap = phApptNearestNow(identName), d = (phPatientPeek(identName) || {}).acuDraft; if (ap && phApptHerbsOnly(ap) && !(d && keyOf(new Date(d.savedAt || 0)) === keyOf(TODAY)) && !phAcuPicked()) presAcuNoTreatment = true; } catch (e) { /* no bookings yet */ } }   // a visit left open on an earlier day files itself first (pick 2)
+    // her 2026-12-22 rule: no today for this patient = the file opens on her latest visit (from 901px, where the spine's date tabs show; a phone keeps Today)
+    try { if (identName && phExamWide) { const pk = phPatientKey(identName), d0 = phCxWork(identName); if (d0 && !(phCxAt && phCxAt.pk === pk && phCxAt.day < keyOf(TODAY))) phCxAt = { pk, day: d0 }; } } catch (e) { /* the day state is not set up yet at boot */ }
     // a brand-new, untouched patient still lands on Medical history first --
     // the same friction reduction the old inline-on-Opening design gave her
     // (2026-09-11), now expressed as which rail tab opens by default rather
@@ -132769,7 +132771,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const nm = presPatientFor(t) || t.name || "", rec = nm ? phPatientPeek(nm) || {} : {}, age = phAgeOf(rec.dob), sx = /^f/i.test(rec.sex || "") ? "F" : /^m/i.test(rec.sex || "") ? "M" : "";
     const who = esc(phDispName(t.name, false)) + (age != null || sx ? " · " + (age != null ? age : "") + sx : ""), seen = nm ? phSeenDays(nm).length : 0;
     // the Date is the day on the page: an earlier visit picked on the spine (Complaints; Tongue, Pulse, Abdomen in page mode), else today
-    const dOn = s.id === "exam" ? (q => q ? parseKey(q.day) : TODAY)(phDayEdPageWant()) : s.id === "today" && nm ? parseKey(phCxDayOf(nm)) : TODAY;
+    const dOn = s.id === "exam" ? (q => q ? parseKey(q.day) : TODAY)(phDayEdPageWant()) : nm && (s.id === "today" || phCxHeadOn(nm)) ? parseKey(phCxDayOf(nm)) : TODAY;
     const day = dOn.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).replace(/,/g, "");
     // her 2026-11-28 tidy (picks 2-4): the name and age live on the spine, the visit number here only; the kind of visit, the herbs answer
     // and the file's flags sit beside the title (from 901px; the rail keeps them below that)
@@ -133575,12 +133577,13 @@ Difficult to sweat|no_sweat_tend:r`;
     const today = keyOf(TODAY), cur = phCxDayOf(nm), shown = days.slice(-3).reverse(), more = days.slice(0, -3).reverse();
     const tab = d => { const dt = parseKey(d), mo = dt.toLocaleString("en-AU", { month: "short" }); return `<button type="button" class="${cur === d ? "on" : ""}" data-bnd-day="${d}" data-keep-size aria-pressed="${cur === d}" title="${esc(phCycShortLbl(d) + phCxYr(d))}"><b>${dt.getDate()}</b>${esc(mo)}</button>`; };
     const sel = more.length ? `<select data-bnd-daysel aria-label="Earlier visits" title="Earlier visits"><option value="">Older</option>${more.map(d => `<option value="${d}"${cur === d ? " selected" : ""}>${esc(phCycShortLbl(d) + phCxYr(d))}</option>`).join("")}</select>` : "";
-    return `<div class="ph-bnd-days" data-bnd-days data-bnd-name="${esc(nm)}" role="group" aria-label="Visit"><button type="button" class="${cur === today ? "on" : ""}" data-bnd-day="" data-keep-size aria-pressed="${cur === today}">Today</button>${shown.map(tab).join("")}${sel}</div>`;
+    return `<div class="ph-bnd-days" data-bnd-days data-bnd-name="${esc(nm)}" role="group" aria-label="Visit">${cur !== today && phCxWork(nm, rec) ? "" : `<button type="button" class="${cur === today ? "on" : ""}" data-bnd-day="" data-keep-size aria-pressed="${cur === today}">Today</button>`}${shown.map(tab).join("")}${sel}</div>`;
   }
   function presBndDaySet(name, d) {
     { const dr = phExamPageOn() ? [...document.querySelectorAll("#pharmacyPage .ph-exam-page [data-gd-pg-text]")].find(x => x.value.trim()) : null; if (dr) { document.querySelectorAll("#pharmacyPage [data-bnd-days]").forEach(h => { if (h.dataset.bndName === name) h.outerHTML = presBndDaysHtml(name); }); const dt = dr.closest("details"); if (dt && !dt.open) dt.open = true; presSavedToast("Add your note first"); dr.scrollIntoView({ block: "nearest" }); dr.focus(); return; } }   // the page is drawn again for the day: her typed note stays
     { const f = document.activeElement; if (f && f.blur && f.closest && f.closest("#pharmacyPage .ph-exam-page")) f.blur(); }   // a typed box files under the day it was typed on
     phAbdSaveNow();   // today's last abdomen tap is saved before the page changes day
+    if (!d && phExamWide) d = phCxWork(name);   // no today for her: "Today" / the empty pick lands on her latest visit
     phCxAt = d && d < keyOf(TODAY) ? { pk: phPatientKey(name), day: d } : null;
     document.querySelectorAll("#pharmacyPage [data-bnd-days]").forEach(h => { if (h.dataset.bndName === name) h.outerHTML = presBndDaysHtml(name); });
     phCxRefresh(name);
@@ -133589,6 +133592,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // on Tongue, Pulse or Abdomen the page itself shows and edits the picked day (page mode, phDayEdSync); Today hands today's chart back
     if (phQxPart && phQxName === name) phQxClose();
     phExamDayRepaint(name);
+    document.querySelectorAll('#pharmacyPage [data-vr-host="dx"], #pharmacyPage [data-vr-host="tx"]:not([data-txc])').forEach(h => { if (h.dataset.vrN === name) h.outerHTML = phVrBoxesHtml(name, h.dataset.vrHost, phCxDayOf(name)); });   // Diagnosis / Advice boxes: the day's own
     presChartSync();   // the head's Date follows the day
   }
   document.addEventListener("click", e => {
@@ -151742,7 +151746,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // row keys: "main", "s:<secondaryId>" (a complaint), "x:<signKey>" (a sign row)
   function phCxEntry(dayRec, key) { if (!dayRec) return null; if (key === "main") return dayRec.main || null; return ((dayRec[key.indexOf("x:") === 0 ? "sx" : "sec"] || {})[key.slice(2)] || null); }
   function phCxEntryMake(dayRec, key) { if (key === "main") return dayRec.main || (dayRec.main = {}); const b = key.indexOf("x:") === 0 ? "sx" : "sec", m = dayRec[b] || (dayRec[b] = {}); return m[key.slice(2)] || (m[key.slice(2)] = {}); }
-  function phCxSxToday(rec, signKey) { const e = phCxEntry(phCxDays(rec)[keyOf(TODAY)], "x:" + signKey); return e && e.v ? String(e.v) : ""; }
+  function phCxSxToday(rec, signKey, day) { const e = phCxEntry(phCxDays(rec)[day || keyOf(TODAY)], "x:" + signKey); return e && e.v ? String(e.v) : ""; }
   // every day a sign was rated, oldest first: [{ day, v, n }]
   function phCxSxHist(rec, signKey) { const days = phCxDays(rec); return Object.keys(days).sort().map(d => { const e = phCxEntry(days[d], "x:" + signKey); return e && e.v ? { day: d, v: String(e.v), n: e.n || "" } : null; }).filter(Boolean); }
   // the notes on a row from earlier days, newest first: [{ day, n }] (her pick Q15: every visit's note is kept and shown); before `day`, default today
@@ -152283,7 +152287,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // row. Read on every paint, never stored.
   const PH_CX_TOLD_SRC = new Set(["cycle", "usual", "notes", "diet"]);
   const PH_CX_TOLD_SUBJ = { cycle: ["Cycle", "Periods"], usual: ["Usual", ""], notes: ["From notes", ""], diet: ["Diet", "Digestion"] };
-  function phCxToldList(name, rec, plan, signs, items) {
+  function phCxToldList(name, rec, plan, signs, items, day) {
     let dx = null; try { dx = phTpAutoDx(name, plan); } catch (e) { dx = null; }
     if (!dx || !dx.pats || !dx.pats.length) return [];
     const off = (rec.ccTrack || {}).sxOff || {}, today = keyOf(TODAY), out = [], seen = new Set();
@@ -152292,7 +152296,7 @@ Difficult to sweat|no_sweat_tend:r`;
     signs.forEach(x => seen.add(norm(x.label)));
     const usu = new Set(signs.filter(x => /usual answers/.test(x.source || "")).map(x => String(x.subj || "").toLowerCase()));
     const cycPain = signs.some(x => (x.keys || []).some(k => PH_CX_CYCPAIN.has(k)));
-    const days = Object.keys(phCxDays(rec)).filter(d => d < today).sort();
+    const days = Object.keys(phCxDays(rec)).filter(d => d < (day || today)).sort();
     dx.pats.forEach(p => (p.matched || []).forEach(c => {
       const grp = String(c.group || ""), key = "pc:" + c.key;
       if (!PH_CX_TOLD_SRC.has(c.src) || seen.has(key) || off[key] || /^(pain|energy)/.test(grp) || /^Came (?:in )?for\b/.test(c.text || "")) return;
@@ -152311,7 +152315,7 @@ Difficult to sweat|no_sweat_tend:r`;
       const rated = days.filter(d => phCxSx(rec, d)[key] && phCxSx(rec, d)[key].v), lastD = rated[rated.length - 1] || "", lastE = lastD ? phCxSx(rec, lastD)[key] : null;
       const src = (PH_PAT_SRC[c.src] || PH_PAT_SRC.notes)[0];
       out.push({ key, kind: "c", keys: [key], label: `${subj}: ${desc}`, subj, desc, text: t, ck: c.key, since: "", source: src, told: src, area: area === PH_FBR_TP_IX ? 0 : area,
-        under: "", rated: lastE ? { day: lastD, v: lastE.v, n: lastE.n || "" } : null, today: phCxSx(rec, today)[key] || null, goneTwice: false, pin: false, fresh: phCxFresh === key });
+        under: "", rated: lastE ? { day: lastD, v: lastE.v, n: lastE.n || "" } : null, today: phCxSx(rec, day || today)[key] || null, goneTwice: false, pin: false, fresh: phCxFresh === key });
     }));
     return out;
   }
@@ -152431,10 +152435,10 @@ Difficult to sweat|no_sweat_tend:r`;
     });
   }
   const phCxTgtBarHtml = t => `<span class="tgc"><span class="ph-tgbar"><i style="width:${Math.round(t.fill * 100)}%"></i>${t.mark != null ? `<em style="left:${Math.round(t.mark * 100)}%"></em>` : ""}</span><small${t.ok ? ` class="ok"` : ""}>target ${esc(t.txt)}${t.ok ? " ✓" : ""}</small></span>`;
-  function phCxSignList(name, rec, ccl) {
+  function phCxSignList(name, rec, ccl, day) {
     rec = rec || phPatientPeek(name) || {};
     const tp = phTriToday(rec), tw = phFbrTwins(), today = keyOf(TODAY), tr = rec.tri || {}, auto = tr.auto || {}, since = tr.since || {};
-    const ct = rec.ccTrack || {}, off = ct.sxOff || {}, pin = ct.sxPin || {}, days = Object.keys(phCxDays(rec)).filter(d => d < today).sort();
+    const ct = rec.ccTrack || {}, off = ct.sxOff || {}, pin = ct.sxPin || {}, dayT = day || today, days = Object.keys(phCxDays(rec)).filter(d => d < dayT).sort();
     const pm = { d: phTriPainSigns(rec, "d"), p: phTriPainSigns(rec, "p") }, cyc = { d: phTriCycleKeys(rec, "d"), p: phTriCycleKeys(rec, "p") };
     const tapped = (k, key) => (k === "d" ? tp.d : tp.p)[key] === true && !((auto[k] || {})[key] || {}).yes;   // hers, not a link's flipped Yes
     const why = (k, key) => {
@@ -152469,7 +152473,7 @@ Difficult to sweat|no_sweat_tend:r`;
       if (cc.some(c => keys.some(x => c.keys.has(x)))) return;   // the complaint row stands in for its own sign
       if (keys.some(x => ct.sxBar && ct.sxBar[x] && !ct.sxBar[x].off)) return;   // so does its own row on the bar (her pick 2026-10-27 Q7)
       const e = d => keys.map(x => phCxSx(rec, d)[x]).find(Boolean) || null;
-      const lastD = ratedDays[ratedDays.length - 1] || "", lastE = lastD ? e(lastD) : null, todayE = e(today);
+      const lastD = ratedDays[ratedDays.length - 1] || "", lastE = lastD ? e(lastD) : null, todayE = e(dayT);
       const two = ratedDays.slice(-2).map(e), goneTwice = two.length === 2 && two.every(x => x && x.v === "g");
       if (goneTwice && !todayE && !isTap && !(pinned && dayOf(pinned.at) > lastD)) return;   // gone at two visits in a row: off the list until answered again
       const under = (pinned && pinned.cc) || ((cc.find(c => subj && c.subs.has(subj)) || {}).ck) || "";
@@ -152479,7 +152483,7 @@ Difficult to sweat|no_sweat_tend:r`;
     };
     PH_BING_SIGNS.forEach(r => consider("d", r[0]));
     PH_REN_SIGNS.forEach(r => consider("p", r[0]));
-    Object.keys(pin).concat(Object.keys(phCxSx(rec, today)), ...days.map(d => Object.keys(phCxSx(rec, d)))).forEach(key => { const k = phSignKind(key); if (k) consider(k, key); });
+    Object.keys(pin).concat(Object.keys(phCxSx(rec, dayT)), ...days.map(d => Object.keys(phCxSx(rec, d)))).forEach(key => { const k = phSignKind(key); if (k) consider(k, key); });
     return rows.sort((a, b) => (a.under ? 0 : 1) - (b.under ? 0 : 1) || phSignCmp([a.key, a.label], [b.key, b.label]));
   }
   // every write mirrors the verdicts into the Re-check record (same-day only, like the session Response does)
@@ -152571,13 +152575,42 @@ Difficult to sweat|no_sweat_tend:r`;
   var phCxAt = null;       // view state: { pk, day } -- the earlier visit the table is scoring (her picks 2026-10-23); null = today
   // the day the Compass scores: today, or the earlier visit picked on the Scoring bar
   function phCxDayOf(name) { const now = keyOf(TODAY); return phCxAt && phCxAt.pk === phPatientKey(name) && phCxAt.day < now ? phCxAt.day : now; }
+  // Her 2026-12-22 rule: "today note taking is only relevant if patient is booked today. if not, any editing and viewing is linked to the viewing day".
+  // phCxNoToday: this patient has an earlier visit and no today (no booking, session or imported visit today, and nothing kept under today's own date:
+  // a score, a visit box, a finding, a points draft). Then Today is not a visit day: no Today tab, the file opens on her latest visit (the working day),
+  // and a prescription, dispense or photo made today files under that visit like any other off day (phApptDays). Fang Bing Ren ticks do not count:
+  // they are one standing picture. Read many times in one paint, so the answer is kept until the running task ends.
+  var phCxNtMemo = null;
+  function phCxNoToday(name, rec) {
+    const pk = phPatientKey(name || ""); if (!pk) return false;
+    if (phCxNtMemo && phCxNtMemo.pk === pk) return phCxNtMemo.v;
+    let v = false;
+    try {
+      rec = rec || phPatientPeek(name);
+      if (rec && !phFastIsMe(name)) {
+        const t = keyOf(TODAY), on = at => !!at && keyOf(new Date(at)) === t;
+        v = phApptDays0(name, rec).some(d => d < t)
+          && !(rec.acuSessions || []).some(x => x && x.date === t) && !(rec.clinikoVisits || []).some(x => x && x.d === t)
+          && !phApptList().some(a => a && a.date === t && a.service !== "Break" && !phApptIsNs(a.service) && phPatientKey(a.patient) === pk)
+          && !["tongue", "pulse", "abdomen"].some(p => phFndDays(rec, p, true).some(x => x.date === t))
+          && !Object.keys(phCxDays(rec)[t] || {}).length
+          && !Object.keys((rec.vrec && rec.vrec[t]) || {}).some(k => k !== "na")
+          && !on(rec.acuDraft && rec.acuDraft.savedAt);
+      }
+    } catch (e) { v = false; }   // any doubt: Today stays, as before
+    phCxNtMemo = { pk, v }; Promise.resolve().then(() => { phCxNtMemo = null; });
+    return v;
+  }
+  function phCxLastVisit(name, rec) { const t = keyOf(TODAY); return phApptDays0(name, rec || phPatientPeek(name) || {}).find(d => d < t) || ""; }   // her newest visit day before today
+  function phCxWork(name, rec) { return phCxNoToday(name, rec) ? phCxLastVisit(name, rec) : ""; }   // the working day when there is no today, else ""
+  function phCxHeadOn(name, rec) { const d = phCxDayOf(name); return d < keyOf(TODAY) && d === phCxWork(name, rec); }   // the viewed day is the working day: fully editable
   // an earlier visit open on Complaints (her 2026-12-19 "keep all of them on the page"): no row or chip leaves the page for another one.
   // phCxDayDoor drops a door to another page from the attributes of a row or chip; the capture guard below stops any left over.
-  function phCxDayDoor(M, attr) { return M && M.at && /data-flow-(go|prof)/.test(attr) ? "" : attr; }
+  function phCxDayDoor(M, attr) { return M && M.ro && /data-flow-(go|prof)/.test(attr) ? "" : attr; }
   document.addEventListener("click", e => {
     const b = e.target && e.target.closest ? e.target.closest("[data-flow-go], [data-flow-prof]") : null, h = b && b.closest("[data-cx-host]");
     if (!h || !phCxAt || h.dataset.cxName == null) return;
-    if (phCxDayOf(h.dataset.cxName) < keyOf(TODAY)) { e.preventDefault(); e.stopPropagation(); }
+    if (phCxDayOf(h.dataset.cxName) < keyOf(TODAY) && !phCxHeadOn(h.dataset.cxName)) { e.preventDefault(); e.stopPropagation(); }   // the working day keeps its doors
   }, true);
   const phCxYr = k => { const y = parseKey(k).getFullYear(); return y !== TODAY.getFullYear() ? " " + y : ""; };
   var phCxDrFx = "";       // one-shot: the drawer that just opened slides in once
@@ -152732,6 +152765,8 @@ Difficult to sweat|no_sweat_tend:r`;
     opts = opts || {};
     // today = the day the table scores: today, or the earlier visit picked on the Scoring bar (her picks 2026-10-23); now = the real today
     const rec = phPatientPeek(name) || {}, scale = phCxScale(rec), key = phPatientKey(name), now = keyOf(TODAY), today = phCxDayOf(name), at = today !== now ? today : "";
+    // head: the viewed day is her working day (her latest visit, and she has no today), fully editable and filed under it. ro: a look back at an earlier visit
+    const work = phCxWork(name, rec), head = !!at && at === work, ro = !!at && !head;   // work: her working day when she has no today
     const seen = phSeenDays(name, now);
     const ov = opts.ov || null, over = (rec.ccTrack && rec.ccTrack.base) || {};
     const items = phCxItems(name), start = phCxPlanStart(plan);
@@ -152743,7 +152778,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const cached = ov && phCxCache && phCxCache.pk === key ? phCxCache : null;
     const ccl = cached ? cached.ccl : phFbrCcList(name);
     let signs = cached ? cached.signs : [], told = cached ? cached.told : [], meas = cached ? cached.meas : [];
-    if (!cached) { try { signs = phCxSignList(name, rec, ccl); } catch (e) { signs = []; } try { told = phCxToldList(name, rec, plan, signs, items); } catch (e) { told = []; } try { meas = phCxMeasList(name, rec, plan); } catch (e) { meas = []; } phCxCache = { pk: key, ccl, signs, told, meas }; }
+    if (!cached) { try { signs = phCxSignList(name, rec, ccl, head ? today : ""); } catch (e) { signs = []; } try { told = phCxToldList(name, rec, plan, signs, items, head ? today : ""); } catch (e) { told = []; } try { meas = phCxMeasList(name, rec, plan); } catch (e) { meas = []; } phCxCache = { pk: key, ccl, signs, told, meas }; }
     const pst = phCxPainState(name, rec, items), mainItem = items[0] || null;
     const painItems = pst ? phCxPainItems(rec, pst) : [];
     // a return visit: an earlier logged session or booking (her pick 2026-10-23: done bookings count as visits), or an earlier scored
@@ -152753,7 +152788,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // an earlier visit scores complaints and pains only (her pick 2026-10-23): Energy and the signs sit it out
     // every Main (★, any number: her picks 2026-10-27 Q1 + Q3) comes first in that order, so each Main leads its own group and the groups
     // holding a Main come first; a sign on the bar sits the earlier visit out like the other signs
-    const order = items.filter(it => !(pst && pst.hide.has(it.key)) && !(at && (phCxIsEnergy(it) || it.track === "bar"))).map((it, n) => ({ it, rank: (it.star ? 0 : 1000) + n }))
+    const order = items.filter(it => !(pst && pst.hide.has(it.key)) && !(at && phCxIsEnergy(it)) && !(ro && it.track === "bar")).map((it, n) => ({ it, rank: (it.star ? 0 : 1000) + n }))
       .concat(painItems.map(it => ({ it, rank: (it.star ? 0 : 1000) + (it.main ? -1 : 100 + it.pain.idx) })));
     // her Priority places (2026-11-30): the Mains first, then the complaints in the order she set, then the rest as they came
     const standKey = pst && pst.mainIdx >= 0 ? "p:" + pst.list[pst.mainIdx].r + "|" + pst.list[pst.mainIdx].s : "", rowKeyOf = k => k === "main" && standKey ? standKey : k;
@@ -152791,13 +152826,13 @@ Difficult to sweat|no_sweat_tend:r`;
     const grp = gid => G[gid] || (G[gid] = Object.assign({ cc: [], sxAll: [], rank: 1e6, rows: [] }, defs.find(g => g.id === gid)));
     series.forEach((s, n) => { const g = grp(s.gid); g.cc.push(s); g.rank = Math.min(g.rank, n); });
     const dayList = [...new Set(allDays.concat((rec.acuSessions || []).map(s => s.date).filter(Boolean)))].sort();
-    if (!at) signs.concat(told).forEach(x => {
+    if (!ro) signs.concat(told).forEach(x => {
       const hist = phCxSxMerged(rec, x), k = "x:" + x.key, o = over[k] || null;
       const cnt = hist.filter(h => !o || h.day > o.day), first = cnt[0];
       const bday = o ? o.day : first ? (dayList.filter(d => d < first.day).pop() || first.day) : "";
       let n = 0; const dev = cnt.length ? [{ day: bday, d: 0 }] : [];
       cnt.forEach(h => { n += PH_CX_SXV[h.v] || 0; dev.push({ day: h.day, d: n }); });
-      const tv = x.keys.map(kk => phCxSxToday(rec, kk)).find(Boolean) || "";
+      const tv = x.keys.map(kk => phCxSxToday(rec, kk, today)).find(Boolean) || "";
       const cb = tv ? { d: cnt.some(h => h.day === today) ? n : 0 } : cnt.length ? { d: n, stale: true, as: cnt[cnt.length - 1].day } : { d: null };
       let cl = tv ? { d: PH_CX_SXV[tv], ref: "last visit", g: tv === "g" } : { d: null };
       const gid = phCxGid(phCxAreaOfSign(x)), g = grp(gid);
@@ -152908,7 +152943,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // the quiet hint (her pick 2026-10-23): earlier visits, none of them scored on any row
     const scoredBefore = allDays.some(d => d < now) || series.some(s => s.hist.some(h => h.day < now)) || phCxEnPts(rec).some(p => p.day < now);
     return { rec, scale, key, items, series, days, range, hasEarlier, first, nVisits: dset.size, lit, back, rows, groups, parts, signs, told, meas, hidden, more, ask: askRow ? askRow.key : "", askGid: askRow ? askRow.gid : "",
-      now, at, seen, backNow: seen.length > 0 || allDays.some(d => d < now), unscored: scoredBefore ? 0 : seen.length,
+      now, at, head, ro, work, seen, backNow: seen.length > 0 || allDays.some(d => d < now), unscored: scoredBefore ? 0 : seen.length,
       askKind: askRow ? (askRow.kind === "sx" ? "sx" : askRow.s.energy ? "en" : askRow.s.pain ? (askRow.s.pctOk ? "pnp" : "pn") : "cc") : "", glance, hasEnergyRow: series.some(s => s.energy), enR,
       from, cmp, cmode: phCxChartM[key] === "score" ? "score" : "dev", fil: fil && groups.some(g => g.id === fil) ? fil : "all", dr: phCxDr[key] || "", pain: pst, t0, tspan: Math.max(1, t1 - t0), today, foc: foc ? foc.key : "" };
   }
@@ -153064,7 +153099,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCxDvHtml(r, M, fxKey) {
     const sx = r.kind === "sx", k = esc(r.key);
     if (!M.back && !(sx && r.cyc && r.cb.cyc) && (sx || !r.s.isNew || !r.rated)) return "";
-    if (!sx && r.s.isNew && r.rated) return `<div class="dv same" data-cx-dv="${k}"><span class="dt">${M.at ? "baseline" : "baseline set ✓"}</span></div>`;
+    if (!sx && r.s.isNew && r.rated) return `<div class="dv same" data-cx-dv="${k}"><span class="dt">${M.ro ? "baseline" : "baseline set ✓"}</span></div>`;
     const c = M.cmp === "last" ? r.cl : r.cb, d = c.d;
     let cls = "na", bar = "", txt = "";
     if (d != null) {
@@ -153218,7 +153253,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCxTestList(M) {
     const meas = src => (M.meas || []).filter(m => m.src === src).map(m => ({ kind: src === "bld" ? "Blood" : "Test", ic: src === "bld" ? "i-pt-vial" : "i-pt-clip", label: m.label, day: m.day || m.since, val: String(m.val).split(" → ").pop() + (m.unit ? " " + m.unit : ""), was: String(m.val), dir: m.dir, go: m.go }));
     let sc = [];
-    try { sc = phScnList(M.rec).filter(s => (s.kind || s.res || (s.photoIds || []).length) && phBldAgeDays(s.date) <= 365).map(s => ({ kind: "Scan", ic: "i-pt-clip", label: s.kind || "Scan or report", day: s.date, val: s.res || ((s.photoIds || []).length ? "Report attached" : ""), was: "", dir: null, go: "bloods", rm: (() => { const x = !M.at && phSlLog(M.rec).find(x => x.t === "scn" && x.id === s.id); return x ? ["scn", x.n] : null; })() })); } catch (e) { sc = []; }
+    try { sc = phScnList(M.rec).filter(s => (s.kind || s.res || (s.photoIds || []).length) && phBldAgeDays(s.date) <= 365).map(s => ({ kind: "Scan", ic: "i-pt-clip", label: s.kind || "Scan or report", day: s.date, val: s.res || ((s.photoIds || []).length ? "Report attached" : ""), was: "", dir: null, go: "bloods", rm: (() => { const x = !M.ro && phSlLog(M.rec).find(x => x.t === "scn" && x.id === s.id); return x ? ["scn", x.n] : null; })() })); } catch (e) { sc = []; }
     // what she typed into the search line today takes a × (and a figure inside range is listed too)
     const mine = phSlTests(M), same = (a, b) => phDxNorm(a.label) === phDxNorm(b.label);
     const bld = meas("bld").map(m => { const x = mine.find(a => same(a, m)); return x ? Object.assign(m, { rm: x.rm }) : m; });
@@ -153229,7 +153264,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCxTestsListHtml(M) {
     const list = phCxTestList(M); if (!list.length) return "";
     const g = { col: "var(--ph-herb-card)" }, word = { better: "Better", same: "Same", worse: "Worse" };
-    return list.map((m, i) => `<div class="ph-cx-row sx ms${phCxAreaCls(g, i === 0)}"${M.at ? "" : ` data-flow-prof="${m.go}"`} title="${esc(m.kind + " · " + (m.was || m.val || m.label))}"${phCxAreaSty(g)}>
+    return list.map((m, i) => `<div class="ph-cx-row sx ms${phCxAreaCls(g, i === 0)}"${M.ro ? "" : ` data-flow-prof="${m.go}"`} title="${esc(m.kind + " · " + (m.was || m.val || m.label))}"${phCxAreaSty(g)}>
         ${i === 0 ? `<span class="ph-cx-alab"><b>Tests</b></span>` : ""}<span class="sxn">${phPatIc(m.ic)}<span class="slab">${esc(m.label)}<small> · ${esc(phCxTestDay(m.day))}</small></span></span>
         <span class="bs na"></span>
         <span class="pillcell pc"><b class="ph-cx-msv">${esc(m.val)}</b></span>
@@ -153286,7 +153321,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const key = r.key, today = M.now, sx = r.kind === "sx";
     const canRebase = sx ? (!!r.over || (!!r.tv && r.bday !== today)) : (!!r.s.over || (!!r.s.trk.base && r.s.trk.base.day !== today && r.rated));
     const moved = sx ? r.over : r.s.over, bday = sx ? r.bday : (r.s.trk.base ? r.s.trk.base.day : "");
-    const btn = M.at ? "" : `<button type="button" class="ph-cx-btn" data-cx-rebase="${esc(key)}"${canRebase ? "" : " disabled"}>${moved ? "↺ Back to first baseline" : "Move baseline to today"}</button>`;
+    const btn = M.ro ? "" : `<button type="button" class="ph-cx-btn" data-cx-rebase="${esc(key)}"${canRebase ? "" : " disabled"}>${moved ? "↺ Back to first baseline" : M.at ? "Move baseline to " + esc(phCycShortLbl(M.at)) : "Move baseline to today"}</button>`;
     const btxt = moved ? (bday === today ? "Baseline · today" : `Baseline · ${esc(phCycShortLbl(bday))}`) : `Baseline${bday ? " · " + esc(phCycShortLbl(bday)) : ""}`;
     return `<div class="dtool">${btn}<span class="meta">${sx ? "" : btxt}</span></div>`;
   }
@@ -153305,9 +153340,9 @@ Difficult to sweat|no_sweat_tend:r`;
     const notes = before.map(n => `<div class="nl"><b>${esc(phCycShortLbl(n.day))}</b>${esc(n.n)}</div>`).join("") + (raw && raw.n ? `<div class="nl"><b>Today</b>${esc(raw.n)}</div>` : "");
     // the same Details as the wide card's panel (her picks 2026-10-27): a pain's, a typed complaint's, a sign's Track with
     const form = sx ? phCxSxTrackHtml(r.x.key, M, null) : r.s.pain ? phCxPainFormHtml(r.s, M) : r.s.track === "bar" ? phCxSxTrackHtml(r.s.fbrKey, M, r.s) : phCxCcFormHtml(r.s, M);
-    const gEd = !sx && !M.at && /^(main$|s:|p:)/.test(key) && r.s.track !== "bar" && !r.s.energy ? `<div class="ph-cx-ed gw"><div class="ph-cx-line ph-cx-gfs">${phCxGoalEdHtml(rec, key, r.s.text, r.s)}</div></div>` : "";
-    const gw = !sx && !M.at && !r.bar ? phCxGwHtml(M, key) : "";   // her 2026-12-15 pick: Goes with on a phone's drawer too
-    const right = `<h4>Notes</h4>${notes || `<div class="meta">No notes</div>`}${form}${gEd}${gw ? `<div class="ph-cx-ed gw"><div class="ph-cx-line ph-cx-gfs">${gw}</div></div>` : ""}${r.kind === "sx" && !M.at ? phCxGrpLineHtml(r, M) : ""}`;   // her 2026-11-21 pick 3: tap a sign, then its complaint
+    const gEd = !sx && !M.ro && /^(main$|s:|p:)/.test(key) && r.s.track !== "bar" && !r.s.energy ? `<div class="ph-cx-ed gw"><div class="ph-cx-line ph-cx-gfs">${phCxGoalEdHtml(rec, key, r.s.text, r.s)}</div></div>` : "";
+    const gw = !sx && !M.ro && !r.bar ? phCxGwHtml(M, key) : "";   // her 2026-12-15 pick: Goes with on a phone's drawer too
+    const right = `<h4>Notes</h4>${notes || `<div class="meta">No notes</div>`}${form}${gEd}${gw ? `<div class="ph-cx-ed gw"><div class="ph-cx-line ph-cx-gfs">${gw}</div></div>` : ""}${r.kind === "sx" && !M.ro ? phCxGrpLineHtml(r, M) : ""}`;   // her 2026-11-21 pick 3: tap a sign, then its complaint
     return `<div class="ph-cx-dr${g ? " ga" : ""}${fx ? " in" : ""}" data-cx-dr="${esc(key)}"${phCxAreaSty(g)}><div>${left}</div><div>${right}</div></div>`;
   }
   // under the pain rows: Add pain, + Pick areas, Close-ups · Surgeries · Pain intake (the pain map's own pieces, drawn here); the Pain area's
@@ -153517,8 +153552,8 @@ Difficult to sweat|no_sweat_tend:r`;
     return o;
   }
   function phCxGoalToWrite(name, key, g) {
-    const rec = phPatientPeek(name) || {}, old = phCxGoalToGet(rec, key, null), v = phCxGoalToNorm(Object.assign({}, g, { at: old && old.at }));
-    if (v && old && (v.n !== old.n || v.u !== old.u)) v.at = keyOf(TODAY);   // a new time starts its clock today
+    const rec = phPatientPeek(name) || {}, old = phCxGoalToGet(rec, key, null), v = phCxGoalToNorm(Object.assign({}, g, { at: (old && old.at) || phCxDayOf(name) }));
+    if (v && old && (v.n !== old.n || v.u !== old.u)) v.at = phCxDayOf(name);   // a new time starts its clock on the day being worked on
     const put = o => { if (v) o.goalTo = v; else delete o.goalTo; };
     if (key.indexOf("p:") === 0) {
       const st = phCxPainState(name, rec, phCxItems(name)); if (!st) return false;
@@ -153768,7 +153803,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCxPrSet(name, key, what, val) {
     if (/^g:/.test(key)) return phCxGrpRankSet(name, key, what === "main" ? 1 : what === "place" && (+val === 2 || +val === 3) ? +val : 0);
     if (what === "past") {   // her 2026-12-05 "used to have vomiting, but it's not current": a record only, off the rating table
-      if (!phCxWrite(name, tr => { const m = tr.past || (tr.past = {}); if (val === "0") delete m[key]; else m[key] = keyOf(TODAY); if (!Object.keys(m).length) delete tr.past; })) return false;
+      if (!phCxWrite(name, tr => { const m = tr.past || (tr.past = {}); if (val === "0") delete m[key]; else m[key] = phCxDayOf(name); if (!Object.keys(m).length) delete tr.past; })) return false;
       phCxPrDone(name); return true;
     }
     let M = phCxPrModel(name), r = M.rows.find(x => x.key === key); if (!r) return false;
@@ -153892,7 +153927,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const m = /^(Acute|Chronic) · (.+)$/.exec(auto || ""), len = m ? m[2] : auto || "", ac = !words && m ? m[1] : "", full = words || auto || "";
     const tip = full ? ` title="${esc(full)}"` : "", acw = ac ? `<span class="hlac">${ac}</span>` : ad && (words || len) ? `<span class="hlac adt" title="Added ${esc(ad)}">+ ${esc(ad)}</span>` : "";
     const ih = !(words || len) && inh ? inh : "";   // her synth22 2026-12-09 pick 1: the complaint's, dashed, until it has its own
-    if (M.at) return `<span class="hlb"${tip}>${esc(words || len)}${ih ? `<span class="inh">${esc(ih)}</span>` : ""}${acw}</span>`;
+    if (M.ro) return `<span class="hlb"${tip}>${esc(words || len)}${ih ? `<span class="inh">${esc(ih)}</span>` : ""}${acw}</span>`;
     return `<span class="hlb"><input type="text" class="ph-cxt-in hlin cxhl${ih ? " inh" : words || len ? "" : " miss"}"${ih ? ` data-inh="1"` : ""} data-cx-hl="${esc(key)}" data-dxm="hl"${pain ? ` data-cx-hlp="${esc(pain.pid)}|${pain.idx}"` : ""} placeholder="${ih ? esc(ih) : ad ? "+" + esc(ad) : "+"}" value="${esc(words || len)}" maxlength="40" autocomplete="off" aria-label="How long, ${esc(label || "")}"${ih ? ` title="Same as its complaint"` : tip}>${acw}</span>`;
   }
   document.addEventListener("change", e => {
@@ -153931,12 +153966,12 @@ Difficult to sweat|no_sweat_tend:r`;
   ["input", "change"].forEach(ev => document.addEventListener(ev, e => { const el = e.target && e.target.closest ? e.target.closest("#pharmacyPage :is(.ph-cxt, .ph-cx.c2) input.cxhl") : null; if (el) phCxHlMiss(el); }));
   function phCxGrpLineHtml(r, M, extra) {
     const k = esc(r.x.key), chip = (v, lab, on) => `<button type="button" class="ph-cx-chip${on ? " on" : ""}" data-cx-grp="${k}|${esc(v)}" aria-pressed="${on}">${esc(lab)}</button>`;
-    return `<div class="ph-cx-ed gw" data-cx-ed="${esc(r.key)}"><div class="ph-cx-line ph-cx-gfs">${M.at ? "" : phCxSxSinceFHtml(M.rec, r.x) + phCxGoalEdHtml(M.rec, "x:" + r.x.key, r.x.label)}${extra || ""}${phCxLineF("Goes with", `<span class="ph-cx-pbtns">${(T => { const dg = phCx2DxGrp(M.rec), at = new Set(r.x.keys.map(x => dg[x]).concat(r.grp)); return T.map(c => chip(c.key, c.text, at.has(c.key))).join("") + chip("-", "Signs to check", !T.some(c => at.has(c.key))); })(phCxGrpTargets(M))}</span>`, "gw")}</div></div>`;
+    return `<div class="ph-cx-ed gw" data-cx-ed="${esc(r.key)}"><div class="ph-cx-line ph-cx-gfs">${M.ro ? "" : phCxSxSinceFHtml(M.rec, r.x) + phCxGoalEdHtml(M.rec, "x:" + r.x.key, r.x.label)}${extra || ""}${phCxLineF("Goes with", `<span class="ph-cx-pbtns">${(T => { const dg = phCx2DxGrp(M.rec), at = new Set(r.x.keys.map(x => dg[x]).concat(r.grp)); return T.map(c => chip(c.key, c.text, at.has(c.key))).join("") + chip("-", "Signs to check", !T.some(c => at.has(c.key))); })(phCxGrpTargets(M))}</span>`, "gw")}</div></div>`;
   }
   var phCxGa = { pk: "", key: "", q: "" };   // view state: the complaint whose "+ symptom" search is open, and the words in it
   var phCxGaHl = -1, phCxGaIn = new Set();   // the result ↑↓ has lit; the sign keys already in that complaint's group
   function phCxGaddHtml(M, name, r) {
-    if (!M || M.at || !r || r.bar || !r.s) return "";
+    if (!M || M.ro || !r || r.bar || !r.s) return "";
     const nm = r.s.energy && M.b ? "Energy" : phSymCase(r.s.text || ""), k = esc(r.key);
     if (!(phCxGa.pk === M.key && phCxGa.key === r.key)) return `<div class="ph-cxg"><span class="el" aria-hidden="true"></span><button type="button" class="ph-cx-chip" data-cxg-open="${k}" aria-expanded="false" aria-label="Add a symptom to ${esc(nm)}">+ Sign</button></div>`;
     phCxGaIn = new Set(((M.parts.grp || {})[r.key] || []).flatMap(x => x.x.keys));
@@ -154072,7 +154107,7 @@ Difficult to sweat|no_sweat_tend:r`;
     return `<span class="ph-cx-anl" title="${nm}"><span class="nm">${nm}</span><b>${Math.round(L.top.fit * 100)}%</b></span>`;
   }
   function phCxAnHtml(name, rec, M, st) {
-    if (!name || (M && M.at)) return "";   // an earlier visit is read only: the questions are today's
+    if (!name || (M && M.ro)) return "";   // an earlier visit is read only: the questions are today's
     let L, chips;
     try { L = phCxAnLead(name, rec); chips = phClAskChipsHtml(name, L.eff, L.picks); } catch (e) { return ""; }
     if (!chips && !L.hasTicks) return "";
@@ -154085,7 +154120,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const pp = [...phCxXPulseMap(name, rec, phCxPulsePts(rec, M.today)).entries()].slice(-3);   // her 2026-12-18: the phone shows the same bar and percent a visit as the table
     const pulse = pp.length ? `<div class="ph-cx-plrow ph-cx-plb" data-cx-qx="pulse" role="button" tabindex="0"><span class="k">Pulse</span><span class="ph-xvs">${pp.map(([d, v]) => `<span class="ph-xv"><small>${esc(phCycShortLbl(d))}</small>${phCxXBar(v)}</span>`).join("")}</span></div>` : "";
     const R = phCxRxParts(name, plan, M, TV), ptsE = R.ptsBox;
-    const pts = phVisitKind(name).k !== "herb" ? `<div class="ph-cx-ptsrow"><button type="button" class="k" data-keep-size ${ptsE ? `data-cx-ptsopen="1" aria-expanded="${phCxPtsOpen === M.key}"` : `${M.at ? "" : 'data-flow-go="treatment"'}`}>Points</button>${phCxPtsHtml(M, R, TV, !!ptsE)}</div>` : "";
+    const pts = phVisitKind(name).k !== "herb" ? `<div class="ph-cx-ptsrow"><button type="button" class="k" data-keep-size ${ptsE ? `data-cx-ptsopen="1" aria-expanded="${phCxPtsOpen === M.key}"` : `${M.ro ? "" : 'data-flow-go="treatment"'}`}>Points</button>${phCxPtsHtml(M, R, TV, !!ptsE)}</div>` : "";
     return pulse + pts + phCxQxRxHtml(name, plan, M) + `<div class="ph-cxv-add ph-cx-qxl">${herbs}${PH_TODAY_EXAM_PARTS.map(p => { const done = phTodayDonePart(rec, p.id); return `<button type="button" class="ph-cx-chip" data-cx-qx="${p.id}">${done ? p.label + " ✓" : "+ " + p.label}</button>`; }).join("")}</div>`;
   }
   // the card asks Fang Bing Ren the same questions many times while it is drawn: one memo for the whole draw, as the full page draw has
@@ -154191,13 +154226,13 @@ Difficult to sweat|no_sweat_tend:r`;
     };
     // her 2026-12-18 "easier way to organise symptoms instead of clicking twice to click on goes with": a row opened with no tab picked shows its
     // Goes with chips at once (the tab is lit); one tap on the name files it, the other tabs still open on a tap
-    if (!tab && !M.at && gw()) tab = "gw";
-    const tabs = [M.back && !dx ? ["days", "Days"] : 0, !M.at && !dx && !bare ? ["goal", "Goal"] : 0, gw() ? ["gw", "Goes with"] : 0, ["edit", cc ? "Edit" : "More"]].filter(Boolean);
+    if (!tab && !M.ro && gw()) tab = "gw";
+    const tabs = [M.back && !dx ? ["days", "Days"] : 0, !M.ro && !dx && !bare ? ["goal", "Goal"] : 0, gw() ? ["gw", "Goes with"] : 0, ["edit", cc ? "Edit" : "More"]].filter(Boolean);
     const fk = cc ? (S.main ? (rec.complaint || {}).mainFbrKey : S.fbrKey) : "";
     const body = tab === "days" ? (f => (f || (wk && wk.strip) ? line((wk ? wk.strip : "") + f) : ""))(phCxFqF(M, key, nm, o.fq))
       : tab === "goal" ? line(phCxGoalEdHtml(rec, cc ? key : "x:" + r.x.key, nm, cc ? S : undefined))
       : tab === "gw" ? line(gw())
-      : tab === "edit" ? `<div class="dt1">${M.at || r.bar || dx ? "" : phCxPrBtnHtml(M, r)}${side}${cc && !dx ? phCxDxChipHtml(M, S, key) : ""}${cc ? (fk ? phCxFbmHtml(rec, [fk], key) : phCxLnkHtml(name, S, key)) : phCxFbmHtml(rec, r.x.keys || [r.x.key], r.grp)}</div>${cc ? phCxLnkMenuHtml(name, S, key) : ""}`
+      : tab === "edit" ? `<div class="dt1">${M.ro || r.bar || dx ? "" : phCxPrBtnHtml(M, r)}${side}${cc && !dx ? phCxDxChipHtml(M, S, key) : ""}${cc ? (fk ? phCxFbmHtml(rec, [fk], key) : phCxLnkHtml(name, S, key)) : phCxFbmHtml(rec, r.x.keys || [r.x.key], r.grp)}</div>${cc ? phCxLnkMenuHtml(name, S, key) : ""}`
         + (!cc ? "" : bare ? line(`<span class="ph-cx-pbtns">${phEpLineHtml(phEpModel(M), key)}</span>`) : S.pain ? `<div class="ph-cx-ed pn" data-cx-ed="${k}">${phCxEdBodyHtml(name, M, S.pain.idx)}${phCxPainLineHtml(S, M, "", true)}</div>` : `<div class="ph-cx-ed" data-cx-ed="${k}">${phCxCcLineHtml(S, M, "", true)}</div>`) : "";
     const note = M.back ? `<input type="text" class="ph-cxt-in nt" data-cx-note-in="${k}" data-cx-day="${M.today}" maxlength="140" value="${esc(phCxNoteToday(M, name, key))}" placeholder="Note" autocomplete="off" aria-label="Note, ${esc(nm)}">` : "";
     return `<div class="det"><div class="dl">${note}<span class="hl1">For${hl}</span><span class="ph-tng2-seg" role="group" aria-label="${esc(nm)}, details">${tabs.map(([t, l]) => `<button type="button" class="ph-ltr-qual${tab === t ? " on" : ""}" data-cx2-tab="${k}|${t}" aria-expanded="${tab === t}">${l}</button>`).join("")}</span></div>${body}</div>`;
@@ -154259,15 +154294,15 @@ Difficult to sweat|no_sweat_tend:r`;
       bar = `<input type="text" class="ph-cxt-in nt" data-cx-note-in="${k}" data-cx-day="${M.today}" maxlength="140" value="${esc(phCxNoteToday(M, name, key))}" placeholder="Note" autocomplete="off" aria-label="More info, ${esc(nm)}">`;
     }
     const open = phCxGa.pk === M.key && phCxGa.key === key, ed = phCxEd.pk === M.key && phCxEd.key === key;
-    const plus = !M.at && (o.main && !r.bar || o.dxh) ? `<button type="button" class="ph-cx-chip sxb${open ? " on" : ""}" ${open ? `data-cxg-close="1"` : `data-cxg-open="${k}"`} aria-expanded="${open}" aria-label="Symptoms of ${esc(nm)}">${open ? "Done" : "+ Sx"}</button>` : "";
+    const plus = !M.ro && (o.main && !r.bar || o.dxh) ? `<button type="button" class="ph-cx-chip sxb${open ? " on" : ""}" ${open ? `data-cxg-close="1"` : `data-cxg-open="${k}"`} aria-expanded="${open}" aria-label="Symptoms of ${esc(nm)}">${open ? "Done" : "+ Sx"}</button>` : "";
     // what she has set on it: side, diagnosis, goal, days, notes
     const sideV = String((phEpTr(rec).side || {})[key] || ""), dxv = cc && !dx && /^(main$|s:|p:)/.test(key) ? phCxDxOf(rec, S, key) || "" : "", goal = dx ? "" : phCxGoalToLineHtml(phCxGoalToGet(rec, key, cc ? S : undefined), cc ? S : null);
     const last = phCxNotesBefore(rec, key, M.today)[0], note = M.back && !ed ? phCxNoteToday(M, name, key) : "", wkT = ed && phCx2Tab.k === M.key + "|" + key && phCx2Tab.t === "days", wk = M.back && !dx && !en ? phCxWkParts(M, key, nm, wkT) : null;
-    const sub = [sideV && !(cc && S.pain) ? `<span>${esc(PH_CX_SIDE[sideV][0])}</span>` : "", dxv ? `<span>${esc(dxv)}</span>` : "", goal, ...(cc && !dx && !en && !M.at ? phCx2OwnSigns(rec, name, key, nm).map(t => `<span><b>Sign</b> ${esc(t)}</span>`) : []), last ? `<span title="${esc(last.n)}"><b>${esc(phCycShortLbl(last.day))}</b> ${esc(last.n)}</span>` : "", note ? `<span><b>Today</b> ${esc(note)}</span>` : "", o.shared ? `<span>${esc(o.shared)}</span>` : "", o.cyt ? `<span>${esc(o.cyt)}</span>` : ""].filter(Boolean);
-    let h = `<div class="g${o.main ? " cc" : ""}${o.kid ? " kid" : ""}${o.dxh ? " dxh" : ""}${W.v === "g" ? " gone" : ""}${ed ? " edon" : ""}" data-cx-row="${k}"><span class="cell"><span class="nm" data-cx-rn="${k}" title="${esc(nm)}"${!M.at && !o.dxh && !dx && !en && !r.bar && key !== "main" ? ` draggable="true"` : ""}><span class="t">${esc(words)}</span></span>${plus}</span><span class="for">${hl}</span><span class="prog">${prog}</span><span class="rt">${bar}</span><span class="tn">${box}</span></div>`;
+    const sub = [sideV && !(cc && S.pain) ? `<span>${esc(PH_CX_SIDE[sideV][0])}</span>` : "", dxv ? `<span>${esc(dxv)}</span>` : "", goal, ...(cc && !dx && !en && !M.ro ? phCx2OwnSigns(rec, name, key, nm).map(t => `<span><b>Sign</b> ${esc(t)}</span>`) : []), last ? `<span title="${esc(last.n)}"><b>${esc(phCycShortLbl(last.day))}</b> ${esc(last.n)}</span>` : "", note ? `<span><b>Today</b> ${esc(note)}</span>` : "", o.shared ? `<span>${esc(o.shared)}</span>` : "", o.cyt ? `<span>${esc(o.cyt)}</span>` : ""].filter(Boolean);
+    let h = `<div class="g${o.main ? " cc" : ""}${o.kid ? " kid" : ""}${o.dxh ? " dxh" : ""}${W.v === "g" ? " gone" : ""}${ed ? " edon" : ""}" data-cx-row="${k}"><span class="cell"><span class="nm" data-cx-rn="${k}" title="${esc(nm)}"${!M.ro && !o.dxh && !dx && !en && !r.bar && key !== "main" ? ` draggable="true"` : ""}><span class="t">${esc(words)}</span></span>${plus}</span><span class="for">${hl}</span><span class="prog">${prog}</span><span class="rt">${bar}</span><span class="tn">${box}</span></div>`;
     if (sub.length) h += `<div class="sb${o.kid ? " kid" : ""}" data-voice-skip>${sub.join("")}</div>`;
     if (wk && wk.strip && !wkT && phCxWk(day.wk)) h += `<div class="sb wks">${wk.strip}</div>`;
-    if (ed) h += phCx2DetHtml(M, name, r, o, nm, wk, hl, !M.at && PH_CX_ACHE.test(nm) && !(cc && S.pain) && !dx ? `<button type="button" class="ph-cx-chip cxsd${sideV ? " on" : ""}" data-cx-side="${k}" data-v="${sideV}" aria-label="Side, ${esc(nm)}: ${PH_CX_SIDE[sideV][1]}">${PH_CX_SIDE[sideV][0]}</button>` : "");
+    if (ed) h += phCx2DetHtml(M, name, r, o, nm, wk, hl, !M.ro && PH_CX_ACHE.test(nm) && !(cc && S.pain) && !dx ? `<button type="button" class="ph-cx-chip cxsd${sideV ? " on" : ""}" data-cx-side="${k}" data-v="${sideV}" aria-label="Side, ${esc(nm)}: ${PH_CX_SIDE[sideV][1]}">${PH_CX_SIDE[sideV][0]}</button>` : "");
     if (open && plus) h += phCx2PickHtml(M, name, r, o.dxh);
     return h;
   }
@@ -154286,7 +154321,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!(s >= 60 && s <= 260 && di >= 30 && di <= 160 && s > di)) { presSavedToast("That looks off. Try 120 / 80."); return false; }
     const rec = phPatientRec(name); if (!rec) return false;
     rec.body = rec.body || { readings: [] }; const L = Array.isArray(rec.body.bp) ? rec.body.bp : (rec.body.bp = []);
-    L.push({ id: uid(), d: keyOf(TODAY), s, di, at: Date.now() });
+    L.push({ id: uid(), d: phCxDayOf(name), s, di, at: Date.now() });
     if (savePharmacy() === false) { L.pop(); presSavedToast(PH_PAT_SAVE_FAIL); return false; }
     return true;
   }
@@ -154298,11 +154333,11 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   function phCx2BpHtml(M) {
     const t = phBpTxt(M.rec);
-    if (M.at) return t ? `<span class="bpv">BP ${esc(t)}</span>` : "";
+    if (M.ro) return t ? `<span class="bpv">BP ${esc(t)}</span>` : "";
     if (phCx2Bp !== M.key) return `<button type="button" class="ph-cx-chip" data-cx2-bp="1">${t ? "BP " + esc(t) : "+ BP"}</button>`;
     return `<span class="bp"><input type="text" inputmode="numeric" class="ph-cxt-in" data-cx2-bps="1" maxlength="7" placeholder="120" autocomplete="off" aria-label="Blood pressure, top number">/<input type="text" inputmode="numeric" class="ph-cxt-in" data-cx2-bpd="1" maxlength="3" placeholder="80" autocomplete="off" aria-label="Blood pressure, bottom number"><button type="button" class="ph-cx-chip" data-cx2-bpsave="1">Save</button><button type="button" class="ph-cx-chip" data-cx2-bp="1" aria-label="Close blood pressure">×</button></span>`;
   }
-  const phCx2BpListHtml = M => { const L = phCx2Bp === M.key && !M.at ? phBpList(M.rec).reverse().slice(0, 12) : []; return L.length ? `<div class="bpl">${L.map(x => `<span>${esc(phCycShortLbl(x.d))} <b>${x.s}/${x.di}</b><button type="button" class="ph-sl-rm" data-cx2-bprm="${esc(x.id)}" aria-label="Remove ${x.s}/${x.di}" title="Remove">×</button></span>`).join("")}</div>` : ""; };
+  const phCx2BpListHtml = M => { const L = phCx2Bp === M.key && !M.ro ? phBpList(M.rec).reverse().slice(0, 12) : []; return L.length ? `<div class="bpl">${L.map(x => `<span>${esc(phCycShortLbl(x.d))} <b>${x.s}/${x.di}</b><button type="button" class="ph-sl-rm" data-cx2-bprm="${esc(x.id)}" aria-label="Remove ${x.s}/${x.di}" title="Remove">×</button></span>`).join("")}</div>` : ""; };
   // the chart head's Pain | Health, lit after the card has drawn (it knows the side)
   const phCx2SwHtml = name => { if (!phCcRibItems(name)) return ""; const on = phCx2Side[phPatientKey(name)] || "health"; return `<span class="cxsw ph-tng2-seg" data-cx2-sw="1" role="group" aria-label="Pain or health">${[["pain", "Pain"], ["health", "Health"]].map(([k, l]) => `<button type="button" class="ph-ltr-qual${on === k ? " on" : ""}" data-cx2-side="${k}" aria-pressed="${on === k}">${l}</button>`).join("")}</span>`; };
   function phCx2SwSync() {
@@ -154370,7 +154405,7 @@ Difficult to sweat|no_sweat_tend:r`;
     };
     const today = C.chips.length > 1 || (C.chips.length === 1 && !EP.tk.has(C.chips[0].key)) ? `<div class="today" role="group" aria-label="Today's focus">${C.chips.map(r => `<button type="button" class="${EP.tk.has(r.key) ? "on" : ""}" data-keep-size data-cx2-f="${esc(r.key)}" aria-pressed="${EP.tk.has(r.key)}" title="${EP.tk.has(r.key) ? "Shown below, tap to unpick: " : ""}${esc(phCx2Nm(r))}">${esc(phCx2Nm(r))}</button>`).join("")}</div>` : "";   // her 2026-12-18 "i dont like when its selected and its a cross": a picked chip keeps its name, solid fill, no x
     M.plW = w;
-    const simB = !M.at && !phFastIsMe(name) && phSimCcs(name).length ? `<button type="button" class="ph-cx-chip" data-sp-open="cases">Similar cases</button>` : "";
+    const simB = !M.ro && !phFastIsMe(name) && phSimCcs(name).length ? `<button type="button" class="ph-cx-chip" data-sp-open="cases">Similar cases</button>` : "";
     const cycOn = phCxCycShows(rec, name), SEL = phCxSelSt.pk === pk ? phCxSelSt : { on: false, keys: [], mv: false };
     const gi = (key, g, html) => !cycOn ? html : `<div class="ph-cx-gi${SEL.keys.includes(key) ? " sel" : ""}" data-cxg="${esc(key)}" data-cxg-g="${esc(g)}">${SEL.on ? `<button type="button" class="ph-cx-tick" data-cxg-tick="${esc(key)}" aria-pressed="${SEL.keys.includes(key)}" aria-label="Select"></button>` : ""}<div class="gb">${html}</div></div>`;
     const selB = cycOn ? `<button type="button" class="ph-cx-chip${SEL.on ? " on" : ""}" data-cxg-mode="1" aria-pressed="${SEL.on}">Select</button>` : "";
@@ -154401,10 +154436,10 @@ Difficult to sweat|no_sweat_tend:r`;
     // medical history: hers and the family's, allergies and surgery filed today, complaints she closed
     const has = new Set(C.dx.concat(C.tops).map(r => phDxNorm(r.s.text))), added = phSlBandList(M), addK = new Set(added.map(x => x.k).filter(Boolean));
     const hx = phHxItems(rec).filter(x => x.fam || !has.has(phDxNorm(x.label))).sort((a, b) => a.fam - b.fam || phAz(a.label, b.label)), sg = phSgList(rec).filter(x => !added.some(a => a.t === "sg" && phDxNorm(a.n) === phDxNorm(x.what)));
-    const hRow = (n, kind, rm) => `<div class="hist" data-keep-size${M.at ? "" : ' data-flow-prof="medhx" tabindex="0"'}><span class="t">${esc(phTitle(n))}</span><small>${esc(kind)}</small>${rm || ""}</div>`;
+    const hRow = (n, kind, rm) => `<div class="hist" data-keep-size${M.ro ? "" : ' data-flow-prof="medhx" tabindex="0"'}><span class="t">${esc(phTitle(n))}</span><small>${esc(kind)}</small>${rm || ""}</div>`;
     const hist = added.map(x => hRow(x.n, [x.detail, x.kind].filter(Boolean).join(" · "), phSlRm(x.t, x.n))).concat(hx.filter(x => !addK.has(x.k)).map(x => hRow(x.label, x.fam ? "Family" : "Patient")), sg.map(x => hRow(x.what, [x.when, "Surgery"].filter(Boolean).join(" · "))));
     const past = phEpTr(rec).past || {}, pastL = ((rec.complaint || {}).secondary || []).filter(x => x && past["s:" + x.id] && String(x.text || "").trim()).map(x => ["s:" + x.id, x.text]).concat(M.rows.filter(r => past[r.key] && !r.bar && !/^s:/.test(r.key)).map(r => [r.key, r.kind === "sx" ? r.x.label : phCx2Nm(r)])), po = !!phEpPastOpen[pk];
-    const pastH = pastL.length ? `<div class="none"><button type="button" class="ph-cx-chip${po ? " on" : ""}" data-ep-past="1" aria-expanded="${po}">Past complaints ${pastL.length} ▾</button></div>` + (po ? pastL.map(([k, l]) => `<div class="hist"><span class="t">${esc(phSymCase(l))}</span><small>${esc(phEpPastText(rec, k))}</small>${M.at ? "" : `<button type="button" class="ph-cx-chip" data-ep-again="${esc(k)}" aria-label="${esc(l)}: again">Again</button>`}</div>`).join("") : "") : "";
+    const pastH = pastL.length ? `<div class="none"><button type="button" class="ph-cx-chip${po ? " on" : ""}" data-ep-past="1" aria-expanded="${po}">Past complaints ${pastL.length} ▾</button></div>` + (po ? pastL.map(([k, l]) => `<div class="hist"><span class="t">${esc(phSymCase(l))}</span><small>${esc(phEpPastText(rec, k))}</small>${M.ro ? "" : `<button type="button" class="ph-cx-chip" data-ep-again="${esc(k)}" aria-label="${esc(l)}: again">Again</button>`}</div>`).join("") : "") : "";
     const med = hist.length || pastL.length ? sec("Medical History") + (hist.length ? `<div class="hists">${hist.join("")}</div>` : "") + pastH : "";
     // the other side, one line
     const oth = C.oth.filter(r => !phCx2IsRen(r)), on2 = oth.length + C.othC.length, fo = !!phCx2Fold[pk], ol = C.side === "health" ? "Pain" : "Health";
@@ -154419,7 +154454,7 @@ Difficult to sweat|no_sweat_tend:r`;
     }
     const books = w + 30 > 640 ? phPastBookDays(name) : [], scored = new Set(Object.keys(phCxDays(rec))); M.series.forEach(s => s.hist.forEach(h => { if (h.v != null) scored.add(h.day); }));
     const vb = (d, lab, on, quiet) => `<button type="button" class="ph-cx-thv${on ? " on" : ""}${quiet ? " ns" : ""}" data-cx-at="${d}" role="menuitemradio" aria-checked="${on}">${lab}${on ? `<i class="tk" aria-hidden="true">✓</i>` : ""}</button>`;
-    const menu = (books.length ? `<span class="ph-cx-swk">Visit</span><span class="ph-cx-thvs">${vb("", "Today " + esc(phCycShortLbl(M.now)), !M.at, false)}${books.map(d => vb(d, esc(phCycShortLbl(d) + phCxYr(d)), M.today === d, !scored.has(d))).join("")}</span>` : "")
+    const menu = (books.length ? `<span class="ph-cx-swk">Visit</span><span class="ph-cx-thvs">${M.at && M.work ? "" : vb("", "Today " + esc(phCycShortLbl(M.now)), !M.at, false)}${books.map(d => vb(d, esc(phCycShortLbl(d) + phCxYr(d)), M.today === d, !scored.has(d))).join("")}</span>` : "")
       + (M.back ? jb("Compare with", sw(M.cmp === "base", `data-cx-cmp="base"`, "Baseline") + sw(M.cmp === "last", `data-cx-cmp="last"`, "Last visit"), "From") : "") + (M.hasEarlier ? jb("Visits shown", sw(M.range === "plan", `data-cx-range="plan"`, "This plan") + sw(M.range === "all", `data-cx-range="all"`, "All"), "Shown") : "")
       + jb("Scale", sw(M.scale === "ten", `data-cx-scale="ten"`, "0–10") + sw(M.scale === "pct", `data-cx-scale="pct"`, "% better"), "Scale");
     const off = Object.keys(phCxSxOff(rec)), nw = off.length ? `<span class="ph-cx-nw"><span class="k">Not watching</span>${off.map(k => `<button type="button" class="ph-cx-unw" data-cx-unw="${esc(k)}" title="Watch it again">${esc(phSignLabel(k))} ↺</button>`).join("")}</span>` : "";
@@ -154553,7 +154588,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const cur = all.filter(x => x.date === day).pop() || null, before = all.filter(x => x.date < day);
     const f0 = before[0] || null, l0 = before[before.length - 1] || null;
     // due: never scored, or four visits since the last score (phFpDue, the Checklist's own cadence); a score on this day clears it
-    const due = !cur && !M.at && (!all.length || phFpDue(rec).due);
+    const due = !cur && !M.ro && (!all.length || phFpDue(rec).due);
     const pk = M.key, photosOff = !!M.at, photos = photosOff ? null : phRenPhotosFor(pk);
     if (!photosOff && photos == null && pk) setTimeout(() => { if (phRenPhotosFor(pk) == null) phRenLoadPhotosFor(pk); }, 0);
     return { cur, f0, l0, tt: phFpTotals(cur || l0), due, pk, photos, photosOff, dayLab: M.at ? phCycShortLbl(M.at) : "today" };
@@ -154811,7 +154846,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   function phCxIvfRowsHtml(M, name, nC) {
     const rec = M.rec;
-    if (M.at || !rec) return "";
+    if (M.ro || !rec) return "";
     const ivf = phCxIvfShows(rec, name);
     if (!ivf && !phCxCycShows(rec, name)) return "";
     const rows = ivf ? phIvfCyclesSorted(rec) : [];
@@ -154990,14 +155025,14 @@ Difficult to sweat|no_sweat_tend:r`;
     const shown = all.slice(-4), more = all.slice(0, -4), lab = d => esc(phCycShortLbl(d) + phCxYr(d));
     const sel = more.length ? `<select class="ph-cx-chip${M.at && more.includes(M.at) ? " on" : ""}" data-cx-atsel="1" aria-label="Earlier visits"><option value="">Earlier</option>${more.slice().reverse().map(d => `<option value="${d}"${M.at === d ? " selected" : ""}>${lab(d)}</option>`).join("")}</select>` : "";
     const b = (d, t, on) => `<button type="button" class="ph-cx-chip${on ? " on" : ""}" data-cx-at="${d}" aria-pressed="${on}">${t}</button>`;
-    return `<div class="ph-cx-vbar ph-cx-vtop" role="group" aria-label="Visit"><span class="k">Visit</span>${sel}${shown.map(d => b(d, lab(d), M.at === d)).join("")}${b("", "Today", !M.at)}</div>`;
+    return `<div class="ph-cx-vbar ph-cx-vtop" role="group" aria-label="Visit"><span class="k">Visit</span>${sel}${shown.map(d => b(d, lab(d), M.at === d)).join("")}${M.at && M.work ? "" : b("", "Today", !M.at)}</div>`;
   }
   function phCxDxStripHtml(name, plan, M) {
     const rec = (M && M.rec) || phPatientPeek(name) || {}, cur = plan || phTpShownPlan(name), open = phPlanOpen(cur);
     const v = open ? phDxSaid(name, cur, rec) : phDxVisit(name, rec);
-    const box = M && M.at ? `<span class="v">${esc(v)}</span>`
+    const box = M && M.ro ? `<span class="v">${esc(v)}</span>`
       : `<input type="text" class="ph-cxt-in ph-cxt-dx" data-dxm="cc" data-dx-multi="1" maxlength="400" data-ts-fg="focus" data-ts-fg-plan="${esc(plan && open ? plan.id : "")}" data-ts-fg-name="${esc(name)}" value="${esc(v)}" placeholder="Diagnosis" autocomplete="off" aria-label="Diagnosis">`;
-    return `<div class="ph-cx-dxs">${box}${M && M.at ? "" : `<button type="button" class="ph-cx-chip ph-cx-dxgo" data-keep-size data-flow-prof="patdx" aria-label="Diagnosis" title="Diagnosis">›</button>`}</div>`;   // an earlier day: read only, the sheet edits today's
+    return `<div class="ph-cx-dxs">${box}${M && M.ro ? "" : `<button type="button" class="ph-cx-chip ph-cx-dxgo" data-keep-size data-flow-prof="patdx" aria-label="Diagnosis" title="Diagnosis">›</button>`}</div>`;   // an earlier day: read only, the sheet edits today's
   }
   // her pick 2026-12-14: a complaint's own diagnosis chip (complaint.dx / secondary[].dx / a pain's p.dx); never rec.dxHers
   var phCxDxEd = "";   // "patient key|row key" with its Dx box open (view state, never saved)
@@ -155013,7 +155048,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const pm = S.pain ? (M.pain && S.pain.idx != null ? M.pain.pid + "|" + S.pain.idx : "") : "";
     if (S.pain && !pm) return "";
     const v = phCxDxOf(M.rec || {}, S, key); if (v == null) return "";
-    if (M.at) return v ? `<span class="ph-cx-dxc ro">${esc(v)}</span>` : "";
+    if (M.ro) return v ? `<span class="ph-cx-dxc ro">${esc(v)}</span>` : "";
     if (phCxDxEd === M.key + "|" + key) return `<input type="text" class="ph-cxt-in ph-cx-dxin" data-cx-dxin="${esc(key)}"${pm ? ` data-cx-dxpm="${esc(pm)}"` : ""} data-dxm="${pm ? "pm" : "cc"}" maxlength="120" value="${esc(v)}" placeholder="Diagnosis" autocomplete="off" spellcheck="false" aria-label="Diagnosis, ${esc(S.text || "")}">`;
     return `<button type="button" class="ph-cx-chip ph-cx-dxc${v ? "" : " add"}" data-cx-dxc="${esc(key)}" aria-label="Diagnosis, ${esc(S.text || "")}">${v ? esc(v) : "+ Dx"}</button>`;
   }
@@ -155149,7 +155184,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!edit) return val;
     if (phCxPtsOpen !== M.key) return val || `<button type="button" class="ph-cx-chip" data-cx-ptsopen="1">+ Points</button>`;
     const now = R.drPts, last = R.lastPts, ticks = last ? phAcuSplitTyped(last.v).filter((p, i, a) => a.indexOf(p) === i && !now.includes(p)) : [];
-    return `<div class="ph-cx-pto"><div class="l"><input type="text" class="ph-cxt-in ph-cx-pts" data-cx-ptsadd="1" value="${esc(phCxPtsTyped.k === M.key ? phCxPtsTyped.v : "")}" placeholder="Add points" autocomplete="off" aria-label="Add points">${M.at ? "" : `<button type="button" class="ph-cx-chip ph-cx-ptsgo" data-keep-size data-flow-go="treatment" title="Point picker" aria-label="Point picker">›</button>`}</div>
+    return `<div class="ph-cx-pto"><div class="l"><input type="text" class="ph-cxt-in ph-cx-pts" data-cx-ptsadd="1" value="${esc(phCxPtsTyped.k === M.key ? phCxPtsTyped.v : "")}" placeholder="Add points" autocomplete="off" aria-label="Add points">${M.ro ? "" : `<button type="button" class="ph-cx-chip ph-cx-ptsgo" data-keep-size data-flow-go="treatment" title="Point picker" aria-label="Point picker">›</button>`}</div>
       ${now.length ? `<div class="l"><span class="k">${M.at ? esc(phCycShortLbl(M.at)) : "Today"}</span>${now.map(p => `<button type="button" class="ph-cx-chip pt on" data-cx-ptsrm="${esc(p)}" aria-label="Remove ${esc(p)}" aria-pressed="true">${esc(p)}</button>`).join("")}</div>` : ""}
       ${ticks.length ? `<div class="l"><span class="k">Last · ${esc(phCycShortLbl(last.d))}</span>${ticks.map(p => `<button type="button" class="ph-cx-chip pt" role="checkbox" aria-checked="false" data-cx-ptstk="${esc(p)}"><i aria-hidden="true"></i>${esc(p)}</button>`).join("")}</div>` : ""}</div>`;
   }
@@ -155271,10 +155306,10 @@ Difficult to sweat|no_sweat_tend:r`;
     const fq = (key, label, inh) => { const v = (phCxEntry(phCxDays(rec)[M.today], key) || {}).f || "", ih = !v && inh ? inh : ""; return `<input type="text" class="ph-cxt-in hlin cxfq${ih ? " inh" : ""}" data-cx-fq="${esc(key)}" list="phCxFqList" value="${esc(v)}" placeholder="${ih ? esc(ih) : "+"}" maxlength="16" autocomplete="off" aria-label="How often, ${esc(label || "")}" title="${ih ? "Same as its complaint" : "How often"}">`; };
     const day0 = Object.keys(phCxDays(rec)).sort()[0] || "", past = (rec.ccTrack && rec.ccTrack.past) || {}, sideM = (rec.ccTrack && rec.ccTrack.side) || {}, pastRows = [];
     const adt = () => "", adL = k => !k || !day0 || k <= day0 ? "" : phCycShortLbl(k) + phCxYr(k);
-    const sideH = (key, label) => { const v = String(sideM[key] || ""); return M.at && !v ? "" : `<button type="button" class="ph-cx-chip cxsd${v ? " on" : ""}" data-cx-side="${esc(key)}" data-v="${v}" aria-label="Side, ${esc(label)}: ${PH_CX_SIDE[v][1]}" title="${PH_CX_SIDE[v][1]}"${M.at ? " disabled" : ""}>${PH_CX_SIDE[v][0]}</button>`; };
-    const pastTr = (key, label, hl) => { pastRows.push(`<tr class="r tst pst" data-cx-row="${esc(key)}"><td class="pr">${M.at ? "" : `<button type="button" class="ph-cx-chip" data-ep-again="${esc(key)}" aria-label="${esc(label)}: again">Again</button>`}</td><td class="nm"><span class="nm"><span class="t">${esc(phSymCase(label))}</span></span></td><td class="dt" colspan="${nC - 3}">${esc(phEpPastText(rec, key) || hl || "")}</td><td class="mi"></td></tr>`); return ""; };
+    const sideH = (key, label) => { const v = String(sideM[key] || ""); return M.ro && !v ? "" : `<button type="button" class="ph-cx-chip cxsd${v ? " on" : ""}" data-cx-side="${esc(key)}" data-v="${v}" aria-label="Side, ${esc(label)}: ${PH_CX_SIDE[v][1]}" title="${PH_CX_SIDE[v][1]}"${M.ro ? " disabled" : ""}>${PH_CX_SIDE[v][0]}</button>`; };
+    const pastTr = (key, label, hl) => { pastRows.push(`<tr class="r tst pst" data-cx-row="${esc(key)}"><td class="pr">${M.ro ? "" : `<button type="button" class="ph-cx-chip" data-ep-again="${esc(key)}" aria-label="${esc(label)}: again">Again</button>`}</td><td class="nm"><span class="nm"><span class="t">${esc(phSymCase(label))}</span></span></td><td class="dt" colspan="${nC - 3}">${esc(phEpPastText(rec, key) || hl || "")}</td><td class="mi"></td></tr>`); return ""; };
     const addB = r => {
-      if (!r || M.at || r.bar || !r.s || (phCxGa.pk === M.key && phCxGa.key === r.key)) return "";
+      if (!r || M.ro || r.bar || !r.s || (phCxGa.pk === M.key && phCxGa.key === r.key)) return "";
       const nm = r.s.energy && M.b ? "Energy" : phSymCase(r.s.text || "");
       return `<button type="button" class="ph-cx-chip ph-cx-addb" data-cxg-open="${esc(r.key)}" aria-label="Add a symptom to ${esc(nm)}" title="+ Sx"><span class="w">+ Sx</span><svg class="icn n" aria-hidden="true"><use href="#i-plus"/></svg></button>`;
     };
@@ -155402,7 +155437,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const ivR = "";   // her 2026-12-18: Cycle is the first thing on the page (phCx2CardHtml's cycTop)
     let ivDone = !ivR;
     const ivAfter = r => { if (ivDone || !phCxIsFert(rec, r)) return ""; ivDone = true; return ivR; };
-    const orgN = M.at ? 0 : phCxOrgMoves(M).length;
+    const orgN = M.ro ? 0 : phCxOrgMoves(M).length;
     const gBlock = (a, n) => `<tr class="r cx gh${n === 1 ? " main" : ""}" data-cx-g="${esc(a.subj)}"><td class="pr">${phCxGprBtnHtml(a.subj, n)}</td><td class="nm" colspan="${nC - 1}"><span class="t">${esc(phSymCase(a.subj))}</span></td></tr>`
       + a.cc.map(r => block(r, "kid") + ivAfter(r)).join("") + a.sx.map(r => r.kind === "cc" ? ccRow(r, "sx") : sxRow(r, true, a.subj)).join("");
     if (M.v2) W.watch = W.subs = [];
@@ -155432,7 +155467,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // her 2026-12-14 space saving: a part with nothing in it is one chip on a shared line; a filled part stays a full-width row (long
     // text never in narrow columns) and the whole row is its one door
     const adds = [];
-    const chipTo = (attr, text) => M.at && !phCxDayDoor(M, attr) ? "" : `<button type="button" class="ph-cx-chip" ${attr}>${text}</button>`;
+    const chipTo = (attr, text) => M.ro && !phCxDayDoor(M, attr) ? "" : `<button type="button" class="ph-cx-chip" ${attr}>${text}</button>`;
     let xtRows = 0; const xt = back && M.v2;   // the c2 page: no complaint columns to share, so the visit columns are wide
     // her 2026-12-22 "there is no appointment today. So there shouldn't be an appointment column today" (the Case page's rule): Today is a column
     // only with a booking, a logged session or an imported visit today, or once something is recorded today (so nothing recorded is ever hidden)
@@ -155447,7 +155482,7 @@ Difficult to sweat|no_sweat_tend:r`;
       attr = phCxDayDoor(M, attr);
       const lb = lab === "Formula" ? `<button type="button" class="ph-cxt-go" data-keep-size data-fx-open="${esc(name)}" title="Formulas over time">${lab}</button>` : `<span class="ph-cxt-go">${lab}</span>`;
       const isQ = /data-cx-qx/.test(attr), qp = (attr.match(/data-cx-qx="(\w+)"/) || [])[1], qd = i => isQ ? ` ${attr} data-cx-qd="${((PV[i].fnd || {})[qp] || {}).date || vis[i]}" tabindex="0"` : "";   // a Tongue / Pulse / Abdomen cell opens its own date
-      const plus = a => (M.at || noT) && !isQ ? "" : `<button type="button" class="ph-cx-chip ph-xplus" ${a} aria-label="Add ${lab}">+</button>`;
+      const plus = a => (M.ro || noT) && !isQ ? "" : `<button type="button" class="ph-cx-chip ph-xplus" ${a} aria-label="Add ${lab}">+</button>`;
       if (xt) {   // her 2026-12-22 pick B: one line a part, the picture beside its words; no Today cell without a Today column
         xtRows++;
         const go = noT ? "" : " go", cell = (w, f, add) => f ? `<div class="ph-xc">${f}${w ? `<div class="ph-xcw">${w}</div>` : ""}</div>` : w || add;
@@ -155457,7 +155492,7 @@ Difficult to sweat|no_sweat_tend:r`;
       return back ? open + `<td colspan="${nC - 4}"><div class="ph-cxv">` + lines.map((t, i) => t ? `<span class="dt0">${esc(phCycShortLbl(vis[i]))}</span><span class="v" data-voice-skip>${t}</span>` : "").join("") + `</div></td><td class="ch" colspan="3">${now}</td></tr>` : open + `<td colspan="${nC - 2}">${now}</td></tr>`;
     };
     const val = text => `<span class="ph-cxt-val" data-voice-skip>${esc(text)}</span>`;
-    const qx = attr => !M.at || /data-cx-qx/.test(attr);   // on an earlier visit only Tongue / Pulse / Abdomen (the quick sheet) can still be added
+    const qx = attr => !M.ro || /data-cx-qx/.test(attr);   // on an earlier visit only Tongue / Pulse / Abdomen (the quick sheet) can still be added
     // her 2026-12-20 "same as case view, include pic and chart": a Tongue, Pulse or Abdomen cell also shows that day's picture or chart (the Case page's own, read only)
     const figF = (k, d, now) => {
       const part = { tongue: "t", pulse: "p", abdomen: "a" }[k]; if (!part) return "";
@@ -155499,10 +155534,10 @@ Difficult to sweat|no_sweat_tend:r`;
         body += `<tr class="vf pts${open ? " open" : " go"}"${door}><td class="lab"${back ? "" : ` colspan="2"`}>${lab}</td><td colspan="${back ? nC - 1 : nC - 2}">${lines ? `<div class="ph-cxv">${lines}</div>` : ""}${phCxPtsHtml(M, R, TV, edit)}</td></tr>`;
       }
     }
-    const tri = phTriToday(rec), nSigns = M.at ? 0 : [...Object.values((tri && tri.d) || {}), ...Object.values((tri && tri.p) || {})].filter(v => v === true).length;
+    const tri = phTriToday(rec), nSigns = M.ro ? 0 : [...Object.values((tri && tri.d) || {}), ...Object.values((tri && tri.p) || {})].filter(v => v === true).length;
     if (nSigns && !noT) { const sg = row(xt ? "Symptom" : "Signs", `data-flow-go="patterns"`, [], val(nSigns + (nSigns === 1 ? " sign" : " signs"))); if (xt) symRow = sg; else body += sg; }
-    else if (xt) { if (!M.at && !noT) symRow = row("Symptom", `data-cx-find="1"`, [], chipTo(`data-cx-find="1"`, "+ Symptom")); }
-    else if (!M.at) adds.push(chipTo(`data-cx-find="1"`, "+ Symptom"));
+    else if (xt) { if (!M.ro && !noT) symRow = row("Symptom", `data-cx-find="1"`, [], chipTo(`data-cx-find="1"`, "+ Symptom")); }
+    else if (!M.ro) adds.push(chipTo(`data-cx-find="1"`, "+ Symptom"));
     // Pulse (her 2026-12-17 mock): the line of percent of normal across visits; words only for a visit with no marks
     const plW = Math.max(300, Math.min(640, (+M.plW || 900) - 190)), plSvg = phCxPulseLineHtml(rec, M.today, plW);
     let pulseRow = "";
@@ -155522,16 +155557,16 @@ Difficult to sweat|no_sweat_tend:r`;
     const meds = phMedsTaking(rec), hxL0 = phHxItems(rec).map(x => typeof x === "string" ? x : x.label || x.n || "").filter(Boolean);
     const hxL = M.v2 ? [] : hxL0;   // Medical history has its own list on the page
     if ((meds.length || hxL.length) && !noT) body += row(M.v2 ? "Medication" : "History", `data-flow-prof="${hxL.length ? "medhx" : "supplements"}"`, [], val([meds.length ? meds.length + (meds.length === 1 ? " medication" : " medications") : "", hxL.slice(0, 3).join(" · ") + (hxL.length > 3 ? " +" + (hxL.length - 3) : "")].filter(Boolean).join(" · ")), " hxr");
-    if (xt && !meds.length && !hxL.length) { if (!M.at && !noT) body += row("Medication", `data-flow-prof="supplements"`, [], chipTo(`data-flow-prof="supplements"`, "+ Medication")); }
+    if (xt && !meds.length && !hxL.length) { if (!M.ro && !noT) body += row("Medication", `data-flow-prof="supplements"`, [], chipTo(`data-flow-prof="supplements"`, "+ Medication")); }
     else if (!meds.length) adds.push(chipTo(`data-flow-prof="supplements"`, "+ Medication"));
     if (noT) adds.push(chipTo(`data-flow-prof="supplements"`, meds.length ? meds.length + (meds.length === 1 ? " medication" : " medications") : "+ Medication"));
     if (!hxL0.length) adds.push(chipTo(`data-flow-prof="medhx"`, "+ Medical history"));   // its page: Enter in the search box would file a complaint
     if (adds.some(Boolean)) body += `<tr class="vf adds"><td colspan="${nC}"><div class="ph-cxv-add">${adds.join("")}</div></td></tr>`;
     const hx = M.v2 ? [] : phSlBandList(M);
-    if (hx.length) body += band(M.at ? "Medical history" : "Medical history · added today", 0) + hx.map(x => `<tr class="r tst hx"${M.at ? "" : ' data-flow-prof="medhx" tabindex="0"'} title="${esc(x.n)}"><td class="pr">${x.kind}</td><td class="nm"><span class="nm"><span class="t">${esc(phTitle(x.n))}</span></span></td><td class="dt" colspan="${nC - 3}">${x.k ? `<span class="hxd">${esc(x.detail)}</span><input type="text" class="field-bare ph-cx-hxn" data-cx-hxn="${esc(x.k)}"${x.t === "fam" ? " data-cx-fam=\"1\"" : ""} value="${esc(x.note)}" placeholder="Note" aria-label="Note for ${esc(x.n)}" maxlength="200" autocomplete="off">` : esc(x.detail)}</td><td class="mi">${phSlRm(x.t, x.n)}</td></tr>`).join("");
+    if (hx.length) body += band(M.ro ? "Medical history" : "Medical history · added today", 0) + hx.map(x => `<tr class="r tst hx"${M.ro ? "" : ' data-flow-prof="medhx" tabindex="0"'} title="${esc(x.n)}"><td class="pr">${x.kind}</td><td class="nm"><span class="nm"><span class="t">${esc(phTitle(x.n))}</span></span></td><td class="dt" colspan="${nC - 3}">${x.k ? `<span class="hxd">${esc(x.detail)}</span><input type="text" class="field-bare ph-cx-hxn" data-cx-hxn="${esc(x.k)}"${x.t === "fam" ? " data-cx-fam=\"1\"" : ""} value="${esc(x.note)}" placeholder="Note" aria-label="Note for ${esc(x.n)}" maxlength="200" autocomplete="off">` : esc(x.detail)}</td><td class="mi">${phSlRm(x.t, x.n)}</td></tr>`).join("");
     // their own band, last (2026-11-30): the kind, its name, its date and its result; the whole row opens its page
     const tests = phCxTestList(M);
-    if (tests.length) body += band("Tests and scans", 0) + tests.map(x => `<tr class="r tst"${M.at ? "" : ` data-flow-prof="${x.go}" tabindex="0"`} title="${esc(x.label + (x.was ? " · " + x.was : x.val ? " · " + x.val : ""))}"><td class="pr">${x.kind}</td><td class="nm"><span class="nm"><span class="t">${esc(x.label)}</span></span></td><td class="dx"></td><td class="hl">${esc(phCxTestDay(x.day))}</td>${noT ? vis.map((d, i) => `<td class="n${nCls(i)}"${nAt(i)}>${i === nV - 1 ? `<span class="res">${esc(x.val)}</span> ${x.dir ? phCxtChg(x.dir === "better" ? 1 : x.dir === "worse" ? -1 : 0, "") : ""}${x.rm ? phSlRm(x.rm[0], x.rm[1]) : ""}` : ""}</td>`).join("") : (back ? `${nTds(() => "")}<td class="ch"><span class="res">${esc(x.val)}</span> ${x.dir ? phCxtChg(x.dir === "better" ? 1 : x.dir === "worse" ? -1 : 0, "") : ""}</td><td class="td"></td>` : `<td class="td"><span class="res">${esc(x.val)}</span></td><td class="fq"></td>`) + `<td class="mi">${x.rm ? phSlRm(x.rm[0], x.rm[1]) : ""}</td>`}</tr>`).join("");
+    if (tests.length) body += band("Tests and scans", 0) + tests.map(x => `<tr class="r tst"${M.ro ? "" : ` data-flow-prof="${x.go}" tabindex="0"`} title="${esc(x.label + (x.was ? " · " + x.was : x.val ? " · " + x.val : ""))}"><td class="pr">${x.kind}</td><td class="nm"><span class="nm"><span class="t">${esc(x.label)}</span></span></td><td class="dx"></td><td class="hl">${esc(phCxTestDay(x.day))}</td>${noT ? vis.map((d, i) => `<td class="n${nCls(i)}"${nAt(i)}>${i === nV - 1 ? `<span class="res">${esc(x.val)}</span> ${x.dir ? phCxtChg(x.dir === "better" ? 1 : x.dir === "worse" ? -1 : 0, "") : ""}${x.rm ? phSlRm(x.rm[0], x.rm[1]) : ""}` : ""}</td>`).join("") : (back ? `${nTds(() => "")}<td class="ch"><span class="res">${esc(x.val)}</span> ${x.dir ? phCxtChg(x.dir === "better" ? 1 : x.dir === "worse" ? -1 : 0, "") : ""}</td><td class="td"></td>` : `<td class="td"><span class="res">${esc(x.val)}</span></td><td class="fq"></td>`) + `<td class="mi">${x.rm ? phSlRm(x.rm[0], x.rm[1]) : ""}</td>`}</tr>`).join("");
     // her synth22 2026-12-03 round 3 (item 9, "Onto the table"): the Today heading names the visit being scored and opens the earlier
     // visits, Baseline / Last visit, This plan / All and the scale (phCxThmOpen); there is no ⋯
     const dayTh = `<th class="td"><button type="button" class="ph-cx-thb${M.at ? " hot" : ""}" data-cx-thb="1" data-keep-size aria-haspopup="menu" aria-expanded="false">${M.at ? esc(phCycShortLbl(M.at)) : "Today"}<svg class="icn" aria-hidden="true"><use href="#i-chev-d"/></svg></button></th>`;
@@ -155547,7 +155582,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (back && M.v2 && vis.length && xtRows) body = `<tr class="vf hd2"><td class="lab" colspan="${noDx ? 3 : 4}"></td>${vis.map((d, i) => `<td class="n${nCls(i)}"${nAt(i)}><b>${esc(phCycShortLbl(d))}</b></td>`).join("")}${tdT(`<b>${M.at ? esc(phCycShortLbl(M.at)) : "Today"}</b>`)}</tr>` + body;
     const colsX = `<col class="c-pr" style="width:84px"><col class="c-nm" style="width:0">${noDx ? "" : `<col class="c-dx" style="width:0">`}<col class="c-hl" style="width:0">` + vis.map((d, i) => `<col class="c-n${nCls(i)}" style="width:${noT ? "auto" : "27%"}">`).join("") + [1, 2, 3].map((x, i) => `<col class="c-${["ch", "td", "mi"][i]}" style="width:${noT ? "0" : "auto"}">`).join("");
     if (M.v2) return `<div class="ph-cxt${back ? " back vis" : ""}${back && xtRows ? " xtb" : ""}${noT ? " not" : ""}${noDx ? " nodx" : ""}"><table><colgroup>${back && xtRows ? colsX : cols2}</colgroup><tbody>${body}</tbody></table></div>`;
-    return `<div class="ph-cxt${back ? " back vis" : ""}${fpK ? " fp" : ""}${noDx ? " nodx" : ""}"><table><colgroup>${cols2}</colgroup><thead><tr>${head2}</tr></thead><tbody>${body}</tbody></table>${M.at ? "" : phCcDxListHtml()}<datalist id="phCxFqList">${["Constant", "Daily", "Most days", "2-3/wk", "Weekly", "Monthly", "Rare"].map(x => `<option value="${x}"></option>`).join("")}</datalist></div>`;
+    return `<div class="ph-cxt${back ? " back vis" : ""}${fpK ? " fp" : ""}${noDx ? " nodx" : ""}"><table><colgroup>${cols2}</colgroup><thead><tr>${head2}</tr></thead><tbody>${body}</tbody></table>${M.ro ? "" : phCcDxListHtml()}<datalist id="phCxFqList">${["Constant", "Daily", "Most days", "2-3/wk", "Weekly", "Monthly", "Rare"].map(x => `<option value="${x}"></option>`).join("")}</datalist></div>`;
   }
   document.addEventListener("keydown", e => { const t = e.target; if ((e.key === "Enter" || e.key === " ") && t && t.matches && t.matches("#pharmacyPage .ph-cxt tr.vf.go, #pharmacyPage .ph-cxt td.cd, #pharmacyPage .ph-cx-plrow")) { e.preventDefault(); t.click(); } });
   // which box had the cursor: found again after the repaint
@@ -155829,7 +155864,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // a sign rated Gone · Better · Same · Worse (her pick Q2); the same cell again clears it
   function phCxSxWrite(name, signKey, v, clear) {
-    const rec0 = phPatientPeek(name) || {}, today = keyOf(TODAY), was = phCxSxToday(rec0, signKey), same = !!(clear && was === v);
+    const rec0 = phPatientPeek(name) || {}, today = phCxDayOf(name), was = phCxSxToday(rec0, signKey, today), same = !!(clear && was === v);
     if (!phCxWrite(name, tr => { const d = tr.days[today] || (tr.days[today] = {}); const en = phCxEntryMake(d, "x:" + signKey); if (same) { en.v = null; delete en.t; } else { en.v = v; en.t = Date.now(); } })) return false;   // t = when, so a later Fang Bing Ren tap and a Gone know which came last
     phCxFx = same ? null : { key: "x:" + signKey };
     phCxFocAfter(name, "x:" + signKey);
@@ -156505,7 +156540,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if (t === "cx" || t === "dx") {
       (it.ticks || []).forEach(k => phTriWrite(name, tri => phTriClearYes(tri, phSignKind(k), k)));
       if (it.was) {
-        const W = it.was, wk = "s:" + it.id, td = keyOf(TODAY);
+        const W = it.was, wk = "s:" + it.id, td = phCxDayOf(name);
         phCcWrite(name, c => { const s = (c.secondary || []).find(x => x && x.id === it.id); if (!s) return; if (W.dxk == null) delete s.dxk; else s.dxk = W.dxk; if (W.main) { s.main = true; if (W.off) c.mainOff = true; } });
         if (W.past) phCxWrite(name, tr => { (tr.past || (tr.past = {}))[wk] = W.past; const L = (tr.ep || {})[wk], e = L && L[L.length - 1]; if (e && e[0] === td && !e[1] && L.length > 1) L.pop(); if (tr.tx && Array.isArray(tr.tx[td])) tr.tx[td] = tr.tx[td].filter(k => k !== wk); });
         return phSlWrite(name, (rec, log) => log.filter(x => x.id !== it.id)); }   // on file before today: back to what it was
@@ -156677,7 +156712,7 @@ Difficult to sweat|no_sweat_tend:r`;
   addEventListener("resize", () => phSlFit());
   // ---- today's additions, under the table ----
   function phSlBandList(M) {
-    if (M.at) return [];
+    if (M.ro) return [];
     const rec = M.rec || {};
     return phSlLog(rec).filter(x => PH_SL_BAND[x.t]).map(x => {
       let detail = "", there = false;
@@ -156701,7 +156736,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phSlRm(t, n) { return `<button type="button" class="ph-sl-rm" data-sl-rm="${t}" data-sl-w="${esc(n)}" aria-label="Remove ${esc(n)}" title="Remove">×</button>`; }
   // blood figures typed here today: the measured rows take their ×, one inside range is listed with them all the same
   function phSlTests(M) {
-    if (M.at) return [];
+    if (M.ro) return [];
     const rec = M.rec || {}, today = keyOf(TODAY);
     return phSlLog(rec).filter(x => x.t === "bld").map(x => {
       const row = (rec.bloods || []).find(b => b.id === x.id), ent = row && row.vals && row.vals[x.k]; if (!ent) return null;
@@ -156717,8 +156752,8 @@ Difficult to sweat|no_sweat_tend:r`;
   function phSlHxListHtml(M) {
     const list = phSlBandList(M); if (!list.length) return "";
     const g = { col: "var(--ph-herb-card)" };
-    return list.map((m, i) => `<div class="ph-cx-row sx ms hx${phCxAreaCls(g, i === 0)}"${M.at ? "" : ' data-flow-prof="medhx"'}${phCxAreaSty(g)}>
-        ${i === 0 ? `<span class="ph-cx-alab"><b>${M.at ? "Medical history" : "Medical history · added today"}</b></span>` : ""}<span class="sxn"><span class="slab">${esc(m.n)}<small> · ${esc([m.kind, m.detail].filter(Boolean).join(" · "))}</small></span></span>
+    return list.map((m, i) => `<div class="ph-cx-row sx ms hx${phCxAreaCls(g, i === 0)}"${M.ro ? "" : ' data-flow-prof="medhx"'}${phCxAreaSty(g)}>
+        ${i === 0 ? `<span class="ph-cx-alab"><b>${M.ro ? "Medical history" : "Medical history · added today"}</b></span>` : ""}<span class="sxn"><span class="slab">${esc(m.n)}<small> · ${esc([m.kind, m.detail].filter(Boolean).join(" · "))}</small></span></span>
         <span class="bs na"></span><span class="pillcell pc"></span><span class="dvcell">${phSlRm(m.t, m.n)}</span>
       </div>`).join("");
   }
@@ -156835,12 +156870,12 @@ Difficult to sweat|no_sweat_tend:r`;
   var phCxFresh = "";   // the sign row added a moment ago (it slides open once)
   // a sign becomes a complaint of its own (▾ Make it a complaint): a secondary with that sign as its own key, since = the sign's start
   function phCxSignToComplaint(name, signKey, quiet) {   // quiet: the caller repaints
-    const rec = phPatientPeek(name) || {}, label = phSignLabel(signKey), since = ((rec.tri || {}).since || {})[signKey] || keyOf(TODAY);
+    const rec = phPatientPeek(name) || {}, label = phSignLabel(signKey), since = ((rec.tri || {}).since || {})[signKey] || phCxDayOf(name);
     // a sign on the bar keeps its 0-10 scores as the complaint (same id); its Fang Bing Ren tick stays (her pick 2026-10-27 Q8)
     const b = ((rec.ccTrack || {}).sxBar || {})[signKey], used = new Set(((phCcOf(name) || {}).secondary || []).map(s => s && s.id));
     const id = b && b.id && !used.has(b.id) ? b.id : uid(), det = phCxDet === "x:" + signKey || !!(b && phCxDet === "s:" + b.id);
     const as = phSignAsCx(label);
-    if (!phCcWrite(name, c => { if (!Array.isArray(c.secondary)) c.secondary = []; c.secondary.push(Object.assign({ id, text: as.text, since, sinceEst: since !== keyOf(TODAY), fbrKey: signKey, at: keyOf(TODAY) }, as.dxk ? { dxk: 1 } : {})); })) return false;
+    if (!phCcWrite(name, c => { if (!Array.isArray(c.secondary)) c.secondary = []; c.secondary.push(Object.assign({ id, text: as.text, since, sinceEst: since !== phCxDayOf(name), fbrKey: signKey, at: phCxDayOf(name) }, as.dxk ? { dxk: 1 } : {})); })) return false;
     if (!as.dxk) phEpTickNew(name, "s:" + id);
     phCxWrite(name, tr => { if (tr.sxPin) delete tr.sxPin[signKey]; if (tr.sxOff) delete tr.sxOff[signKey]; if (tr.sxBar && tr.sxBar[signKey]) tr.sxBar[signKey] = { id, off: true }; });
     try { phTpAutoBust(); phCcSeedSymptoms(name); } catch (e) { /* no plan yet */ }
@@ -157066,7 +157101,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // "Move baseline to today" / "↺ Back to first baseline" on a row's drawer: the one stored thing, rec.ccTrack.base[rowKey] = { day }
   function phCxRebase(name, key) {
     const rec = phPatientPeek(name) || {}, has = !!(rec.ccTrack && rec.ccTrack.base && rec.ccTrack.base[key]);
-    if (!phCxWrite(name, tr => { const b = tr.base || (tr.base = {}); if (has) delete b[key]; else b[key] = { day: keyOf(TODAY) }; })) return false;
+    if (!phCxWrite(name, tr => { const b = tr.base || (tr.base = {}); if (has) delete b[key]; else b[key] = { day: phCxDayOf(name) }; })) return false;
     phCxFx = null; phCxRefresh(name);
     return true;
   }
@@ -158447,7 +158482,7 @@ Difficult to sweat|no_sweat_tend:r`;
     { const gl = phCcGoalLines(rec); if (gl.length) L.push(`Goals: ${gl.join("; ")}`); }   // her synth22 2026-11-21 goals
     const sc = phCnScores(name, plan);
     if (sc) L.push(`Scores: ${sc}`);
-    { const B = phBpList(rec), b = B[B.length - 1], a = B[B.length - 2]; if (b && b.d === keyOf(TODAY)) L.push(`BP: ${b.s}/${b.di}${a ? ` (was ${a.s}/${a.di})` : ""}`); }
+    { const B = phBpList(rec), b = B[B.length - 1], a = B[B.length - 2]; if (b && b.d === phCxDayOf(name)) L.push(`BP: ${b.s}/${b.di}${a ? ` (was ${a.s}/${a.di})` : ""}`); }
     { const D = ((rec.complaint || {}).secondary || []).filter(x => x && !x.main && phCxIsDx(x) && String(x.text || "").trim() && !phCxPastOf(name)["s:" + x.id]); if (D.length) L.push(`Diagnosed: ${D.map(x => { const w = Object.keys(phCx2DxGrp(rec)).filter(k => phCx2DxGrp(rec)[k] === "s:" + x.id).map(k => phSymLab(phSignLabel(k))); return phSymCase(x.text) + (x.since ? " · " + phCcRel(x.since) : "") + (w.length ? ", with " + w.join(", ") : ""); }).join("; ")}`); }
     if (phTodayDonePart(rec, "tongue")) { const s = phTng2Summary(rec.tongueExam); if (s) L.push(`Tongue: ${s}`); }
     if (!phHxConstitPulseStale(rec)) { const p = phHxConstitPulseRead(rec), m = (p && p.pulse) || {}, tx = Object.keys(m).length ? phVisitPulseNoteText(m, p.pulseRef || []) : ""; if (tx) L.push(`Pulse:\n${tx}`); }   // her 2026-12-03: a position a line, under its own "Pulse:"
@@ -159128,7 +159163,8 @@ Difficult to sweat|no_sweat_tend:r`;
   // (Telehealth is a booking), or a logged treatment. A note, dispense or script on any other day makes no tab: it files under the nearest
   // EARLIER appointment day (the first later one when none is earlier) unless she picked a day (rec.vfile[date]); nothing is moved or
   // deleted, the real date stays on the item
-  function phApptDays(name, rec) {
+  function phApptDays(name, rec) { const l = phApptDays0(name, rec); return phCxNoToday(name, rec) ? l.filter(d => d !== keyOf(TODAY)) : l; }   // no today: today's script, dispense or photo files under her latest visit
+  function phApptDays0(name, rec) {
     const today = keyOf(TODAY), s = new Set([today]);
     phPastBookDays(name).forEach(d => s.add(d));
     (rec.clinikoVisits || []).forEach(v => { if (v && v.d) s.add(v.d); });
@@ -174432,7 +174468,8 @@ Difficult to sweat|no_sweat_tend:r`;
   function phTxcSel(name) {
     const pk = phPatientKey(name);
     if (phTxcAt && phTxcAt.pk !== pk) phTxcAt = null;   // another patient: back to today
-    return phTxcAt && phTxcAt.day < keyOf(TODAY) ? phTxcAt.day : null;
+    if (phTxcAt && phTxcAt.day < keyOf(TODAY)) return phTxcAt.day;
+    { const d = phExamWide ? phCxDayOf(name) : ""; return d && d < keyOf(TODAY) ? d : null; }   // from 901px the spine's day is the chart's day
   }
   const phTxcD = name => phTxcSel(name) || keyOf(TODAY);
   function phTxcSet(name, day) {
@@ -174604,7 +174641,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const vdays = phCxVisitDays(name, rec, null), vsel = phTxcSel(name), vshown = vdays.slice(-4), vmore = vdays.slice(0, -4), vlab = d => esc(phCycShortLbl(d) + phCxYr(d));
     const vbtn = (d, t, on) => `<button type="button" class="ph-ltr-qual${on ? " on" : ""}" data-txc-at="${d}" aria-pressed="${on}">${t}</button>`;
     const vsl = vmore.length ? `<select class="ph-cx-chip${vsel && vmore.includes(vsel) ? " on" : ""}" data-txc-atsel="1" aria-label="Earlier visits"><option value="">Earlier</option>${vmore.slice().reverse().map(d => `<option value="${d}"${vsel === d ? " selected" : ""}>${vlab(d)}</option>`).join("")}</select>` : "";
-    const visRow = `<tr class="vis"><td class="k">Visit</td><td class="v" colspan="${L ? 2 : 1}"><div class="ph-txc-vbar" role="group" aria-label="Visit">${vsl}<span class="ph-tng2-seg" role="group" aria-label="Day">${vshown.map(d => vbtn(d, vlab(d), vsel === d)).join("")}${vbtn("", "Today", !vsel)}</span></div></td></tr>`;
+    const visRow = `<tr class="vis"><td class="k">Visit</td><td class="v" colspan="${L ? 2 : 1}"><div class="ph-txc-vbar" role="group" aria-label="Visit">${vsl}<span class="ph-tng2-seg" role="group" aria-label="Day">${vshown.map(d => vbtn(d, vlab(d), vsel === d)).join("")}${vsel && phCxWork(name, rec) ? "" : vbtn("", "Today", !vsel)}</span></div></td></tr>`;
     const head = `<thead>${visRow}<tr><th></th><th>${today === real ? "Today · " : ""}${esc(phTxcDay(today))}</th>${L ? `<th class="l"><div class="lv"><span class="t">${esc(phTxcDay(L.day))}</span>${all.length ? `<button type="button" class="ph-txc-all" data-txc-all="${all.join(",")}">Use all</button>` : ""}</div></th>` : ""}</tr></thead>`;
     // Save draft first, then the Next chips, the status last: the status word changes length ("Saving…", "Draft saved 2:14 pm") and must
     // never move a button under her pointer. The Points box tidies her words as the tap leaves it, which saves again: with the status
@@ -183515,13 +183552,13 @@ Difficult to sweat|no_sweat_tend:r`;
       ...(examOn ? [{ id: "msk", label: "Musculoskeletal", body: () => phMskPageHtml(openT, plan) }] : []),
       // two pages joined by the pill switch (her 2026-10-12 picks A + D): the constitution Triangle, then Patterns · Diagnosis (which carries the gold count)
       ...(name && openT && !presIsFormula(openT) ? [{ id: "patterns", label: "Fang Bing Ren", body: () => presPatternsTabBodyHtml(openT, name) },
-        { id: "patdx", label: "Diagnosis", sub: patSub, flags: patFlags, flagTitle: `${patFlags} likely, not yet agreed`, body: () => phVrBoxesHtml(name, "dx") + presPatDxTabBodyHtml(openT, name, plan) }].concat(phFastIsMe(name) ? [] : [{ id: "summary", label: "Summary", body: () => phVsPageHtml(name, plan) }]) : []),   // her 2026-11-18 pick 5
+        { id: "patdx", label: "Diagnosis", sub: patSub, flags: patFlags, flagTitle: `${patFlags} likely, not yet agreed`, body: () => phVrBoxesHtml(name, "dx", phCxDayOf(name)) + presPatDxTabBodyHtml(openT, name, plan) }].concat(phFastIsMe(name) ? [] : [{ id: "summary", label: "Summary", body: () => phVsPageHtml(name, plan) }]) : []),   // her 2026-11-18 pick 5
       // the fertility timeline, own rail page too (her 2026-10-13 "both 1 and 2", promoted to its own
       // numbered step 2026-10-16), only on a Pregnancy / Natural fertility / IVF plan -- sits before the
       // Care Plan (tracking data feeds the plan), matching the rail's own order
       ...(phTlKindOf(plan) ? [{ id: "timeline", label: "Timeline", sub: phTlCountText(rec, name, plan), body: () => phTlHtml(phPatientPeek(name), name, plan, true) }] : []),
       { id: "plan", label: "Treatment Care Plan", sub: sel ? sel.label : "", body: () => plan ? phGlanceHtml("plan", name, plan) + presTpPlanTabBodyHtml(name, plan) : phTpNoPlanCareHtml(name) },
-      { id: "treatment", label: (k => phVkIsAcu(k) ? "Acupuncture" : k === "herb" ? "Progress" : "Treatment")(phVisitKind(name).k), sub: treatSub, body: () => { const page = (plan ? phVrBoxesHtml(name, "tx") + phTsDxStripHtml(name, plan) + phMskWarnHtml(rec) + presBandHtml("treat", name, plan.id) + presTpTreatmentTabBodyHtml(name, plan) : phTpNoPlanTreatHtml(name));
+      { id: "treatment", label: (k => phVkIsAcu(k) ? "Acupuncture" : k === "herb" ? "Progress" : "Treatment")(phVisitKind(name).k), sub: treatSub, body: () => { const page = (plan ? phVrBoxesHtml(name, "tx", phCxDayOf(name)) + phTsDxStripHtml(name, plan) + phMskWarnHtml(rec) + presBandHtml("treat", name, plan.id) + presTpTreatmentTabBodyHtml(name, plan) : phTpNoPlanTreatHtml(name));
           // From last visit sits on Treat (2026-11-30, moved off Better / worse); read after the page has set today's points up
           return (name && openT && !presIsFormula(openT) ? phMonthSumHtml(name) + (plan ? phLvHtml(name, phPatientPeek(name) || {}) : "") : "") + page; } },   // the month review on top (her 2026-12-03 pick S)
       ...(name && openT && !presIsFormula(openT) ? [{ id: "cliniko", label: "Copy notes", body: () => phCnPageHtml(name, openT) }] : []),   // her 2026-11-19 synth22 ask 4
