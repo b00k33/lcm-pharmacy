@@ -159390,7 +159390,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phSpHerbOpts() {
     const L = PHARMACY.herbs || [];
     const sh = presDispShelf();
-    if (!phSpHerbOptsMemo || phSpHerbOptsMemo.n !== L.length || phSpHerbOptsMemo.rev !== phDataRev || phSpHerbOptsMemo.sh !== sh) phSpHerbOptsMemo = { n: L.length, rev: phDataRev, sh, h: [...new Set(L.filter(h => h && h.name && presPickKept(h)).map(phSpHerbShown))].sort(phAz).map(x => `<option value="${esc(x)}"></option>`).join("") };
+    if (!phSpHerbOptsMemo || phSpHerbOptsMemo.n !== L.length || phSpHerbOptsMemo.rev !== phDataRev || phSpHerbOptsMemo.sh !== sh) phSpHerbOptsMemo = { n: L.length, rev: phDataRev, sh, h: [...new Set(L.filter(h => h && h.name && presPickKept(h)).map(phSpHerbShown).concat(phScripts().filter(r => r && presIsFormula(r) && phSpEdLines(r.ingredients).length).map(r => phDispName(r.name, true))))].sort(phAz).map(x => `<option value="${esc(x)}"></option>`).join("") };
     return phSpHerbOptsMemo.h;
   }
   function phSpHerbFind(raw) {
@@ -159428,10 +159428,36 @@ Difficult to sweat|no_sweat_tend:r`;
   const phSpEdNum = v => Math.max(0, phRound2(parseFloat(String(v).replace(",", ".")) || 0));
   // a row's box or button names its herb too: a list that changed under it (another window) is never written by position alone
   const phSpEdRow = (t, el) => { const ix = parseInt(el.dataset.spG != null ? el.dataset.spG : el.dataset.spDel, 10), i = t.ingredients[ix]; return i && i.herb === el.dataset.spH ? ix : -1; };
+  // herbs for a prescription that has a name and none yet: the patient's newest prescription of the same formula, else the formula's saved recipe
+  const phSpEdLines = L => (L || []).filter(i => i && (i.herb || i.name) && !i.addOn && +i.grams > 0);
+  function phSpRecipe(q) { const s = String(q || "").trim().toLowerCase(); return s ? phScripts().find(r => r && presIsFormula(r) && phSpEdLines(r.ingredients).length && (String(r.name || "").trim().toLowerCase() === s || (presAbbr(r) || "").toLowerCase() === s)) || null : null; }
+  function phSpFillSrc(t, name) {
+    const nm = t ? presActualFormula(t).toLowerCase() : ""; if (!nm || presRxHasIngs(t)) return null;
+    const at = s => new Date(s.lastDispensedAt || presScriptCreatedAt(s) || 0).getTime() || 0;
+    const prev = (schedPresForPatient(name) || []).filter(s => s && s.id !== t.id && presRxHasIngs(s) && phSpEdLines(s.ingredients).length && presActualFormula(s).toLowerCase() === nm).sort((a, b) => at(b) - at(a))[0];
+    if (prev) { const k = keyOf(new Date(at(prev))); return { label: "Fill " + phCycShortLbl(k) + phCxYr(k), ings: phSpEdLines(prev.ingredients) }; }
+    const r = phSpRecipe(presActualFormula(t)), L = r ? phSpEdLines(r.ingredients) : [];
+    return L.length ? { label: "Fill recipe", ings: L } : null;
+  }
+  // lines into the prescription: a herb it already holds takes the grams on its own row (the Herbs page's rule), never a second row
+  function phSpEdPour(t, L, ratio) {
+    L.forEach(i => {
+      const nm = i.herb || i.name, g = phRound2((+i.grams || 0) * (ratio || 1)), h = presFindHerb({ code: i.code, herb: nm }); if (!g) return;
+      const hit = t.ingredients.find(x => x && !x.addOn && (h ? presFindHerb(x) === h : String(x.herb || "").toLowerCase() === String(nm).toLowerCase()));
+      if (hit) hit.grams = phRound2((+hit.grams || 0) + g); else t.ingredients.push({ code: h ? phHerbCode(h) : i.code || "", herb: h ? h.name : nm, grams: g });
+    });
+  }
   function phSpEdAdd() {
     const hb = document.querySelector("#phSp [data-sp-addh]"), gb = document.querySelector("#phSp [data-sp-addg]"); if (!hb || !gb) return;
     if (!hb.value.trim()) { hb.focus(); return; }
-    const h = phSpHerbFind(hb.value); if (!h) { presSavedToast("No match"); hb.focus(); return; }
+    const h = phSpHerbFind(hb.value);
+    if (!h) {   // not a herb: a formula's name or abbreviation pours its recipe, scaled to the grams typed (none = the recipe's own grams)
+      const r = phSpRecipe(hb.value), L = r ? phSpEdLines(r.ingredients) : [];
+      if (!L.length) { presSavedToast("No match"); hb.focus(); return; }
+      const want = phSpEdNum(gb.value), tot = L.reduce((a, i) => a + (+i.grams || 0), 0);
+      phSpEdit(t => { phSpEdPour(t, L, want && tot ? want / tot : 1); if (!(t.actualFormula || "").trim()) t.actualFormula = phDispName(r.name, true); }, true, "[data-sp-addh]");
+      return;
+    }
     const g = phSpEdNum(gb.value); if (!g) { gb.focus(); return; }
     phSpEdit(t => { const hit = t.ingredients.find(i => i && !i.addOn && presFindHerb(i) === h); if (hit) hit.grams = phRound2((+hit.grams || 0) + g); else t.ingredients.push({ code: phHerbCode(h), herb: h.name, grams: g }); }, true, "[data-sp-addh]");
   }
@@ -159466,10 +159492,12 @@ Difficult to sweat|no_sweat_tend:r`;
     const ings = (cur.s.ingredients || []).filter(i => i && i.herb && !i.addOn), tot = phRound2(ings.reduce((a, i) => a + (+i.grams || 0), 0));
     const dd = phDoseDef(), box = (cls, attr, v, lbl) => `<input type="text" inputmode="decimal" class="ph-sp-in ${cls}" ${attr} value="${esc(v == null ? "" : String(v))}" aria-label="${esc(lbl)}" autocomplete="off">`;
     // her 2026-12-22 pick: a prescription not yet dispensed is changed here, in place (phSpEdT is the one test); a dispensed one reads only
+    const fill = phSpEdCan(cur.s) ? phSpFillSrc(cur.s, name) : null;
     const herbs = phSpEdCan(cur.s)
       ? `<table class="ph-sp-tb ph-sp-ed" data-sp-ed="${esc(cur.s.id)}"><thead><tr><th>${esc(nm(cur))}</th><th class="num">g</th><th></th></tr></thead><tbody>`
         + (cur.s.ingredients || []).map((i, ix) => i && i.herb && !i.addOn ? `<tr><td>${esc(phSpHerbName(i))}</td><td class="num">${box("g", `data-sp-g="${ix}" data-sp-h="${esc(i.herb)}"`, phFmtG(+i.grams || 0), "Grams, " + phSpHerbName(i))}</td><td class="num"><button type="button" class="ph-cx-chip ph-sp-sq" data-sp-del="${ix}" data-sp-h="${esc(i.herb)}" aria-label="Remove ${esc(phSpHerbName(i))}">×</button></td></tr>` : "").join("")
-        + `<tr class="add"><td><input type="text" class="ph-sp-in h" data-sp-addh="1" list="phSpHerbList" placeholder="Add herb" aria-label="Add herb" autocomplete="off"></td><td class="num">${box("g", `data-sp-addg="1"`, "", "Grams")}</td><td class="num"><button type="button" class="ph-cx-chip ph-sp-sq" data-sp-addgo="1" aria-label="Add herb">+</button></td></tr>`
+        + (fill ? `<tr class="fill"><td colspan="3"><button type="button" class="ph-cx-chip ph-sp-pri" data-sp-fill="1">${esc(fill.label)}</button></td></tr>` : "")
+        + `<tr class="add"><td><input type="text" class="ph-sp-in h" data-sp-addh="1" list="phSpHerbList" placeholder="Herb or formula" aria-label="Herb or formula" autocomplete="off"></td><td class="num">${box("g", `data-sp-addg="1"`, "", "Grams")}</td><td class="num"><button type="button" class="ph-cx-chip ph-sp-sq" data-sp-addgo="1" aria-label="Add">+</button></td></tr>`
         + `<tr class="tot"><td>Total</td><td class="num">${phFmtG(tot)}</td><td></td></tr></tbody></table>`
         + `<table class="ph-sp-tb ph-sp-ed"><tbody><tr><td>Dose</td><td class="num">${box("g", `data-sp-dn="1"`, cur.s.doseN != null ? cur.s.doseN : dd.n, "Spoons per dose")} × ${box("g", `data-sp-dt="1"`, cur.s.doseT != null ? cur.s.doseT : dd.t, "Times a day")}</td></tr><tr><td>Grams</td><td class="num">${box("g", `data-sp-tg="1"`, cur.s.totalGrams || "", "Grams prescribed")}</td></tr></tbody></table>`
         + `<datalist id="phSpHerbList">${phSpHerbOpts()}</datalist>`
@@ -159541,6 +159569,7 @@ Difficult to sweat|no_sweat_tend:r`;
       else if ((el = T.closest("[data-sp-sel]"))) { eat(); phSp.sel = el.dataset.spSel; phSpPaint(); }
       else if ((el = T.closest("[data-sp-del]"))) { eat(); const b = el; phSpEdit(t => { const ix = phSpEdRow(t, b); if (ix < 0) { phSpPaint(); return false; } t.ingredients.splice(ix, 1); }, true); }
       else if (T.closest("[data-sp-addgo]")) { eat(); phSpEdAdd(); }
+      else if (T.closest("[data-sp-fill]")) { eat(); phSpEdit(t => { const F = phSpFillSrc(t, phSp.name); if (!F || !F.ings.length) { phSpPaint(); return false; } const keep = presGramsStateOf(t).mode === "manual" && +t.totalGrams > 0 ? +t.totalGrams : 0; phSpEdPour(t, F.ings, 1); const all = t.ingredients.reduce((a, i) => a + ((i && +i.grams) || 0), 0); if (keep && all > 0) { t.gramsMode = "manual"; t.gramsMultiple = keep / all; } }, true, "[data-sp-g]"); }   // an amount she typed for it stays hers
       else if ((el = T.closest("[data-sp-rep]"))) { eat(); phSp.sel = ""; presRepeatLast(phSp.name, true, el.dataset.spRep); phSpPaint(); }
       else if ((el = T.closest("[data-sp-case]"))) { eat(); const id = el.dataset.spCase; phSpFull(); phGdTcSel = id; renderPresPanel(); }
       return;
