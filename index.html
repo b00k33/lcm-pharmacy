@@ -42088,8 +42088,10 @@ body:has(#phQx) #pharmacyPage #phRenCropModal { z-index: 9002; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-xt { display: block; font: 400 var(--fs-13)/1.3 var(--font-body); color: var(--ph-ink); white-space: normal; overflow-wrap: anywhere; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cx-fmcs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cx-fm1 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; max-width: 100%; }
-#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt tr.vf .ph-cx-chip.ph-cx-fmc { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; border-radius: 6px; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt tr.vf .ph-cx-chip.ph-cx-fmc { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; border-radius: 6px; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt :is(.ph-cx-fmc, .ph-cx-fmn) > i.d { width: 8px; height: 8px; border-radius: 50%; background: var(--ph-win); flex: none; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cx-fmc > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-xk.ph-cx-fmn { display: inline-flex; align-items: center; gap: 6px; }
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-cxt .ph-cx-fm1 > small { font: 400 var(--fs-11-5) var(--font-body); color: var(--ph-faint); white-space: nowrap; }
 /* her 2026-12-20 pick "one joined bar": Formula ▾ · Dispense · Still taking are one bar (6px ends, one line between), not three boxes */
 #pharmacyPage#pharmacyPage#pharmacyPage .ph-txc .ph-txc-hb { gap: 0; box-sizing: border-box; height: 32px; align-items: stretch; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); }
@@ -154802,14 +154804,28 @@ Difficult to sweat|no_sweat_tend:r`;
     presOpenScript(id); presStage = "dispense"; presStageForId = id;
     presRenderPanelSmooth();
   }, true);
-  // one visit's real LCM prescriptions, one entry each: every dispense filed under that day, then every prescription written that day and never
-  // dispensed (her 2026-12-22 "that looks more like a note than the actual formula": the imported note's herbs sentence is not a prescription)
+  // one visit's real LCM prescriptions, one entry each: every dispense filed under that day, then every prescription of that day she marked
+  // Prescribed only; with neither, the newest prescription written that day (her 2026-12-22 pick A; the imported note's herbs sentence is
+  // not a prescription). done = dispensed; meta = dose and quantity
   function phCxtRxList(name, d, at) {
     const key = phPatientKey(name), out = [], used = new Set();
     let S = []; try { S = (schedPresForPatient(name) || []).filter(sc => sc && (presActualFormula(sc) || presRxHasIngs(sc))); } catch (e) { S = []; }
     const dayOf = t => t ? at(keyOf(new Date(t))) : "";
     const nm = sc => presActualFormula(sc) || (c => c + (c === 1 ? " herb" : " herbs"))((sc.ingredients || []).filter(i => i && i.herb).length);
     const L = (PHARMACY.log || []).filter(e => e && (!e.kind || e.kind === "dispense") && at(e.date) === d && phPatientKey(e.patient) === key);
+    // dose and quantity beside the name (her 2026-12-22 "include dosage and quantity"): "3 spoons × 2 · 100 g"; the grams are what was dispensed, else the prescription's own
+    // a dispense keeps the dose it went out with (the log entry's own words, "3 spoons provided, 2 times a day"); else the prescription's dose now
+    const meta = (sc, g, e) => {
+      const pills = !!e && /pill/i.test(e.method || "");
+      let dose = "";
+      try {
+        const m = e && !pills ? /^([\d.]+) (.+?), ([\d.]+) times? a day/.exec(String(e.dosage || "")) : null;
+        if (m) { const w = /provided/.test(m[2]) ? (+m[1] === 1 ? "spoon" : "spoons") : /coffee/.test(m[2]) ? "tsp" : /table/.test(m[2]) ? "tbsp" : m[2]; dose = `${m[1]} ${w} × ${m[3]}`; }
+        else if (sc && !pills) { const tm = sc.doseT != null ? +sc.doseT : phDoseDef().t, a = tm ? phHbAmt(sc) : ""; dose = a ? `${a} × ${tm}` : ""; }
+      } catch (x) { dose = ""; }
+      const qty = pills ? (e.qty > 0 ? `${e.qty} ${+e.qty === 1 ? "box" : "boxes"}` : "") : +g > 0 ? `${phFmtG(+g)} g` : "";
+      return [dose, qty].filter(Boolean).join(" · ");
+    };
     L.forEach(e => {
       const byId = S.find(s => !used.has(s.id) && e.id && s.lastDispenseLogId === e.id);
       let t = String(e.formula || e.what || "").trim(); if (phPatientKey(t) === key) t = "";   // an unnamed mix is logged under the patient's name
@@ -154819,9 +154835,14 @@ Difficult to sweat|no_sweat_tend:r`;
         || S.find(s => !used.has(s.id) && presActualFormula(s) === t && (dayOf(s.lastDispensedAt) === d || dayOf(presScriptCreatedAt(s)) === d));
       if (!sc && out.some(x => x.name === t)) return;   // the same prescription poured twice that day: one chip
       if (sc) used.add(sc.id);
-      out.push({ id: sc ? sc.id : "", name: t, st: "" });
+      out.push({ id: sc ? sc.id : "", name: t, st: "", done: true, meta: meta(sc, e.grams, e) });
     });
-    S.filter(sc => !used.has(sc.id) && !sc.lastDispensedAt && dayOf(presScriptCreatedAt(sc)) === d).forEach(sc => out.push({ id: sc.id, name: nm(sc), st: sc.rxOnlyAt ? "prescribed only" : "not dispensed" }));
+    // her 2026-12-22 pick A ("thats too confusing"): one prescription a visit. What was dispensed that day is the visit's formula; with
+    // nothing dispensed, the newest prescription written that day (an older draft of the same day is not listed)
+    // a prescription she marked Prescribed only was given (the patient has the herbs): always listed. An unmarked draft: the newest, and only when the visit has nothing else
+    const und = S.filter(s => !used.has(s.id) && !s.lastDispensedAt && dayOf(presScriptCreatedAt(s)) === d).sort((a, b) => (presScriptCreatedAt(b) || 0) - (presScriptCreatedAt(a) || 0));
+    und.filter(s => s.rxOnlyAt).forEach(sc => out.push({ id: sc.id, name: nm(sc), st: "prescribed only", done: false, meta: meta(sc, sc.totalGrams, null) }));
+    if (!out.length && und[0]) out.push({ id: und[0].id, name: nm(und[0]), st: "not dispensed", done: false, meta: meta(und[0], und[0].totalGrams, null) });
     return out;
   }
   function phCxtVisit(name, rec, d, F) {
@@ -155287,7 +155308,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const foot = (k, lab, attr, pre) => {
       if (!xt && !TV[k] && !PV.some(p => p[k])) { if (qx(attr)) adds.push(`<span class="ph-cxv-pair">${chipTo(attr, "+ " + lab)}${pre || ""}</span>`); return ""; }
       // Formula: each prescription is its own chip and opens that prescription (her 2026-12-22 "struggling to see how I can edit the formula")
-      const fmChips = L => (L || []).length ? `<span class="ph-cx-fmcs">${L.map(x => x.id ? `<span class="ph-cx-fm1"><button type="button" class="ph-cx-chip ph-cx-fmc" data-cx-fmedit="${esc(x.id)}" title="${esc(x.name)}" aria-label="Edit ${esc(x.name)}"><span>${esc(x.name)}</span></button>${x.st ? `<small>${esc(x.st)}</small>` : ""}</span>` : `<span class="ph-xk">${esc(x.name)}</span>`).join("")}</span>` : "";
+      const fmChips = L => (L || []).length ? `<span class="ph-cx-fmcs">${L.map(x => `<span class="ph-cx-fm1">${x.id ? `<button type="button" class="ph-cx-chip ph-cx-fmc" data-cx-fmedit="${esc(x.id)}" title="${esc(x.name + " · " + (x.done ? "dispensed" : x.st || "not dispensed"))}" aria-label="Edit ${esc(x.name + ", " + (x.done ? "dispensed" : x.st || "not dispensed"))}">${x.done ? `<i class="d" aria-hidden="true"></i>` : ""}<span>${esc(x.name)}</span><svg class="ph-cc-svgic" aria-hidden="true"><use href="#i-edit"/></svg></button>` : `<span class="ph-xk ph-cx-fmn"${x.done ? ` title="${esc(x.name)} · dispensed"` : ""}>${x.done ? `<i class="d" aria-hidden="true"></i>` : ""}${esc(x.name)}</span>`}${x.meta ? `<small>${esc(x.meta)}</small>` : ""}</span>`).join("")}</span>` : "";   // her pick A: the name with a pencil (opens the prescription), a green dot = dispensed, dose and quantity beside it; no status words
       const past = i => k === "formula" ? fmChips(PV[i].fmRx) : PV[i][k] ? (i && PV[i][k] === PV[i - 1][k] ? `<span class="ph-xsame">Same</span>` : xt ? phCxXFmt(k, PV[i][k]) : esc(PV[i][k])) : "";
       return row(lab, attr, vis.map((d, i) => past(i)), TV[k] ? (k === "formula" ? fmChips(TV.fmRx) || val(TV[k]) : xt ? `<span class="ph-cxt-val" data-voice-skip>${phCxXFmt(k, TV[k])}</span>` : val(TV[k])) : !qx(attr) ? "" : (xt ? chipTo(attr, "+ " + lab) : "") + (pre || ""),
         "", xt ? vis.map(d => figF(k, d)) : null, xt ? figF(k, M.at || "", true) : "");
