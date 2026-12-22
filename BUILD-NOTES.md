@@ -26375,3 +26375,11 @@ Asked for by the Appointments Manager seat: a one-off Lotus Thursday had nowhere
 - `phApptDc(a)` = the other clinic of ONE booking (its own Clinic, else the weekday's). The tag, block colour, herb shelf, Hub hours and income, and the trip list follow it. An imported Acupreg `place` (no `placeSet`) reads as before.
 - Not covered: a booking set to Acupreg outside Friday leaves CBD income but adds no Acupreg hours pay.
 - Same day, after the first real use: a Lotus or CBD `place` saved without the menu (another seat writes it straight on the booking) now gets the tag, colour, hours and income too (`phApptOwnClin`). Before, Edit said Lotus and the block did not. Only an imported "Acupreg" with no `placeSet` still leaves the weekday to decide.
+
+### Injuries are recognised in Complaints (2026-12-23, her "when i type in meniscus tear theres no recognition of it")
+- `phDxOwn` now also reads `PH_PM_DX_TERMS` (184 musculoskeletal terms, flagged `msk`), with everyday words from the new `PH_DX_MSK` table
+  ("Meniscal tear|meniscus tear;torn meniscus;..."). A name already in her lists gains the words, so nothing shows twice.
+- Enter: `phDxInjury(q)` = the words name one of those in full, so it goes in as a diagnosis name, not as pain on the map. Words with pain /
+  ache / sore / tight / stiff still go to the pain map, and Add pain stays on offer.
+- A side ("left meniscus tear") keeps her words whole: Left Meniscus Tear, once only (through phSlAdd).
+- `phCxPainDup`: a named injury keeps its own row beside Knee; the pain map used to hide it.
