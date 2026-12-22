@@ -127166,10 +127166,11 @@ Difficult to sweat|no_sweat_tend:r`;
       // the same formula written again with only brackets, punctuation or capitals changed is the dispensed one
       const bare = f => String(f || "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|（[^）]*）/g, "").replace(/[^\p{L}\p{N}+]+/gu, "");
       const given = ds.map(e => (phPatientKey(e.formula || e.what) === key ? "" : e.formula || e.what)), have = new Set(given.map(bare).filter(Boolean));
-      const scr = srcDays(d).concat(d).map(y => phCxtScriptOnly(name, y)).filter(Boolean).join(" + "), lcmF = !!(given.some(Boolean) || scr), fromNote = !lcmF && v.some(y => String(y.hb || "").trim()), noteSrc = !a.some(y => String(y.comments || "").trim()) && v.some(y => String(y.pl || "").trim());
+      const scr = srcDays(d).concat(d).map(y => phCxtScriptOnly(name, y)).filter(Boolean).join(" + "), lcmF = !!(given.some(Boolean) || scr), fromNote0 = !lcmF && v.some(y => String(y.hb || "").trim()), noteSrc = !a.some(y => String(y.comments || "").trim()) && v.some(y => String(y.pl || "").trim());
       const rc = rec.recheck && fileOf(rec.recheck.date) === d && ["better", "same", "worse"].indexOf(rec.recheck.change) >= 0 ? rec.recheck.change : "";
+      let rxF = ""; try { const A = phApptDays(name, rec), at = y => A.includes(y) ? y : phApptFile(name, rec, y); rxF = d === today ? "" : phCxtRxList(name, d, at).map(x => x.name + ((x.adds || []).length ? " + " + x.adds.join(", ") : "") + (x.st ? " · " + x.st : "")).join(" · "); } catch (e) { rxF = ""; }   // what the Complaints visit table shows for the day
       return { id: d, date: d, cd: phCsmCycleDay(rec, d), overall: "overall" in m ? m.overall : a.map(y => y.outcome).filter(Boolean).pop() || rc, st, seen, sc: Object.assign({}, m.sc || {}, sc), x, words,
-        f: phVrOf(rec, d).hb ? phVrShow("hb", phVrOf(rec, d).hb) : [[...new Map(given.concat(lcmF ? [] : v.flatMap(y => String(y.hb || "").split(";")).filter(f => !have.has(bare(f)))).map(f => String(f || "").trim()).filter(Boolean).map(f => [bare(f), f])).values()].join(" · "), scr].filter(Boolean).join(" · "), fromNote, noteSrc,
+        f: rxF ? rxF : phVrOf(rec, d).hb ? phVrShow("hb", phVrOf(rec, d).hb) : [[...new Map(given.concat(lcmF ? [] : v.flatMap(y => String(y.hb || "").split(";")).filter(f => !have.has(bare(f)))).map(f => String(f || "").trim()).filter(Boolean).map(f => [bare(f), f])).values()].join(" · "), scr].filter(Boolean).join(" · "), fromNote: !rxF && fromNote0, noteSrc,
         pts: uniq(a.flatMap(y => [].concat(y.points || [], (y.mskAreas || []).flatMap(q => (q && q.pts) || []))).concat(a.some(y => y.ptsOwn || String(y.points || "").trim() || (y.mskAreas || []).some(q => q && q.pts && q.pts.length)) ? [] : v.map(y => y.pt), drawn).flatMap(t => String(phAcuPointsFix(t) || "").split(", "))), notes: phVrOf(rec, d).pl ? [phVrShow("pl", phVrOf(rec, d).pl)].filter(Boolean) : a.some(y => String(y.comments || "").trim()) ? uniq(a.map(y => y.comments)) : uniq(v.map(y => y.pl)) };   // a saved comment on the visit replaces the imported note's plan, as the Treat chart reads it
     });
     list.pt = true;
@@ -154870,7 +154871,20 @@ Difficult to sweat|no_sweat_tend:r`;
   // one visit's real LCM prescriptions, one entry each: every dispense filed under that day, then every prescription of that day she marked
   // Prescribed only; with neither, the newest prescription written that day (her 2026-12-22 pick A; the imported note's herbs sentence is
   // not a prescription). done = dispensed; meta = dose and quantity
+  function phRxAdds(sc) {
+    try {
+      const r = sc ? phSpRecipe(presActualFormula(sc)) : null; if (!r) return [];
+      const k = i => { const h = presFindHerb(i); return h ? "h:" + phHerbCode(h) : String(i.herb || i.name || "").trim().toLowerCase(); };
+      const base = new Set(phSpEdLines(r.ingredients).map(k));
+      return (sc.ingredients || []).filter(i => i && i.herb && !i.addOn && +i.grams > 0 && !base.has(k(i))).map(phSpHerbName);
+    } catch (e) { return []; }
+  }
   function phCxtRxList(name, d, at) {
+    const L0 = phCxtRxList0(name, d, at);
+    L0.forEach(x => { const sc = x.id ? phScripts().find(s => s.id === x.id) : null, A = phRxAdds(sc); x.adds = A; if (A.length) x.meta = ["+ " + A.join(", "), x.meta].filter(Boolean).join(" · "); });
+    return L0;
+  }
+  function phCxtRxList0(name, d, at) {
     const key = phPatientKey(name), out = [], used = new Set();
     let S = []; try { S = (schedPresForPatient(name) || []).filter(sc => sc && (presActualFormula(sc) || presRxHasIngs(sc))); } catch (e) { S = []; }
     const dayOf = t => t ? at(keyOf(new Date(t))) : "";
@@ -159520,6 +159534,22 @@ Difficult to sweat|no_sweat_tend:r`;
   // herbs for a prescription that has a name and none yet: the patient's newest prescription of the same formula, else the formula's saved recipe
   const phSpEdLines = L => (L || []).filter(i => i && (i.herb || i.name) && !i.addOn && +i.grams > 0);
   function phSpRecipe(q) { const s = String(q || "").trim().toLowerCase(); return s ? phScripts().find(r => r && presIsFormula(r) && phSpEdLines(r.ingredients).length && (String(r.name || "").trim().toLowerCase() === s || (presAbbr(r) || "").toLowerCase() === s)) || null : null; }
+  // the name box names another saved formula: that formula (null when it is the one the prescription already carries, or no saved formula)
+  function phSpSwapTo(t, raw) {
+    const v = String(raw || "").trim().replace(/\s+/g, " "); if (!t || !v || t.lastDispensedAt) return null;
+    const r = phSpRecipe(v); if (!r) return null;
+    const cur = presActualFormula(t).toLowerCase();
+    return cur === String(r.name || "").trim().toLowerCase() || cur === (presAbbr(r) || "").toLowerCase() ? null : r;
+  }
+  // the prescription becomes that formula: its herbs in its proportions, at the grams the prescription had (the formula's own grams when it had none)
+  function phSpSwap(t, r) {
+    const L = phSpEdLines(r.ingredients), was = (t.ingredients || []).reduce((a, i) => a + (i && i.herb && !i.addOn ? +i.grams || 0 : 0), 0), all = L.reduce((a, i) => a + +i.grams, 0);
+    const A = new Set(phRxAdds(t)), keep = (t.ingredients || []).filter(i => i && (i.addOn || (i.herb && A.has(phSpHerbName(i))))), kept = keep.reduce((a, i) => a + (i.addOn ? 0 : +i.grams || 0), 0);
+    t.ingredients = keep;
+    phSpEdPour(t, L, was - kept > 0 && all > 0 ? (was - kept) / all : 1);
+    t.actualFormula = phDispName(r.name, true);
+    if (t.planPhaseLink) { phTpSyncPhaseFormulaFromScript(t); phDefer("savePharmacy", savePharmacy, 400); }
+  }
   function phSpFillSrc(t, name) {
     const nm = t ? presActualFormula(t).toLowerCase() : ""; if (!nm || presRxHasIngs(t)) return null;
     const at = s => new Date(s.lastDispensedAt || presScriptCreatedAt(s) || 0).getTime() || 0;
@@ -159554,6 +159584,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const el = e.target; if (!phSp || !el || !el.matches || !el.matches("#phSp .ph-sp-ed input")) return;
     const d = el.dataset;
     if (d.spG != null) phSpEdit(t => { const ix = phSpEdRow(t, el); if (ix < 0) { phSpPaint(); return false; } t.ingredients[ix].grams = phSpEdNum(el.value); }, true, "", el);
+    else if (d.spNm && phSpSwapTo(phSpEdT(), el.value)) { const r = phSpSwapTo(phSpEdT(), el.value); phSpEdit(t => { phSpSwap(t, r); }, true, "[data-sp-nm]"); }   // another saved formula's name: the whole prescription becomes that formula
     else if (d.spNm) phSpEdit(t => { const v = el.value.trim().replace(/\s+/g, " "); if (!v && !presRxHasIngs(t)) { el.value = el.defaultValue; return false; } t.actualFormula = v ? phDispName(v, true) : ""; if (t.planPhaseLink) { phTpSyncPhaseFormulaFromScript(t); phDefer("savePharmacy", savePharmacy, 400); } }, false, "[data-sp-nm]", (t0 => t0 && !presRxHasIngs(t0) ? null : el)(phSpEdT()));   // the name on the chip, the label and the plan
     else if (d.spDn || d.spDt) phSpEdit(t => { const v = el.value.trim(); t[d.spDn ? "doseN" : "doseT"] = v === "" ? null : phSpEdNum(v); if (presGramsStateOf(t).mode === "days") presGramsApplyDays(t, t.gramsDays || 0); }, false, "", el);
     else if (d.spTg) phSpEdit(t => {   // a typed amount is hers (manual), as on the Herbs page
@@ -159586,13 +159617,14 @@ Difficult to sweat|no_sweat_tend:r`;
     // her 2026-12-22 picks: a prescription is changed here, in place (phSpEdCan is the one test); a dispensed one from its own visit chip (name and herbs)
     const fill = phSpEdCan(cur.s) ? phSpFillSrc(cur.s, name) : null;
     const herbs = phSpEdCan(cur.s)
-      ? `<table class="ph-sp-tb ph-sp-ed" data-sp-ed="${esc(cur.s.id)}"><thead><tr><th>${one ? `<input type="text" class="ph-sp-in h" data-sp-nm="1" value="${esc((cur.s.actualFormula || "").trim())}" placeholder="${esc(cur.s.actualFormula ? "" : (cur.s.formula || "").trim())}" aria-label="Formula name" autocomplete="off">` : esc(nm(cur))}</th><th class="num">g</th><th></th></tr></thead><tbody>`
+      ? `<table class="ph-sp-tb ph-sp-ed" data-sp-ed="${esc(cur.s.id)}"><thead><tr><th>${one ? `<input type="text" class="ph-sp-in h" data-sp-nm="1" list="phSpFmList" value="${esc((cur.s.actualFormula || "").trim())}" placeholder="${esc(cur.s.actualFormula ? "" : (cur.s.formula || "").trim())}" aria-label="Formula name" autocomplete="off">` : esc(nm(cur))}</th><th class="num">g</th><th></th></tr></thead><tbody>`
         + (cur.s.ingredients || []).map((i, ix) => i && i.herb && !i.addOn ? `<tr><td>${esc(phSpHerbName(i))}</td><td class="num">${box("g", `data-sp-g="${ix}" data-sp-h="${esc(i.herb)}"`, phFmtG(+i.grams || 0), "Grams, " + phSpHerbName(i))}</td><td class="num"><button type="button" class="ph-cx-chip ph-sp-sq" data-sp-del="${ix}" data-sp-h="${esc(i.herb)}" aria-label="Remove ${esc(phSpHerbName(i))}">×</button></td></tr>` : "").join("")
         + (fill ? `<tr class="fill"><td colspan="3"><button type="button" class="ph-cx-chip ph-sp-pri" data-sp-fill="1">${esc(fill.label)}</button></td></tr>` : "")
         + `<tr class="add"><td><input type="text" class="ph-sp-in h" data-sp-addh="1" list="phSpHerbList" placeholder="Herb or formula" aria-label="Herb or formula" autocomplete="off"></td><td class="num">${box("g", `data-sp-addg="1"`, "", "Grams")}</td><td class="num"><button type="button" class="ph-cx-chip ph-sp-sq" data-sp-addgo="1" aria-label="Add">+</button></td></tr>`
         + `<tr class="tot"><td>Total</td><td class="num">${phFmtG(tot)}</td><td></td></tr></tbody></table>`
         + (cur.s.lastDispensedAt ? "" : `<table class="ph-sp-tb ph-sp-ed"><tbody><tr><td>Dose</td><td class="num">${box("g", `data-sp-dn="1"`, cur.s.doseN != null ? cur.s.doseN : dd.n, "Spoons per dose")} × ${box("g", `data-sp-dt="1"`, cur.s.doseT != null ? cur.s.doseT : dd.t, "Times a day")}</td></tr><tr><td>Grams</td><td class="num">${box("g", `data-sp-tg="1"`, cur.s.totalGrams || "", "Grams prescribed")}</td></tr></tbody></table>`)
         + `<datalist id="phSpHerbList">${phSpHerbOpts()}</datalist>`
+        + (one ? `<datalist id="phSpFmList">${[...new Set(phScripts().filter(r => r && presIsFormula(r) && phSpEdLines(r.ingredients).length).map(r => phDispName(r.name, true)))].sort(phAz).map(x => `<option value="${esc(x)}"></option>`).join("")}</datalist>` : "")
       : `<table class="ph-sp-tb"><thead><tr><th>${esc(nm(cur))}</th><th class="num">g</th></tr></thead><tbody>${ings.map(i => `<tr><td>${esc(phSpHerbName(i))}</td><td class="num">${phFmtG(+i.grams || 0)}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td class="num">${phFmtG(tot)}</td></tr></tbody></table>`;
     if (one) return { btn: "", html: herbs };
     return { btn, html: `<table class="ph-sp-tb"><thead><tr><th>Date</th><th>Formula</th><th class="num">Days</th></tr></thead><tbody>${shown.map(x => `<tr class="pk${x === cur ? " sel" : ""}" data-sp-sel="${esc(x.s.id)}" tabindex="0" aria-selected="${x === cur}"><td>${esc(day(x))}</td><td>${esc(nm(x))}</td><td class="num">${phSpHerbDays(x.s)}</td></tr>`).join("")}</tbody></table>`
