@@ -26262,3 +26262,10 @@ From a visit's Formula chip the panel is now titled Formula and holds that presc
 - Load guard (her laptop copy opened once without its main code file; the sync layer ran alone and its write of the cloud copy was refused by storage, "exceeded the quota", nothing changed): `window.__LCM_SYNC` is true only when the app's own functions exist. Otherwise the page reloads once (`sessionStorage` "lcm-boot-retry"), then shows "LCM did not finish loading" with a Reload button.
 - Not built (review, low): a chart entered while the mark is on stays hidden until the mark is taken off.
 - Checked on a made-up patient at 1220: mark, unmark, Complaints cells, Case page. Not checked: her real record, the Share copy with a marked visit, the phone, the guard's reload path (it needs a failed load).
+
+## 2026-12-22 · Share copy: the camera's date print stays sharp
+
+Her words (screenshot of the Share copy, the foot of each tongue photo smeared): "dont blur the datestamp on photos".
+- `phCsmPhotoClean` no longer wipes the strip the camera prints the day and time on (the 3:4 smear and the grey foot on a cropped photo are both gone). The photo is still redrawn as data for the PDF and Photo copies; the stored photo is untouched, as before.
+- Unchanged: the copy's written dates, name and exact age still stay off (`phCsmScrub`). The photo's own print now shows the date, by her pick.
+- Not tested in a browser: an 8-line removal inside one function.
