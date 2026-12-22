@@ -26,11 +26,32 @@ var SHELL = ["./", "./index.html", "./manifest.json", "./dx-names.json?d=2026113
   "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs",
   "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs"];
 
+// The laptop copy (localhost) serves the app as two files: the page and its program, app.<hash>.js. They are kept as a pair (2026-12-22:
+// Windows restarted, the app opened before its local helper was up, and the stored page had no program to run). The program is
+// stored first and the page only after it, so a stored page can always run; the program of an earlier page then goes.
+// The website's page carries its program inside it: nothing changes there.
+var LAPTOP = self.location.hostname === "localhost";
+function keepPage(c, key, res) {
+  if (!LAPTOP || key !== "./") return c.put(key, res);
+  return res.clone().text().then(function (t) {
+    var m = /<script src="(app\.[0-9a-f]{12}\.js)">/.exec(t);
+    if (!m) return c.put(key, res);
+    return c.match("./" + m[1]).then(function (have) {
+      return have || fetch("./" + m[1]).then(function (r) { if (!r.ok) throw new Error("no program"); return c.put("./" + m[1], r); });
+    }).then(function () { return c.put(key, res); }).then(function () { return c.keys(); }).then(function (ks) {
+      return Promise.all(ks.filter(function (r) { return /\/app\.[0-9a-f]{12}\.js$/.test(r.url) && r.url.indexOf(m[1]) < 0; }).map(function (r) { return c.delete(r); }));
+    });
+  });
+}
+
 self.addEventListener("install", function (e) {
   e.waitUntil(
     Promise.all([caches.open(CACHE_VERSION), caches.open(LIB_CACHE)]).then(function (cs) {
       // a failed library download leaves the copy already held in LIB_CACHE as it was
-      return Promise.all(SHELL.map(function (u) { return cs[isLib(u) ? 1 : 0].add(u).catch(function () {}); }));
+      return Promise.all(SHELL.map(function (u) {
+        if (LAPTOP && u === "./") return fetch(u, { cache: "no-cache" }).then(function (r) { if (r.ok) return keepPage(cs[0], u, r); }).catch(function () {});
+        return cs[isLib(u) ? 1 : 0].add(u).catch(function () {});
+      }));
     })
     // deliberately NOT calling self.skipWaiting() here -- see header comment
   );
@@ -162,7 +183,10 @@ self.addEventListener("fetch", function (e) {
         // clone BEFORE returning: once the response is handed to the browser
         // its body is used up, and a clone taken later throws
         var copy = res.clone();
-        if (res.ok) caches.open(CACHE_VERSION).then(function (c) { c.put(navKey, copy); });
+        if (res.ok) {
+          var kept = caches.open(CACHE_VERSION).then(function (c) { return keepPage(c, navKey, copy); }).catch(function () {});
+          try { e.waitUntil(kept); } catch (err) { /* event already settled */ }   // the worker stays up until the copy is whole
+        }
         return res;
       }).catch(function () {
         // She is being served the OLD copy for this one open. Keep pulling the
@@ -175,7 +199,7 @@ self.addEventListener("fetch", function (e) {
           e.waitUntil(
             fetch(new Request(req, { cache: "no-cache" })).then(function (res) {
               if (res && res.ok) {
-                return caches.open(CACHE_VERSION).then(function (c) { return c.put(navKey, res.clone()); });
+                return caches.open(CACHE_VERSION).then(function (c) { return keepPage(c, navKey, res.clone()); });
               }
             }).catch(function () {})
           );
