@@ -125703,7 +125703,11 @@ Difficult to sweat|no_sweat_tend:r`;
   const phCsmStudy = () => (phCsmId.indexOf("pt:") === 0 ? phCsmPt(phCsmId.slice(3)) : (PHARMACY.studies || []).find(s => s.id === phCsmId) || null);
   const phCsmCopy = x => JSON.parse(JSON.stringify(x));
   const phCsmFirstDay = s => ({ id: "s1", date: keyOf(new Date(s.at || Date.now())), overall: "", st: {}, sc: {}, notes: "" });
-  const phCsmList = s => (s.sum && s.sum.list && (s.sum.list.length || s.pt) ? s.sum.list : [phCsmFirstDay(s)]);
+  const phCsmAll = s => (s.sum && s.sum.list && (s.sum.list.length || s.pt) ? s.sum.list : [phCsmFirstDay(s)]);
+  // her 2026-12-22 "give option to filter case with 1st and last visit": a patient's page (its PDF and Photo too) with only those two; .full = every visit
+  let phCsmEnds = false;
+  const phCsmList = s => { const l = phCsmAll(s); if (!phCsmEnds || !s.pt || s.id !== phCsmId || l.length < 3) return l; const two = [l[0], l[l.length - 1]]; two.pt = l.pt; two.full = l; return two; };
+  const phCsmNo = (list, i) => phCsmOrd(list.full ? list.full.indexOf(list[i]) : i);   // a visit keeps its own number: 1st, 4th
   const phCsmLive = s => { if (s.pt) return ""; const l = phCsmList(s); return s.sum && l.some(x => x.id === s.sum.live) ? s.sum.live : l[l.length - 1].id; };
   function phCsmEnsure(s) {
     const u = s.sum || (s.sum = {});
@@ -125894,6 +125898,7 @@ Difficult to sweat|no_sweat_tend:r`;
   const phCsmFirst = (list, k) => Math.max(0, list.findIndex(x => (x.st || {})[k] === "new"));
   // is it still there at session i: not before its first, and gone from when it is marked gone until marked again
   function phCsmPresent(list, k, i) {
+    if (list.full) { i = list.full.indexOf(list[i]); list = list.full; }   // a sign gone at a visit left out is still gone
     if (i < phCsmFirst(list, k)) return false;
     for (let j = i; j >= 0; j--) { const v = (list[j].st || {})[k]; if (v) return v !== "gone"; }
     return true;
@@ -126325,7 +126330,7 @@ Difficult to sweat|no_sweat_tend:r`;
       if (sh && (i < from0 || i >= from0 + cols)) return;
       const c = i - from0 + 3, reading = cur && i === at;
       const pc = cur ? (ranks[i].list.find(y => y.id === cur.id) || { fit: 0 }).fit : 0;
-      put(c, head, "csm-col csm-hd" + (reading ? " on" : ""), `<strong>${phCsmOrd(i)}${sh && !s.pt ? " Session" : ""}</strong>${s.pt ? `<span>${esc(phCycShortLbl(x.date) + phCxYr(x.date))}</span>` : sh ? "" : `<input type="date" data-csm-date="${esc(x.id)}" value="${esc(x.date || "")}" aria-label="Date">`}${cur ? `<b class="csm-pc">${Math.round(pc * 100)}%</b>` : ""}${n > 1 && !s.pt && !sh ? `<button type="button" class="csm-x" data-csm-del="${esc(x.id)}" aria-label="Delete this session" title="Delete this session">×</button>` : ""}`, `data-csm-ses="${esc(x.id)}"`);
+      put(c, head, "csm-col csm-hd" + (reading ? " on" : ""), `<strong>${phCsmNo(list, i)}${sh && !s.pt ? " Session" : ""}</strong>${s.pt ? `<span>${esc(phCycShortLbl(x.date) + phCxYr(x.date))}</span>` : sh ? "" : `<input type="date" data-csm-date="${esc(x.id)}" value="${esc(x.date || "")}" aria-label="Date">`}${cur ? `<b class="csm-pc">${Math.round(pc * 100)}%</b>` : ""}${n > 1 && !s.pt && !sh ? `<button type="button" class="csm-x" data-csm-del="${esc(x.id)}" aria-label="Delete this session" title="Delete this session">×</button>` : ""}`, `data-csm-ses="${esc(x.id)}"`);
       if (overall && !i) put(c, overall, "csm-col csm-all", `<span class="csm-soft">First visit</span>`);
       else if (overall) {
         const vals = rows.map(y => phCsmVal(list, y.k, i)), up = vals.filter(v => v === "better" || v === "gone").length, down = vals.filter(v => v === "worse" || v === "new").length;
@@ -126342,7 +126347,7 @@ Difficult to sweat|no_sweat_tend:r`;
       }
       if (symOn) rows.filter(y => symAt[y.k]).forEach(y => {
         const v = phCsmVal(list, y.k, i), sc = (x.sc || {})[y.k], noted = !sh && phCsmNotes(s, x.id, y.k).length;
-        put(c, symAt[y.k], "csm-col csm-cell " + v, `<button type="button" ${sh ? `tabindex="-1" ` : ""}data-csm-cell="${esc(y.k)}" data-csm-sid="${esc(x.id)}" aria-label="${esc(y.label)}, ${phCsmOrd(i)} session${noted ? ", notes" : ""}"><span${!v && s.pt && y.g === "Came for" ? ` class="csm-soft"` : ""}>${PH_CSM_WORD[v] || (s.pt && y.g === "Came for" ? "Not charted" : "")}</span>${noted ? `<i class="csm-nt"></i>` : ""}${sc != null ? `<em>${sc}/10</em>` : ""}</button>`);
+        put(c, symAt[y.k], "csm-col csm-cell " + v, `<button type="button" ${sh ? `tabindex="-1" ` : ""}data-csm-cell="${esc(y.k)}" data-csm-sid="${esc(x.id)}" aria-label="${esc(y.label)}, ${phCsmNo(list, i)} session${noted ? ", notes" : ""}"><span${!v && s.pt && y.g === "Came for" ? ` class="csm-soft"` : ""}>${PH_CSM_WORD[v] || (s.pt && y.g === "Came for" ? "Not charted" : "")}</span>${noted ? `<i class="csm-nt"></i>` : ""}${sc != null ? `<em>${sc}/10</em>` : ""}</button>`);
       });
       const ex = phCsmExam(s, x);
       exRows.forEach(([part, name, at2, rl, fm, gr]) => {
@@ -126453,11 +126458,11 @@ Difficult to sweat|no_sweat_tend:r`;
     // one line about the case: how many visits over how long, and where the complaints stand at the last one
     const who = [r.sex, phCsmAgeBand(r.dob)].filter(Boolean).join(s.pt ? ", " : " · "), tl = s.pt ? (P.dx && phCsmCondOf(s) ? tx(phCsmCondOf(s)) : "Case") : "Case";
     const lastV = came.map(y => phCsmVal(list, y.k, n - 1)), cnt = w => lastV.filter(v => v === w).length, dayN = s.pt && n > 1 ? Math.round((parseKey(list[n - 1].date) - parseKey(list[0].date)) / 864e5) : 0;
-    const line1 = s.pt ? [n === 1 ? "1 visit" : `${n} visits over ${dayN} ${dayN === 1 ? "day" : "days"}`].concat(n > 1 ? [["gone", "gone"], ["better", "better"], ["same", "same"], ["worse", "worse"], ["new", "new"]].map(([k, l]) => (cnt(k) ? cnt(k) + " " + l : "")) : []).filter(Boolean).join(" · ") : "";
+    const line1 = s.pt ? [n === 1 ? "1 visit" : `${phCsmAll(s).length} visits over ${dayN} ${dayN === 1 ? "day" : "days"}`].concat(n > 1 ? [["gone", "gone"], ["better", "better"], ["same", "same"], ["worse", "worse"], ["new", "new"]].map(([k, l]) => (cnt(k) ? cnt(k) + " " + l : "")) : []).filter(Boolean).join(" · ") : "";
     if (sh) return `<div class="csm-page"><div class="csm-shhead"><h1>${esc(tl)}</h1><span>${esc(who)}</span>${line1 ? `<span class="csm-soft" data-voice-skip>${esc(line1)}</span>` : ""}</div><div class="csm-grid" style="grid-template-columns:104px 220px repeat(${cols},372px);grid-template-rows:${lines.join(" ")}">${cells.join("")}</div></div>`;
     const age = phAgeOf(r.dob);
     const title = phCsmTitle(rows);
-    if (s.pt) return `<div class="csm-bar pt"><button type="button" class="csm-chip" data-csm-close>‹ Back</button><h1>${esc(tl)}</h1><strong class="csm-wh">${esc(who)}</strong><span class="csm-soft" data-voice-skip>${esc(line1)}</span><span class="csm-sp"></span><button type="button" class="csm-chip wd" data-csm-incb aria-haspopup="true">Include ▾</button><button type="button" class="csm-chip wd" data-csm-out="photo">Photo</button><button type="button" class="csm-chip wd pri" data-csm-out="pdf">PDF</button><button type="button" class="csm-chip ico" data-csm-more aria-label="More actions" title="More actions">⋯</button></div>`
+    if (s.pt) return `<div class="csm-bar pt"><button type="button" class="csm-chip" data-csm-close>‹ Back</button><h1>${esc(tl)}</h1><strong class="csm-wh">${esc(who)}</strong><span class="csm-soft" data-voice-skip>${esc(line1)}</span><span class="csm-sp"></span>${phCsmAll(s).length > 2 ? `<span class="csm-seg" role="group" aria-label="Visits">${[["", "All visits"], ["1", "1st + last"]].map(([v, l]) => `<button type="button" data-csm-ends="${v}" class="${!!v === phCsmEnds ? "on" : ""}" aria-pressed="${!!v === phCsmEnds}">${l}</button>`).join("")}</span>` : ""}<button type="button" class="csm-chip wd" data-csm-incb aria-haspopup="true">Include ▾</button><button type="button" class="csm-chip wd" data-csm-out="photo">Photo</button><button type="button" class="csm-chip wd pri" data-csm-out="pdf">PDF</button><button type="button" class="csm-chip ico" data-csm-more aria-label="More actions" title="More actions">⋯</button></div>`
       + `<div class="csm-work"><div class="csm-grid pt" style="grid-template-columns:${ph ? `52px 104px repeat(${n},192px)` : `104px 220px repeat(${n},372px)`};grid-template-rows:${lines.join(" ")}">${cells.join("")}</div>${panel}</div><div class="csm-pop" hidden></div>`;
     const bar = `<div class="csm-bar"><button type="button" class="csm-chip" data-csm-close>‹ Back</button><h1 title="${esc(title)}">${esc(title)}</h1>${phCsmTitleRows(rows).length ? `<span class="csm-soft">Case</span>` : ""}
       ${s.pt ? `<strong class="csm-who">${esc(phPtLabel({ name: s.name }))}</strong><span class="csm-soft">${esc([r.sex, age != null && age !== "" ? age + " yrs" : ""].filter(Boolean).join(" · "))}</span>` : `<span class="csm-seg">${["F", "M"].map(x => `<button type="button" data-csm-sex="${x}" class="${r.sex === x ? "on" : ""}">${x}</button>`).join("")}</span>
@@ -126502,7 +126507,7 @@ Difficult to sweat|no_sweat_tend:r`;
   window.addEventListener("resize", phCsmFit);
   function phCsmShow(s) {
     if (!s) return;
-    if (phCsmId !== s.id) { phCsmPanel = false; phCsmPick = ""; phCsmBy = "case"; phCsmSel = ""; phCsmFold = {}; }
+    if (phCsmId !== s.id) { phCsmPanel = false; phCsmPick = ""; phCsmBy = "case"; phCsmSel = ""; phCsmFold = {}; phCsmEnds = false; }
     phCsmId = s.id;
     if (!s.pt && !phStudySig.has(s.id)) phStudySig.set(s.id, phStSigOf(s));
     let host = document.getElementById("phCsm");
@@ -126663,6 +126668,11 @@ Difficult to sweat|no_sweat_tend:r`;
       const b = p.querySelector(`[data-csm-inc="${k}"]`); if (b) b.focus({ preventScroll: true });
       return;
     }
+    if ((el = T.closest("[data-csm-ends]"))) {
+      const v = el.dataset.csmEnds; phCsmEnds = !!v; phCsmPopClose(); phCsmPaint();
+      const b = document.querySelector(`#phCsm .csm-bar [data-csm-ends="${v}"]`); if (b) b.focus({ preventScroll: true });
+      return;
+    }
     if (T.closest("[data-csm-incb]")) { const p = document.querySelector("#phCsm .csm-pop"); if (!p.hidden && p.querySelector(".csm-incs")) phCsmPopClose(); else phCsmPop(document.querySelector("#phCsm .csm-bar .csm-wh"), phCsmIncHtml()); return; }
     if ((el = T.closest("[data-csm-out]"))) { phCsmPopClose(); phCsmOut(el.dataset.csmOut, el); return; }
     if ((el = T.closest("[data-csm-pic]"))) {
@@ -126742,7 +126752,7 @@ Difficult to sweat|no_sweat_tend:r`;
     }
     if (T.closest("[data-csm-more]")) { const r = phCsmStudy().rec, age = phAgeOf(r.dob);
       const small = !phCsmPhone() ? "" : `<button type="button" class="csm-opt" data-csm-panel>Formulas</button><button type="button" class="csm-opt" data-csm-share>Share</button><div class="csm-scores"><span class="csm-seg">${["F", "M"].map(x => `<button type="button" data-csm-sex="${x}" class="${r.sex === x ? "on" : ""}">${x}</button>`).join("")}</span><input class="csm-age" data-csm-age inputmode="numeric" value="${age == null || age === "" ? "" : esc(age)}" aria-label="Age" title="Age"><span class="csm-soft">yrs</span></div>`;
-      phCsmPop(T.closest("[data-csm-more]"), phCsmStudy().pt ? `${phCsmPhone() ? `<button type="button" class="csm-opt" data-csm-incb>Include</button><button type="button" class="csm-opt" data-csm-out="photo">Photo</button><button type="button" class="csm-opt" data-csm-out="pdf">PDF</button>` : ""}<button type="button" class="csm-opt" data-csm-panel>Formulas</button><button type="button" class="csm-opt" data-csm-full>Open profile</button>` : `<div class="csm-scores"><input class="csm-name" data-csm-name value="${esc(phStLabel(phCsmStudy().name))}" aria-label="Name" autocomplete="off"></div>${small}${phCsmPhone() ? `<div class="csm-scores">${phCsFromSel(phCsmStudy())}</div>` : ""}<button type="button" class="csm-opt" data-csm-full>Full file</button>`); return; }
+      phCsmPop(T.closest("[data-csm-more]"), phCsmStudy().pt ? `${phCsmPhone() ? `${phCsmAll(phCsmStudy()).length > 2 ? `<button type="button" class="csm-opt" data-csm-ends="${phCsmEnds ? "" : "1"}">${phCsmEnds ? "All visits" : "1st + last"}</button>` : ""}<button type="button" class="csm-opt" data-csm-incb>Include</button><button type="button" class="csm-opt" data-csm-out="photo">Photo</button><button type="button" class="csm-opt" data-csm-out="pdf">PDF</button>` : ""}<button type="button" class="csm-opt" data-csm-panel>Formulas</button><button type="button" class="csm-opt" data-csm-full>Open profile</button>` : `<div class="csm-scores"><input class="csm-name" data-csm-name value="${esc(phStLabel(phCsmStudy().name))}" aria-label="Name" autocomplete="off"></div>${small}${phCsmPhone() ? `<div class="csm-scores">${phCsFromSel(phCsmStudy())}</div>` : ""}<button type="button" class="csm-opt" data-csm-full>Full file</button>`); return; }
     if ((el = T.closest('input[type="date"]'))) { if (el.showPicker) try { el.showPicker(); } catch (x) {} return; }
     phCsmPopClose();
     if ((el = T.closest("[data-csm-ses]")) && !T.closest("input, button")) { phCsmSel = el.dataset.csmSes; if (phCsmPanel) phCsmPaint(); }
