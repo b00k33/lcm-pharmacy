@@ -26166,3 +26166,6 @@ Her 2026-12-22 "i dont need this feature": the Add several button, its search an
 
 ### Lotus / Acupreg recipe check: fix the shortfall in one tap
 Under the recipe table: Move short from CBD (what CBD holds, up to the shortfall, one confirm, logged as moves), Add short to order (the clinic's own order list), Print making sheet (the existing sheet, this batch). Step 3 of her herb inventory consolidation.
+
+### CBD stock table: the recipe check
+Her 2026-12-22 "add the recipe check to CBD too": a made in house formula on the CBD table (computer) shows Can make / Short N / Count N beside its name and opens its recipe against CBD stock, with Add short to order and Print making sheet. CBD only, not All. New on every clinic: a herb never counted (CBD) or not weighed (a clinic) is neither short nor enough, so the chip reads Count N and it is left out of Move and Add to order.
