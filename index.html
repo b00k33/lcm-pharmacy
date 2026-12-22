@@ -38674,6 +38674,7 @@ body.ph-eg-printing #phEg .eg-go { display: none; }
 #pharmacyPage#pharmacyPage#pharmacyPage #phSp .ph-sp-ed input.ph-sp-in { box-sizing: border-box; height: 32px; min-height: 32px; margin: 0; padding: 0 8px; border: 1px solid var(--ph-line); border-radius: 6px; background: var(--ph-white); font: 400 var(--fs-13) var(--font-body); color: var(--ph-ink); }
 #pharmacyPage#pharmacyPage#pharmacyPage #phSp .ph-sp-ed input.ph-sp-in.g { width: 64px; text-align: right; }
 #pharmacyPage#pharmacyPage#pharmacyPage #phSp .ph-sp-ed input.ph-sp-in.h { width: 100%; }
+#pharmacyPage#pharmacyPage#pharmacyPage #phSp .ph-sp-ed th > input.ph-sp-in { font-weight: 600; text-transform: none; letter-spacing: 0; }
 #pharmacyPage#pharmacyPage#pharmacyPage #phSp .ph-sp-ed .ph-sp-sq { min-width: 32px; width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 50%; justify-content: center; }
 #pharmacyPage#pharmacyPage#pharmacyPage #phSp .sm { font-size: var(--fs-11-5); color: var(--ph-faint); }
 #pharmacyPage#pharmacyPage#pharmacyPage #phSp .ph-sp-cap { margin: 4px 0 6px; font: 700 var(--fs-10-5)/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ph-faint); }
@@ -159359,7 +159360,7 @@ Difficult to sweat|no_sweat_tend:r`;
       (document.getElementById("pharmacyPage") || document.body).appendChild(host);
     }
     const bes0 = document.body.classList.contains("ph-sp-beside");
-    phSp = { kind, name, sel: sel || "", q: "", page: phSpPageKey() };
+    phSp = { kind, name, sel: sel || "", one: kind === "herbs" && over && sel ? sel : "", q: "", page: phSpPageKey() };   // one = opened from a visit's Formula chip: that prescription alone
     host.setAttribute("aria-label", PH_SP_TTL[kind]); host.dataset.kind = kind;
     document.body.classList.add("ph-sp-on");
     document.body.classList.toggle("ph-sp-beside", kind !== "fbr" && !over && !!document.querySelector("#pharmacyPage [data-cx-host]"));   // Complaints makes room (her 2026-12-18: not for Fang Bing Ren, which slides over the page); another page is covered
@@ -159416,7 +159417,8 @@ Difficult to sweat|no_sweat_tend:r`;
       const tot = document.querySelector("#phSp .ph-sp-ed tr.tot td.num"), tg = document.querySelector("#phSp [data-sp-tg]"), put = (el, v) => { if (el) { el.value = v; el.defaultValue = v; } };
       if (tot) tot.textContent = phFmtG(phRound2((t.ingredients || []).reduce((a, i) => a + (i && i.herb && !i.addOn ? +i.grams || 0 : 0), 0)));
       put(tg, t.totalGrams ? String(t.totalGrams) : "");
-      if (box.dataset.spG != null) { const ix = phSpEdRow(t, box); if (ix >= 0) put(box, phFmtG(+t.ingredients[ix].grams || 0)); }
+      if (box.dataset.spNm) put(box, (t.actualFormula || "").trim());
+      else if (box.dataset.spG != null) { const ix = phSpEdRow(t, box); if (ix >= 0) put(box, phFmtG(+t.ingredients[ix].grams || 0)); }
       else if (box !== tg) put(box, box.value.trim() === "" ? "" : String(phSpEdNum(box.value)));
       phSpCxDue = name;
       return;
@@ -159465,6 +159467,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const el = e.target; if (!phSp || !el || !el.matches || !el.matches("#phSp .ph-sp-ed input")) return;
     const d = el.dataset;
     if (d.spG != null) phSpEdit(t => { const ix = phSpEdRow(t, el); if (ix < 0) { phSpPaint(); return false; } t.ingredients[ix].grams = phSpEdNum(el.value); }, true, "", el);
+    else if (d.spNm) phSpEdit(t => { const v = el.value.trim().replace(/\s+/g, " "); if (!v && !presRxHasIngs(t)) { el.value = el.defaultValue; return false; } t.actualFormula = v ? phDispName(v, true) : ""; if (t.planPhaseLink) { phTpSyncPhaseFormulaFromScript(t); phDefer("savePharmacy", savePharmacy, 400); } }, false, "[data-sp-nm]", (t0 => t0 && !presRxHasIngs(t0) ? null : el)(phSpEdT()));   // the name on the chip, the label and the plan
     else if (d.spDn || d.spDt) phSpEdit(t => { const v = el.value.trim(); t[d.spDn ? "doseN" : "doseT"] = v === "" ? null : phSpEdNum(v); if (presGramsStateOf(t).mode === "days") presGramsApplyDays(t, t.gramsDays || 0); }, false, "", el);
     else if (d.spTg) phSpEdit(t => {   // a typed amount is hers (manual), as on the Herbs page
       const tot = phRound2((t.ingredients || []).reduce((a, i) => a + ((i && +i.grams) || 0), 0));
@@ -159482,11 +159485,13 @@ Difficult to sweat|no_sweat_tend:r`;
     const made = (schedPresForPatient(name) || []).some(s => presRxHasIngs(s) && (keyOf(new Date(presScriptCreatedAt(s))) === today || !!s.lastDispensedAt && keyOf(new Date(s.lastDispensedAt)) === today));
     const words = x => [presActualFormula(x.s)].concat(x.s.ingredients.filter(i => i && i.herb).map(phSpHerbName)).join(" ").toLowerCase();
     const q = phSp.q.trim().toLowerCase(), shown = q ? all.filter(x => words(x).includes(q)) : all;
-    const cur = shown.find(x => x.s.id === phSp.sel) || shown.find(x => last && x.s.id === last.id) || shown[0];
+    const one = phSp.one ? all.find(x => x.s.id === phSp.one) : null;
+    if (phSp.one && !one) return { btn: "", html: `<div class="ph-sp-none">No formula</div>` };
+    const cur = one || shown.find(x => x.s.id === phSp.sel) || shown.find(x => last && x.s.id === last.id) || shown[0];
     const day = x => phCycShortLbl(keyOf(new Date(x.at))) + phCxYr(keyOf(new Date(x.at)));
     const nm = x => presActualFormula(x.s) || (n => n + (n === 1 ? " herb" : " herbs"))(x.s.ingredients.filter(i => i && i.herb).length);
     const isLast = cur && last && cur.s.id === last.id;
-    const btn = cur && !made ? `<button type="button" class="ph-cx-chip ph-sp-pri" data-sp-rep="${esc(cur.s.id)}">${isLast ? "Same as last" : "Repeat " + esc(day(cur))}</button>` : "";
+    const btn = cur && !made && !one ? `<button type="button" class="ph-cx-chip ph-sp-pri" data-sp-rep="${esc(cur.s.id)}">${isLast ? "Same as last" : "Repeat " + esc(day(cur))}</button>` : "";
     if (!all.length) return { btn: "", html: `<div class="ph-sp-none">No formula yet</div>` };
     if (!cur) return { btn: "", html: `<div class="ph-sp-none">No match</div>` };
     const ings = (cur.s.ingredients || []).filter(i => i && i.herb && !i.addOn), tot = phRound2(ings.reduce((a, i) => a + (+i.grams || 0), 0));
@@ -159494,7 +159499,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // her 2026-12-22 pick: a prescription not yet dispensed is changed here, in place (phSpEdT is the one test); a dispensed one reads only
     const fill = phSpEdCan(cur.s) ? phSpFillSrc(cur.s, name) : null;
     const herbs = phSpEdCan(cur.s)
-      ? `<table class="ph-sp-tb ph-sp-ed" data-sp-ed="${esc(cur.s.id)}"><thead><tr><th>${esc(nm(cur))}</th><th class="num">g</th><th></th></tr></thead><tbody>`
+      ? `<table class="ph-sp-tb ph-sp-ed" data-sp-ed="${esc(cur.s.id)}"><thead><tr><th>${one ? `<input type="text" class="ph-sp-in h" data-sp-nm="1" value="${esc((cur.s.actualFormula || "").trim())}" placeholder="${esc(cur.s.actualFormula ? "" : (cur.s.formula || "").trim())}" aria-label="Formula name" autocomplete="off">` : esc(nm(cur))}</th><th class="num">g</th><th></th></tr></thead><tbody>`
         + (cur.s.ingredients || []).map((i, ix) => i && i.herb && !i.addOn ? `<tr><td>${esc(phSpHerbName(i))}</td><td class="num">${box("g", `data-sp-g="${ix}" data-sp-h="${esc(i.herb)}"`, phFmtG(+i.grams || 0), "Grams, " + phSpHerbName(i))}</td><td class="num"><button type="button" class="ph-cx-chip ph-sp-sq" data-sp-del="${ix}" data-sp-h="${esc(i.herb)}" aria-label="Remove ${esc(phSpHerbName(i))}">×</button></td></tr>` : "").join("")
         + (fill ? `<tr class="fill"><td colspan="3"><button type="button" class="ph-cx-chip ph-sp-pri" data-sp-fill="1">${esc(fill.label)}</button></td></tr>` : "")
         + `<tr class="add"><td><input type="text" class="ph-sp-in h" data-sp-addh="1" list="phSpHerbList" placeholder="Herb or formula" aria-label="Herb or formula" autocomplete="off"></td><td class="num">${box("g", `data-sp-addg="1"`, "", "Grams")}</td><td class="num"><button type="button" class="ph-cx-chip ph-sp-sq" data-sp-addgo="1" aria-label="Add">+</button></td></tr>`
@@ -159502,6 +159507,7 @@ Difficult to sweat|no_sweat_tend:r`;
         + `<table class="ph-sp-tb ph-sp-ed"><tbody><tr><td>Dose</td><td class="num">${box("g", `data-sp-dn="1"`, cur.s.doseN != null ? cur.s.doseN : dd.n, "Spoons per dose")} × ${box("g", `data-sp-dt="1"`, cur.s.doseT != null ? cur.s.doseT : dd.t, "Times a day")}</td></tr><tr><td>Grams</td><td class="num">${box("g", `data-sp-tg="1"`, cur.s.totalGrams || "", "Grams prescribed")}</td></tr></tbody></table>`
         + `<datalist id="phSpHerbList">${phSpHerbOpts()}</datalist>`
       : `<table class="ph-sp-tb"><thead><tr><th>${esc(nm(cur))}</th><th class="num">g</th></tr></thead><tbody>${ings.map(i => `<tr><td>${esc(phSpHerbName(i))}</td><td class="num">${phFmtG(+i.grams || 0)}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td class="num">${phFmtG(tot)}</td></tr></tbody></table>`;
+    if (one) return { btn: "", html: herbs };
     return { btn, html: `<table class="ph-sp-tb"><thead><tr><th>Date</th><th>Formula</th><th class="num">Days</th></tr></thead><tbody>${shown.map(x => `<tr class="pk${x === cur ? " sel" : ""}" data-sp-sel="${esc(x.s.id)}" tabindex="0" aria-selected="${x === cur}"><td>${esc(day(x))}</td><td>${esc(nm(x))}</td><td class="num">${phSpHerbDays(x.s)}</td></tr>`).join("")}</tbody></table>`
       + herbs };
   }
@@ -159532,10 +159538,12 @@ Difficult to sweat|no_sweat_tend:r`;
   function phSpPaint() {
     const host = document.getElementById("phSp"); if (!phSp || !host) return;
     const k = phSp.kind, sc = host.querySelector(".ph-sp-bd"), top = sc ? sc.scrollTop : 0;
-    const hd = `<div class="ph-sp-hd"><h3>${PH_SP_TTL[k]}</h3>${k === "herbs" ? `<button type="button" class="ph-cx-chip" data-sp-open="fbr">Fang Bing Ren</button>` : ""}<button type="button" class="ph-cx-chip" data-sp-full="1">Full page</button><button type="button" class="ph-cx-chip ph-sp-x" data-sp-close="1" aria-label="Close" title="Close">×</button></div>`;
+    const one = k === "herbs" && !!phSp.one;
+    const hd = `<div class="ph-sp-hd"><h3>${one ? "Formula" : PH_SP_TTL[k]}</h3>${k === "herbs" && !one ? `<button type="button" class="ph-cx-chip" data-sp-open="fbr">Fang Bing Ren</button>` : ""}<button type="button" class="ph-cx-chip" data-sp-full="1">Full page</button><button type="button" class="ph-cx-chip ph-sp-x" data-sp-close="1" aria-label="Close" title="Close">×</button></div>`;
     let body = "";
     try {
-      if (k === "herbs") { const H = phSpHerbsBodyHtml(); body = `<div class="ph-sp-line"><span class="ph-sp-btn">${H.btn}</span><input type="search" class="ph-sp-q" data-sp-q="1" value="${esc(phSp.q)}" placeholder="Search formulas" aria-label="Search formulas" autocomplete="off"></div><div class="ph-sp-res">${H.html}</div>`; }
+      if (one) body = `<div class="ph-sp-res">${phSpHerbsBodyHtml().html}</div>`;
+      else if (k === "herbs") { const H = phSpHerbsBodyHtml(); body = `<div class="ph-sp-line"><span class="ph-sp-btn">${H.btn}</span><input type="search" class="ph-sp-q" data-sp-q="1" value="${esc(phSp.q)}" placeholder="Search formulas" aria-label="Search formulas" autocomplete="off"></div><div class="ph-sp-res">${H.html}</div>`; }
       else body = k === "cases" ? phSpCasesHtml() : phSpFbrHtml();
     } catch (e) { console.error(e); body = `<div class="ph-sp-none">Couldn't load</div>`; }
     const onX = !!document.activeElement && host.contains(document.activeElement) && document.activeElement.matches("[data-sp-close]");
