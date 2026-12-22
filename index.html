@@ -204873,17 +204873,20 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     }
     try {
       presSavedToast("Printing on the Poooli");
-      await port.open({ baudRate: 115200 });
+      // the whole label is made first and handed over in one go (her 2026-12-23 "the first column is narrow": fed 255 bytes at a time while the
+      // page drew the printing picture, the printer ran dry at the start, stopped and restarted, and the first box came out squeezed)
+      const bytes = phPkBytes(strips);
+      await port.open({ baudRate: 115200, bufferSize: 65536 });
       const w = port.writable.getWriter(), r = port.readable.getReader();
       try {
         await w.write(new Uint8Array([0x1B, 0x1C, 0x73, 0x65, 0x74, 0x20, 0x6D, 0x6D, 0x05, 0x08]));
         const first = await Promise.race([r.read(), wait(3000).then(() => null)]);
         if (!first || !first.value || first.value[0] !== 0x4F) throw new Error("no reply");   // it answers "OK"
-        try { pic = phPkAnim(strips); } catch (e) { /* the print matters, not its picture */ }
         await w.write(new Uint8Array([0x10, 0x7E, 0x68, 0x79, 0x7A, 0x85, 0x0F]));
         await w.write(new Uint8Array([0x10, 0x7E, 0x68, 0x79, 0x6E, strips.some(c => c.dark) ? 0x52 : 0x46]));   // darkness: 95 % on her stickers (white breaks in the letters) and on the patient's label (faint at 75 %)
-        const bytes = phPkBytes(strips), began = Date.now();
-        for (let i = 0; i < bytes.length; i += 1024) await w.write(bytes.subarray(i, i + 1024));
+        const began = Date.now();
+        await w.write(bytes);
+        try { pic = phPkAnim(strips); } catch (e) { /* the print matters, not its picture */ }
         const rows = strips.reduce((n, c) => n + c.height + (c.feed || 96), 0);
         await wait(Math.max(0, Math.min(900000, 800 + rows * 10 - (Date.now() - began))));   // the link stays open while the paper moves
         await w.close();

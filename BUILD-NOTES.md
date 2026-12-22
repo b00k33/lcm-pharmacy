@@ -26388,3 +26388,8 @@ Asked for by the Appointments Manager seat: a one-off Lotus Thursday had nowhere
 - A recipe line naming a herb with its Chinese beside it, whole or garbled by an old import ("Tao Ren 桃仁 / Walnut"), finds its jar by the pinyin, only when one jar has that name (`findHerbByName`, `phHanOff`). A processing in brackets still has to match. The name shows as pinyin. Saved records are not rewritten.
 - The red "n herbs short for this batch" cell was a flex box, so it lost its five columns and its words ran over the line under it: the flex is on a box inside (`.in`).
 - A herb Not weighed at the clinic is unknown, so it no longer says "None left" or counts as short.
+
+### Poooli: the whole label is handed over in one go (2026-12-23)
+Her photo: the first box of a patient label came out narrow, slices of its letters missing ("Fu Ling 15.00g" read "5.00g"); the other two were right. The picture LCM draws has three equal boxes, so it was squeezed in the printing.
+- Likely cause (not proven on paper): the bytes went out 255 at a time (Web Serial's default `bufferSize`) while the page also started the printing picture, so the printer ran dry at the start, stopped and restarted. Now the bytes are made first, `bufferSize` is 65536, the label is one write, and the picture starts after it.
+- The bytes sent are the same as before, checked with a pretend printer. NOT tested on the real Poooli.
