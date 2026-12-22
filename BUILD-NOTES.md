@@ -26337,3 +26337,4 @@ Her words: "improve this view. looks weird, can be more organised"; "i prefer in
 - Pulse: "Normal" + a 240px bar, then Cun / Guan / Chi for Right and Left (`phCxXPulseWords`), shown from 360px.
 - Signs names the signs (was "7 signs"). Medication and Medical history share one History row. Ren is a row (`.renr`), no box.
 - Two visits side by side (`.two`): even halves, so the older one is not squeezed.
+- The even halves are set on the col itself (its inline width won over the stylesheet).
