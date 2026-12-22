@@ -26154,3 +26154,6 @@ The week's Fitness, Meals, Herbs and Self care boxes are white with a grey line 
 
 ### Personal week: a box is coloured only once ticked
 The week's Fitness, Meals, Herbs and Self care boxes are white with a grey line until ticked, then take their category colour (CSS only, .ph-life :is(.lf-ch, .lf-gym) not .done).
+
+### Herbs and stock at Lotus / Acupreg: find and keep
+A search on a clinic sheet also lists what is not kept there ("Not at Lotus yet"), stopped ones too, formulas first, each with + Keep at Lotus (0 g, the recipe and supplier are the one shared record). The Add box lists stopped ones as well, marked. Step 1 of her herb inventory consolidation (steps 2 and 3, the recipe check on rows and one tap shortfall fixes, are next).

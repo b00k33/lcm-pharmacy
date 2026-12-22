@@ -53022,6 +53022,14 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       return grp + `<tr data-ph-row="${h.id}" data-ph-herb-edit="${h.id}" role="button" tabindex="0" aria-label="Open ${esc(phPinyinName(h))}"${!uw && q <= low ? ' class="ph-row-short"' : ""}><td class="ph-name">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<span class="ph-dash-name">${esc(phPinyinName(h))}</span></td><td data-label="Supplier">${a ? phSupChip(a.name) : "—"}</td><td class="ph-num ph-clin-stock" data-col="${f}" data-label="${nm}">${lk(h, f, uw ? `<span title="Not weighed">—</span>` : `${phFmtG(q)}g`, `${nm} stock of ${esc(h.name)}`)}</td><td data-label="Level">${uw ? "" : phStockBarPct(q, low)}</td><td class="ph-num" data-label="Low at">${lk(h, lowF, `${phFmtG(low)}g${lowSet ? "" : ' <span class="ph-sub">auto</span>'}`, `${nm} low line of ${esc(h.name)}`)}</td><td class="ph-act"><button type="button" class="ph-load-btn" data-ph-pp-move="${h.id}" title="Move stock between clinics">Move</button>${phPkCan() ? ` <button type="button" class="ph-load-btn" data-ph-herb-label="${h.id}" title="Print this herb's name label">Label</button>` : ""}</td></tr>`;
     }).join("");
     const free = (PHARMACY.herbs || []).filter(h => !phHasShelf(h, s) && !h.stopped).sort(phByName);
+    // her 2026-12-22 "i cant see it in lotus" (a formula that exists but is not kept here): a search also lists what is NOT kept here, stopped ones too,
+    // formulas first, each with one tap to keep it (the same 0 g keep as Add); the Add box lists the stopped ones as well, marked
+    const notHere = (PHARMACY.herbs || []).filter(h => !phHasShelf(h, s));
+    const offRows = !terms.length ? "" : notHere.filter(h => { const nl = (phPinyinName(h) + " " + (phHerbCode(h) || "") + " " + (h.name || "")).toLowerCase(); return terms.some(q => nl.includes(q)); }).sort((x, y) => (phIsFormula(y) ? 1 : 0) - (phIsFormula(x) ? 1 : 0) || phByName(x, y)).slice(0, 12).map(h => {
+      const a = phActiveSupplier(h), q0 = +h.qty, how = phIsFormula(h) ? (phMadeInHouse(h) ? "In house" : "Bought") : "";
+      return `<tr class="ph-clin-off"><td class="ph-name">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<span class="ph-dash-name">${esc(phPinyinName(h))}</span></td><td data-label="Supplier">${a ? phSupChip(a.name) : (how === "In house" ? "In house" : "—")}</td><td class="ph-num" colspan="3">${Number.isFinite(q0) ? `CBD ${phFmtG(q0)}g` : ""}${h.stopped ? ` <span class="ph-sub">stopped at CBD</span>` : ""}</td><td class="ph-act"><button type="button" class="ph-load-btn" data-ph-clin-keep="${s}:${h.id}" title="Keep ${esc(phPinyinName(h))} at ${nm}, starting at 0 g">+ Keep at ${nm}</button></td></tr>`;
+    }).join("");
+    const offBlock = offRows ? `<tr class="ph-inv-grp"><td colspan="6">Not at ${nm} yet</td></tr>${offRows}` : "";
     // her 2026-12-05 "i need the pills in the inventory list ... purchase price and selling price": the shelf's Black Pearl pills, one
     // row each under their own label row, counted in boxes; a row opens the pill's sheet (count, low line, supplier, both prices)
     const money = v => v > 0 ? "$" + phRound2(+v) : "—";
@@ -53030,8 +53038,8 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       return (i ? "" : `<tr class="ph-inv-grp"><td colspan="6">Pills</td></tr>`) + `<tr class="ph-inv-pill${phPillIsLow(st, st.q) ? " ph-row-short" : ""}" data-pill-inv="${esc(p.id)}" tabindex="0"><td class="ph-name"><span class="ph-dash-name">${esc(p.n)}</span></td><td data-label="Supplier">${phSupChip(phPillSup(p))}</td><td class="ph-num" data-label="${nm}">${phPillBx(nB)}</td><td data-label="Level">${phStockBarPct(nB, ln + 1, "bx")}</td><td class="ph-num" data-label="Low at">${phPillBx(ln)}</td><td class="ph-act ph-pill-pr"><span><i>Buy</i> ${money(p.buy)}</span><span><i>Sell</i> ${money(p.price)}</span></td></tr>`;
     }).join("");
 
-    const add = `<div class="ph-clin-add"><select id="phClinAddSel" aria-label="Add a herb to ${nm}"><option value="">Add a herb to ${nm}…</option>${free.map(h => `<option value="${esc(h.id)}">${esc(phPinyinName(h))}</option>`).join("")}</select><input type="number" min="0" step="10" id="phClinAddG" class="field-bare" placeholder="grams" aria-label="Grams at ${nm}"><button type="button" class="btn-save" data-ph-clin-add="${s}">Add</button><button type="button" class="ph-clin-chip${phClinPick && phClinPick.s === s ? " on" : ""}" data-ph-clin-multi="${s}" aria-pressed="${phClinPick && phClinPick.s === s ? "true" : "false"}">Add several</button></div>`;
-    host.innerHTML = `<div class="ph-clin-sheet" style="--cl:${phShelfColour(s)}">${add}${phClinMultiHtml(s, free, nm)}<table class="ph-table ph-clin-tbl"><thead><tr><th>Name</th><th>Supplier</th><th class="num">${nm}</th><th>Level</th><th class="num">Low at</th><th></th></tr></thead><tbody>${rows + pillRows || `<tr><td colspan="6" class="ph-ost-empty">Nothing is kept at ${nm} yet</td></tr>`}</tbody></table></div>`;
+    const add = `<div class="ph-clin-add"><select id="phClinAddSel" aria-label="Add a herb to ${nm}"><option value="">Add a herb to ${nm}…</option>${notHere.slice().sort(phByName).map(h => `<option value="${esc(h.id)}">${esc(phPinyinName(h))}${h.stopped ? " (stopped at CBD)" : ""}</option>`).join("")}</select><input type="number" min="0" step="10" id="phClinAddG" class="field-bare" placeholder="grams" aria-label="Grams at ${nm}"><button type="button" class="btn-save" data-ph-clin-add="${s}">Add</button><button type="button" class="ph-clin-chip${phClinPick && phClinPick.s === s ? " on" : ""}" data-ph-clin-multi="${s}" aria-pressed="${phClinPick && phClinPick.s === s ? "true" : "false"}">Add several</button></div>`;
+    host.innerHTML = `<div class="ph-clin-sheet" style="--cl:${phShelfColour(s)}">${add}${phClinMultiHtml(s, free, nm)}<table class="ph-table ph-clin-tbl"><thead><tr><th>Name</th><th>Supplier</th><th class="num">${nm}</th><th>Level</th><th class="num">Low at</th><th></th></tr></thead><tbody>${rows + pillRows + offBlock || `<tr><td colspan="6" class="ph-ost-empty">Nothing is kept at ${nm} yet</td></tr>`}</tbody></table></div>`;
     const inp = host.querySelector("[data-ph-edit]"); if (inp) { inp.focus(); inp.select(); }
     const cnt = document.getElementById("phCount"); if (cnt) cnt.textContent = "";
   }
@@ -100184,6 +100192,16 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const h = sel && PHARMACY.herbs.find(x => x.id === sel.value), g0 = parseFloat(gi && gi.value), g = Number.isFinite(g0) ? Math.floor(g0) : 0;   // no grams typed = starts at 0
     if (!h || !PH_SHELVES[s] || !(g >= 0)) return;
     if (Number.isFinite(g0)) phShelfSet(h, s, g); else { h[PH_SHELVES[s].f] = g; phAfterQtyChange(h); }
+    if (savePharmacy() === false) { presSavedToast("Not saved · see warning", 3200); return; }
+    presSavedToast(`${phPinyinName(h)} now kept at ${PH_SHELVES[s].name}`);
+    renderPhRows();
+  });
+  document.addEventListener("click", e => {
+    const k = e.target instanceof Element && e.target.closest("[data-ph-clin-keep]");
+    if (!k) return;
+    const [s, id] = String(k.dataset.phClinKeep).split(":"), h = PHARMACY.herbs.find(x => x.id === id);
+    if (!h || !PH_SHELVES[s] || phHasShelf(h, s)) return;
+    h[PH_SHELVES[s].f] = 0; phAfterQtyChange(h);
     if (savePharmacy() === false) { presSavedToast("Not saved · see warning", 3200); return; }
     presSavedToast(`${phPinyinName(h)} now kept at ${PH_SHELVES[s].name}`);
     renderPhRows();
