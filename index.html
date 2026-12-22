@@ -30854,7 +30854,15 @@
   #pharmacyPage#pharmacyPage .ph-dash-srow[data-ph-dash-herb-edit], #pharmacyPage#pharmacyPage .ph-dp-row[data-ph-dash-herb-edit],
   #pharmacyPage#pharmacyPage tr[data-ph-inv-open], #pharmacyPage#pharmacyPage tr[data-ph-sup-view],
   #pharmacyPage#pharmacyPage .ph-osm-top[data-ph-herb-edit], #pharmacyPage#pharmacyPage .ph-clin-tbl tr[data-ph-herb-edit] { cursor: pointer; }
-  #pharmacyPage#pharmacyPage .ph-clin-tbl tr[data-ph-herb-edit]:hover > td { background: var(--ph-herb-tint); }   /* her 2026-12-11 "i click on a formula or a herb, i cant open the side panel": an Acupreg / Lotus row opens it like CBD's */
+  #pharmacyPage .ph-clin-tbl .ph-rcp-chip.short { font-weight: 700; background: var(--ph-zero-tint); }
+#pharmacyPage .ph-clin-tbl tr.ph-rcp-row > td { padding: 0 12px 10px; background: var(--ph-white); }
+#pharmacyPage .ph-clin-tbl .ph-rcp-box { border: 1px solid var(--ph-line); border-radius: 8px; padding: 8px 10px; }
+#pharmacyPage .ph-clin-tbl .ph-rcp-t { width: 100%; border-collapse: collapse; font: 400 var(--fs-13)/1.3 var(--font-body); }
+#pharmacyPage .ph-clin-tbl .ph-rcp-t th { font: 600 var(--fs-11-5) var(--font-body); color: var(--ph-soft); text-align: left; padding: 4px 6px; }
+#pharmacyPage .ph-clin-tbl .ph-rcp-t td { padding: 4px 6px; border-top: 1px solid var(--ph-line); }
+#pharmacyPage .ph-clin-tbl .ph-rcp-t .num { text-align: right; }
+#pharmacyPage .ph-clin-tbl .ph-rcp-t tr.short > td { background: var(--ph-zero-tint); font-weight: 600; }
+#pharmacyPage#pharmacyPage .ph-clin-tbl tr[data-ph-herb-edit]:hover > td { background: var(--ph-herb-tint); }   /* her 2026-12-11 "i click on a formula or a herb, i cant open the side panel": an Acupreg / Lotus row opens it like CBD's */
   #pharmacyPage#pharmacyPage .ph-clin-tbl tr[data-ph-herb-edit]:focus-visible { outline: 2px solid var(--ph-herb); outline-offset: -2px; }
   #pharmacyPage#pharmacyPage .ph-dash-srow[data-ph-dash-herb-edit]:hover, #pharmacyPage#pharmacyPage .ph-dp-row[data-ph-dash-herb-edit]:hover,
   #pharmacyPage#pharmacyPage tr[data-ph-inv-open]:hover > td, #pharmacyPage#pharmacyPage tr[data-ph-sup-view]:hover > td { background: var(--ph-herb-tint); }
@@ -53008,6 +53016,30 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       return `<tr class="ph-inv-pill${phPillIsLow(st, st.q) ? " ph-row-short" : ""}" data-pill-inv="${esc(p.id)}" data-pill-sh="${sh}" role="button" tabindex="0" aria-label="Open ${esc(p.n)}">${phBulkMode ? `<td class="ph-bulk-cell" data-col="sel"></td>` : ""}<td class="ph-code" data-col="code"></td><td class="ph-name" data-col="name"><span class="ph-inv-nm">${esc(p.n)}</span></td><td class="ph-abbr-cell" data-col="abbr"></td><td class="ph-latin-cell" data-col="latin"></td>${colOrder.map(k => m[k] || `<td data-col="${k}"></td>`).join("")}<td class="rtn-actions" data-col="actions"></td></tr>`;
     }).join("");
   }
+  // THE RECIPE CHECK (her 2026-12-22 "look up the recipe and see if I have the inventory for it"): a made in house formula's row on a clinic sheet says
+  // Can make / Short N for THAT clinic's stock, and opens the recipe's herbs: needed for one batch, here, and at CBD. One recipe for every place.
+  const phRcpOpen = new Set();
+  function phRcpInfo(h, s) {
+    if (!phIsFormula(h) || !phMadeInHouse(h)) return null;
+    const rc = phRefillRecipe(h), sum = phRefillRecipeTotal(rc); if (!rc || !sum) return null;
+    const batch = phRefillBatchFor(h, rc) || sum, f = PH_SHELVES[s].f;
+    const rows = (rc.ingredients || []).map(i => {
+      const need = phRound2((i.grams || 0) / sum * batch), src = presFindHerb(i); if (need <= 0) return null;
+      const kept = !!src && phHasShelf(src, s) && !phShelfUnw(src, s), have = kept ? (s === "cbd" ? +src.qty : +src[f]) : null;
+      return { name: src ? phPinyinName(src) : String(i.name || i.herb || i.code || ""), need, have, cbd: src && src.qty != null ? +src.qty : null, short: !src || !kept || have < need, miss: !src ? "not in inventory" : !kept ? (phHasShelf(src, s) ? "not weighed" : "not kept") : "" };
+    }).filter(Boolean);
+    return { batch, rows, n: rows.filter(r => r.short).length };
+  }
+  const phRcpChip = (h, s, info) => `<button type="button" class="ph-load-btn ph-rcp-chip${info.n ? " short" : ""}" data-ph-rcp="${h.id}" aria-expanded="${phRcpOpen.has(h.id)}" title="${info.n ? `Short ${info.n} herb${info.n === 1 ? "" : "s"} for a ${info.batch} g batch` : `Every herb is here for a ${info.batch} g batch`}">${info.n ? `Short ${info.n}` : "Can make"}</button>`;
+  function phRcpRowHtml(h, s, info, nm, span) {
+    const g = v => v == null ? "—" : `${phFmtG(v)}g`;
+    return `<tr class="ph-rcp-row"><td colspan="${span}"><div class="ph-rcp-box"><div class="ph-sub">${esc(phPinyinName(h))} · one batch ${phFmtG(info.batch)}g</div><table class="ph-rcp-t"><thead><tr><th>Herb</th><th class="num">Needed</th><th class="num">${esc(nm)}</th><th class="num">CBD</th><th></th></tr></thead><tbody>${info.rows.map(r => `<tr${r.short ? ' class="short"' : ""}><td>${esc(r.name)}</td><td class="num">${g(r.need)}</td><td class="num">${r.miss ? esc(r.miss) : g(r.have)}</td><td class="num">${g(r.cbd)}</td><td class="num">${r.short ? `short ${phFmtG(r.have == null ? r.need : phRound2(r.need - r.have))}g` : "✓"}</td></tr>`).join("")}</tbody></table></div></td></tr>`;
+  }
+  document.addEventListener("click", e => {
+    const b = e.target instanceof Element && e.target.closest("[data-ph-rcp]"); if (!b) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const id = b.dataset.phRcp; phRcpOpen.has(id) ? phRcpOpen.delete(id) : phRcpOpen.add(id); renderPhRows();
+  }, true);
   function phClinicInvPaint() {
     const s = phClinicSolo(), host = document.getElementById("phStock"), w = document.getElementById("phInvWidget");
     if (!host || !s) return;
@@ -53017,17 +53049,17 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       ? `<input type="text" inputmode="decimal" class="ph-qty-input" data-ph-edit="${h.id}:${field}" value="${h[field] == null || (field === f && phShelfUnw(h, s)) ? "" : esc(String(h[field]))}" placeholder="—" aria-label="${aria}">`
       : `<button type="button" class="ph-qty-lock" data-ph-unlock="${h.id}:${field}" title="Click to edit">${shown}</button>`;
     const rows = phShelfHerbs(s).filter(h => !terms.length || terms.some(q => phRowMatchesTerm(h, q))).sort((x, y) => (phIsFormula(y) ? 1 : 0) - (phIsFormula(x) ? 1 : 0) || phByName(x, y)).map((h, i, arr) => {
-      const a = phActiveSupplier(h), q = +h[f], low = phShelfLow(h, s), lowSet = +h[lowF] > 0 || +h.low > 0, uw = phShelfUnw(h, s);
+      const a = phActiveSupplier(h), q = +h[f], low = phShelfLow(h, s), lowSet = +h[lowF] > 0 || +h.low > 0, uw = phShelfUnw(h, s), rcp = phRcpInfo(h, s);
       const grp = i === 0 || phIsFormula(arr[i - 1]) !== phIsFormula(h) ? `<tr class="ph-inv-grp"><td colspan="6">${phIsFormula(h) ? "Formulas" : "Herbs"}</td></tr>` : "";   // CBD's Formulas / Herbs groups
-      return grp + `<tr data-ph-row="${h.id}" data-ph-herb-edit="${h.id}" role="button" tabindex="0" aria-label="Open ${esc(phPinyinName(h))}"${!uw && q <= low ? ' class="ph-row-short"' : ""}><td class="ph-name">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<span class="ph-dash-name">${esc(phPinyinName(h))}</span></td><td data-label="Supplier">${a ? phSupChip(a.name) : "—"}</td><td class="ph-num ph-clin-stock" data-col="${f}" data-label="${nm}">${lk(h, f, uw ? `<span title="Not weighed">—</span>` : `${phFmtG(q)}g`, `${nm} stock of ${esc(h.name)}`)}</td><td data-label="Level">${uw ? "" : phStockBarPct(q, low)}</td><td class="ph-num" data-label="Low at">${lk(h, lowF, `${phFmtG(low)}g${lowSet ? "" : ' <span class="ph-sub">auto</span>'}`, `${nm} low line of ${esc(h.name)}`)}</td><td class="ph-act"><button type="button" class="ph-load-btn" data-ph-pp-move="${h.id}" title="Move stock between clinics">Move</button>${phPkCan() ? ` <button type="button" class="ph-load-btn" data-ph-herb-label="${h.id}" title="Print this herb's name label">Label</button>` : ""}</td></tr>`;
+      return grp + `<tr data-ph-row="${h.id}" data-ph-herb-edit="${h.id}" role="button" tabindex="0" aria-label="Open ${esc(phPinyinName(h))}"${!uw && q <= low ? ' class="ph-row-short"' : ""}><td class="ph-name">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<span class="ph-dash-name">${esc(phPinyinName(h))}</span></td><td data-label="Supplier">${a ? phSupChip(a.name) : "—"}</td><td class="ph-num ph-clin-stock" data-col="${f}" data-label="${nm}">${lk(h, f, uw ? `<span title="Not weighed">—</span>` : `${phFmtG(q)}g`, `${nm} stock of ${esc(h.name)}`)}</td><td data-label="Level">${uw ? "" : phStockBarPct(q, low)}</td><td class="ph-num" data-label="Low at">${lk(h, lowF, `${phFmtG(low)}g${lowSet ? "" : ' <span class="ph-sub">auto</span>'}`, `${nm} low line of ${esc(h.name)}`)}</td><td class="ph-act">${rcp ? phRcpChip(h, s, rcp) + " " : ""}<button type="button" class="ph-load-btn" data-ph-pp-move="${h.id}" title="Move stock between clinics">Move</button>${phPkCan() ? ` <button type="button" class="ph-load-btn" data-ph-herb-label="${h.id}" title="Print this herb's name label">Label</button>` : ""}</td></tr>${rcp && phRcpOpen.has(h.id) ? phRcpRowHtml(h, s, rcp, nm, 6) : ""}`;
     }).join("");
     const free = (PHARMACY.herbs || []).filter(h => !phHasShelf(h, s) && !h.stopped).sort(phByName);
     // her 2026-12-22 "i cant see it in lotus" (a formula that exists but is not kept here): a search also lists what is NOT kept here, stopped ones too,
     // formulas first, each with one tap to keep it (the same 0 g keep as Add); the Add box lists the stopped ones as well, marked
     const notHere = (PHARMACY.herbs || []).filter(h => !phHasShelf(h, s));
     const offRows = !terms.length ? "" : notHere.filter(h => { const nl = (phPinyinName(h) + " " + (phHerbCode(h) || "") + " " + (h.name || "")).toLowerCase(); return terms.some(q => nl.includes(q)); }).sort((x, y) => (phIsFormula(y) ? 1 : 0) - (phIsFormula(x) ? 1 : 0) || phByName(x, y)).slice(0, 12).map(h => {
-      const a = phActiveSupplier(h), q0 = +h.qty, how = phIsFormula(h) ? (phMadeInHouse(h) ? "In house" : "Bought") : "";
-      return `<tr class="ph-clin-off"><td class="ph-name">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<span class="ph-dash-name">${esc(phPinyinName(h))}</span></td><td data-label="Supplier">${a ? phSupChip(a.name) : (how === "In house" ? "In house" : "—")}</td><td class="ph-num" colspan="3">${Number.isFinite(q0) ? `CBD ${phFmtG(q0)}g` : ""}${h.stopped ? ` <span class="ph-sub">stopped at CBD</span>` : ""}</td><td class="ph-act"><button type="button" class="ph-load-btn" data-ph-clin-keep="${s}:${h.id}" title="Keep ${esc(phPinyinName(h))} at ${nm}, starting at 0 g">+ Keep at ${nm}</button></td></tr>`;
+      const a = phActiveSupplier(h), q0 = +h.qty, how = phIsFormula(h) ? (phMadeInHouse(h) ? "In house" : "Bought") : "", rcp = phRcpInfo(h, s);
+      return `<tr class="ph-clin-off"><td class="ph-name">${phHerbCode(h) ? `<span class="ph-code">${esc(phHerbCode(h))}</span> ` : ""}<span class="ph-dash-name">${esc(phPinyinName(h))}</span></td><td data-label="Supplier">${a ? phSupChip(a.name) : (how === "In house" ? "In house" : "—")}</td><td class="ph-num" colspan="3">${Number.isFinite(q0) ? `CBD ${phFmtG(q0)}g` : ""}${h.stopped ? ` <span class="ph-sub">stopped at CBD</span>` : ""}</td><td class="ph-act">${rcp ? phRcpChip(h, s, rcp) + " " : ""}<button type="button" class="ph-load-btn" data-ph-clin-keep="${s}:${h.id}" title="Keep ${esc(phPinyinName(h))} at ${nm}, starting at 0 g">+ Keep at ${nm}</button></td></tr>${rcp && phRcpOpen.has(h.id) ? phRcpRowHtml(h, s, rcp, nm, 6) : ""}`;
     }).join("");
     const offBlock = offRows ? `<tr class="ph-inv-grp"><td colspan="6">Not at ${nm} yet</td></tr>${offRows}` : "";
     // her 2026-12-05 "i need the pills in the inventory list ... purchase price and selling price": the shelf's Black Pearl pills, one

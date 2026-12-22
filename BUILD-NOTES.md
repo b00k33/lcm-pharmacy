@@ -26157,3 +26157,6 @@ The week's Fitness, Meals, Herbs and Self care boxes are white with a grey line 
 
 ### Herbs and stock at Lotus / Acupreg: find and keep
 A search on a clinic sheet also lists what is not kept there ("Not at Lotus yet"), stopped ones too, formulas first, each with + Keep at Lotus (0 g, the recipe and supplier are the one shared record). The Add box lists stopped ones as well, marked. Step 1 of her herb inventory consolidation (steps 2 and 3, the recipe check on rows and one tap shortfall fixes, are next).
+
+### Herbs and stock at Lotus / Acupreg: the recipe check
+A made in house formula's row (kept, or found by search) shows Can make or Short N for that clinic's stock; tapped, it opens the recipe herbs for one batch: needed, this clinic, CBD, short grams (phRcpInfo, phRcpRowHtml). Step 2 of her herb inventory consolidation.
