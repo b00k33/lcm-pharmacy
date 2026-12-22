@@ -1024,6 +1024,15 @@ read its section there in full. When a build changes a part, rewrite that part's
   its entry to `CUT` only after reading every caller: never a function a patient's file, Today, Pickups, Refill, To order, Settings
   or Habits also calls (phTcClick, phGdfClick, phCxClick serve a patient's Similar cases). If the trim stops, the site goes out
   uncut with a warning in the Actions run. Never build global names at run time (`window[x]`, `eval`): the trim stops on them.
+- **An automated team keeps the app healthy (her 2026-12-22 "organise yourselves to work as a team"):** six roles
+  (backend, frontend, code reviewer, test-runner, optimizer, debugger) plus two clinical subagents
+  (`.claude/agents/clinical-eval-runner.md`, `diagnostic-engine-engineer.md`, run by whoever touches diagnostic/symptom
+  logic, never on a schedule). The daily health check (9am) finds and logs; the twice-daily debugger+optimiser run and the
+  nightly design audit fix the safe ones and pick up each other's logged findings, so nothing is found twice or fixed
+  twice. They share one backlog, `lcm-local/team-state.md` (private, never committed): read it before auditing, claim a
+  row before fixing it, move it to Done with the commit id. Same shared-tree and push-live rules as any session; never
+  live patient data (scratch builds, made-up "Zz ..." patients, her real tab opened once and closed if at all: LCM is on Supabase's Free plan, her 2026-12-17 budget is
+  under 150 MB of downloads a day).
 - **Push live only when she says "push live"**, each time, for that change
   (the 4pm daily auto-deploy was removed 2026-10-05). Commit freely on
   `session-a`; a push is her call.
