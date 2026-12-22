@@ -26163,3 +26163,6 @@ A made in house formula's row (kept, or found by search) shows Can make or Short
 
 ### Lotus / Acupreg stock: Add several removed
 Her 2026-12-22 "i dont need this feature": the Add several button, its search and chips are gone from the clinic sheets. Add (one herb, with grams) stays.
+
+### Lotus / Acupreg recipe check: fix the shortfall in one tap
+Under the recipe table: Move short from CBD (what CBD holds, up to the shortfall, one confirm, logged as moves), Add short to order (the clinic's own order list), Print making sheet (the existing sheet, this batch). Step 3 of her herb inventory consolidation.

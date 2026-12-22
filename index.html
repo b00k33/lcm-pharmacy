@@ -30857,6 +30857,7 @@
   #pharmacyPage .ph-clin-tbl .ph-rcp-chip.short { font-weight: 700; background: var(--ph-zero-tint); }
 #pharmacyPage .ph-clin-tbl tr.ph-rcp-row > td { padding: 0 12px 10px; background: var(--ph-white); }
 #pharmacyPage .ph-clin-tbl .ph-rcp-box { border: 1px solid var(--ph-line); border-radius: 8px; padding: 8px 10px; }
+#pharmacyPage .ph-clin-tbl .ph-rcp-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 #pharmacyPage .ph-clin-tbl .ph-rcp-t { width: 100%; border-collapse: collapse; font: 400 var(--fs-13)/1.3 var(--font-body); }
 #pharmacyPage .ph-clin-tbl .ph-rcp-t th { font: 600 var(--fs-11-5) var(--font-body); color: var(--ph-soft); text-align: left; padding: 4px 6px; }
 #pharmacyPage .ph-clin-tbl .ph-rcp-t td { padding: 4px 6px; border-top: 1px solid var(--ph-line); }
@@ -53026,15 +53027,43 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     const rows = (rc.ingredients || []).map(i => {
       const need = phRound2((i.grams || 0) / sum * batch), src = presFindHerb(i); if (need <= 0) return null;
       const kept = !!src && phHasShelf(src, s) && !phShelfUnw(src, s), have = kept ? (s === "cbd" ? +src.qty : +src[f]) : null;
-      return { name: src ? phPinyinName(src) : String(i.name || i.herb || i.code || ""), need, have, cbd: src && src.qty != null ? +src.qty : null, short: !src || !kept || have < need, miss: !src ? "not in inventory" : !kept ? (phHasShelf(src, s) ? "not weighed" : "not kept") : "" };
+      return { herb: src || null, name: src ? phPinyinName(src) : String(i.name || i.herb || i.code || ""), need, have, cbd: src && src.qty != null ? +src.qty : null, short: !src || !kept || have < need, miss: !src ? "not in inventory" : !kept ? (phHasShelf(src, s) ? "not weighed" : "not kept") : "" };
     }).filter(Boolean);
-    return { batch, rows, n: rows.filter(r => r.short).length };
+    return { batch, rows, n: rows.filter(r => r.short).length, recipeId: rc.id };
   }
   const phRcpChip = (h, s, info) => `<button type="button" class="ph-load-btn ph-rcp-chip${info.n ? " short" : ""}" data-ph-rcp="${h.id}" aria-expanded="${phRcpOpen.has(h.id)}" title="${info.n ? `Short ${info.n} herb${info.n === 1 ? "" : "s"} for a ${info.batch} g batch` : `Every herb is here for a ${info.batch} g batch`}">${info.n ? `Short ${info.n}` : "Can make"}</button>`;
   function phRcpRowHtml(h, s, info, nm, span) {
     const g = v => v == null ? "—" : `${phFmtG(v)}g`;
-    return `<tr class="ph-rcp-row"><td colspan="${span}"><div class="ph-rcp-box"><div class="ph-sub">${esc(phPinyinName(h))} · one batch ${phFmtG(info.batch)}g</div><table class="ph-rcp-t"><thead><tr><th>Herb</th><th class="num">Needed</th><th class="num">${esc(nm)}</th><th class="num">CBD</th><th></th></tr></thead><tbody>${info.rows.map(r => `<tr${r.short ? ' class="short"' : ""}><td>${esc(r.name)}</td><td class="num">${g(r.need)}</td><td class="num">${r.miss ? esc(r.miss) : g(r.have)}</td><td class="num">${g(r.cbd)}</td><td class="num">${r.short ? `short ${phFmtG(r.have == null ? r.need : phRound2(r.need - r.have))}g` : "✓"}</td></tr>`).join("")}</tbody></table></div></td></tr>`;
+    return `<tr class="ph-rcp-row"><td colspan="${span}"><div class="ph-rcp-box"><div class="ph-sub">${esc(phPinyinName(h))} · one batch ${phFmtG(info.batch)}g</div><table class="ph-rcp-t"><thead><tr><th>Herb</th><th class="num">Needed</th><th class="num">${esc(nm)}</th><th class="num">CBD</th><th></th></tr></thead><tbody>${info.rows.map(r => `<tr${r.short ? ' class="short"' : ""}><td>${esc(r.name)}</td><td class="num">${g(r.need)}</td><td class="num">${r.miss ? esc(r.miss) : g(r.have)}</td><td class="num">${g(r.cbd)}</td><td class="num">${r.short ? `short ${phFmtG(r.have == null ? r.need : phRound2(r.need - r.have))}g` : "✓"}</td></tr>`).join("")}</tbody></table>${phRcpActs(h, s, info)}</div></td></tr>`;
   }
+  // the short herbs, one tap each way (her 2026-12-22 step 3): Move from CBD (what CBD holds, up to the shortfall), Add to the clinic's order, Print the making sheet
+  function phRcpMoves(info, s) { return s === "cbd" ? [] : info.rows.filter(r => r.short && r.herb && r.cbd > 0).map(r => ({ herb: r.herb, g: Math.min(Math.ceil(r.have == null ? r.need : r.need - r.have), Math.floor(r.cbd)) })).filter(m => m.g > 0); }
+  function phRcpActs(h, s, info) {
+    const mv = phRcpMoves(info, s), sh = info.rows.filter(r => r.short && r.herb);
+    return `<div class="ph-rcp-acts">${mv.length ? `<button type="button" class="ph-load-btn" data-ph-rcp-act="move:${h.id}">Move short from CBD</button>` : ""}${sh.length ? `<button type="button" class="ph-load-btn" data-ph-rcp-act="order:${h.id}">Add short to order</button>` : ""}<button type="button" class="ph-load-btn" data-ph-rcp-act="print:${h.id}">Print making sheet</button></div>`;
+  }
+  document.addEventListener("click", async e => {
+    const b = e.target instanceof Element && e.target.closest("[data-ph-rcp-act]"); if (!b) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const [act, id] = String(b.dataset.phRcpAct).split(":"), s = phClinicSolo(), h = PHARMACY.herbs.find(x => x.id === id), info = h && s ? phRcpInfo(h, s) : null; if (!info) return;
+    if (act === "print") { const keep = [refRecipeId, refGrams]; refRecipeId = info.recipeId; refGrams = String(info.batch); try { refPrintSheet(); } finally { [refRecipeId, refGrams] = keep; } return; }
+    if (act === "order") {
+      const n = phRefillOrderShorts(info.rows.filter(r => r.short && r.herb).map(r => ({ herb: r.herb, short: phRound2(r.have == null ? r.need : r.need - r.have) })));
+      presSavedToast(n ? `${n} herb${n === 1 ? "" : "s"} added to ${PH_SHELVES[s].name}'s order` : "Nothing to add"); renderPhRows(); return;
+    }
+    if (act === "move") {
+      const mv = phRcpMoves(info, s); if (!mv.length) { presSavedToast("CBD has none of the short herbs", 3200); return; }
+      if (!(await phAsk({ title: `Move to ${PH_SHELVES[s].name}`, message: mv.map(m => `${phPinyinName(m.herb)} ${phFmtG(m.g)} g`).join(" · "), yes: "Move" }))) return;
+      mv.forEach(m => {
+        const entry = { id: uid(), kind: "move", date: keyOf(TODAY), herbId: m.herb.id, name: m.herb.name, from: "cbd", to: s, grams: m.g };
+        if (m.herb.qty == null) entry.noFrom = 1;
+        if (!phHasShelf(m.herb, s)) entry.fresh = 1;
+        phEntryStock(entry, 1); PHARMACY.log.unshift(entry);
+      });
+      if (savePharmacy() === false) { presSavedToast("Not saved · see warning", 3200); return; }
+      presSavedToast(`Moved ${mv.length} herb${mv.length === 1 ? "" : "s"} to ${PH_SHELVES[s].name}`); renderPhFlags(); renderPhRows();
+    }
+  }, true);
   document.addEventListener("click", e => {
     const b = e.target instanceof Element && e.target.closest("[data-ph-rcp]"); if (!b) return;
     e.stopImmediatePropagation(); e.preventDefault();
