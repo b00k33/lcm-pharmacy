@@ -26313,3 +26313,13 @@ Her words: "improve first visit look", "make info organised and consistently org
 Her words: "when i click on tongue where is the tongue photo?". Step 3 of the plan.
 - `phTngSheetPicHtml(name, day)`: the photo of the visit the sheet is on, at the left of the chart, with Tongue / Flash / Side / Under and Last (the visit before's); a tap opens it large; "Add photo" where that shot is missing. It stays in place while the chart scrolls; on a phone it sits on top. `phTngShot` = the shot shown, kept while she taps the chart. The old strip of three small photos (today only) is gone.
 - The Case page groups a tongue as the chart does: patches under Colour, bulging under Marks (`phCsmUnits`).
+
+## 2026-12-22 · One Case page for a patient: the page and its copies are the same
+
+Her words: "in case view, improve view, i share cases with other health professionals", "include view of tongue with flash, and throat, eyelid too", "case view should be same as share view. confusing to have different views", and the title "is not consistent with the condition". Step 4 of the plan.
+- `phCsmHtml(s, sh)`: a patient's page and its copy read the same Include ticks (`P` = `phCsmInc()` / `sh.on`) and draw the same rows. The page is the private version: the Condition as title, sex and age band, no name; the visit's date is in each heading ("1st · 10 Dec"). `phCsmScrub` runs on the page's words too. A one-line summary sits beside the title.
+- Bar: Back, title, Include (the ticks, kept on the device under `lcm-case-include`; Plain English, All photos, Face, History and Notes start off), Photo, PDF, and the rest in the dots. `phCsmOut(kind, btn)` draws the copy once out of sight and hands it to the same PDF / picture doors. The separate Share sheet stays for a study case only.
+- Rows: Condition, Overall, Health, Pain (the main one is in its own group), Formula, Points, Signs, Tongue, Throat, Eyelid, Pulse, Abdomen. Everything open but Signs, which lists its words on one line.
+- Photos: natural light and flash side by side, the same slots in every visit (`shotIn`, `duo`); Throat and Eyelid rows only when a visit has one; "No photo" where one is missing; a tap opens it large.
+- "Not charted" where nothing was written, "Not assessed" where she marked it. Nothing is crossed out: "Red, Patches gone" in a small line, here and on Complaints. The coat's words drop the word Coat.
+- Tested on a made-up patient at 1220 and 360: the ticks, a rating changed on the page landing in Complaints, the Formulas panel, the Photo picture and the PDF page looked at (no name in them), a study case and its Share sheet unchanged. Not sent to a printer.
