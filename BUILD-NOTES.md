@@ -26148,3 +26148,6 @@ Built from one mapped plan, then reviewed by independent readers; the review's c
 - **Plan box removed** (her "i dont use plan box"): the planned visits input is gone and a stored number is never read. Side effect: a complaint now closes as Done only; the Fixed chip needed a plan number.
 - Checked in the scratch copy with a made-up patient at 1220 and 360: no Today column / Today back with a session, a draft, a photo; photo and charts under the right days; an unnamed poured mix shows as "2 herbs"; a chip opens its prescription; the spine tab follows a day pick. Audits at 1220: tap lists only the existing + chips, style and voice empty, space lists the existing Main Complaint box; at 360 (phone layout, unchanged) style, voice, space empty, tap only the app shell icons.
 - Not done: the full Tongue, Pulse and Abdomen pages still show and edit today (a spine date opens that day's quick sheet); making those pages follow the spine is its own build (three editors, about 15 write paths). Not checked: her real records, a real pulse chart, the titlebar audit.
+
+### Personal week: a box is coloured only once ticked
+The week's Fitness, Meals, Herbs and Self care boxes are white with a grey line until ticked, then take their category colour (CSS only, .ph-life :is(.lf-ch, .lf-gym) not .done).
