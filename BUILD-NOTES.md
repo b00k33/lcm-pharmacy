@@ -26202,3 +26202,11 @@ The wide visit table (Complaints, return visit) now has one line per part: the t
 - **Photo.** The tongue photo is a button and opens the photo viewer (`data-cx-pic`).
 - **Checked** on a scratch copy with made-up patients at 1220, with and without a Today column: layout, the Same chip opens and closes without opening the row's sheet, no cell overflows; tap, voice and space audits empty; the style audit lists only the green plus (the win green). At 360 this table is not on the page. An independent review's four findings are fixed in this commit. Not checked: her real records, a real photo's tap, print.
 - **Not done.** The pulse cell still shows the score only (no changed-only words). The comparison uses the visits shown, so the first shown visit is never compared with an older one.
+
+### Case page: pulse words across, and Share looks like the case page
+Her 2026-12-22 "the photo share should be the photo of case view" and "make the pulse text table layout more space saving" (pick A).
+- Pulse words (computer): Cun, Guan and Chi across, a line a hand, only the position that changed tinted; any other column of the chart has its own line under them. The phone keeps a line a position (three across do not fit). The pulse chart scales to a narrow column (`--csm-pz`, phCsmFit); it was cut off at Left Chi. A wrapped exam line keeps its height when the page scrolls.
+- Share, its Photo and its PDF draw the case page's own rows, colours and feature lines (`phCsmHtml` with `sh`). A patient's Signs: only the ones that moved, unless Signs is open on the case page; a study keeps them all. Cycle day and the small "how long / goal" words are in it. No initials or dates.
+- Photos (now on by default) = the one tongue photo the case page shows; All photos (off) = the day's others under it.
+- Every photo in a shared copy is redrawn with the camera's printed day and time taken out of the pixels (`phCsmPhotoClean`), never a cover on top (a PDF keeps what is under a cover). A 3:4 photo loses a strip low in the middle; any other shape (a crop) has its foot covered in plain grey, never filled in. Stored photos are never changed.
+- The PDF prints upright when that comes out bigger.
