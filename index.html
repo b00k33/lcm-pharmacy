@@ -58939,9 +58939,9 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     // A home visit still wins over it: that distinction is about TRAVEL, not
     // location, so it should survive being at another clinic. One line to
     // flip if she would rather Acupreg won outright.
-    const dcc = phDayClinColour(day);
+    const dcn = a && a.placeSet ? phApptDc(a) : phDayClin(day), dcc = phDcColour(dcn);
     if (dcc && !phCkIsAway(service)) { const bg = tone(dcc); return `--ck:${bg};--ck-ink:${phCkInkByContrast(bg)};`; }
-    if ((phIsAcupregLoc() || (phAcOn() && phApptPlaceOf(a || { date: day }) === "Acupreg")) && !phCkIsAway(service) && !phDayClinElse(day)) {
+    if (((phIsAcupregLoc() && !(a && a.placeSet && a.place !== "Acupreg")) || ((phAcOn() || (a && a.placeSet)) && phApptPlaceOf(a || { date: day }) === "Acupreg")) && !phCkIsAway(service) && !phDcElse(dcn)) {
       const bg = tone(PH_ACUPREG_COLOUR); return `--ck:${bg};--ck-ink:${phCkInkByContrast(bg)};`;
     }
     if (phCbdBlock(service, a, day)) { const bg = tone(PH_CBD_COLOUR); return `--ck:${bg};--ck-ink:${phCkInkByContrast(bg)};`; }
@@ -59997,6 +59997,19 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   // a day whose clinic is not Acupreg: its bookings take their type colour, never Acupreg's sage
   function phDayClinElse(k) { const n = phDayClin(k); return !!n && !/acupreg/i.test(n); }
   function phDayClinShort(k) { const n = phDayClin(k); return n ? (/\bcbd\b/i.test(n) ? "CBD" : n.split(/\s+/)[0]) : ""; }
+  // the day's other clinic for ONE booking: the Clinic she set on it in Edit (a.placeSet: a one-off Lotus Thursday, or CBD on a Saturday) wins over the weekday
+  function phApptDc(a) {
+    const p = a && a.placeSet ? String(a.place || "") : "", d = phDayClin(a && a.date);
+    return !p ? d : !/lotus/i.test(p) ? "" : /lotus/i.test(d) ? d : Object.values(phDayClinMap()).concat(Object.values(PH_DAY_CLIN0)).find(n => /lotus/i.test(n || "")) || p;
+  }
+  const phDcColour = n => /lotus/i.test(n) ? PH_LOTUS_COLOUR : "", phDcElse = n => !!n && !/acupreg/i.test(n);
+  const phDcShort = n => n ? (/\bcbd\b/i.test(n) ? "CBD" : n.split(/\s+/)[0]) : "";
+  function phApptClinTagHtml(a) { const n = phApptDc(a) || (a && a.placeSet ? a.place : ""); return n ? `<span class="prac loc" title="${esc(n)}">${esc(phDcShort(n))}</span>` : ""; }
+  function phApptClinFieldHtml(a) {
+    if (a.service === "Break" || phApptIsNs(a.service)) return "";
+    const cur = a.place || "", L = ["CBD", "Acupreg", "Lotus"], opt = v => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(v)}</option>`;
+    return `<div class="field full"><label>Clinic</label><select id="phApptCalEditPlace" aria-label="Clinic"><option value=""${cur ? "" : " selected"}>Auto · weekday</option>${cur && !L.includes(cur) ? opt(cur) : ""}${L.map(opt).join("")}</select></div>`;
+  }
   function phDayClinTagHtml(k) { const n = phDayClin(k); return n ? `<span class="prac loc" title="${esc(n)}">${esc(phDayClinShort(k))}</span>` : ""; }
   // her 2026-12-07 synth22 (mocks/clinic-hours-tint-mock-2026-12-07.png, "keep subtle", "yes go"): each clinic's hours a faint wash of
   // its own colour on the Day page and the week (CBD Mon Tue Thu 9-6, Acupreg Fri 12-7:30 with on call 8-12, Lotus Sat 9-2); the
@@ -60163,7 +60176,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   function phApptPracTagHtml(a) {
     if (!a || a.service === "Break") return "";
     if (phApptIsNs(a.service)) return `<span class="prac loc" title="Online">Online</span>`;
-    const dc = phDayClinTagHtml(a.date);
+    const dc = phApptClinTagHtml(a);
     if (dc) return dc;
     const n = phApptPractitioner(a);
     return n ? `<span class="prac" title="Practitioner">${esc(n)}</span>` : "";
@@ -61270,7 +61283,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
           <input type="text" id="phApptCalEditServiceOther" value="${esc(a.service && !PH_APPTCAL_SERVICE_NAMES.includes(a.service) ? a.service : "")}" placeholder="Service" aria-label="Other service" hidden></div>
         <div class="field"><label>Duration (min)</label><input type="number" id="phApptCalEditDur" value="${phApptMins(a)}" min="5" step="5"${a.durationMin ? "" : ` title="Read from the service name — change it and it sticks"`}></div>
         <div class="field"><label>Phone</label><input type="text" id="phApptCalEditPhone" value="${esc(a.phone || "")}"></div>
-        ${phApptPracFieldHtml(a)}
+        ${phApptClinFieldHtml(a)}${phApptPracFieldHtml(a)}
         <div class="field full"><label>Repeat</label>${phApptRepeatHtml("phApptCalEdit")}</div>
       </div>
       <div class="ph-apptpop-foot"><button type="button" class="ph-apptpop-btn" data-ph-apptcal-edit-save="${esc(a.id)}">Save</button><button type="button" class="ph-name-link soft" data-ph-apptpop-mode="view">Cancel</button></div>`;
@@ -73466,8 +73479,11 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
       L.forEach(a => { const m = phC22Min(a.time); if (m == null) return; s = Math.min(s, m); e = Math.max(e, m + phApptMins(a)); });
       if (e > s) out.push({ nm, acu, oth, s, e, m: e - s, n: L.length, L });
     };
-    if (phDayClin(k)) { one((X.appt.get(k) || []).concat(X.O ? X.oth.get(k) || [] : []), phDayClinShort(k), false, false); out.forEach(c => { c.dc = true; }); return out; }
-    one(X.appt.get(k), phLocShort(PHARMACY.locName, phIsAcupregLoc()) || "Clinic", phIsAcupregLoc(), false);
+    // a booking with its own Clinic (Edit) counts there, whatever the weekday
+    const A = X.appt.get(k) || [], dayN = phDayClin(k), dcA = A.filter(a => phApptDc(a)), here = dcA.length ? A.filter(a => !phApptDc(a)) : A;
+    one(dayN && X.O ? dcA.concat(X.oth.get(k) || []) : dcA, dayN ? phDayClinShort(k) : dcA.length ? phDcShort(phApptDc(dcA[0])) : "", false, false); out.forEach(c => { c.dc = true; });
+    if (dayN) { one(here, "CBD", false, false); return out.sort((a, b) => a.s - b.s); }
+    one(here, phLocShort(PHARMACY.locName, phIsAcupregLoc()) || "Clinic", phIsAcupregLoc(), false);
     if (X.O) one(X.oth.get(k), phOthShort() || "Other clinic", !!X.O.acupreg, true);
     return out.sort((a, b) => a.s - b.s);
   }
@@ -81834,7 +81850,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // Clinic: what happens at home while she is away (her pick 6)
   function phTripClinHtml(t, cl) {
     const loc = phLocShort(PHARMACY.locName, phIsAcupregLoc()), oth = phOthShort();
-    const bk = cl.away.map(o => `<tr><td>${esc(phTripDl(o.a.date))}</td><td>${esc(phApptShortTime(o.a.time))}</td><td>${esc(phTitle(o.a.patient))}</td><td>${esc(phDayClinShort(o.a.date) || (o.own ? loc : oth))}</td><td>${o.own ? `<button type="button" class="ph-trip-btn" data-trip-move="${esc(o.a.id)}">Move</button>` : ""}</td></tr>`).join("");
+    const bk = cl.away.map(o => `<tr><td>${esc(phTripDl(o.a.date))}</td><td>${esc(phApptShortTime(o.a.time))}</td><td>${esc(phTitle(o.a.patient))}</td><td>${esc(phDcShort(phApptDc(o.a)) || (o.a.placeSet ? o.a.place : o.own ? loc : oth))}</td><td>${o.own ? `<button type="button" class="ph-trip-btn" data-trip-move="${esc(o.a.id)}">Move</button>` : ""}</td></tr>`).join("");
     const hb = cl.herbs.map(f => `<tr><td>${esc(phTitle(f.patient || f.patientKey))}</td><td>${esc(f.formulaLabel || "")}</td><td><span class="ph-trip-flag ${phTripDiff(f.emptyOn, t.from) <= 2 ? "bad" : "amb"}">${esc(phTripDl(f.emptyOn))}</span></td><td>${f.presId && phScripts().some(x => x.id === f.presId) ? `<button type="button" class="ph-trip-btn" data-trip-disp="${esc(f.presId)}">Dispense</button>` : ""}</td></tr>`).join("");
     const ph = cl.phases.map(p => `<tr><td>${esc(p.name)}${p.plan ? ` · ${esc(p.plan)}` : ""}</td><td>${esc(p.n)}</td><td><span class="ph-trip-flag bad">${p.by ? "by " : ""}${esc(phTripDl(p.d))}</span></td><td><button type="button" class="ph-trip-btn" data-trip-tl="${esc(p.key)}">Open</button></td></tr>`).join("");
     const names = [...new Set(cl.away.filter(o => o.own).map(o => phTitle(o.a.patient)))];
@@ -89664,6 +89680,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
             if (+durEl.value !== derived) a.durationMin = +durEl.value; else delete a.durationMin;
           }
           if (pEl) a.phone = pEl.value;
+          // this booking's own clinic; Auto = the weekday's. Untouched stays as it was; a repeat's later bookings keep their weekday
+          { const plEl = document.getElementById("phApptCalEditPlace"); if (plEl && plEl.value !== (a.place || "")) { if (plEl.value) { a.place = plEl.value; a.placeSet = 1; } else { delete a.place; delete a.placeSet; } } }
           { const prEl = document.getElementById("phApptCalEditPrac"); if (prEl) { if (prEl.value) a.practitioner = prEl.value; else delete a.practitioner; } }
           // her ask 2026-09-11 -- same auto-enable as a fresh import, for
           // the case she types "Acupuncture" into an already-booked

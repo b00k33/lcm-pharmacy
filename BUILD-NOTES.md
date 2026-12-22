@@ -26368,3 +26368,9 @@ Her "i want a clear visual progression of signs symptoms from first treatment ov
 - As many visits as fit: the 1st and the latest; "+ N visits" (`data-cx-pgall`) opens every one as letters.
 - Under 820px the bar is one letter a word and How long sits beside the name.
 - The visit table shows the same visits (`M.pg.past`). `phCxPgSync` stands it on the list's columns when they are 110px or wider, else spreads it over the page, as tongue and pulse charts need the room.
+
+### Bookings: a Clinic of its own (2026-12-23)
+Asked for by the Appointments Manager seat: a one-off Lotus Thursday had nowhere to be said.
+- Edit appointment has a Clinic menu: Auto · weekday, CBD, Acupreg, Lotus. A pick writes the booking's `place` and `placeSet: 1`; Auto takes both off. Untouched changes nothing. A repeat's later bookings keep their weekday. Not shown on a Break or an online booking.
+- `phApptDc(a)` = the other clinic of ONE booking (its own Clinic, else the weekday's). The tag, block colour, herb shelf, Hub hours and income, and the trip list follow it. An imported Acupreg `place` (no `placeSet`) reads as before.
+- Not covered: a booking set to Acupreg outside Friday leaves CBD income but adds no Acupreg hours pay.
