@@ -26151,3 +26151,6 @@ Built from one mapped plan, then reviewed by independent readers; the review's c
 
 ### Personal week: a box is coloured only once ticked
 The week's Fitness, Meals, Herbs and Self care boxes are white with a grey line until ticked, then take their category colour (CSS only, .ph-life :is(.lf-ch, .lf-gym) not .done).
+
+### Personal week: a box is coloured only once ticked
+The week's Fitness, Meals, Herbs and Self care boxes are white with a grey line until ticked, then take their category colour (CSS only, .ph-life :is(.lf-ch, .lf-gym) not .done).
