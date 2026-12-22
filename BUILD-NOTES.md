@@ -26269,3 +26269,11 @@ Her words (screenshot of the Share copy, the foot of each tongue photo smeared):
 - `phCsmPhotoClean` no longer wipes the strip the camera prints the day and time on (the 3:4 smear and the grey foot on a cropped photo are both gone). The photo is still redrawn as data for the PDF and Photo copies; the stored photo is untouched, as before.
 - Unchanged: the copy's written dates, name and exact age still stay off (`phCsmScrub`). The photo's own print now shows the date, by her pick.
 - Not tested in a browser: an 8-line removal inside one function.
+
+## 2026-12-22 · Case: Condition gives the Western name first, the Chinese medicine diagnosis on its own line
+
+Her words: "always give case study english/western medical name first and tcm diagnosis its own line", then "give latin medical name and colloquial name e.g. acte gastroenteritis = acute food poisoning".
+- `phCsmDxOrder(v)`: the Condition words are split on ";", Western names go first (line 1), Chinese medicine diagnoses follow on line 2 (`PH_CMP_TCM_RE` plus heat, fire, dryness, disharmony and a few more words). Used for a patient's Case page (`out.sum.dx`), and for a study in the Share copy. A study's own typed box is left as she typed it.
+- `phCsmDxLay(t)` + `PH_DX_LAY` (about 65 pairs): a medical name gets its everyday name beside it, "Acute Gastroenteritis (Acute Food Poisoning)" (her example, her wording); an everyday name she typed gets the medical name in front, "Dysmenorrhoea (period pain)". Words with brackets or "=" already are left alone.
+- CSS `.csm-dxl { white-space: pre-line }` for the two lines; the Share copy's box already keeps line breaks.
+- Tested in the scratch copy by calling `phCsmDxOrder` on ten made-up strings. Not looked at on a drawn Case page yet.
