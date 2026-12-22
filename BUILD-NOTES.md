@@ -26252,3 +26252,13 @@ From a visit's Formula chip the panel is now titled Formula and holds that presc
 - Share copy with All photos on: every photo of a visit is one size (4 : 5, two across), the main tongue photo included, and each kind sits in the same slot in every visit's column (`galK`, the kinds of all shown visits in one order; `galOf`). A kind a visit has no photo of leaves its slot empty. The natural light tongue photo is captioned "Tongue".
 - With Photos only (All photos off) the one tongue photo shows as before.
 - Checked with made-up photos at 1220. Not checked: her real photos, the PDF and Photo exports.
+
+## 2026-12-22: "Not assessed" for a visit's Tongue, Pulse or Abdomen; no strike-through over a visit with no chart; load guard
+- Her words: "no abdominal palpation was done on 16th. mark it as not assessed".
+- Store: `rec.vrec[day].na = { tongue | pulse | abdomen: true }` (true only, the key removed when off), `phNaOf(rec, day, part)`, `phNaSet(name, day, part, on)`. The day is the appointment day the sheet's date files under (`phApptFile`). The day's chart is kept, only not shown. A day whose only key is `na` is not an off day in File > Visits.
+- Set it: an earlier visit's Tongue / Pulse / Abdomen sheet (`phQxOpen` in day mode) has a "Not assessed" button in its top bar (`data-qx-na`, pressed when on). A second tap brings the chart back.
+- Read it: Complaints visit table (`phCxtVisit` returns `na`, the cell says "Not assessed", no picture, no signs, skipped as a baseline; the pulse line, percent bars and phone bars leave the visit out), Case page and Share copy (`phCsmPt` carries `na`; "Not assessed" in the part's first cell, sub-rows blank, that day's tongue photos out, skipped as a baseline), File > Visits (the imported note's exam words of a marked part are left out).
+- Case / Share: a visit with no chart of a part no longer shows the earlier visit's findings struck through (`was = fm.has[i] && ...`); the Cun / Guan / Chi heading is blank over such a visit.
+- Load guard (her laptop copy opened once without its main code file; the sync layer ran alone and its write of the cloud copy was refused by storage, "exceeded the quota", nothing changed): `window.__LCM_SYNC` is true only when the app's own functions exist. Otherwise the page reloads once (`sessionStorage` "lcm-boot-retry"), then shows "LCM did not finish loading" with a Reload button.
+- Not built (review, low): a chart entered while the mark is on stays hidden until the mark is taken off.
+- Checked on a made-up patient at 1220: mark, unmark, Complaints cells, Case page. Not checked: her real record, the Share copy with a marked visit, the phone, the guard's reload path (it needs a failed load).
