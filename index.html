@@ -88172,6 +88172,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     } finally { phNavBusy = false; phNavPaint(); }
   }
   function phGoBack() {
+    { const f = document.activeElement; if (f && f.blur && f.closest && f.closest("#pharmacyPage .ph-exam-page")) f.blur(); }   // a typed exam box files before the page changes
     if (phQxPart) { phQxClose(); return; }   // the quick Tongue / Pulse / Abdomen sheet closes first
     if (phSp) { phSpClose(); return; }   // then the side panel
     if (phCsmExName) { phCsmExClose(); return; }   // an exam sheet over a case closes first
@@ -93283,7 +93284,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       }
       if (e.target.closest("[data-constit-hm-fold]")) {
         const rec = phPatientPeek(presHxScreenName);   // a fold is a view, not an edit -- read side
-        const h = rec ? phHxConstitPulseRead(rec).hammer : null;
+        const h = rec ? phHxConstitPulseShown(rec).hammer : null;
         const open = presHxConstitHmOpen == null ? (h ? phVisitHammerCount(h) > 0 : false) : presHxConstitHmOpen;
         presHxConstitHmOpen = !open;
         renderHxScreen();
@@ -115538,7 +115539,7 @@ or changing anything in Cliniko.
     if (!rec || !dateKey) return { kind: "none", dateKey };
     if (dateKey === keyOf(TODAY)) return { kind: "today", dateKey, tng: phTngToday(rec) };
     const sess = (rec.acuSessions || []).filter(s => s.date === dateKey);
-    if (!sess.length) { const rev = phTngReviewFor(rec, dateKey); return { kind: "review", dateKey, tng: phTng2Read(rev ? rev.tng : null) }; }
+    if (!sess.length) { const d = phFndOn(rec, "tongue", dateKey), rev = d ? null : phTngReviewFor(rec, dateKey); return { kind: "review", dateKey, tng: phTng2Read(d ? JSON.parse(JSON.stringify(d.tng)) : rev ? rev.tng : null) }; }   // the day's finding as the page reads it (a stale live chart included)
     const f = sess.map(s => rec.visitFnd && rec.visitFnd[s.id]).find(x => x && x.tng && !phTng2Empty(x.tng));
     return { kind: "visit", dateKey, sess, tng: phTng2Read(f ? f.tng : null) };
   }
@@ -115555,8 +115556,12 @@ or changing anything in Cliniko.
     if (tgt.kind === "review") {
       // one review per day: the first tap makes it (flagged `photo`), later taps edit it; Clear removes a review the photo made, a review with a note only empties
       const rev = phTngReviewFor(rec, tgt.dateKey), empty = phTng2Empty(tng);
-      if (!rev && empty) return true;
-      if (!rev) { if (!Array.isArray(rec.tongueReviews)) rec.tongueReviews = []; rec.tongueReviews.push({ id: uid(), date: tgt.dateKey, note: "", tng: JSON.parse(JSON.stringify(tng)), createdAt: Date.now(), photo: true }); }
+      if (tgt.dateKey < keyOf(TODAY) && phFndOn(rec, "tongue", tgt.dateKey)) {   // the day already has a finding: the same store the page edits
+        phFndPut(rec, "tongue", tgt.dateKey, { tng: JSON.parse(JSON.stringify(tng)) });
+        if (empty && Array.isArray(rec.tongueReviews)) { rec.tongueReviews = rec.tongueReviews.filter(r => !(r && r.date === tgt.dateKey && r.photo && !r.note && phTng2Empty(r.tng))); if (!rec.tongueReviews.length) delete rec.tongueReviews; }
+      }
+      else if (!rev && empty) return true;
+      else if (!rev) { if (!Array.isArray(rec.tongueReviews)) rec.tongueReviews = []; rec.tongueReviews.push({ id: uid(), date: tgt.dateKey, note: "", tng: JSON.parse(JSON.stringify(tng)), createdAt: Date.now(), photo: true }); }
       else if (empty && rev.photo && !rev.note) { rec.tongueReviews = rec.tongueReviews.filter(r => r !== rev); if (!rec.tongueReviews.length) delete rec.tongueReviews; }
       else rev.tng = JSON.parse(JSON.stringify(tng));
     } else tgt.sess.forEach(s => { phVisitFindings(rec, s.id).tng = JSON.parse(JSON.stringify(tng)); });
@@ -115702,7 +115707,7 @@ or changing anything in Cliniko.
       if (phTngViewWrite(st.patientKey, tgt, t)) {
         phRenTngSecRefresh();
         const nm = phPfwName();
-        if (tgt.kind === "today" && nm && phPatientKey(nm) === st.patientKey) { try { phTngRefresh(nm); } catch (err) { /* the Tongue page is not on screen */ } }
+        if (nm && phPatientKey(nm) === st.patientKey) { try { phTngRefresh(nm); } catch (err) { /* the Tongue page is not on screen */ } }
       }
       return true;
     }
@@ -115730,7 +115735,7 @@ or changing anything in Cliniko.
       if (phTngViewWrite(st.patientKey, tgt, t)) {
         phRenTngSecRefresh();
         const nm = phPfwName();
-        if (tgt.kind === "today" && nm && phPatientKey(nm) === st.patientKey) { try { phTngRefresh(nm); } catch (err) { /* the Tongue page is not on screen */ } }
+        if (nm && phPatientKey(nm) === st.patientKey) { try { phTngRefresh(nm); } catch (err) { /* the Tongue page is not on screen */ } }
       }
       return true;
     }
@@ -117089,10 +117094,11 @@ or changing anything in Cliniko.
   // read side for rendering -- same reason as phHxConstitTongueRead: a plain
   // view must not add constitPulse/hammer to the record
   function phHxConstitPulseRead(rec) {
-    const dd = phDayEdFor(rec, "pulse"); if (dd) return dd.work;   // the earlier-visit sheet reads its own copy
-    const p = rec.constitPulse || { pulse: {}, pulseRef: [] };
+    const p = rec.constitPulse || { pulse: {}, pulseRef: [] };   // always the live chart: an earlier day being edited never reads as today's (phHxConstitPulseShown is the chart on screen)
     return (p.hammer && typeof p.hammer === "object") ? p : Object.assign({}, p, { hammer: phVisitFndBlank().hammer });
   }
+  // the chart on screen: an earlier day's copy while it is being edited (the sheet, or the page in page mode), else the live chart
+  function phHxConstitPulseShown(rec) { const dd = phDayEdFor(rec, "pulse"); return dd ? dd.work : phHxConstitPulseRead(rec); }
   // ---- "normal" reference range toggle (synth22 batch review, Workstream C --
   // her "show pulse changes overlapped. Give a toggle of normal pulse readings").
   // Part one (overlap with the prior visit) was already built; this is part two
@@ -117184,8 +117190,8 @@ or changing anything in Cliniko.
   // positions charted on both of its days: one earlier day = date | Today | Change; two = one "then → now" column each.
   // Nothing charted today: the last day's scores alone
   function phPulseScoreBandHtml(rec) {
-    const today = phFndToday(rec, "pulse"), now = phPulseScore(today && today.pulse), nowKeys = Object.keys(now);
-    const days = phFndDays(rec, "pulse").map(d => ({ date: d.date, s: phPulseScore(d.pulse) })).filter(d => Object.keys(d.s).length);
+    const dd = phDayEdFor(rec, "pulse"), today = dd ? { pulse: dd.work.pulse } : phFndToday(rec, "pulse"), now = phPulseScore(today && today.pulse), nowKeys = Object.keys(now);
+    const days = phFndDays(rec, "pulse").filter(d => !dd || d.date < dd.day).map(d => ({ date: d.date, s: phPulseScore(d.pulse) })).filter(d => Object.keys(d.s).length);
     const prev = days[0], first = days[days.length - 1];
     if (!prev && !nowKeys.length) return "";
     const cmp = prev && nowKeys.length ? (first !== prev ? [first, prev] : [prev]).map(d => ({ d, keys: nowKeys.filter(k => d.s[k]) })) : [];
@@ -117212,7 +117218,7 @@ or changing anything in Cliniko.
     const colHtml = c => {
       const x = c.d ? change(c, 4) : null, tot = c.keys.length ? phPscNum(phPscSum(c.d ? c.d.s : shown, c.keys, 4)) : "—", nowT = c.keys.length ? phPscNum(phPscSum(now, c.keys, 4)) : "—";
       const hero = c.d ? `<b>${tot} → ${nowT}</b><em class="w${x.good}">${x.word}</em>` : `<b>${tot}</b>`;
-      return `<div class="c"><div class="t"><div class="h">${c.d ? esc(phPscDate(c.d.date)) + " → Today" : (nowKeys.length ? "Today" : "")}${of6(c.keys.length)}</div><div class="hero">${hero}</div></div>${PH_PSC_CATS.map((lbl, cat) => rowHtml(c, cat, lbl)).join("")}</div>`;
+      return `<div class="c"><div class="t"><div class="h">${c.d ? esc(phPscDate(c.d.date)) + " → " + (dd ? esc(phPscDate(dd.day)) : "Today") : (nowKeys.length ? (dd ? esc(phPscDate(dd.day)) : "Today") : "")}${of6(c.keys.length)}</div><div class="hero">${hero}</div></div>${PH_PSC_CATS.map((lbl, cat) => rowHtml(c, cat, lbl)).join("")}</div>`;
     };
     const pos = ["R", "L"].map(side => PH_PA_POS.map(p => { const k = side + " " + p; return `<span><small>${k}</small><b>${shown[k] ? phPscNum(phPscSum(shown, [k], 4)) : "—"}</b></span>`; }).join("")).join("");
     return `<div class="ph-psc"><div class="cs">${cols.map(colHtml).join("")}</div><div class="ph-psc-pos">${pos}</div></div>`;
@@ -117244,14 +117250,14 @@ or changing anything in Cliniko.
     });
     return out;
   }
-  function phPulseDescMine(rec) { try { return rec && !phHxConstitPulseStale(rec) ? (phHxConstitPulseRead(rec).desc || {}) : {}; } catch (e) { return {}; } }
+  function phPulseDescMine(rec) { try { return rec && !phDayEdFor(rec, "pulse") && !phHxConstitPulseStale(rec) ? (phHxConstitPulseRead(rec).desc || {}) : {}; } catch (e) { return {}; } }   // her own words are today's chart's; an earlier day shows its chart's words
   // her synth22 2026-12-04 (Pulse "as mocked"): the words are one small table, Cun · Guan · Chi across, Right and Left down, Rate &
   // rhythm its last row; each box her own words or the chart's (data-auto), through the same [data-pls-dsc] door
   function phPulseDescBoxHtml(rec, name, marks, r0, rh, below) {
-    const auto = phPulsePosWords(marks), mine = phPulseDescMine(rec);
+    const auto = phPulsePosWords(marks), mine = phPulseDescMine(rec), ro = phDayEdFor(rec, "pulse") ? " readonly" : "";
     const cell = (sd, lbl, pos) => {
       const k = sd + ":" + pos, a = auto[k] || "", has = typeof mine[k] === "string", v = has ? mine[k] : a;
-      return `<span class="c"><textarea rows="1" class="ph-pls-dsc${has ? " mine" : ""}" data-pls-dsc="${k}" data-pls-name="${esc(name)}" data-auto="${esc(a)}" aria-label="${esc(lbl + " " + pos)}" autocomplete="off" spellcheck="false">${esc(v)}</textarea></span>`;
+      return `<span class="c"><textarea rows="1" class="ph-pls-dsc${has ? " mine" : ""}" data-pls-dsc="${k}" data-pls-name="${esc(name)}" data-auto="${esc(a)}" aria-label="${esc(lbl + " " + pos)}" autocomplete="off" spellcheck="false"${ro}>${esc(v)}</textarea></span>`;
     };
     const rate = r0 > 20 && r0 < 250 ? Math.round(r0) + " / min" : "—", rhs = (rh || []).filter(x => x !== "Normal").map(x => x.toLowerCase());
     const rhw = rhs.length ? rhs.join(", ") : (rh || []).includes("Normal") ? "regular" : "";
@@ -117263,6 +117269,7 @@ or changing anything in Cliniko.
     if (!el || !el.matches || !el.matches("[data-pls-dsc]")) return;
     const name = el.dataset.plsName, w = name ? phPatientRec(name) : null;
     if (!w) return;
+    if (phDayEdFor(w, "pulse")) { el.value = el.dataset.auto || ""; return; }   // an earlier day: the chart's words only
     const p = phHxConstitPulse(w), k = el.dataset.plsDsc, v = el.value.replace(/\s*\n\s*/g, " ").trim();
     p.desc = Object.assign({}, p.desc);
     if (!v || v === (el.dataset.auto || "")) delete p.desc[k]; else p.desc[k] = v;
@@ -117302,7 +117309,7 @@ or changing anything in Cliniko.
     const dd = phDayEdFor(rec, "pulse");   // an earlier visit's sheet: its own copy, the grey "last" is the newest day before it
     const priorD = dd ? phFndDays(rec, "pulse").find(d => d.date < dd.day) : null;
     const prior = dd ? (priorD ? { date: priorD.date, at: priorD.at, marks: priorD.pulse } : null) : phPulsePrior(rec);
-    const p = dd ? phHxConstitPulseRead(rec) : phHxConstitPulseStale(rec) ? { pulse: {}, pulseRef: [], hammer: phVisitFndBlank().hammer } : phHxConstitPulseRead(rec);
+    const p = dd ? dd.work : phHxConstitPulseStale(rec) ? { pulse: {}, pulseRef: [], hammer: phVisitFndBlank().hammer } : phHxConstitPulseRead(rec);
     const marks = p.pulse || {}, refs = p.pulseRef || [];
     // the legend for the chart's three inks (her pick 2026-10-21): normal green, today blue, last visit grey
     const keySw = cls => `<span class="${cls}">${phPulseShapeSvg("normal")}</span>`;
@@ -117358,7 +117365,7 @@ or changing anything in Cliniko.
         <div class="ph-txc-bd ph-xb ph-pls-bd"><span>Positions</span>${priorKey}<span class="r">${acts}</span></div>${halves}</div></div>`;
     }
     // under the chart: one tab at a time
-    const fb = phPulseFbrTicked(name), hmN = phVisitHammerCount(p.hammer);
+    const fb = dd ? { n: 0, labels: [] } : phPulseFbrTicked(name), hmN = phVisitHammerCount(p.hammer);   // the ticked signs are today's
     const below = ["sum", "hm", "note", "fbr"].includes(presPulseBelow) ? presPulseBelow : "sum";
     const linked = PH_PULSE_GROUPS.map(g => { const ids = g.q.filter(id => phPulseChipLinks()[id]); return ids.length ? `<div class="ph-tng2-seg wrap"><span class="ph-tng2-wr"><span class="ph-tgz-segl">${esc((PH_PULSE_GRP_SHORT[g.label] || g.label).toLowerCase())}</span>${ids.map(id => chip(id, drawn.has(id.toLowerCase()) || !!autoOn[id])).join("")}</span></div>` : ""; }).join("");
     const panel = below === "hm" ? phVisitHammerHtml(p.hammer, kb, "constit", true, true)
@@ -129430,7 +129437,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // the Fang Bing Ren tab: put a described pulse on this chart in one tap (its drawing, yours if you defined it; what is already drawn stays)
   function phPulsePlaceHtml() {
     const L = phPulseRefAll().filter(q => phPulseRefOf(q.keys).any); if (!L.length) return "";
-    return `<div class="pr-desc"><div class="pr-dh">Place a pulse</div><div class="pr-pl">${L.map(q => `<button type="button" class="pr-chip" data-pr-place="${esc(q.title)}" data-keys="${esc(q.keys.join(","))}" title="Draws ${esc(q.title)} on today's chart">${esc(q.title)}</button>`).join("")}</div></div>`;
+    return `<div class="pr-desc"><div class="pr-dh">Place a pulse</div><div class="pr-pl">${L.map(q => `<button type="button" class="pr-chip" data-pr-place="${esc(q.title)}" data-keys="${esc(q.keys.join(","))}" title="Draws ${esc(q.title)} on the chart">${esc(q.title)}</button>`).join("")}</div></div>`;
   }
   function phPrPlaceClick(e) {
     const el = e.target && e.target.closest && e.target.closest("[data-pr-place]"); if (!el) return false;
@@ -132655,7 +132662,9 @@ Difficult to sweat|no_sweat_tend:r`;
     const part = !pl || s.parts.length === 1 || pl === s.label ? "" : pl;   // one line on a computer: the step's name, its part on the lit side tab (her 2026-11-29 "Yes, all steps")
     const nm = presPatientFor(t) || t.name || "", rec = nm ? phPatientPeek(nm) || {} : {}, age = phAgeOf(rec.dob), sx = /^f/i.test(rec.sex || "") ? "F" : /^m/i.test(rec.sex || "") ? "M" : "";
     const who = esc(phDispName(t.name, false)) + (age != null || sx ? " · " + (age != null ? age : "") + sx : ""), seen = nm ? phSeenDays(nm).length : 0;
-    const day = TODAY.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).replace(/,/g, "");
+    // the Date is the day on the page: an earlier visit picked on the spine (Complaints; Tongue, Pulse, Abdomen in page mode), else today
+    const dOn = s.id === "exam" ? (q => q ? parseKey(q.day) : TODAY)(phDayEdPageWant()) : s.id === "today" && nm ? parseKey(phCxDayOf(nm)) : TODAY;
+    const day = dOn.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).replace(/,/g, "");
     // her 2026-11-28 tidy (picks 2-4): the name and age live on the spine, the visit number here only; the kind of visit, the herbs answer
     // and the file's flags sit beside the title (from 901px; the rail keeps them below that)
     // her synth22 2026-12-03 (items 7 + 18, pick A): the kind of visit and the herbs answer are the spine's paper tab now (presBndTagHtml)
@@ -133463,15 +133472,18 @@ Difficult to sweat|no_sweat_tend:r`;
     return `<div class="ph-bnd-days" data-bnd-days data-bnd-name="${esc(nm)}" role="group" aria-label="Visit"><button type="button" class="${cur === today ? "on" : ""}" data-bnd-day="" data-keep-size aria-pressed="${cur === today}">Today</button>${shown.map(tab).join("")}${sel}</div>`;
   }
   function presBndDaySet(name, d) {
+    { const dr = phExamPageOn() ? [...document.querySelectorAll("#pharmacyPage .ph-exam-page [data-gd-pg-text]")].find(x => x.value.trim()) : null; if (dr) { document.querySelectorAll("#pharmacyPage [data-bnd-days]").forEach(h => { if (h.dataset.bndName === name) h.outerHTML = presBndDaysHtml(name); }); const dt = dr.closest("details"); if (dt && !dt.open) dt.open = true; presSavedToast("Add your note first"); dr.scrollIntoView({ block: "nearest" }); dr.focus(); return; } }   // the page is drawn again for the day: her typed note stays
+    { const f = document.activeElement; if (f && f.blur && f.closest && f.closest("#pharmacyPage .ph-exam-page")) f.blur(); }   // a typed box files under the day it was typed on
+    phAbdSaveNow();   // today's last abdomen tap is saved before the page changes day
     phCxAt = d && d < keyOf(TODAY) ? { pk: phPatientKey(name), day: d } : null;
     document.querySelectorAll("#pharmacyPage [data-bnd-days]").forEach(h => { if (h.dataset.bndName === name) h.outerHTML = presBndDaysHtml(name); });
     phCxRefresh(name);
     // on Treat the same tap picks the chart's day (its own Visit row is hidden where these tabs show)
     { const th = document.querySelector("#pharmacyPage .ph-txc"); if (th && th.dataset.acuName === name) phTxcPick(th, d || ""); }
-    // on Tongue, Pulse or Abdomen an earlier day opens that day's quick sheet over the page (the Complaints Visit bar's way, phQxOpen); Today closes it
-    const part = [...document.querySelectorAll("#presPartBar .on")].map(x => x.dataset.flowGo || x.dataset.flowProf).find(p => /^(tongue|pulse|abdomen)$/.test(p || ""));
+    // on Tongue, Pulse or Abdomen the page itself shows and edits the picked day (page mode, phDayEdSync); Today hands today's chart back
     if (phQxPart && phQxName === name) phQxClose();
-    if (phCxAt && part) phQxOpen(part, name);
+    phExamDayRepaint(name);
+    presChartSync();   // the head's Date follows the day
   }
   document.addEventListener("click", e => {
     const b = e.target && e.target.closest ? e.target.closest("#pharmacyPage [data-bnd-day]") : null, h = b && b.closest("[data-bnd-days]");
@@ -157234,18 +157246,19 @@ Difficult to sweat|no_sweat_tend:r`;
   function phExamMirrorToday(rec) {
     if (!rec) return false;
     const dd = phDayEdFor(rec, "pulse");   // the earlier-visit pulse sheet: its copy goes to that day, never to today's visit
-    if (dd) return phFndPut(rec, "pulse", dd.day, dd.work);
+    let day = false;
+    if (dd) { const j = JSON.stringify(dd.work); if (j !== dd.seed) { day = phFndPut(rec, "pulse", dd.day, dd.work); dd.seed = j; } }   // a view tap (picking a box) files nothing
     const today = keyOf(TODAY), sess = (rec.acuSessions || []).filter(s => s.date === today);
-    if (!sess.length) return false;
+    if (!sess.length) return day;
     const ex = phVisitFndFromExam(rec);
-    if (!ex) return false;
+    if (!ex) return day;
     // true only when a copy actually changed: a repaint that mirrors again (renderHxScreen) then saves nothing
     let changed = false;
     sess.forEach(s => {
       const was = JSON.stringify((rec.visitFnd || {})[s.id] || null), f = Object.assign(phVisitFindings(rec, s.id), ex);
       if (JSON.stringify(f) !== was) changed = true;
     });
-    return changed;
+    return changed || day;
   }
   // a pulse chart write: today's visit copy and the save in ONE save (the repaint after it finds nothing left to mirror)
   function phPulseSave(rec) { phExamMirrorToday(rec); return savePharmacy(); }
@@ -157330,16 +157343,73 @@ Difficult to sweat|no_sweat_tend:r`;
   // work is that day's copy for pulse and abdomen (the editors write into it, phFndPut files it); tongue reads the store each paint
   var phDayEd = null;
   // the open day edit when it is this record's and this part's (part "" = any part), else null
+  // PAGE MODE (d.page, 2026-12-22 "Build Exam pages"): the full Tongue / Pulse / Abdomen page of the open patient shows and edits the
+  // spine's earlier day (phCxDayOf). Never trusted from the stored object alone: phDayEdFor checks it against where she is now on
+  // every call (page, patient, picked day, width), so no way out of the page can leave an earlier day catching today's taps.
+  // The spine's date tabs show from 901px, so page mode is from 901px too
+  var phExamWide = window.innerWidth > 900;   // latched: read by every page-mode check, changed in ONE place (the resize listener below)
+  function phExamPageOn() {
+    if (phQxPart || phCsmExName || PHARMACY.activeTab !== "prescriptions" || presStage !== "plan" || !/^(tongue|pulse|abdomen)$/.test(presTpMainTab || "")) return null;
+    const t = phScripts().find(x => x.id === presOpenId), name = t && !presIsFormula(t) ? presPatientFor(t) || t.name || "" : "";
+    return name && !phFastIsMe(name) ? { name, part: presTpMainTab } : null;
+  }
+  function phDayEdPageWant() {
+    const p = phExamPageOn();
+    if (!p || !phExamWide) return null;
+    const day = phCxDayOf(p.name);
+    return day < keyOf(TODAY) ? { name: p.name, part: p.part, day } : null;
+  }
+  // sets, re-seeds or clears page mode from where she is; fresh = a new page paint, the day's copy is read from the store again
+  function phDayEdSync(fresh) {
+    if (phQxPart) return;   // the quick sheet owns phDayEd while it is open
+    const w = phDayEdPageWant(), d = phDayEd, rec = w ? phPatientPeek(w.name) : null;
+    if (!w || !rec) { if (d) phDayEd = null; return; }
+    if (!fresh && d && d.page && d.name === w.name && d.part === w.part && d.day === w.day && d.rec === rec) return;
+    phDayEd = { pk: phPatientKey(w.name), name: w.name, day: w.day, part: w.part, page: true, rec, work: phDayEdSeed(rec, w.part, w.day) };
+    phDayEd.seed = JSON.stringify(phDayEd.work);
+  }
+  // the exam page drawn again for the spine's day (a day tap, or the window crossing 900px); false when no exam page of this patient is up
+  function phExamDayRepaint(name) {
+    const p = phExamPageOn();
+    if (!p || p.name !== name) { phDayEdSync(); return false; }
+    presVisitTngRegion = null; presVisitTngBrush = null; presAbdPop = null; presAbdBrush = null; presAbdPopBoth = false; presAbdPopPt = null; presAbdPopGrp = ""; presAbdPhotoLast = false; presPulseSel = null; presHxConstitPulseStamp = null;   // a picked place, box or brush belongs to the day it was picked on
+    if (!(presTpMainTabRefresh() && presFlowRailRefresh())) renderPresPanel();
+    return true;
+  }
+  window.addEventListener("resize", () => {
+    const wide = window.innerWidth > 900;
+    if (wide === phExamWide) return;
+    // crossing 900px: a typed box commits first, while the latch still answers for the day on screen; then the latch; then the page
+    { const f = document.activeElement; if (f && f.blur && f.closest && f.closest("#pharmacyPage .ph-exam-page")) f.blur(); }
+    phAbdSaveNow();
+    phExamWide = wide;
+    const el = document.querySelector("#pharmacyPage .ph-exam-page[data-exam-day]"), p = el ? phExamPageOn() : null;
+    if (!p) return;
+    const w = phDayEdPageWant();
+    if ((el.dataset.examDay || "") !== (w ? w.day : "")) phExamDayRepaint(p.name);   // the page never shows one day while its taps file under another
+  });
   function phDayEdFor(rec, part) {
     const d = phDayEd;
-    return d && rec && phQxPart && d.part === phQxPart && (!part || d.part === part) && phPatientPeek(d.name) === rec ? d : null;
+    if (!d || !rec || (part && d.part !== part)) return null;
+    if (d.page) { const w = phDayEdPageWant(); if (!w || w.name !== d.name || w.part !== d.part || w.day !== d.day) return null; }
+    else if (!phQxPart || d.part !== phQxPart) return null;
+    const now = phPatientPeek(d.name);
+    if (now !== rec) return null;
+    if (d.rec && d.rec !== now) { d.rec = now; d.work = phDayEdSeed(now, d.part, d.day); d.seed = JSON.stringify(d.work); }   // the record was read in again (another window): the day's copy is read again, never filed over the newer one
+    return d;
   }
   // the editors' starting copy for an earlier day: what phFndOn reads for it (a visit's copy, a dated review, a kept chart), never today's live chart
   function phDayEdSeed(rec, part, D) {
     const cur = phFndOn(rec, part, D), clone = x => JSON.parse(JSON.stringify(x));
     if (part === "abdomen") return { picks: [], normal: !!(cur && cur.abdNormal), note: "", chart: cur && cur.abd ? clone(phAbd2Read(cur.abd)) : null };
     if (part !== "pulse") return null;
-    const f = phVisitFndRead({ pulse: cur && cur.pulse, pulseRef: cur && cur.pulseRef, hammer: cur && cur.hammer });
+    // pulse: phFndOn lists a day only when a position is drawn; a rate, rhythm or referred tick alone is filed too (phFndPut), so the
+    // seed reads the same stores: that day's visit copy, else the day's finding, else its kept chart, else the stale live chart
+    const dayOf = at => keyOf(new Date(at)), has = x => !!x && phPulseHasAny(x), lp = rec.constitPulse;
+    const sess = (rec.acuSessions || []).filter(s => s && s.date === D), vf = sess.map(s => rec.visitFnd && rec.visitFnd[s.id]).filter(Boolean);
+    const hist = ((lp && lp.hist) || []).filter(h => h && h.at && dayOf(h.at) === D).sort((x, y) => y.at - x.at);
+    const raw = vf.find(x => Object.keys(x.pulse || {}).length) || cur || vf.find(has) || hist[0] || (lp && lp.at && dayOf(lp.at) === D && has(lp) ? lp : null);   // drawn positions first (what every other reader shows), then a rate / rhythm / referred tick alone
+    const f = phVisitFndRead({ pulse: raw && raw.pulse, pulseRef: raw && raw.pulseRef, hammer: raw && raw.hammer });
     return { pulse: clone(f.pulse || {}), pulseRef: (f.pulseRef || []).slice(), hammer: clone(f.hammer) };
   }
   // one earlier day's finding written back to the store that holds it: every logged visit of that day, else the dated review / kept chart
@@ -157390,11 +157460,30 @@ Difficult to sweat|no_sweat_tend:r`;
         const mine = ((rec.constitPulse && rec.constitPulse.hist) || []).filter(h => h && h.at && dayOf(h.at) === D).sort((x, y) => y.at - x.at);
         const shown = mine.find(h => Object.keys(h.pulse || {}).length) || mine[0];
         if (shown) Object.assign(shown, pul);
+        else if (rec.constitPulse && rec.constitPulse.at && dayOf(rec.constitPulse.at) === D && D < keyOf(TODAY) && phPulseHasAny(rec.constitPulse)) Object.assign(rec.constitPulse, pul);   // a rate or tick alone on that day's own chart (the seed's last choice): in place, its .at stays
         else if (!empty) {
           const p = rec.constitPulse || (rec.constitPulse = { pulse: {}, pulseRef: [] });
           if (!Array.isArray(p.hist)) p.hist = [];
           p.hist.push(Object.assign({ at: noon }, pul)); p.hist.sort((x, y) => (x.at || 0) - (y.at || 0));
         }
+      }
+    }
+    // an earlier day's chart cleared (or its last pulse position erased): a kept copy of THE SAME chart (the page's own chart of that
+    // day beside the visit's copy: a chart moved aside, the stale live chart, a review the app made) is emptied in place too, so the
+    // chart she cleared does not come back on the next read. Only a copy equal to the chart she was shown (cur, read before the
+    // write); a different chart of that day (a Compare review, another exam) is never touched
+    if (D < keyOf(TODAY) && cur) {
+      const J = x => { try { return JSON.stringify(x); } catch (e) { return ""; } };
+      if (part === "tongue" && empty && cur.tng && !phTng2Empty(cur.tng)) {
+        const nT = t => { const c = clone(phTng2Read(t)); delete c.at; delete c.cm; delete c.v2; return J(c); }, was = nT(cur.tng);
+        (rec.tongueReviews || []).forEach(r => { if (r && r.date === D && r.tng && !phTng2Empty(r.tng) && nT(r.tng) === was) r.tng = Object.assign(phTng2Blank(), { v2: 1 }); });
+        const ex = rec.tongueExam; if (ex && ex.at && dayOf(ex.at) === D && !phTng2Empty(ex) && nT(ex) === was) rec.tongueExam = Object.assign(phTng2Blank(), { v2: 1, at: ex.at });
+      } else if (part === "abdomen" && empty) {
+        const nA = (c, nrm) => { const x = clone(phAbd2Read(c)); delete x.v2; return J([x, !!nrm && phAbd2Empty(x)]); }, was = nA(cur.abd, cur.abdNormal), a = rec.abdomen;
+        if (a) { (Array.isArray(a.hist) ? a.hist : []).forEach(h => { if (h && h.at && dayOf(h.at) === D && nA(h.chart, h.normal) === was) { h.chart = null; h.normal = false; } }); if (a.at && dayOf(a.at) === D && nA(a.chart, a.normal) === was) { a.chart = null; a.normal = false; } }
+      } else if (part === "pulse" && !Object.keys(pul.pulse).length && Object.keys(cur.pulse || {}).length) {
+        const was = J(cur.pulse), p = rec.constitPulse, wipe = x => { if (J(x.pulse || {}) !== was) return; x.pulse = {}; if (empty) { x.pulseRef = []; x.hammer = phVisitFndBlank().hammer; } };
+        if (p) { (Array.isArray(p.hist) ? p.hist : []).forEach(h => { if (h && h.at && dayOf(h.at) === D) wipe(h); }); if (p.at && dayOf(p.at) === D) wipe(p); }
       }
     }
     return JSON.stringify([rec.visitFnd, rec.tongueReviews, rec.tongueExam, rec.abdomen, rec.constitPulse]) !== before;
@@ -157544,6 +157633,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phFvSameDo(name, part, date) {
     const rec = phPatientPeek(name), d = rec ? phFndOn(rec, part, date) : null;
     if (!d) return false;
+    if (phDayEdFor(rec, part)) return false;   // "Same as" copies into today; never while an earlier day is being edited
     const clone = x => JSON.parse(JSON.stringify(x));
     if (part === "tongue") {
       const t = Object.assign(phTng2Read(clone(d.tng)), { v2: 1 }); delete t.at; delete t.cm;
@@ -157567,7 +157657,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // the Tongue page's "Reads as" line: what the picked (else last) day had that today's chart no longer has ("− greasy coat")
   function phTngGoneHtml(rec, name) {
-    if (phTngFollow(name)) return "";   // the chips are on an earlier photo's day, not today's
+    if (phTngFollow(name) || phDayEdFor(rec, "tongue")) return "";   // the chips are on an earlier photo's day, or an earlier visit's, not today's
     const days = phFndDays(rec, "tongue"), now = phFndToday(rec, "tongue"), pick = phFvSel.get(`${phPatientKey(name)}:tongue`);
     const sel = (pick && days.find(d => d.date === pick)) || days[0];
     if (!sel || !now) return "";
@@ -157586,7 +157676,7 @@ Difficult to sweat|no_sweat_tend:r`;
     return phFndDays(rec, id).map(d => ({ date: d.date, txt: phFndText(d, id), tag: d.src === "photo" ? "photo" : d.src === "review" ? "review" : "" })).filter(x => x.txt).slice(0, 2);
   }
   // the block under an exam page's chart (Pulse, Abdomen; the Tongue page draws it inside phTngCmpHtml): phFvHtml
-  function phExamPastInner(rec, id, name) { return phFvHtml(rec, id, name || presHxScreenName || phPfwName() || ""); }
+  function phExamPastInner(rec, id, name) { return phDayEdFor(rec, id) ? "" : phFvHtml(rec, id, name || presHxScreenName || phPfwName() || ""); }
   function phExamPastHtml(rec, id, name) { return `<div class="ph-expast" data-exam-past="${id}" data-exam-name="${esc(name || "")}">${phExamPastInner(rec, id, name)}</div>`; }
   // repaint the block in place after a finding is entered
   function phExamPastRefresh(name) {
@@ -159056,13 +159146,15 @@ Difficult to sweat|no_sweat_tend:r`;
     // the pulse chart's own click handlers resolve the patient through
     // presHxScreenName (the Constitution screen's variable, not phPfwName)
     presHxScreenName = name;
-    const body = id === "tongue" ? phTngHtml(name) : id === "pulse" ? phHxConstitPulseHtml(rec, name) : phAbdHtml(name);
+    phDayEdSync(true);   // the spine's earlier day on this page: page mode on (that day's copy read fresh) or off
+    const ddP = phDayEdFor(rec, id), day = ddP && ddP.page ? ddP.day : "";
+    const body = id === "tongue" ? phTngHtml(name, day) : id === "pulse" ? phHxConstitPulseHtml(rec, name) : phAbdHtml(name);
     // the Findings trend door (her ask 2026-10-19) and Photo table (her 2026-11-18): since her synth22 2026-12-04 (Tongue A) both sit
     // at the right of the Tongue page's own Photos band (phTngDoorsHtml), no row of their own
     // data-exam-page wraps ONLY the chart body (the Pulse page repaints that host in place);
     // the earlier-visit lines sit after it, so a chart tap never has to rebuild them
     // under the chart: what her Guide has for today's marks, and "+ my note" into it (her 2026-11-03 picks)
-    return `<div class="ph-exam-page"><div data-exam-page="${id}">${body}</div>${id === "abdomen" || id === "pulse" ? "" : phGdLinesHtml(id, name)}${id === "tongue" || id === "abdomen" ? "" : phExamPastHtml(rec, id, name)}</div>`;   // the Tongue page draws its strip inside its own host (phTngCmpHtml)
+    return `<div class="ph-exam-page" data-exam-day="${esc(day)}"><div data-exam-page="${id}">${body}</div>${id === "abdomen" || id === "pulse" || day ? "" : phGdLinesHtml(id, name)}${id === "tongue" || id === "abdomen" ? "" : phExamPastHtml(rec, id, name)}</div>`;   // the Tongue page draws its strip inside its own host (phTngCmpHtml)
   }
   /* ---- TONGUE · PULSE · ABDOMEN OVER THE COMPLAINTS PAGE (her 2026-12-14 "i dont want to switch to another page"; this drops the
      old rule that a finding is entered only on its exam page). The same rows and charts the pages draw, same write doors (phTngWrite,
@@ -159078,6 +159170,7 @@ Difficult to sweat|no_sweat_tend:r`;
       host.addEventListener("click", e => {
         if (e.target.closest("[data-qx-close]")) { phQxClose(); return; }
         const full = e.target.closest("[data-qx-full]");
+        if (full && phDayEd && !phDayEd.page && !phExamWide) return;   // an earlier day's sheet on a narrow window: no full page for that day
         if (full) { const to = full.dataset.qxFull; phQxClose(true); presNavGo(`data-flow-go="${to}"`); }
       });
     }
@@ -159085,11 +159178,12 @@ Difficult to sweat|no_sweat_tend:r`;
     phQxPart = part; phQxName = name; presHxScreenName = name;   // the pulse handlers' patient
     // an earlier visit open on Complaints (phCxDayOf): the sheet edits THAT day's finding, filed under it, today's live charts untouched
     const day = part === "fbr" ? "" : phCxDayOf(name), dayMode = !!day && day < keyOf(TODAY);
-    phDayEd = dayMode ? { pk: phPatientKey(name), name, day, part, work: phDayEdSeed(rec, part, day) } : null;
+    phDayEd = dayMode ? { pk: phPatientKey(name), name, day, part, rec: phPatientPeek(name), work: phDayEdSeed(rec, part, day) } : null;
+    if (phDayEd) phDayEd.seed = JSON.stringify(phDayEd.work);
     phCsmExReset(); phCsmExStrip();   // clean views; no hidden copy of a chart for a repaint to take first
     host.hidden = false;
     host.innerHTML = `<div class="ph-lk-backdrop" data-qx-close="1"></div><div class="ph-lk-card ph-qx ph-qx-${part}" role="dialog" aria-modal="true" aria-label="${label}">
-      <div class="ph-qx-hd"><h3>${label}</h3>${part === "fbr" || dayMode ? "" : `<span class="ph-qx-lead">${phQxLeadHtml(name)}</span>`}<span class="d">${dayMode ? "" : "Today · "}${esc(phCycShortLbl(dayMode ? day : keyOf(TODAY)))}</span>${dayMode ? "" : `<button type="button" class="ph-qx-btn" data-qx-full="${part === "fbr" ? "patterns" : part}">Full page</button>`}<button type="button" class="ph-qx-btn x" data-qx-close="1" aria-label="Close" title="Close">×</button></div>
+      <div class="ph-qx-hd"><h3>${label}</h3>${part === "fbr" || dayMode ? "" : `<span class="ph-qx-lead">${phQxLeadHtml(name)}</span>`}<span class="d">${dayMode ? "" : "Today · "}${esc(phCycShortLbl(dayMode ? day : keyOf(TODAY)))}</span>${dayMode && !phExamWide ? "" : `<button type="button" class="ph-qx-btn" data-qx-full="${part === "fbr" ? "patterns" : part}">Full page</button>`}<button type="button" class="ph-qx-btn x" data-qx-close="1" aria-label="Close" title="Close">×</button></div>
       <div class="ph-qx-body ph-exam-page">${part === "fbr" ? `<div class="ph-qx-fbr" data-cxan-host="${esc(name)}" data-cxan-sheet="1">${phQaHtml(name)}</div>` : part === "tongue" ? phTngQuickHtml(name, dayMode ? day : "") : part === "pulse" ? `<div data-exam-page="pulse" data-pls-quick="1">${phHxConstitPulseHtml(rec, name, true)}</div>` : phAbdHtml(name, "quick")}</div></div>`;
     host.querySelector(".ph-qx-btn.x").focus({ preventScroll: true });
     if (!dayMode) phQxLeadWatch(host);   // an earlier visit's sheet has no lead pill
@@ -161340,13 +161434,13 @@ Difficult to sweat|no_sweat_tend:r`;
   // today's abdomen photo beside the charts (her 2026-10-25 pick, the Tongue page's way): Today | Last flips to the last earlier photo,
   // a tap on the photo opens the photo viewer. View state only (presAbdPhotoLast)
   function phAbdPhotoInner(name) {
-    const pk = phPatientKey(name), photos = phRenPhotosFor(pk), today = keyOf(TODAY);
+    const pk = phPatientKey(name), photos = phRenPhotosFor(pk), ddP = phDayEdFor(phPatientPeek(name), "abdomen"), today = ddP ? ddP.day : keyOf(TODAY), tLbl = ddP ? esc(phCycShortLbl(ddP.day)) : "Today";   // an earlier day on the page: its photo, the last one before it
     if (photos == null) phRenLoadPhotosFor(pk);
     const list = (photos || []).filter(r => phRenTypeOf(r) === "abdomen").sort((x, y) => phRenDateKeyOf(y).localeCompare(phRenDateKeyOf(x)) || (y.createdAt || 0) - (x.createdAt || 0));
     const cur = list.find(r => phRenDateKeyOf(r) === today) || null, last = list.find(r => phRenDateKeyOf(r) < today) || null;
     if (!cur && !last) return "";   // her 2026-12-04 build: no photo, no tile (Photo sits in the head bar)
     const showLast = !!((presAbdPhotoLast || !cur) && last), r = showLast ? last : cur;
-    const bar = last && cur ? `<div class="ph-tng2-seg"><span class="ph-tng2-wr"><button type="button" class="ph-ltr-qual${showLast ? " on" : ""}" data-abd3="photo:last" aria-pressed="${showLast}">Last · ${esc(phCycShortLbl(phRenDateKeyOf(last)))}</button><button type="button" class="ph-ltr-qual${showLast ? "" : " on"}" data-abd3="photo:today" aria-pressed="${!showLast}">Today</button></span></div>` : `<span class="ph-abd3-phl">${cur ? "Today" : "Last · " + esc(phCycShortLbl(phRenDateKeyOf(last)))}</span>`;
+    const bar = last && cur ? `<div class="ph-tng2-seg"><span class="ph-tng2-wr"><button type="button" class="ph-ltr-qual${showLast ? " on" : ""}" data-abd3="photo:last" aria-pressed="${showLast}">Last · ${esc(phCycShortLbl(phRenDateKeyOf(last)))}</button><button type="button" class="ph-ltr-qual${showLast ? "" : " on"}" data-abd3="photo:today" aria-pressed="${!showLast}">${tLbl}</button></span></div>` : `<span class="ph-abd3-phl">${cur ? tLbl : "Last · " + esc(phCycShortLbl(phRenDateKeyOf(last)))}</span>`;
     const img = r ? `<span class="ph-abd3-phbox"><button type="button" class="ph-abd3-phimg" data-ren-tl-open="${esc(r.id)}" data-ren-tl-patient="${esc(pk)}" data-ren-tl-row="${esc(phRenRowKeyOf(r))}" title="Open abdomen photo"><img src="${r.objectUrl}" alt="Abdomen photo"></button><button type="button" class="ph-pp-xp ph-abd3-phwin" data-abd3="photowin:${esc(r.id)}" title="Open in its own window" aria-label="Open the photo in its own window"><svg class="ph-cc-svgic" aria-hidden="true"><use href="#i-expand"/></svg></button></span>`
       : "";   // her 2026-11-21 simplicity: no empty tile; the Add button stands alone
     return `${img}<div class="ph-abd3-phs">${bar}</div>`;
@@ -161373,19 +161467,19 @@ Difficult to sweat|no_sweat_tend:r`;
     // under both: the Fang Bing Ren signs this belly ticks (the old picks under them), Note, and on the patient's page the Guide tab
     const note = `<input type="text" class="ph-cc-said" data-abd-note="1" maxlength="200" value="${esc(a.note || "")}" placeholder="Note" aria-label="Abdomen note">`;
     const quick = where === "quick";   // the sheet over Complaints (her 2026-12-14): the temperature, overall chips and the two charts
-    const tail = keep || quick ? "" : where === "guide" ? `<div data-gd-notes="abdomen">${phGdNotesInner("abdomen")}</div>` : phGdLinesHtml("abdomen", name);
+    const tail = keep || quick || dd ? "" : where === "guide" ? `<div data-gd-notes="abdomen">${phGdNotesInner("abdomen")}</div>` : phGdLinesHtml("abdomen", name);
     const more = quick ? "" : `<div class="ph-abd3-more" data-abd-more="${where === "guide" ? "guide" : "page"}">${tail}</div>`;
     const photo = quick ? "" : phAbdPhotoHtml(name);
-    const gd = where === "page" || where == null ? phAbdGdNow(name) : { n: 0, on: false };   // the Guide tab shows when it has something: a sign her Guide names, or a mark to write a note about
+    const gd = (where === "page" || where == null) && !dd ? phAbdGdNow(name) : { n: 0, on: false };   // the Guide tab shows when it has something: a sign her Guide names, or a mark to write a note about
     // one head bar (the improved mock): Nothing unusual · Photo (today's abdomen photo, the photo tile's own door) · Trend (the Findings trend sheet; the patient's page only)
     const pk = phPatientKey(name);
-    const hb = `<span class="ph-tng2-seg ph-abd3-hb"><span class="ph-tng2-wr"><button type="button" class="ph-ltr-qual${td.normal ? " on" : ""}" data-abd="normal" aria-pressed="${td.normal ? "true" : "false"}">Nothing unusual</button><button type="button" class="ph-ltr-qual" data-ren-cap-type="abdomen" data-ren-cap-patient="${esc(pk)}" data-ren-cap-name="${esc(name)}" data-ren-cap-date="${esc(keyOf(TODAY))}" title="Add today's abdomen photo" aria-label="Photo"><svg class="icn" aria-hidden="true"><use href="#i-camera"/></svg><span class="w">Photo</span></button>${where === "guide" ? "" : `<button type="button" class="ph-ltr-qual" data-ft-door="abd" title="Findings trend" aria-label="Trend"><svg class="icn" aria-hidden="true"><use href="#i-chart"/></svg><span class="w">Trend</span></button>`}</span></span>`;
+    const hb = `<span class="ph-tng2-seg ph-abd3-hb"><span class="ph-tng2-wr"><button type="button" class="ph-ltr-qual${td.normal ? " on" : ""}" data-abd="normal" aria-pressed="${td.normal ? "true" : "false"}">Nothing unusual</button><button type="button" class="ph-ltr-qual" data-ren-cap-type="abdomen" data-ren-cap-patient="${esc(pk)}" data-ren-cap-name="${esc(name)}" data-ren-cap-date="${esc(dd ? dd.day : keyOf(TODAY))}" title="${dd ? "Add abdomen photo" : "Add today's abdomen photo"}" aria-label="Photo"><svg class="icn" aria-hidden="true"><use href="#i-camera"/></svg><span class="w">Photo</span></button>${where === "guide" ? "" : `<button type="button" class="ph-ltr-qual" data-ft-door="abd" title="Findings trend" aria-label="Trend"><svg class="icn" aria-hidden="true"><use href="#i-chart"/></svg><span class="w">Trend</span></button>`}</span></span>`;
     setTimeout(phAbdAfterPaint, 0);   // the first paint of the page: the bar's sticky top, the popup beside its place
     const normal = `<div class="ph-tng2-seg"><span class="ph-tng2-wr"><button type="button" class="ph-ltr-qual${td.normal ? " on" : ""}" data-abd="normal" aria-pressed="${td.normal ? "true" : "false"}">Nothing unusual</button></span></div>`;
     if (quick) return `<div class="ph-pfw-card ph-abd ph-abd3${presAbdBrush ? " painting" : ""}" data-abd-host="1" data-abd-quick="1">${phVisitAbdHtml(name, { abd: chart, zones: [], last: dd ? phAbdLast(rec, dd.day) : phAbdLast(rec) }, { quick: true, normal })}</div>`;
     return `<div class="ph-pfw-card ph-abd ph-abd3${presAbdBrush ? " painting" : ""}" data-abd-host="1">
       <div class="ph-pfw-hd"><h3>Abdomen</h3>${hb}</div>
-      ${phVisitAbdHtml(name, { abd: chart, zones: [], last: phAbdLast(rec) }, { old: oldOnly, note, photo, more, gd: gd.on, gdN: gd.n, past: where === "guide" ? "" : phExamPastHtml(rec, "abdomen", name) })}
+      ${phVisitAbdHtml(name, { abd: chart, zones: [], last: dd ? phAbdLast(rec, dd.day) : phAbdLast(rec) }, { old: dd ? "" : oldOnly, note, photo, more, gd: gd.on, gdN: gd.n, day: dd ? dd.day : "", past: where === "guide" ? "" : phExamPastHtml(rec, "abdomen", name) })}
     </div>`;
   }
   function phAbdWrite(name, fn) {
@@ -161679,13 +161773,14 @@ Difficult to sweat|no_sweat_tend:r`;
     const tgt = phTngViewTarget(phPatientKey(name), phRenDateKeyOf(p.last));
     return tgt && (tgt.kind === "visit" || tgt.kind === "review") ? tgt : null;
   }
-  function phTngHtml(name) {
-    const rec = phPatientPeek(name) || {}, old = rec.constitTongue;
+  function phTngHtml(name, day) {
+    day = day && day < keyOf(TODAY) ? day : "";   // only an earlier day is a day edit (the page in page mode; the host carries it, phTngClick files under it)
+    const rec = phPatientPeek(name) || {}, old = rec.constitTongue, dseed = day ? phFndOn(rec, "tongue", day) : null;
     const oldBits = old ? [].concat(old.regions || [], old.overlays || [], old.body || [], old.coat || []) : [];
     const earlier = oldBits.length ? `<div class="ph-abd-feeds">Earlier findings: ${oldBits.map(esc).join(" · ")}</div>` : "";
-    return `<div class="ph-hx-constit-field ph-tng-exam" data-tng-host="1" data-tng-name="${esc(name)}">
-      ${phVisitTongueHtml(name, { tng: (fl => fl ? fl.tng : phTngToday(rec))(phTngFollow(name)) })}
-      ${earlier}
+    return `<div class="ph-hx-constit-field ph-tng-exam" data-tng-host="1" data-tng-name="${esc(name)}"${day ? ` data-tng-day="${esc(day)}"` : ""}>
+      ${phVisitTongueHtml(name, { day, tng: day ? (dseed ? JSON.parse(JSON.stringify(dseed.tng)) : null) : (fl => fl ? fl.tng : phTngToday(rec))(phTngFollow(name)) })}
+      ${day ? "" : earlier}
     </div>`;
   }
   function phTngWrite(name, tng) {
@@ -161704,7 +161799,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // keyboard focus survives the repaint (a zone line opened with Enter stays the focused line)
     const ae = document.activeElement, fk = ae && ae.closest && ae.closest("[data-tng-host]") && ae.dataset && ae.dataset.visitTng2;
     document.querySelectorAll("#pharmacyPage [data-tng-host]").forEach(h => {
-      if (h.dataset.tngName === name) h.outerHTML = h.dataset.tngQuick ? phTngQuickHtml(name, h.dataset.tngDay) : phTngHtml(name);
+      if (h.dataset.tngName === name) h.outerHTML = h.dataset.tngQuick ? phTngQuickHtml(name, h.dataset.tngDay) : phTngHtml(name, h.dataset.tngDay);
     });
     if (fk) { const f = document.querySelector(`#pharmacyPage [data-tng-host] [data-visit-tng2="${CSS.escape(fk)}"]`); if (f) f.focus({ preventScroll: true }); }
     presFlowRailRefresh(); phExamPastRefresh(name);   // the rail's tick for Tongue follows the tap
@@ -161730,7 +161825,7 @@ Difficult to sweat|no_sweat_tend:r`;
       if (cmpB.dataset.tcmpTab) { const tb = cmpB.dataset.tcmpTab, kd = tb === "sub" ? "sub" : "t"; if (kd !== st0.kind) st0.sel = null; st0.tab = tb; st0.kind = kd; }
       else if (cmpB.dataset.tcmpKind) { st0.kind = cmpB.dataset.tcmpKind === "sub" ? "sub" : "t"; st0.sel = null; } else st0.sel = cmpB.dataset.tcmpSel;
       phTngCmp.set(k0, st0);
-      host.outerHTML = phTngHtml(n0);
+      host.outerHTML = phTngHtml(n0, host.dataset.tngDay);
       return true;
     }
     if (!host || !T0.closest("[data-visit-tng2], [data-tng-region], [data-visit-tng-more]")) return false;
@@ -195390,12 +195485,12 @@ Difficult to sweat|no_sweat_tend:r`;
     const seg = h => `<div class="ph-tng2-seg"><span class="ph-tng2-wr">${h}</span></div>`;
     const btn = (act, l, on) => `<button type="button" class="ph-ltr-qual${on ? " on" : ""}" data-abd3="${act}" aria-pressed="${on ? "true" : "false"}">${l}</button>`;
     const ctl = seg(btn("turn:1", "My view", presAbdTurn) + btn("turn:0", "Front", !presAbdTurn))
-      + (last ? seg([["last", "Last · " + esc(phCycShortLbl(last.date)) + (last.normal ? " · nothing unusual" : "")], ["both", "Both"], ["today", "Today"]].map(([k, l]) => btn("view:" + k, l, vw === k)).join("")) : "")
+      + (last ? seg([["last", "Last · " + esc(phCycShortLbl(last.date)) + (last.normal ? " · nothing unusual" : "")], ["both", "Both"], ["today", pn.day ? esc(phCycShortLbl(pn.day)) : "Today"]].map(([k, l]) => btn("view:" + k, l, vw === k)).join("")) : "")
       + seg(btn("side:", "Side", presAbdSide))
       + (pn.normal || "") + (phAbd2Empty(a) ? "" : seg(`<button type="button" class="ph-ltr-qual" data-abd3="clear:">Clear</button>`));
-    const fb = pn.quick ? { n: 0, labels: [] } : phAbdFbrNow(name);
+    const fb = pn.quick || pn.day ? { n: 0, labels: [] } : phAbdFbrNow(name);   // the ticked signs are today's
     // under both: the Fang Bing Ren signs this belly ticks · Guide · Note. The marks themselves are the drawing and the rows, never said again here
-    const below = ["note", "fbr"].concat(pn.gd ? ["guide"] : []).includes(presAbdBelow) ? presAbdBelow : "fbr";
+    const below = (pn.day ? ["fbr"] : ["note", "fbr"]).concat(pn.gd ? ["guide"] : []).includes(presAbdBelow) ? presAbdBelow : "fbr";
     const tab = (k, l, n) => `<button type="button" role="tab" class="${below === k ? "on" : ""}" aria-selected="${below === k}" data-abd3="below:${k}">${l}${n ? `<span class="n">${n}</span>` : ""}</button>`;
     const names = [...new Set(fb.labels)].sort(phAz);
     const panel = below === "note" ? (pn.note || "") : below === "guide" ? (pn.more || "") : (names.length ? `<p class="ph-abd3-fl">${names.map(esc).join(" · ")}</p>` : "") + (pn.old || "");
@@ -195410,7 +195505,7 @@ Difficult to sweat|no_sweat_tend:r`;
           <div class="ph-abd3-ctl">${ctl}</div>
           ${pn.past || ""}
         </div>
-        ${pn.quick ? "" : `<div class="ph-pls-below ph-abd3-below"><div class="ph-txc-bd ph-xb"><span>Findings</span><span class="r"><div class="ph-fbr-switch ph-pls-tabs"><span class="seg" role="tablist" aria-label="Abdomen details">${tab("fbr", "Fang Bing Ren", fb.n)}${pn.gd ? tab("guide", "Guide", pn.gdN) : ""}${tab("note", "Note")}</span></div></span></div>${panel ? `<div class="ph-abd3-panel p2" role="tabpanel">${panel}</div>` : ""}${pn.gd ? "" : pn.more || ""}</div>`}
+        ${pn.quick ? "" : `<div class="ph-pls-below ph-abd3-below"><div class="ph-txc-bd ph-xb"><span>Findings</span><span class="r"><div class="ph-fbr-switch ph-pls-tabs"><span class="seg" role="tablist" aria-label="Abdomen details">${tab("fbr", "Fang Bing Ren", fb.n)}${pn.gd ? tab("guide", "Guide", pn.gdN) : ""}${pn.day ? "" : tab("note", "Note")}</span></div></span></div>${panel ? `<div class="ph-abd3-panel p2" role="tabpanel">${panel}</div>` : ""}${pn.gd ? "" : pn.more || ""}</div>`}
         ${pn.photo || ""}
       </div>`;
   }
@@ -195471,15 +195566,15 @@ Difficult to sweat|no_sweat_tend:r`;
     flash: r => phRenShotOf(r) === "flash",
   };
   // { cur: today's best photo | null, last: most recent earlier one | null, pick: the one compared, rest: every other photo of this kind, newest first }
-  function phTngCmpPick(name, kind, selId) {
+  function phTngCmpPick(name, kind, selId, ref) {   // ref: an earlier visit's date, "today" is that day (the Tongue page in page mode)
     const pk = phPatientKey(name), photos = phRenPhotosFor(pk);
     if (photos == null) { phRenLoadPhotosFor(pk); return null; }
-    const today = keyOf(TODAY), rank = r => PH_TONGUE_SHOT_RANK[phRenShotOf(r)];
+    const today = ref || keyOf(TODAY), rank = r => PH_TONGUE_SHOT_RANK[phRenShotOf(r)];
     const match = PH_TNG_CMP_SHOT_MATCH[kind] || PH_TNG_CMP_SHOT_MATCH.t;
     const list = photos.filter(r => phRenTypeOf(r) === "tongue" && match(r))
       .sort((a, b) => phRenDateKeyOf(b).localeCompare(phRenDateKeyOf(a)) || (b.createdAt || 0) - (a.createdAt || 0));
     const cur = list.filter(r => phRenDateKeyOf(r) === today).sort((a, b) => rank(a) - rank(b))[0] || null;
-    const rest = list.filter(r => r !== cur), earlier = rest.filter(r => phRenDateKeyOf(r) < today);
+    const rest = list.filter(r => r !== cur && (!ref || phRenDateKeyOf(r) <= today)), earlier = rest.filter(r => phRenDateKeyOf(r) < today);   // an earlier visit's page compares with photos up to its day
     let last = null;
     if (earlier.length) {
       const day = earlier.filter(r => phRenDateKeyOf(r) === phRenDateKeyOf(earlier[0]));
@@ -195547,7 +195642,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // count beside the tabs opens Fang Bing Ren. The Last tile shows only when there is an earlier photo. View state per patient
   // (phTngCmp: tab, kind, sel), never saved. Since 2026-10-28 the tabs are the exam steps (TONGUE EXAM ORDER), no dropdowns.
   function phTngCmpHtml(name, c) {
-    const { chip, t, rows: R, summary } = c;
+    const { chip, t, rows: R, summary, day } = c;   // day: an earlier visit on the page, its photos, its date on the tiles, a new photo filed under it
     const pk = phPatientKey(name), st = phTngCmp.get(pk) || {}, sk = st.kind === "sub" ? "sub" : "t";
     const tab = st.tab === "fbr" || PH_TNG_STEPS.some(s => s[0] === st.tab) ? (sk === "sub" ? "sub" : st.tab === "sub" ? "colour" : st.tab) : (sk === "sub" ? "sub" : "colour");
     // her synth22 2026-12-04 (Tongue A, "natural tongue today and last session, and sublingual"): the photos are Natural · Today,
@@ -195557,7 +195652,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // "Natural · " folds away on a phone (.sn), so the narrow tile keeps its camera; a date this year drops its year
     const snm = r => { const n = shotNm(r); return n === "Natural" ? `<i class="sn">Natural · </i>` : `${esc(n)} · `; }, NAT = `<i class="sn">Natural · </i>`;
     const dTxt = k => phShortDate(k).replace(new RegExp(` ${TODAY.getFullYear()}$`), "");
-    const pick = phTngCmpPick(name, kind, st.sel), today = keyOf(TODAY), nm = kind === "sub" ? "Sublingual" : "Tongue photo";
+    const pick = phTngCmpPick(name, kind, st.sel, day), today = day || keyOf(TODAY), dLbl = day ? esc(dTxt(day)) : "Today", nm = kind === "sub" ? "Sublingual" : "Tongue photo";
     const shotLbl = r => PH_REN_SHOT_LABEL[phRenShotOf(r)] || (kind === "sub" ? "Sublingual" : "Tongue");
     const shotAttr = kind === "sub" ? ` data-ren-tl-shot="1"` : "";
     const hd = (lbl, em, x) => `<div class="ph-tc-hd"><span class="lbl">${lbl}</span><em>${esc(em)}</em>${x ? `<span class="ph-tc-hics">${x}</span>` : ""}</div>`;
@@ -195569,16 +195664,16 @@ Difficult to sweat|no_sweat_tend:r`;
     // her healthy tongue's small icon sits in Today's header; open, the Healthy tile takes the earlier photo's place (Healthy | Today)
     const hOpen = phTngHealthy.open, hIco = `<button type="button" class="ph-tc-hico${hOpen ? " on" : ""}" data-tng-healthy="open" aria-pressed="${hOpen}" title="${hOpen ? "Close the healthy tongue" : "Healthy tongue"}" aria-label="Healthy tongue">${PH_TNG_HEALTHY_ICO}</button>`;
     if (!pick) {
-      todayTile = `<div class="ph-tc-tile">${hd(`${NAT}Today`, "", hIco)}<div class="ph-tc-empty">loading…</div></div>`;
+      todayTile = `<div class="ph-tc-tile">${hd(`${NAT}${dLbl}`, "", hIco)}<div class="ph-tc-empty">loading…</div></div>`;
     } else {
       todayTile = pick.cur
-        ? `<div class="ph-tc-tile">${hd(`${snm(pick.cur)}Today`, "", camIco + hIco)}${open(pick.cur)}</div>`
-        : `<div class="ph-tc-tile">${hd(`${NAT}Today`, "", hIco)}<div class="ph-tc-empty">${add("Add today's")}</div></div>`;
+        ? `<div class="ph-tc-tile">${hd(`${snm(pick.cur)}${dLbl}`, "", camIco + hIco)}${open(pick.cur)}</div>`
+        : `<div class="ph-tc-tile">${hd(`${NAT}${dLbl}`, "", hIco)}<div class="ph-tc-empty">${add(day ? "Add" : "Add today's")}</div></div>`;
       const p = pick.pick, pd = p ? phRenDateKeyOf(p) : "", isLast = p && p === pick.last;
       // her 2026-11-20 pick: no Past photos strip; ‹ › on the compared photo step to an earlier or later one (the list is newest first)
       const pi = p ? pick.rest.indexOf(p) : -1, older = pi >= 0 ? pick.rest[pi + 1] : null, newer = pi > 0 ? pick.rest[pi - 1] : null;
       const arr = (r, cls, lbl) => r ? `<button type="button" class="ph-tc-arr ${cls}" data-tcmp-sel="${esc(r.id)}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${cls === "l" ? "‹" : "›"}</button>` : "";
-      if (p) pastTile = `<div class="ph-tc-tile">${hd(`${snm(p)}${isLast ? "Last" : "Past"}`, [pd === today ? "today" : dTxt(pd), isLast ? phTngCmpAgo(pd) : ""].filter(Boolean).join(" · "))}<div class="ph-tc-nav">${open(p)}${arr(older, "l", "Earlier photo")}${arr(newer, "r", "Later photo")}</div></div>`;
+      if (p) pastTile = `<div class="ph-tc-tile">${hd(`${snm(p)}${isLast ? "Last" : "Past"}`, [pd === today ? (day ? dTxt(pd) : "today") : dTxt(pd), isLast ? phTngCmpAgo(pd) : ""].filter(Boolean).join(" · "))}<div class="ph-tc-nav">${open(p)}${arr(older, "l", "Earlier photo")}${arr(newer, "r", "Later photo")}</div></div>`;
       else pastTile = `<div class="ph-tc-tile">${hd(`${NAT}Last`, "")}<div class="ph-tc-empty ph-tgz-nolast">${pick.cur ? `First ${esc(nm.toLowerCase())} for ${phPro(name).o}` : "No earlier photo"}</div></div>`;
     }
     const redTip = phTngRedTip(t);
@@ -195600,14 +195695,14 @@ Difficult to sweat|no_sweat_tend:r`;
     const fbrP = `<div class="ph-tgz-line">${fbG("colour", "colour", PH_TNG_COLOURS, k => t.colour === k || t.colourMore.includes(k), colHex)}${fbG("shape", "shape", kv(PH_TNG_SHAPES), k => t.shape.includes(k))}${fbG("moist", "moist", kv(PH_TNG_MOIST), k => t.moist === k)}${fbG("marks", "marks", PH_TNG_MARKS, k => !!t.marks[k])}</div>
       <div class="ph-tgz-line">${fbG("coat", "coatThick", kv(PH_TNG_COAT_THICK), k => t.coatThick === k)}${fbG("coat colour", "coatColour", PH_TNG_COAT_COLOUR.map(([k]) => [k, k]), k => t.coatColour === k, k => `<i style="background:${coatHex(k)}"></i>`)}${fbG("coat type", "coatQual", PH_TNG_COAT_QUAL, k => !!t.coatQual[k])}${fbG("coat at", "coatArea", PH_TNG_COAT_AREA, k => t.coatArea.includes(k))}</div>`;
     const nJiao = PH_TNG_JIAO.reduce((a, [z]) => a + phTngJzOn(t, z).length, 0);
-    const fb = phTngFbrTicked(name);
+    const fb = day ? { n: 0, labels: [] } : phTngFbrTicked(name);   // the ticked count is today's
     const tb = (k, l, n) => `<button type="button" role="tab" class="${tab === k ? "on" : ""}" aria-selected="${tab === k}" data-tcmp-tab="${k}">${l}${n ? `<span class="n">${n}</span>` : ""}</button>`;
     const tabs = `<div class="ph-fbr-switch ph-tgz-tabs"><span class="seg" role="tablist" aria-label="Tongue">${phTngStepTabs(t, tb, nJiao)}</span><span class="seg" role="tablist" aria-label="Fang Bing Ren"><button type="button" role="tab" class="${tab === "fbr" ? "on" : ""}" aria-selected="${tab === "fbr"}" data-tcmp-tab="fbr" title="${esc([...new Set(fb.labels)].join("\n") || "Fang Bing Ren")}">Fang Bing Ren${fb.n ? `<span class="n gold">${fb.n} ticked</span>` : ""}</button></span></div>`;
     const panel = tab === "jiao" ? jiaoP : tab === "fbr" ? fbrP : phTngStepHtml(t, tab, chip, redTip);
     const hTile = hOpen ? phTngHealthyTile() : "";
     if (hTile) pastTile = "";
-    const sp = pick && phTngCmpPick(name, "sub", null), sCur = sp && sp.cur;
-    const subTile = !pick ? "" : `<div class="ph-tc-tile">${hd("Sublingual · Today", "")}${sCur ? `<button type="button" class="ph-tc-open" data-ren-tl-open="${esc(sCur.id)}" data-ren-tl-patient="${esc(pk)}" data-ren-tl-row="${esc(phRenRowKeyOf(sCur))}" data-ren-tl-shot="1" title="Open sublingual"><img src="${sCur.objectUrl}" alt="Sublingual"></button>` : `<div class="ph-tc-empty"><button type="button" class="ph-visit-photoadd" data-ren-cap-type="tongue" data-ren-cap-shot="sublingual" data-ren-cap-patient="${esc(pk)}" data-ren-cap-name="${esc(name)}" data-ren-cap-date="${esc(today)}"><svg class="icn" aria-hidden="true"><use href="#i-camera"/></svg> Add</button></div>`}</div>`;
+    const sp = pick && phTngCmpPick(name, "sub", null, day), sCur = sp && sp.cur;
+    const subTile = !pick ? "" : `<div class="ph-tc-tile">${hd("Sublingual · " + dLbl, "")}${sCur ? `<button type="button" class="ph-tc-open" data-ren-tl-open="${esc(sCur.id)}" data-ren-tl-patient="${esc(pk)}" data-ren-tl-row="${esc(phRenRowKeyOf(sCur))}" data-ren-tl-shot="1" title="Open sublingual"><img src="${sCur.objectUrl}" alt="Sublingual"></button>` : `<div class="ph-tc-empty"><button type="button" class="ph-visit-photoadd" data-ren-cap-type="tongue" data-ren-cap-shot="sublingual" data-ren-cap-patient="${esc(pk)}" data-ren-cap-name="${esc(name)}" data-ren-cap-date="${esc(today)}"><svg class="icn" aria-hidden="true"><use href="#i-camera"/></svg> Add</button></div>`}</div>`;
     // her 2026-11-20 "improve view" (9 picks): ONE top row, the chart beside the photos, every cell one size; the tabs, picks and Reads as
     // (the yang picture small at its end) full width under it; then the visits table (no trend line, no strip). Her synth22 2026-12-04:
     // band 1 Photos (its two doors at the right), band 2 Findings over the tabs
@@ -195621,11 +195716,11 @@ Difficult to sweat|no_sweat_tend:r`;
         <div class="ph-tc-photos">${topTiles}</div>
       </div>
       ${hTile ? phTngHealthyNotes() : ""}
-      <div class="ph-txc-bd ph-xb"><b>2</b><span>Findings${(fl => fl ? ` · ${esc(dTxt(fl.dateKey))} photo` : "")(phTngFollow(name))}</span></div>
+      <div class="ph-txc-bd ph-xb"><b>2</b><span>Findings${(fl => fl ? ` · ${esc(dTxt(fl.dateKey))} photo` : "")(day ? null : phTngFollow(name))}</span></div>
       ${tabs}
       <div class="ph-tgz-panel" role="tabpanel">${panel}</div>
       <div class="ph-tgz-sumrow"><div class="ph-tng2-sum">${summary || gone ? `<b>Reads as</b> ${esc(summary)} <span data-tng-gone>${gone}</span>` : ""}</div>${yth}${!phTng2Empty(t) ? `<button type="button" class="ph-rtng-act" data-visit-tng2="clear:">Clear</button>` : ""}</div>
-      ${phFvHtml(phPatientPeek(name) || {}, "tongue", name)}
+      ${day ? "" : phFvHtml(phPatientPeek(name) || {}, "tongue", name)}
     </div>`;
   }
   // one tongue chip, and the red-tip one: the Tongue page and the quick sheet draw the same
@@ -195689,7 +195784,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // a true even split instead of a leftover column. One shared More toggle
     // still drives both folds together, now sitting below both columns.
     // the Examine page's tongue is a comparison (her 2026-10-13 ask, see phTngCmpHtml); every chip keeps its handler, badge and write
-    return phTngCmpHtml(name, { chip, t, more, summary, fbrPanel, rows: { colourRow, atRegion, shapeMoistRow, thicknessRow, thickAtRegion, markRow, qualRow } });
+    return phTngCmpHtml(name, { chip, t, more, summary, fbrPanel, day: draft.day || "", rows: { colourRow, atRegion, shapeMoistRow, thicknessRow, thickAtRegion, markRow, qualRow } });
   }
   // read-back lines for a SAVED visit (Timeline/Spine): [label, text] pairs,
   // only the sections that were actually recorded
