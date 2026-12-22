@@ -26383,3 +26383,8 @@ Asked for by the Appointments Manager seat: a one-off Lotus Thursday had nowhere
   ache / sore / tight / stiff still go to the pain map, and Add pain stays on offer.
 - A side ("left meniscus tear") keeps her words whole: Left Meniscus Tear, once only (through phSlAdd).
 - `phCxPainDup`: a named injury keeps its own row beside Knee; the pain map used to hide it.
+
+### Treat: a garbled herb name, the red short line, Not weighed (2026-12-23, her "see problem?")
+- A recipe line naming a herb with its Chinese beside it, whole or garbled by an old import ("Tao Ren 桃仁 / Walnut"), finds its jar by the pinyin, only when one jar has that name (`findHerbByName`, `phHanOff`). A processing in brackets still has to match. The name shows as pinyin. Saved records are not rewritten.
+- The red "n herbs short for this batch" cell was a flex box, so it lost its five columns and its words ran over the line under it: the flex is on a box inside (`.in`).
+- A herb Not weighed at the clinic is unknown, so it no longer says "None left" or counts as short.

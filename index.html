@@ -28124,7 +28124,8 @@
   #pharmacyPage .ph-mk.short .chip { background: var(--ph-low); color: #fff; }
   #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage #presIngTable tr.mkshort, #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage #presIngTable tr.mkshort > td { background: var(--ph-low-tint); }
   #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage #presIngTable tr.mk-sum, #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage #presIngTable tr.mk-sum > td { background: var(--ph-low-tint); }
-  #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage #presIngTable tr.mk-sum > td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; width: 100%; padding: 8px 12px; box-sizing: border-box; }
+  #pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage#pharmacyPage #presIngTable tr.mk-sum > td { padding: 8px 12px; box-sizing: border-box; white-space: normal; }
+  #pharmacyPage #presIngTable tr.mk-sum .in { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }   /* the cell stays a cell: as a flex box it lost its five columns and its words ran over the line below */
   #pharmacyPage #presIngTable tr.mk-sum b { color: var(--ph-low); font: 600 var(--fs-13)/1.2 var(--font-body); }
   #pharmacyPage #presIngTable tr.mk-sum .ls { display: flex; flex-wrap: wrap; gap: 2px 0; color: var(--ph-low); font: 400 var(--fs-11-5)/1.2 var(--font-body); }
   #pharmacyPage #presIngTable tr.mk-sum .ls i { font-style: normal; }
@@ -50750,9 +50751,17 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   const presIngLineOf = i => `${i.name} — ${i.grams || 0}${i.addOn ? " · add-on" : ""}`;
   // a jar merged into another (phTwinMerge, her 2026-11-01 data-check pick) leaves its name on the keeper as h.aka, so a
   // prescription line or an old log item still naming the twin lands on the one jar
+  // a pinyin name with its Chinese beside it, whole or garbled by an old import ("Tao Ren 桃仁", "Tao Ren æ¡ƒä»"): the pinyin alone
+  function phHanOff(s) {
+    const t = String(s == null ? "" : s); if (!/[^\x00-\x7F]/.test(t) || !/[a-z]/i.test(t)) return t;
+    const u = t.replace(/(^|\s)(?:[\u00c2-\u00f4][^\x00-\x7F]+|[\u3400-\u9fff]+)(?=\s|$)/g, "$1").replace(/ {2,}/g, " ").trim(); return /[a-z]/i.test(u) ? u : t;
+  }
   const findHerbByName = name => {
-    const q = String(name).trim().toLowerCase();
-    return PHARMACY.herbs.find(h => h.name.trim().toLowerCase() === q) || PHARMACY.herbs.find(h => (h.aka || []).some(a => String(a).trim().toLowerCase() === q));
+    const q = String(name).trim().toLowerCase(), hit = PHARMACY.herbs.find(h => h.name.trim().toLowerCase() === q) || PHARMACY.herbs.find(h => (h.aka || []).some(a => String(a).trim().toLowerCase() === q));
+    if (hit || !/[^\x00-\x7F]/.test(q)) return hit;
+    // her 2026-12-23 "see problem?": a recipe's garbled name found no jar. Its pinyin finds it, only when one jar has that name
+    const p = s => phPinyinPart(s).toLowerCase(), k = p(q); if (phHanOff(q) === q || !k) return hit;
+    const L = PHARMACY.herbs.filter(h => p(h.name) === k); return L.length === 1 ? L[0] : hit;
   };
   // her report (2026-08-17): the same supplier code sometimes covers two
   // processing variants of one herb (e.g. Bai Shao raw vs Chao both carry
@@ -51826,7 +51835,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   const phPinyinPart = name => {
     const raw = String(name || "");
     const cut = raw.indexOf("/");
-    const head = (cut === -1 ? raw : raw.slice(0, cut)).trim().replace(/[#*\s]+$/, "").trim();
+    const head = phHanOff((cut === -1 ? raw : raw.slice(0, cut)).trim()).replace(/[#*\s]+$/, "").trim();
     return head || raw.trim();
   };
   let phPinyinDupCache = null, phPinyinDupSig = "";
@@ -51877,7 +51886,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   function phNameParts(name) {
     const raw = String(name == null ? "" : name);
     const cut = raw.indexOf("/");
-    const left = (cut === -1 ? raw : raw.slice(0, cut)).trim();
+    const left = phHanOff((cut === -1 ? raw : raw.slice(0, cut)).trim());
     const right = cut === -1 ? "" : raw.slice(cut + 1).trim();
     return { left, right };
   }
@@ -201099,7 +201108,7 @@ Please let me know if you have any questions.`;
     if (!lines.length) return `<span class="ph-ing-warn">No ingredients yet.</span>`;
     const miss = lines.filter(l => !presResolveLineName(l.name));
     return miss.length
-      ? `<span class="ph-ing-warn"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${miss.length} of ${lines.length} not in the inventory (won't deduct stock): ${miss.slice(0, 4).map(l => esc(l.name)).join(", ")}${miss.length > 4 ? "…" : ""}</span>`
+      ? `<span class="ph-ing-warn"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${miss.length} of ${lines.length} not in the inventory (won't deduct stock): ${miss.slice(0, 4).map(l => esc(phPinyinName({ name: l.name }))).join(", ")}${miss.length > 4 ? "…" : ""}</span>`
       : `<span class="ph-ing-ok">✓ all ${lines.length} ingredient${lines.length === 1 ? "" : "s"} matched</span>`;
   }
   // the template's editable fields, split into three pieces (her ask 2026-07-30:
@@ -201925,7 +201934,7 @@ Then send:
     if (!ings.length) return `<span class="ph-ing-hint">No ingredients yet.</span>`;   // a hint, not an error (red was shouting at an empty form)
     const miss = ings.filter(i => !presResolveLineName(i.herb));
     return miss.length
-      ? `<span class="ph-ing-warn"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${miss.length} of ${ings.length} not in the inventory (won't deduct stock): ${miss.slice(0, 4).map(i => esc(i.herb)).join(", ")}${miss.length > 4 ? "…" : ""}</span>`
+      ? `<span class="ph-ing-warn"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${miss.length} of ${ings.length} not in the inventory (won't deduct stock): ${miss.slice(0, 4).map(i => esc(phPinyinName({ name: i.herb }))).join(", ")}${miss.length > 4 ? "…" : ""}</span>`
       : `<span class="ph-ing-ok">✓ all ${ings.length} ingredient${ings.length === 1 ? "" : "s"} matched</span>`;
   }
   // the picker feeds the textarea with the herb's EXACT inventory name, so the
@@ -202314,7 +202323,8 @@ Then send:
         const g = i.grams || 0;
         const need = presIngBagOut() ? 0 : presBagG(phRound2(g * _scale));
         const q = h ? (phShelfQty(h) || 0) : 0;
-        const short = !presIngBagOut() && !!h && (q <= 0 || q - need < 0);
+        const unw = !!h && phShelfUnw(h, presDispShelf());   // not weighed there = unknown: never "None left"
+        const short = !presIngBagOut() && !!h && !unw && (q <= 0 || q - need < 0);
         if (short) negNow.add(i.name);
         const cls = [first ? "rise" : "", prevNames && !prevNames.has(i.name) ? "new" : "", short && !first && !prevNeg.has(i.name) ? "shake" : "", i.addOn ? "addon" : ""].filter(Boolean).join(" ");
         // the add-on band (her 2026-11-30 "b", its own band under the formula's own rows):
@@ -202424,7 +202434,7 @@ Then send:
   // the one line under the herbs, only when a herb is short for this batch: "3 herbs short for this batch" + which, by how much
   function presIngMkSumHtml(sh) {
     if (!sh || !sh.length) return "";
-    return `<tr class="mk-sum"><td colspan="5"><b>${sh.length} herb${sh.length === 1 ? "" : "s"} short for this batch</b><span class="ls">${sh.map(x => `<i>${esc(x.n)} ${phFmtG(x.g)} g</i>`).join("")}</span></td></tr>`;
+    return `<tr class="mk-sum"><td colspan="5"><div class="in"><b>${sh.length} herb${sh.length === 1 ? "" : "s"} short for this batch</b><span class="ls">${sh.map(x => `<i>${esc(x.n)} ${phFmtG(x.g)} g</i>`).join("")}</span></div></td></tr>`;
   }
   function presIngStockCellCore(h, neededG) {
     const sf = phShelfOf(h), atPP = sf !== "cbd", q = (+h[PH_SHELVES[sf].f]) || 0, need = neededG || 0;
@@ -202473,14 +202483,14 @@ Then send:
       const negNow = new Set();
       list.forEach(i => {
         const h = presResolveLineName(i.name);
-        if (h && !presIngBagOut() && ((phShelfQty(h) || 0) <= 0 || (phShelfQty(h) || 0) - presBagG(phRound2((i.grams || 0) * scale)) < 0)) negNow.add(i.name);
+        if (h && !presIngBagOut() && !phShelfUnw(h, presDispShelf()) && ((phShelfQty(h) || 0) <= 0 || (phShelfQty(h) || 0) - presBagG(phRound2((i.grams || 0) * scale)) < 0)) negNow.add(i.name);
       });
       const same = negNow.size === presIngSeen.neg.size && [...negNow].every(n => presIngSeen.neg.has(n));
       if (!same) { presRefreshIngTable(); return; }
     }
     const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const mkSum = [];
-    list.forEach(i => { const h = presResolveLineName(i.name); if (!h || presIngBagOut()) return; const nd = presBagG(phRound2((i.grams || 0) * scale)), q = phShelfQty(h) || 0; if (nd > 0 && q < nd) mkSum.push({ n: phPinyinName({ name: i.name }), g: phRound2(nd - Math.max(q, 0)) }); });
+    list.forEach(i => { const h = presResolveLineName(i.name); if (!h || presIngBagOut() || phShelfUnw(h, presDispShelf())) return; const nd = presBagG(phRound2((i.grams || 0) * scale)), q = phShelfQty(h) || 0; if (nd > 0 && q < nd) mkSum.push({ n: phPinyinName({ name: i.name }), g: phRound2(nd - Math.max(q, 0)) }); });
     const sumTd = host.querySelector("tr.mk-sum");
     if (sumTd && mkSum.length) { const t = presIngMkSumHtml(mkSum), d = document.createElement("tbody"); d.innerHTML = t; if (sumTd.innerHTML !== d.firstElementChild.innerHTML) sumTd.innerHTML = d.firstElementChild.innerHTML; }
     host.querySelectorAll("[data-instock-ix]").forEach(td => {
