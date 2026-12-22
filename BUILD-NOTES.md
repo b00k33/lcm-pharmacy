@@ -26169,3 +26169,6 @@ Under the recipe table: Move short from CBD (what CBD holds, up to the shortfall
 
 ### CBD stock table: the recipe check
 Her 2026-12-22 "add the recipe check to CBD too": a made in house formula on the CBD table (computer) shows Can make / Short N / Count N beside its name and opens its recipe against CBD stock, with Add short to order and Print making sheet. CBD only, not All. New on every clinic: a herb never counted (CBD) or not weighed (a clinic) is neither short nor enough, so the chip reads Count N and it is left out of Move and Add to order.
+
+### Numbers & Stars: the Universal Day is her own sum
+The day kept whole + the month's digits + the year's digits, down to one digit; 11, 22 and 33 stay, a total of 28 shows as 28 / 1 (`phNsUd`). 22 Dec 2026 = 35 = 8; 15 Dec 2026 = 28. Before, C22's way made the year one digit first and missed the 28 days (and gave some days two numbers). Personal Year, Month, Day and Life Path are unchanged. C22 itself still counts its own way.
