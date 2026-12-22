@@ -46631,6 +46631,10 @@ body.ph-cx-dragging { user-select: none; -webkit-user-select: none; cursor: grab
   #pharmacyPage #phCsmSh .csm-shp { flex: none; }
   #pharmacyPage #phCsmSh .csm-shp > img { display: block; width: auto; height: auto; max-width: 260px; max-height: 300px; }
   #pharmacyPage #phCsmSh .csm-ex.px > .csm-gal { flex: none; width: 100%; }
+  #pharmacyPage #phCsmSh .csm-gal.eq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #pharmacyPage #phCsmSh .csm-gal.eq img, #pharmacyPage #phCsmSh .csm-gal.eq .cr { aspect-ratio: 4 / 5; }
+  #pharmacyPage #phCsmSh .csm-gal.eq .cr img { aspect-ratio: auto; }
+  #pharmacyPage #phCsmSh .csm-gal.eq figure.no .cr { background: none; }
   #pharmacyPage #phCsmSh .csm-cell > button { cursor: default; pointer-events: none; }
   #pharmacyPage #phCsmSh .csm-fig { cursor: default; }
   #pharmacyPage #phCsmSh .ph-pulse-refs { display: none; }
@@ -125776,7 +125780,7 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   const phCsmPhotosMore = (s, date) => { const top = phCsmPhoto(s, date); return phCsmPhotosAll(s, date).filter(r => !top || r.objectUrl !== top.objectUrl); };   // all but the one the page shows
   const phCsmShPic = r => `<div class="csm-shp"><img src="${esc(r.objectUrl)}" alt="Tongue photo"></div>`;
-  const phCsmGalLabel = r => r.crop === "eyes" ? "Eyes" : r.crop === "lips" ? "Lips" : r.kind === "tongue" ? (PH_REN_SHOT_LABEL[phRenShotOf(r)] || "Tongue") : (PH_REN_TYPE_LABEL[r.kind] || r.kind);
+  const phCsmGalLabel = r => r.crop === "eyes" ? "Eyes" : r.crop === "lips" ? "Lips" : r.kind === "tongue" ? ((s => s === "natural" || !s ? "" : PH_REN_SHOT_LABEL[s])(phRenShotOf(r)) || "Tongue") : (PH_REN_TYPE_LABEL[r.kind] || r.kind);
   const phCsmGalFig = r => `<figure>${r.crop ? `<div class="cr ${r.crop}"><img src="${esc(r.objectUrl)}" alt="${esc(phCsmGalLabel(r))} photo"></div>` : `<img src="${esc(r.objectUrl)}" alt="${esc(phCsmGalLabel(r))} photo">`}<figcaption>${esc(phCsmGalLabel(r))}</figcaption></figure>`;
   // the photos arrive after the page is drawn: only the tongue cells are swapped, so a box being typed in is left alone.
   // A photo from a date with no column draws the page again, a new symptom's typed words carried over
@@ -126135,7 +126139,11 @@ Difficult to sweat|no_sweat_tend:r`;
     }
     const shPh = !!(sh && s.pt && sh.on.ph && sh.has.ph), shAll = !!(sh && s.pt && sh.on.pha && sh.has.pha);   // a patient's shared copy: Photos = the case page's own tongue photo, All photos = the day's others under it
     const P3N = ["Cun", "Guan", "Chi"];
-    const shGal = x => { const l = shAll ? phCsmPhotosMore(s, x.date) : []; return l.length ? `<div class="csm-gal">${l.map(phCsmGalFig).join("")}</div>` : ""; };
+    // All photos: one slot a kind, the same slots in the same order in every visit (a kind a visit has no photo of leaves its slot empty)
+    const galOf = x => { const n = {}, m = new Map(); phCsmPhotosAll(s, x.date).forEach(r => { const l = phCsmGalLabel(r); m.set(l + "#" + (n[l] = (n[l] || 0) + 1), r); }); return m; };
+    const galRank = r => r.crop ? 900 + (r.crop === "lips" ? 1 : 0) : PH_CSM_GAL.indexOf(r.kind) * 10 + (r.kind === "tongue" ? (v => v == null ? 9 : v)(PH_TONGUE_SHOT_RANK[phRenShotOf(r)]) : 0);
+    const galK = shAll ? (() => { const K = new Map(); list.forEach(x => galOf(x).forEach((r, k) => { if (!K.has(k)) K.set(k, galRank(r) + (+k.split("#").pop()) / 100); })); return [...K.keys()].sort((a, b) => K.get(a) - K.get(b)); })() : [];
+    const shGal = x => { if (!shAll) return ""; const m = galOf(x); let last = -1; galK.forEach((k, i) => { if (m.has(k)) last = i; }); return last < 0 ? "" : `<div class="csm-gal eq">${galK.slice(0, last + 1).map(k => m.has(k) ? phCsmGalFig(m.get(k)) : `<figure class="no" aria-hidden="true"><div class="cr"></div><figcaption>&nbsp;</figcaption></figure>`).join("")}</div>`; };
     const shW = part => !sh || (sh.on[part] && sh.has[part]);
     const exRows = [["t", "Tongue"], ["p", "Pulse"], ["a", "Abdomen"]].filter(([part]) => shW(part) || (part === "t" && (shPh || shAll))).map(([part, name]) => {
       const bare = sh && !(part === "t" && (shPh || shAll)) && !list.some(x => phCsmPart(phCsmExam(s, x), part));   // a shared row nobody filled takes one line
@@ -126250,7 +126258,7 @@ Difficult to sweat|no_sweat_tend:r`;
         const p = shW(part) ? phCsmPart(ex, part) : null, pic = part === "t" && (!sh || shPh) ? phCsmPhoto(s, x.date) : null, tng = part === "t" && !sh ? `data-csm-tng="${esc(x.id)}"` : "";
         if (sh && part === "t" && (pic || shAll)) {   // no tongue chart: the photo, then the note's own words
           const w = shW("t") ? (x.words || {}).t : "", gal = shGal(x);
-          put(c, at2, "csm-col csm-ex px", (pic ? phCsmShPic(pic) : "") + (w ? ed("w:" + x.id + ":t:n", phSymCase(w)) : "") + gal);
+          put(c, at2, "csm-col csm-ex px", (pic && !shAll ? phCsmShPic(pic) : "") + (w ? ed("w:" + x.id + ":t:n", phSymCase(w)) : "") + gal);
           return;
         }
         if (sh && !shW(part)) { put(c, at2, "csm-col csm-ex empty", ""); return; }

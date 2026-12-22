@@ -26246,3 +26246,9 @@ From a visit's Formula chip the panel is now titled Formula and holds that presc
 - `phRxAdds(sc)`: the herbs a prescription holds beyond its saved formula. Shown beside the name on the visit chip ("+ Huang Lian · 3 spoons × 2 · 105 g") and on the Case page ("WEN DAN TANG + Huang Lian").
 - Side panel name box: another saved formula's name typed or picked there (`phSpFmList`) makes the prescription that formula (`phSpSwapTo`, `phSpSwap`): its herbs in its proportions at the same total grams, added herbs kept. Not for a dispensed prescription (a rename only).
 - Checked on a made-up patient at 1220: swap, grams kept, chip and Case page follow. Not reviewed independently yet; not checked on her records.
+
+## 2026-12-22: Share, All photos: same size, same rows
+- Her words: "the photos need to match"; her pick: same size, same rows.
+- Share copy with All photos on: every photo of a visit is one size (4 : 5, two across), the main tongue photo included, and each kind sits in the same slot in every visit's column (`galK`, the kinds of all shown visits in one order; `galOf`). A kind a visit has no photo of leaves its slot empty. The natural light tongue photo is captioned "Tongue".
+- With Photos only (All photos off) the one tongue photo shows as before.
+- Checked with made-up photos at 1220. Not checked: her real photos, the PDF and Photo exports.
