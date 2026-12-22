@@ -26307,3 +26307,9 @@ Her words: "improve first visit look", "make info organised and consistently org
 - **Exam rows**: a first visit has the same layout as a later one (`xt = !!M.v2`), one order: Formula, Points, Tongue, Pulse, Abdomen. No single-dot pulse line. Tests are `tr.xt` rows. An imported visit counts as an earlier visit (`M.back`).
 - **Formula**: the name only (no "+ herb" words); "50 g · 3 teaspoons twice a day" on Complaints and the Case page (`x.fl` = [{ n, m }]).
 - Tested on a made-up patient (visits 10 and 16 Dec) at 1220 and 360: Often, Note, /10, BP, the tick and a repeated formula made on 10 Dec all filed under 10 Dec.
+
+## 2026-12-22 · Tongue sheet: the visit's photo beside the chart
+
+Her words: "when i click on tongue where is the tongue photo?". Step 3 of the plan.
+- `phTngSheetPicHtml(name, day)`: the photo of the visit the sheet is on, at the left of the chart, with Tongue / Flash / Side / Under and Last (the visit before's); a tap opens it large; "Add photo" where that shot is missing. It stays in place while the chart scrolls; on a phone it sits on top. `phTngShot` = the shot shown, kept while she taps the chart. The old strip of three small photos (today only) is gone.
+- The Case page groups a tongue as the chart does: patches under Colour, bulging under Marks (`phCsmUnits`).
