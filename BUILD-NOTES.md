@@ -26323,3 +26323,9 @@ Her words: "in case view, improve view, i share cases with other health professi
 - Photos: natural light and flash side by side, the same slots in every visit (`shotIn`, `duo`); Throat and Eyelid rows only when a visit has one; "No photo" where one is missing; a tap opens it large.
 - "Not charted" where nothing was written, "Not assessed" where she marked it. Nothing is crossed out: "Red, Patches gone" in a small line, here and on Complaints. The coat's words drop the word Coat.
 - Tested on a made-up patient at 1220 and 360: the ticks, a rating changed on the page landing in Complaints, the Formulas panel, the Photo picture and the PDF page looked at (no name in them), a study case and its Share sheet unchanged. Not sent to a printer.
+
+## 2026-12-22 · Complaints and Case: four fixes after reading a real file
+
+- A complaint filed under a "Diagnosis: ..." complaint is a full row of its own on Complaints (it was drawn small, as a symptom of the row above).
+- The Condition line is worked out again only when its own words change, not on every save (about 0.15 s each).
+- Case: the folded Signs line lists signs only, not a visit note's headings; the top bar stays on one line on a narrower window.

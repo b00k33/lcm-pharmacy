@@ -46572,6 +46572,11 @@ body.ph-cx-dragging { user-select: none; -webkit-user-select: none; cursor: grab
   #pharmacyPage #phCsm:not(.ph) .csm-grid > .csm-cv.csm-c2 { left: 104px; width: calc(var(--csm-see, 100%) + 220px); }
   #pharmacyPage #phCsmSh.off { inset: 0 auto auto -20000px; width: 1400px; visibility: hidden; pointer-events: none; }
   #pharmacyPage #phCsm .csm-bar.pt h1 { max-width: none; white-space: normal; overflow: visible; }
+  #pharmacyPage #phCsm:not(.ph) .csm-bar.pt { flex-wrap: nowrap; }
+  #pharmacyPage #phCsm:not(.ph) .csm-bar.pt h1 { flex: 0 1 auto; min-width: 0; }
+  #pharmacyPage #phCsm:not(.ph) .csm-bar.pt .csm-soft { flex: 1 1 0; min-width: 0; }
+  #pharmacyPage #phCsm:not(.ph) .csm-bar.pt .csm-sp { display: none; }
+  #pharmacyPage #phCsm .csm-bar.pt .csm-chip { flex: none; }
   #pharmacyPage #phCsm .csm-bar.pt .csm-wh { font-weight: 600; white-space: nowrap; }
   #pharmacyPage #phCsm.ph .csm-bar.pt .csm-wd, #pharmacyPage #phCsm.ph .csm-bar.pt .wd { display: none; }
   #pharmacyPage #phCsm.ph .csm-bar.pt { height: auto; }
@@ -126192,7 +126197,7 @@ Difficult to sweat|no_sweat_tend:r`;
     let sgRow = 0;   // the folded Signs line (0 = open, or none)
     const moved = s.pt && !open("sg") ? signs.filter(y => list.some((x, i) => { const v = phCsmVal(list, y.k, i); return v && v !== "present"; })) : [];
     if (s.pt) {
-      const first = lines.length + 1, op = open("sg"), rest = op ? [] : signs.filter(y => moved.indexOf(y) < 0);
+      const first = lines.length + 1, op = open("sg"), rest = op ? [] : signs.filter(y => moved.indexOf(y) < 0 && y.k.indexOf("cv:") !== 0);   // a visit note's own headings are not signs
       (op ? signs : moved).forEach(symLine);
       if (op && !sh) { const add = line("32px"); put(2, add, "csm-nm csm-addrow", `<button type="button" data-csm-addsym>+ Symptom</button>`); list.forEach((x, i) => put(i + 3, add, "csm-col", "")); }
       if (rest.length) put("2 / span " + (cols + 1), line("minmax(min-content,auto)"), "csm-cv csm-c2 csm-sgl", `<span data-voice-skip>${rest.map(y => esc(y.label)).join(", ")}</span>`, tap("sg"));
@@ -154503,8 +154508,9 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   // the Condition, the first line of the page: the Case page's own Western names (phCsmPt), read again only when her records change
   var phCx2CondMemo = { k: "", v: [] };
-  function phCx2Cond(name) {
-    const k = phPatientKey(name) + "|" + phDataRev; if (phCx2CondMemo.k === k) return phCx2CondMemo.v;
+  function phCx2Cond(name, M) {
+    const r0 = M.rec || {};   // the words a Condition is made of: a score or a note typed on the page does not work it out again (about 0.15 s)
+    const k = phPatientKey(name) + "|" + JSON.stringify([r0.complaint, r0.tri && [r0.tri.d, r0.tri.p], r0.dxHers, phDxVisit(name, r0), (r0.clinikoVisits || []).map(v => v && v.dx), M.pain && M.pain.list.map(p => p.dx), phCx2DxGrp(r0)]); if (phCx2CondMemo.k === k) return phCx2CondMemo.v;
     let v = []; try { const s = phCsmPt(phPatientKey(name)); v = s ? String(s.sum.dx || "").split("\n") : []; } catch (e) { v = []; }
     phCx2CondMemo = { k, v }; return v;
   }
@@ -154521,7 +154527,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const fpK = phFpCcKey(rec); let fpDone = !fpK;
     const sjOf = r => r.kind === "sx" ? r.x.subj || "" : "";
     const tickOn = C.tops.length > 1 || (C.tops.length === 1 && !EP.tk.has(C.tops[0].key));
-    const block = (c, kid) => {
+    const block = (c, kid, lift) => {   // lift: a complaint filed under a diagnosis that is only named on the Condition line, a row of its own
       const bare = !kid && phCx2IsDxTop(c) && !(phCxEd.pk === pk && phCxEd.key === c.key) && !(phCxGa.pk === pk && phCxGa.key === c.key);
       const ctx = phCxSubjOwn(rec, c), I = inh(c), cper = phCx2IsPer(c);
       // her 2026-12-19 "organise these notes, overwhelmed by the number of symptoms" (pick B): a complaint's symptoms sit under one small heading a body system that has two symptoms or more (its own first, then A to Z); the single ones follow under "Other", each already names its subject; no group of two = no headings at all
@@ -154529,9 +154535,10 @@ Difficult to sweat|no_sweat_tend:r`;
       const hg = r => cnt[sjn(r)] > 1 ? sjn(r) : "Other", many = Object.keys(cnt).some(s => cnt[s] > 1);
       gl.sort((a, b) => (hg(b) === ctx) - (hg(a) === ctx) || (hg(a) === "Other") - (hg(b) === "Other") || phAz(hg(a), hg(b)) || phAz(a.x.label, b.x.label));
       let lastSj = null;
-      let h = (bare ? "" : row(c, { main: !kid, kid, cyt: cper ? cyT : "", tick: !kid && tickOn, tk: EP.tk.has(c.key) })) + gl.map(r => { const s = hg(r), hd = many && s !== lastSj ? `<div class="sub"><span>${esc(phSymCase(s))}</span></div>` : ""; lastSj = s; return hd + row(r, { kid: !bare, ctx, cper, hl: I.hl, fq: I.fq }); }).join("");
+      let h = (bare ? "" : row(c, { main: !kid || lift, kid: kid && !lift, cyt: cper ? cyT : "", tick: !kid && tickOn, tk: EP.tk.has(c.key) })) + gl.map(r => { const s = hg(r), hd = many && s !== lastSj ? `<div class="sub"><span>${esc(phSymCase(s))}</span></div>` : ""; lastSj = s; return hd + row(r, { kid: !bare, ctx, cper, hl: I.hl, fq: I.fq }); }).join("");
       if (!fpDone && c.key === fpK) { fpDone = true; h += !wide ? phFpCxListHtml(M) : `<div class="ph-cxt fp${M.back ? " back" : ""}"><table><tbody>${phFpCxRowsHtml(M, M.back ? 8 : 7, () => "<td></td>")}</tbody></table></div>`; }
-      return h + C.kids(c).map(k => block(k, true)).join("");
+      const ks = C.kids(c).map(k => block(k, true, bare)).join("");
+      return bare ? ks + h : h + ks;
     };
     M.plW = w;
     const simB = !M.ro && !phFastIsMe(name) && phSimCcs(name).length ? `<button type="button" class="ph-cx-chip" data-sp-open="cases">Similar cases</button>` : "";
@@ -154589,7 +154596,7 @@ Difficult to sweat|no_sweat_tend:r`;
       + jb("Scale", sw(M.scale === "ten", `data-cx-scale="ten"`, "0–10") + sw(M.scale === "pct", `data-cx-scale="pct"`, "% better"), "Scale");
     const off = Object.keys(phCxSxOff(rec)), nw = off.length ? `<span class="ph-cx-nw"><span class="k">Not watching</span>${off.map(k => `<button type="button" class="ph-cx-unw" data-cx-unw="${esc(k)}" title="Watch it again">${esc(phSignLabel(k))} ↺</button>`).join("")}</span>` : "";
     // her 2026-12-22 plan: the Condition, the date and Save visit are the first line; the Chart button sits by the chart
-    const dxT = C.tops.find(phCx2IsDxTop), cond = phCx2Cond(name);
+    const dxT = C.tops.find(phCx2IsDxTop), cond = phCx2Cond(name, M);
     const head = `<div class="chd"><span class="cn"${dxT ? ` data-cx-rn="${esc(dxT.key)}" role="button" tabindex="0"` : ""}><small>Condition</small><b data-voice-skip>${esc(cond[0] || "")}</b>${cond[1] && phDxNorm(phDxSaid(name, plan || phTpShownPlan(name), rec) || phDxVisit(name, rec) || "").indexOf(phDxNorm(cond[1])) < 0 ? `<em data-voice-skip>${esc(cond[1])}</em>` : ""}</span><span class="ph-cc2-sv${phCcSaved ? " show" : ""}">Saved ✓</span><button type="button" class="ph-cx-chip${M.at ? " on" : ""}" data-cx-thb="1" aria-haspopup="menu" aria-expanded="false">${M.at ? esc(phCycShortLbl(M.at)) : "Today"} ▾</button>${EP.keys.length ? phEpSaveBtn : ""}</div>`;
     const bot = svg || nw ? `<div class="bot">${svg ? `<button type="button" class="ph-cx-chip${copen ? " on" : ""}" data-cx-chartb="1" aria-expanded="${copen}">Chart ${copen ? "▴" : "▾"}</button>` : ""}${nw}</div>` : "";
     let pbar = "";
