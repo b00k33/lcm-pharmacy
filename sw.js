@@ -12,7 +12,7 @@
 // changes). A waiting service worker sits untouched until that same button
 // tells it to go, via postMessage({type:"SKIP_WAITING"}) -- see the
 // "message" listener below and phDoControlledUpdate's STEP 4.
-var CACHE_VERSION = "lcm-20261223-103500";
+var CACHE_VERSION = "lcm-20261223-104200";
 // the CDN libraries live in a cache of their own that no update sweeps: an update installed on a poor line must not leave
 // the app without its sign-in library
 var LIB_CACHE = "lcm-lib";
