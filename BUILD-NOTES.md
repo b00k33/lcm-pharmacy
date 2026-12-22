@@ -26160,3 +26160,6 @@ A search on a clinic sheet also lists what is not kept there ("Not at Lotus yet"
 
 ### Herbs and stock at Lotus / Acupreg: the recipe check
 A made in house formula's row (kept, or found by search) shows Can make or Short N for that clinic's stock; tapped, it opens the recipe herbs for one batch: needed, this clinic, CBD, short grams (phRcpInfo, phRcpRowHtml). Step 2 of her herb inventory consolidation.
+
+### Lotus / Acupreg stock: Add several removed
+Her 2026-12-22 "i dont need this feature": the Add several button, its search and chips are gone from the clinic sheets. Add (one herb, with grams) stays.
