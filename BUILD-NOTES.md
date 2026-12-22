@@ -26338,3 +26338,10 @@ Her words: "improve this view. looks weird, can be more organised"; "i prefer in
 - Signs names the signs (was "7 signs"). Medication and Medical history share one History row. Ren is a row (`.renr`), no box.
 - Two visits side by side (`.two`): even halves, so the older one is not squeezed.
 - The even halves are set on the col itself (its inline width won over the stylesheet).
+
+## 2026-12-22: synth22 of five (her "Yes, build it")
+- **Exam photos:** always the comparison table, one date too (`.n1`, photos up to 260px side by side). The one-date cluster layout (`.one`, `--ph-one-n`) is out. Her words: "i liked the table format from before".
+- **Overall %:** `ccTrack.days[day].main.pct` (0 to 100, better since the FIRST visit), typed at the end of Better / Same / Worse on Complaints (`data-cx-pc`) and Case (`data-csm-pc`), one write `phCxOvPctWrite`. Better / Same / Worse itself is now one fact on both pages (`main.vd`); an older Case verdict in `caseMarks` still reads (`phCxOvOwn`). A copy says "Better · 70%"; with Same or Worse it says "70% better since 1st visit".
+- **Case Photo** (and a study case's Share Photo) opens on screen, already copied, no file saved: `phCsmPicOpen`. The visit summary's Photo still saves a file (`phCsmSavePng`).
+- **Sharper:** that picture is drawn at 4x (was 2x), capped at 60 million dots on a computer and 16 million on a phone.
+- **Inventory, Lotus and Acupreg:** the "Add a herb" row is out; the search lists what is not kept there, each with a grams box beside "+ Keep" (blank = 0 g, Enter keeps). Up to 40 matches show.
