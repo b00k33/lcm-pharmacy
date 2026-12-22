@@ -58939,9 +58939,9 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     // A home visit still wins over it: that distinction is about TRAVEL, not
     // location, so it should survive being at another clinic. One line to
     // flip if she would rather Acupreg won outright.
-    const dcn = a && a.placeSet ? phApptDc(a) : phDayClin(day), dcc = phDcColour(dcn);
+    const own = phApptOwnClin(a), dcn = own ? phApptDc(a) : phDayClin(day), dcc = phDcColour(dcn);
     if (dcc && !phCkIsAway(service)) { const bg = tone(dcc); return `--ck:${bg};--ck-ink:${phCkInkByContrast(bg)};`; }
-    if (((phIsAcupregLoc() && !(a && a.placeSet && a.place !== "Acupreg")) || ((phAcOn() || (a && a.placeSet)) && phApptPlaceOf(a || { date: day }) === "Acupreg")) && !phCkIsAway(service) && !phDcElse(dcn)) {
+    if (((phIsAcupregLoc() && !(own && own !== "Acupreg")) || ((phAcOn() || own) && phApptPlaceOf(a || { date: day }) === "Acupreg")) && !phCkIsAway(service) && !phDcElse(dcn)) {
       const bg = tone(PH_ACUPREG_COLOUR); return `--ck:${bg};--ck-ink:${phCkInkByContrast(bg)};`;
     }
     if (phCbdBlock(service, a, day)) { const bg = tone(PH_CBD_COLOUR); return `--ck:${bg};--ck-ink:${phCkInkByContrast(bg)};`; }
@@ -59998,13 +59998,15 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
   function phDayClinElse(k) { const n = phDayClin(k); return !!n && !/acupreg/i.test(n); }
   function phDayClinShort(k) { const n = phDayClin(k); return n ? (/\bcbd\b/i.test(n) ? "CBD" : n.split(/\s+/)[0]) : ""; }
   // the day's other clinic for ONE booking: the Clinic she set on it in Edit (a.placeSet: a one-off Lotus Thursday, or CBD on a Saturday) wins over the weekday
+  // its own clinic: the one picked in Edit, or a Lotus / CBD saved on it any other way; an imported "Acupreg" (no placeSet) leaves the weekday to decide
+  const phApptOwnClin = a => a && a.place && (a.placeSet || /^(lotus|cbd)\b/i.test(a.place)) ? String(a.place) : "";
   function phApptDc(a) {
-    const p = a && a.placeSet ? String(a.place || "") : "", d = phDayClin(a && a.date);
+    const p = phApptOwnClin(a), d = phDayClin(a && a.date);
     return !p ? d : !/lotus/i.test(p) ? "" : /lotus/i.test(d) ? d : Object.values(phDayClinMap()).concat(Object.values(PH_DAY_CLIN0)).find(n => /lotus/i.test(n || "")) || p;
   }
   const phDcColour = n => /lotus/i.test(n) ? PH_LOTUS_COLOUR : "", phDcElse = n => !!n && !/acupreg/i.test(n);
   const phDcShort = n => n ? (/\bcbd\b/i.test(n) ? "CBD" : n.split(/\s+/)[0]) : "";
-  function phApptClinTagHtml(a) { const n = phApptDc(a) || (a && a.placeSet ? a.place : ""); return n ? `<span class="prac loc" title="${esc(n)}">${esc(phDcShort(n))}</span>` : ""; }
+  function phApptClinTagHtml(a) { const n = phApptDc(a) || phApptOwnClin(a); return n ? `<span class="prac loc" title="${esc(n)}">${esc(phDcShort(n))}</span>` : ""; }
   function phApptClinFieldHtml(a) {
     if (a.service === "Break" || phApptIsNs(a.service)) return "";
     const cur = a.place || "", L = ["CBD", "Acupreg", "Lotus"], opt = v => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(v)}</option>`;
@@ -81850,7 +81852,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // Clinic: what happens at home while she is away (her pick 6)
   function phTripClinHtml(t, cl) {
     const loc = phLocShort(PHARMACY.locName, phIsAcupregLoc()), oth = phOthShort();
-    const bk = cl.away.map(o => `<tr><td>${esc(phTripDl(o.a.date))}</td><td>${esc(phApptShortTime(o.a.time))}</td><td>${esc(phTitle(o.a.patient))}</td><td>${esc(phDcShort(phApptDc(o.a)) || (o.a.placeSet ? o.a.place : o.own ? loc : oth))}</td><td>${o.own ? `<button type="button" class="ph-trip-btn" data-trip-move="${esc(o.a.id)}">Move</button>` : ""}</td></tr>`).join("");
+    const bk = cl.away.map(o => `<tr><td>${esc(phTripDl(o.a.date))}</td><td>${esc(phApptShortTime(o.a.time))}</td><td>${esc(phTitle(o.a.patient))}</td><td>${esc(phDcShort(phApptDc(o.a)) || phApptOwnClin(o.a) || (o.own ? loc : oth))}</td><td>${o.own ? `<button type="button" class="ph-trip-btn" data-trip-move="${esc(o.a.id)}">Move</button>` : ""}</td></tr>`).join("");
     const hb = cl.herbs.map(f => `<tr><td>${esc(phTitle(f.patient || f.patientKey))}</td><td>${esc(f.formulaLabel || "")}</td><td><span class="ph-trip-flag ${phTripDiff(f.emptyOn, t.from) <= 2 ? "bad" : "amb"}">${esc(phTripDl(f.emptyOn))}</span></td><td>${f.presId && phScripts().some(x => x.id === f.presId) ? `<button type="button" class="ph-trip-btn" data-trip-disp="${esc(f.presId)}">Dispense</button>` : ""}</td></tr>`).join("");
     const ph = cl.phases.map(p => `<tr><td>${esc(p.name)}${p.plan ? ` · ${esc(p.plan)}` : ""}</td><td>${esc(p.n)}</td><td><span class="ph-trip-flag bad">${p.by ? "by " : ""}${esc(phTripDl(p.d))}</span></td><td><button type="button" class="ph-trip-btn" data-trip-tl="${esc(p.key)}">Open</button></td></tr>`).join("");
     const names = [...new Set(cl.away.filter(o => o.own).map(o => phTitle(o.a.patient)))];
