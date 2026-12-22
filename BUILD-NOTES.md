@@ -26329,3 +26329,10 @@ Her words: "in case view, improve view, i share cases with other health professi
 - A complaint filed under a "Diagnosis: ..." complaint is a full row of its own on Complaints (it was drawn small, as a symptom of the row above).
 - The Condition line is worked out again only when its own words change, not on every save (about 0.15 s each).
 - Case: the folded Signs line lists signs only, not a visit note's headings; the top bar stays on one line on a narrower window.
+
+## 2026-12-22: Complaints, the exam rows on one layout
+Her words: "improve this view. looks weird, can be more organised"; "i prefer information centred instead of widened and spreaded out".
+- One visit shown (`.ph-cxt.xtb.one`): picture centred in one 218px slot, a key column, its words; the block is 700px at most and centred. Several visits: the same keys once the words have 300px (`@container phxcw`), stacked keys when narrower.
+- Findings read as words with commas; only a NEW finding is a chip. Abdomen is keyed Strength / Temp / Seen / Sounds / Feel / None (`phCxXSigns`), as on the Case page.
+- Pulse: "Normal" + a 240px bar, then Cun / Guan / Chi for Right and Left (`phCxXPulseWords`), shown from 360px.
+- Signs names the signs (was "7 signs"). Medication and Medical history share one History row. Ren is a row (`.renr`), no box.
