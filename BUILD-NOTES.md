@@ -26296,3 +26296,14 @@ Her screenshot: an empty Herbs page and the bar "LCM did not finish loading. Not
 - `index.html` load guard: while the bar shows, the page asks for its program file every 3 seconds (`?probe=1`, HEAD, 10 minutes at most) and reloads itself once it is there.
 - lcm-local `start-lcm.ps1` (private, not in this repo): the server starts before the copy, not after.
 - Tested in Chrome on a scratch address with empty storage: page and program stored together (14,780,572 bytes); helper stopped, the app opens fully from the store; program removed and helper stopped, the page does not load, and comes back by itself about 10 seconds after the helper starts.
+
+## 2026-12-22 · Complaints: one tidy table, Condition on top, every visit editable; the formula line
+
+Her words: "improve first visit look", "make info organised and consistently organised", "make refinements of the complaints page so everything is organised and functional", "i only want the name of the formula", "50 grams, 3 teaspoons twice a day". Steps 1 and 2 of the plan she approved ("Build it").
+- **Every visit is editable** and files under its own date: `phCxModel` has `head = !!at`, `ro = false`; `phCxHeadOn` is true for any earlier visit open. An Energy row writes to the open visit (`phEnWrite(name, fn, on)`), and Same as last / Repeat made with an earlier visit open is dated that visit (`presRepeatLast`).
+- **First line** (`.chd`): Condition (`phCx2Cond` = the Case page's own first line, `phCsmPt().sum.dx`; the Chinese medicine diagnosis under it when the Diagnosis box does not already say it), the date, Save visit.
+- **One list**: every complaint on the side is a row with its own tick (`data-cx2-f`); the chips that repeated the list are gone. A complaint typed "Diagnosis: ..." is named on the Condition line and its symptoms are the rows (`phCx2IsDxTop`; a tap on the Condition opens its own row). Pain sits under Health in the same rows, open (`phCx2Fold[pk] === false` = folded by her).
+- Often, Note and /10 wait for a tap on the row; anything written stays showing. An empty cell opens the row too (`.tap`).
+- **Exam rows**: a first visit has the same layout as a later one (`xt = !!M.v2`), one order: Formula, Points, Tongue, Pulse, Abdomen. No single-dot pulse line. Tests are `tr.xt` rows. An imported visit counts as an earlier visit (`M.back`).
+- **Formula**: the name only (no "+ herb" words); "50 g · 3 teaspoons twice a day" on Complaints and the Case page (`x.fl` = [{ n, m }]).
+- Tested on a made-up patient (visits 10 and 16 Dec) at 1220 and 360: Often, Note, /10, BP, the tick and a repeated formula made on 10 Dec all filed under 10 Dec.
