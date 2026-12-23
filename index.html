@@ -53312,7 +53312,7 @@ body.ph-orch #pharmacyPage#pharmacyPage :is(.ph-hab-tk.on, .ph-hr-g .r.h button.
       const kept = !!src && phHasShelf(src, s) && !phShelfUnw(src, s) && !(s === "cbd" && src.qty == null), unk = !!src && !kept && phHasShelf(src, s), have = kept ? (s === "cbd" ? +src.qty : +src[f]) : null;
       return { herb: src || null, name: src ? phPinyinName(src) : String(i.name || i.herb || i.code || ""), need, have, cbd: src && src.qty != null ? +src.qty : null, unk, short: !unk && (!src || !kept || have < need), miss: !src ? "not in inventory" : unk ? (s === "cbd" ? "not counted" : "not weighed") : !kept ? "not kept" : "" };
     }).filter(Boolean);
-    return { batch, rows, n: rows.filter(r => r.short).length, u: rows.filter(r => r.unk).length, recipeId: rc.id };   // u = on the shelf but never counted: neither short nor enough
+    return { batch, rows, n: rows.filter(r => r.short).length, u: rows.filter(r => r.unk).length };   // u = on the shelf but never counted: neither short nor enough
   }
   const phRcpSay = i => i.n ? `Short ${i.n}` : i.u ? `Count ${i.u}` : "Can make";
   // her 2026-12-23 "make the formula name open the recipe": the name of a formula with a recipe opens it, as its chip does; the rest of the row still opens the form
@@ -53328,17 +53328,16 @@ body.ph-orch #pharmacyPage#pharmacyPage :is(.ph-hab-tk.on, .ph-hr-g .r.h button.
     const g = v => v == null ? "—" : `${phFmtG(v)}g`;
     return `<div class="ph-rcp-box">${phRcpActs(h, s, info, shut)}<table class="ph-rcp-t"><thead><tr><th>Herb</th><th class="num">Needed</th><th class="num">${esc(nm)}</th>${s === "cbd" ? "" : `<th class="num">CBD</th>`}<th></th></tr></thead><tbody>${info.rows.map(r => `<tr${r.short ? ' class="short"' : ""}><td>${esc(r.name)}</td><td class="num">${g(r.need)}</td><td class="num">${r.miss ? esc(r.miss) : g(r.have)}</td>${s === "cbd" ? "" : `<td class="num">${g(r.cbd)}</td>`}<td class="num">${r.unk ? "" : r.short ? `short ${phFmtG(r.have == null ? r.need : phRound2(r.need - r.have))}g` : "✓"}</td></tr>`).join("")}</tbody></table></div>`;
   }
-  // the short herbs, one tap each way (her 2026-12-22 step 3): Move from CBD (what CBD holds, up to the shortfall), Add to the clinic's order, Print the making sheet
+  // the short herbs, one tap each way (her 2026-12-22 step 3): Move from CBD (what CBD holds, up to the shortfall), Add to the clinic's order
   function phRcpMoves(info, s) { return s === "cbd" ? [] : info.rows.filter(r => r.short && r.herb && r.cbd > 0).map(r => ({ herb: r.herb, g: Math.min(Math.ceil(r.have == null ? r.need : r.need - r.have), Math.floor(r.cbd)) })).filter(m => m.g > 0); }
   function phRcpActs(h, s, info, shut) {
     const mv = phRcpMoves(info, s), sh = info.rows.filter(r => r.short && r.herb);
-    return `<div class="ph-rcp-acts"><span class="ph-sub">${esc(phPinyinName(h))} · one batch ${phFmtG(info.batch)}g</span>${mv.length ? `<button type="button" class="ph-load-btn" data-ph-rcp-act="move:${h.id}" title="Move the short herbs from CBD">Move short</button>` : ""}${sh.length ? `<button type="button" class="ph-load-btn" data-ph-rcp-act="order:${h.id}" title="Add the short herbs to the order">Order short</button>` : ""}<button type="button" class="ph-load-btn" data-ph-rcp-act="print:${h.id}" title="Print the making sheet for one batch">Making sheet</button>${shut ? `<button type="button" class="ph-load-btn" data-ph-rcp="${h.id}">Close</button>` : ""}</div>`;
+    return `<div class="ph-rcp-acts"><span class="ph-sub">${esc(phPinyinName(h))} · one batch ${phFmtG(info.batch)}g</span>${mv.length ? `<button type="button" class="ph-load-btn" data-ph-rcp-act="move:${h.id}" title="Move the short herbs from CBD">Move short</button>` : ""}${sh.length ? `<button type="button" class="ph-load-btn" data-ph-rcp-act="order:${h.id}" title="Add the short herbs to the order">Order short</button>` : ""}${shut ? `<button type="button" class="ph-load-btn" data-ph-rcp="${h.id}">Close</button>` : ""}</div>`;
   }
   document.addEventListener("click", async e => {
     const b = e.target instanceof Element && e.target.closest("[data-ph-rcp-act]"); if (!b) return;
     e.stopImmediatePropagation(); e.preventDefault();
     const [act, id] = String(b.dataset.phRcpAct).split(":"), s = phClinicSolo() || "cbd", h = PHARMACY.herbs.find(x => x.id === id), info = h ? phRcpInfo(h, s) : null; if (!info) return;
-    if (act === "print") { const keep = [refRecipeId, refGrams]; refRecipeId = info.recipeId; refGrams = String(info.batch); try { refPrintSheet(); } finally { [refRecipeId, refGrams] = keep; } return; }
     if (act === "order") {
       const n = phRefillOrderShorts(info.rows.filter(r => r.short && r.herb).map(r => ({ herb: r.herb, short: phRound2(r.have == null ? r.need : r.need - r.have) })));
       presSavedToast(n ? `${n} herb${n === 1 ? "" : "s"} added to ${PH_SHELVES[s].name}'s order` : "Nothing to add"); renderPhRows(); return;
@@ -57148,7 +57147,6 @@ body.ph-orch #pharmacyPage#pharmacyPage :is(.ph-hab-tk.on, .ph-hr-g .r.h button.
         { icon: "i-clipboard", label: "Plan ahead", ghost: true, run: () => { if (PHARMACY.activeTab === "refill" && phRfcMounted()) phRfcAheadOpen(); } },
         ...(shorts.length ? [{ icon: "i-cart", label: `Order all short (${shorts.length})`, ghost: true, run: () => { if (phRfcMounted()) { phRfcOrder(phRefillAllShorts()); return; } const n = phRefillOrderShorts(shorts); phFlashShow(n ? `${n} short herb${n > 1 ? "s" : ""} added to To order.` : "Nothing to add."); renderRefill(); } }] : []),
         { icon: "i-clipboard", label: "Refill history", ghost: true, run: () => { PHARMACY.activeTab = "log"; phLogKind = "refill"; phLogSearch = ""; phLogPage = 1; renderPharmacy(); } },
-        { icon: "i-print", label: "Print making sheet", ghost: true, run: () => refPrintSheet() },
       ];
     },
     // Appointments joined the registry 2026-09-08 (it used to hand-build
@@ -96404,7 +96402,6 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       if (e.target.closest("[data-ref-clear]")) {
         refRecipeId = ""; refGrams = ""; refNoRecipeJarId = ""; refTicks.key = ""; phClearConfirms(); renderRefill(); return;
       }
-      if (e.target.closest("[data-ref-print]")) { refPrintSheet(); return; }
       // her §6: the one-tap nudge to the nearest whole multiple. It sets the
       // same grams field; nothing is rounded per-herb, ever.
       {
@@ -210171,7 +210168,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     const showRecipe = !(whole && Math.round(mult) === 1);
     if (wg) {
       el.innerHTML = fixRow + refWeighHtml(wg, items, scaled, { name: recipe.name, mult, whole })
-        + (items.some(x => !x.h) ? `<div class="ph-ing-warn"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${items.filter(x => !x.h).length} single herb${items.filter(x => !x.h).length === 1 ? " isn't" : "s aren't"} in the inventory — on the making sheet, but won't deduct stock.</div>` : "");
+        + (items.some(x => !x.h) ? `<div class="ph-ing-warn"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${items.filter(x => !x.h).length} single herb${items.filter(x => !x.h).length === 1 ? " isn't" : "s aren't"} in the inventory, so won't deduct stock.</div>` : "");
       refWeighAnimate(wg);
       refWeighLast = { wg, name: recipe.name };
       return;
@@ -210220,7 +210217,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
         <td class="n col-weigh ph-ref-weigh${whole ? "" : " bad"}">${whole ? String(Math.round(useGrams)) : phFmtG(useGrams)}<small>g</small></td>
         <td></td>
       </tr></tfoot></table>
-      ${items.some(x => !x.h) ? `<div class="ph-ing-warn"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${items.filter(x => !x.h).length} single herb${items.filter(x => !x.h).length === 1 ? " isn't" : "s aren't"} in the inventory — on the making sheet, but won't deduct stock.</div>` : ""}`;
+      ${items.some(x => !x.h) ? `<div class="ph-ing-warn"><svg class=icn aria-hidden=true><use href=#i-warn></use></svg> ${items.filter(x => !x.h).length} single herb${items.filter(x => !x.h).length === 1 ? " isn't" : "s aren't"} in the inventory, so won't deduct stock.</div>` : ""}`;
   }
   function refMake() {
     // her §5: "Yes, make refill" is the one button both bars share --
@@ -210345,24 +210342,6 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     refGrams = ""; refNoRecipeJarId = "";
     refLastMade = { logId: entry.id, jarAdded: true, madeGrams: entry.madeGrams, deductedCount: 0, perG: null };
     savePharmacy(); renderPharmacy();
-  }
-  // the bench worksheet: every raw herb in the batch with the grams to weigh
-  // out and a tick box — an internal sheet, so no prices on it at all
-  function refPrintSheet() {
-    const recipe = phScripts().find(t => t.id === refRecipeId);
-    const grams = parseFloat(refGrams) || 0;
-    if (!recipe || !grams) return;   // the preview prompt right above already says what's missing
-    const { items } = presCalcNumbers(recipe, grams);
-    phPrintDoc(`<title>Making sheet — ${esc(phDispName(recipe.name, true))}</title>
-      <style>body{font-family:Georgia,serif;padding:28px;max-width:640px}h1{font-size:20px;margin:0 0 2px}
-      .sub{color:#555;font-size:13px;margin-bottom:16px}table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px;margin:12px 0}
-      th,td{border:1px solid #999;padding:6px 8px;text-align:left;word-break:break-word}td.n{text-align:right}td.tick{width:34px;text-align:center;font-size:15px}</style>
-      <h1>Making sheet — ${esc(phDispName(recipe.name, true))}</h1>
-      <div class="sub">Batch: ${phFmtG(grams)}g · ${new Date().toLocaleDateString()}</div>
-      <table><thead><tr><th></th><th>Single herb</th><th>Weigh out</th></tr></thead>
-      <tbody>${items.map(x => `<tr><td class="tick">☐</td><td>${esc(phDispName(x.name, x.h ? phIsFormula(x.h) : null))}${x.h ? "" : " ⚠ not in inventory"}</td><td class="n">${phFmtG(x.grams)}g</td></tr>`).join("")}</tbody></table>
-      <div><b>${items.length} single herbs → ${phFmtG(grams)}g of ${esc(phDispName(recipe.name, true))}</b></div>`,
-      `Making sheet ${phDispName(recipe.name, true)} ${phFileDate()}`);
   }
   /* Pharmacy-page backup button. The standalone pharmacy artifact is locked to the
      dispensary view, so it can never reach the All Events backup strip — yet that
