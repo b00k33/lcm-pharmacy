@@ -26393,3 +26393,8 @@ Asked for by the Appointments Manager seat: a one-off Lotus Thursday had nowhere
 Her photo: the first box of a patient label came out narrow, slices of its letters missing ("Fu Ling 15.00g" read "5.00g"); the other two were right. The picture LCM draws has three equal boxes, so it was squeezed in the printing.
 - Likely cause (not proven on paper): the bytes went out 255 at a time (Web Serial's default `bufferSize`) while the page also started the printing picture, so the printer ran dry at the start, stopped and restarted. Now the bytes are made first, `bufferSize` is 65536, the label is one write, and the picture starts after it.
 - The bytes sent are the same as before, checked with a pretend printer. NOT tested on the real Poooli.
+
+## 2026-12-23 Print beside Copy label; complaint names keep their room
+- Treat, Label step (computer): the head's Print label button shows again beside Copy label. It prints, copies box 2 and ticks the step, as the foot bar's Print does; a second tap prints again (Undo on the Label line takes the tick off).
+- Complaints progress list: with many visits (9 in her screenshot) + Sx took the name's room and words broke in half. `rm` (+ Sx always beside the name) now needs 210px for the name cell; otherwise + Sx comes up on the row she is on. Name cell at least 156px.
+- Checked with Test Patient C, 9 visits: 1220, 1420, 1530, 1920, no broken words, no clipped cells.
