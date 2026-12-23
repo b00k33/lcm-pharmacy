@@ -26409,3 +26409,11 @@ Her words: "when i save treatment notes, it disappears. i dont like this anywher
 - None keeps the points and therapies aside (`ntKeep`, `ntBy`), so taking None off brings them back.
 - A comment edited on an earlier visit writes `vrec[day].pl` with one amendment a sitting (`phTxcCmWrite`); the plan's visit editor updates it too.
 - **Elsewhere:** rewording Came for on a booking keeps the complaint's More info; a message with no phone or email on file stays in its box.
+
+### 2026-12-23 Check-in notes and the dose letter keep what she typed
+
+Her "Yes, fix both", after "when i save treatment notes, it disappears. i dont like this anywhere in the app".
+- **Check-in ("How did it go"):** Done says Saved with an Open button, and the check-in is a row on the patient's own timeline (Contact): answers in words, the note in a box she can change (`phCkNoteSet`, kept as she types). Both stores feed it: `followups[].checkins` and `rec.contactLog` (a sent mark is not a check-in).
+- **Dose adjustment letter:** kept per patient in `rec.doseLtr`, ONE string (JSON), so a merge between devices never mixes one letter's doses with another's words. The bottom line says the day it was saved. New letter starts from the supplement and dose they take now, with Undo.
+- **Doses are never guessed:** a changed dose or supplement rewrites the app's own lines; in a line she reworded only "your X dose", "from A to B" and "dose: B" change. Anything of the old dose or supplement left in her words shows "Check the dose" until she edits the letter. Another supplement clears the new dose and takes its own old dose.
+- The information letter window had lost its card (title at the side, top and buttons off the screen): wrapped in `ph-hx-card` like the others.

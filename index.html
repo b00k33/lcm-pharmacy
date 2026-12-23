@@ -19788,6 +19788,7 @@
   #pharmacyPage .ph-doseadj-f select, #pharmacyPage .ph-doseadj-f input { flex: 1 1 auto; }
   #pharmacyPage .ph-infoltr-body { width: 100%; min-height: 360px; font: inherit; font-size: var(--fs-13); line-height: 1.55; color: var(--ph-ink); background: var(--ph-white); border: 1px solid var(--ph-line); border-radius: 10px; padding: 14px; resize: none; field-sizing: content; max-height: 720px; overflow-y: auto; }
   #pharmacyPage .ph-infoltr-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  #pharmacyPage .ph-infoltr-actions .faint { font-size: var(--fs-12); align-self: center; }
   #pharmacyPage .ph-infoltr-paper { background: #fff; border: 1px solid var(--ph-line); border-radius: 10px; padding: 22px 24px; font-family: Georgia, serif; color: #162428; font-size: var(--fs-13-5); line-height: 1.55; overflow-x: auto; }
   #pharmacyPage .ph-infoltr-paper [contenteditable] { outline: 1px dashed transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; min-height: 1.4em; }
   #pharmacyPage .ph-infoltr-paper [contenteditable]:hover { outline-color: var(--ph-line); }
@@ -28536,6 +28537,7 @@
   #pharmacyPage .ph-jr-ic.dashed { background: none; border: 1.5px dashed var(--ph-line); color: var(--ph-soft); }
   #pharmacyPage .ph-jr-mid { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; padding-top: 4px; }
   #pharmacyPage .ph-jr-mid b { font-size: var(--fs-13); color: var(--ph-ink); }
+  #pharmacyPage .ph-jr-mid input.ph-jr-cknote { flex: 1 0 100%; min-width: 0; height: 32px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--ph-line); border-radius: 6px; background: #fff; color: var(--ph-ink); font: 400 var(--fs-13) var(--font-body); }
   #pharmacyPage .ph-jr-mid .faint { font-size: var(--fs-12); color: var(--ph-soft); overflow: hidden; text-overflow: ellipsis; }
   #pharmacyPage .ph-jr-time { flex-basis: 100%; font-size: var(--fs-11); color: var(--ph-faint); }
   #pharmacyPage .ph-jr-row.msg { flex-direction: column; align-items: flex-end; gap: 4px; padding: 10px 0; }
@@ -90239,6 +90241,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       const presInfoLtr = e.target.closest("[data-pres-infoltr]");
       if (presInfoLtr) { phInfoLtrOpen(presInfoLtr.dataset.presInfoltr); return; }
       if (e.target.closest("[data-infoltr-close]")) { phInfoLtrClose(); return; }
+      if (e.target.closest("[data-doseadj-fresh]")) { if (phInfoLtrSaveT) { clearTimeout(phInfoLtrSaveT); phInfoLtrSaveT = null; phDoseAdjSave(); } phDoseAdjFresh(); return; }
       if (e.target.closest("[data-infoltr-copy]")) {
         const text = phInfoLtrText();
         const plain = () => navigator.clipboard && navigator.clipboard.writeText
@@ -97709,7 +97712,11 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       // both homes for a note.
       // Information letter body -- nothing needs to redraw while she edits
       // it, just keep the in-memory copy Copy/Print read from current
-      if (e.target.matches("[data-infoltr-body]")) { phInfoLtrBody = e.target.value; return; }
+      if (e.target.matches("[data-infoltr-body]")) {
+        phInfoLtrBody = e.target.value;
+        if (phDoseAdjMode) { clearTimeout(phInfoLtrSaveT); phInfoLtrSaveT = setTimeout(() => { phInfoLtrSaveT = null; phDoseAdjWarn = false; const ok = phDoseAdjSave(), s = document.querySelector("[data-infoltr-autosaved]"); if (s) s.textContent = ok ? "✓ Saved" : "Not saved"; }, 700); }
+        return;
+      }
       if (e.target.matches("[data-infoltr-editsec]")) {
         const i = +e.target.dataset.infoltrEditsec; if (phInfoLtrSecs[i]) phInfoLtrSecs[i].text = e.target.innerText.replace(/ /g, " ");
         // her "Yes, keep edits automatically" (2026-09-19), refined 2026-09-20:
@@ -107909,7 +107916,7 @@ or changing anything in Cliniko.
     // same shape onto the patient record itself (rec.contactLog), then flip
     // the kind-specific done flag that actually clears the row.
     if (row.kind === "acu" || row.kind === "quiet" || row.kind === "scheduled") {
-      const name = row.patientName, first = phCkFirst(name);
+      const name = row.patientName;
       const rec = phPatientRec(name);
       if (rec) {
         rec.contactLog = rec.contactLog || [];
@@ -107927,8 +107934,7 @@ or changing anything in Cliniko.
       }
       else if (row.kind === "acu") phAcuFuSetDone(name, true); else phCommQuietDismiss(name);
       phCkOpen = null; phCkForm = null;
-      phFlashShow(`✓ Saved to ${esc(first)}'s history`);
-      phCkRender();
+      phCkSavedToast(name);
       return;
     }
     const rec = row.rec;
@@ -107940,14 +107946,13 @@ or changing anything in Cliniko.
     if (row.kind !== "review") clear(rec.checkIn);
     if (row.kind !== "checkin") clear(rec.review);
     phFuSetDone(rec.id, row.kind, true);   // saves
-    const presId = rec.presId, first = phCkFirst(rec.patient);
+    const presId = rec.presId;
     phCkOpen = null; phCkForm = null;
-    phFlashShow(`✓ Saved to ${esc(first)}'s history`);
     // finishing a check-in and going straight to the script leaves
     // Communications behind the same way the other cross-tab jumps do, so
     // Back has the same one tap to undo -- presGoToScript records that.
-    if (thenScript && presId) { presGoToScript(presId); return; }
-    phCkRender();
+    if (thenScript && presId) { presGoToScript(presId); presSavedToast(`✓ Saved · ${phCkFirst(rec.patient)}`); return; }
+    phCkSavedToast(rec.patient);
   }
   function phCkSnooze() {
     const row = phCkRow(); if (!row) return;
@@ -109738,6 +109743,9 @@ or changing anything in Cliniko.
     (rec && rec.acuSessions || []).forEach(s => rows.push({ kind: "acu", date: s.date, at: s.at || parseKey(s.date).getTime(), data: s }));
     (PHARMACY.log || []).filter(e => e.kind === "dispense" && phPatientKey(e.patient) === key).forEach(e => rows.push({ kind: "dispense", date: e.date, at: e.at, data: e }));
     phMsgPrepared().filter(m => m.patientKey === key).forEach(m => rows.push({ kind: "msg", date: keyOf(new Date(m.preparedAt)), at: m.preparedAt, data: m }));
+    // what she wrote at a check-in (How did it go): kept on the dispense's follow-up or on the patient, one row here either way
+    (PHARMACY.followups || []).filter(r => phPatientKey(r.patient) === key).flatMap(r => r.checkins || []).concat((rec && rec.contactLog || []).filter(c => c && !c.sent))
+      .forEach(c => { if (c && c.date) rows.push({ kind: "check", date: c.date, at: c.at || parseKey(c.date).getTime(), data: c }); });
     rows.sort((a, b) => a.at - b.at);
     return { rec, rows, nextAppt: phMsgApptNext(key), lastAppt: phMsgApptLast(key), lastDispense: phMsgLastDispense(key) };
   }
@@ -110630,7 +110638,45 @@ or changing anything in Cliniko.
     const label = found ? found[1] : "Treatment given";
     return [label, s.phaseLabel, s.note].filter(Boolean).join(" · ");
   }
+  // a check-in's answers in words; its note stays a box, changed in place (her 2026-12-23 "it disappears")
+  function phCkWords(c) {
+    const of = (L, k) => (L.find(x => x[0] === k) || [])[1] || "";
+    return [of(PH_CK_GOING, c.going), ...(c.concerns || []).map(k => String(k).startsWith("other:") ? String(k).slice(6) : of(PH_CK_CONCERNS, k)), of(PH_CK_NEXT, c.next)].filter(Boolean).join(" · ");
+  }
+  function phCkNoteSet(key, id, v, quiet) {
+    if (!id) return false;
+    const hit = L => (L || []).find(c => c && c.id === id);
+    let c = null;
+    (PHARMACY.followups || []).some(r => phPatientKey(r.patient) === key && (c = hit(r.checkins)));
+    if (!c && hit((phPatientPeek(key) || {}).contactLog)) c = hit(phPatientRec(key).contactLog);
+    if (!c) return false;
+    v = String(v || "").trim(); if (v === (c.note || "")) return true;
+    c.note = v;
+    if (savePharmacy() === false) { presSavedToast(PH_PAT_SAVE_FAIL); return false; }
+    if (!quiet) presSavedToast("✓ Saved");
+    return true;
+  }
+  document.addEventListener("change", e => {
+    const el = e.target; if (!el || !el.matches || !el.matches("#pharmacyPage [data-ck-hist]")) return;
+    phCkNoteSet(el.dataset.ckKey, el.dataset.ckHist, el.value);
+  });
+  document.addEventListener("input", e => {
+    const el = e.target; if (!el || !el.matches || !el.matches("#pharmacyPage [data-ck-hist]")) return;
+    const k = el.dataset.ckKey, id = el.dataset.ckHist; phDefer("ckHist:" + id, () => phCkNoteSet(k, id, el.value, true), 900);   // kept as she types
+  });
+  // Done on a check-in: the row leaves the list, so the toast opens where it is kept
+  function phCkSavedToast(name) {
+    phCkRender();
+    presSavedToast(`✓ Saved · ${phCkFirst(name)}`, { ms: 9000, acts: [{ label: "Open", fn: () => phJourneyOpen(name) }] });
+  }
   function phJourneyEventRowHtml(row) {
+    if (row.kind === "check") {
+      const c = row.data;
+      return `<div class="ph-jr-row">
+        <span class="ph-jr-ic"><svg class="icn" aria-hidden="true"><use href="#i-clipboard"/></svg></span>
+        <div class="ph-jr-mid"><b>Check-in</b><span class="faint">${esc(phCkWords(c))}</span><input type="text" class="field-bare ph-jr-cknote" data-ck-hist="${esc(c.id)}" data-ck-key="${esc(phJourneyKey)}" value="${esc(c.note || "")}" placeholder="Note" autocomplete="off" aria-label="Check-in note"${c.id ? "" : " readonly"}></div>
+      </div>`;
+    }
     if (row.kind === "appt") {
       const a = row.data;
       const label = a.service || PH_APPT_KIND_LABEL[phApptKind(a.service)] || "Appointment";
@@ -114873,9 +114919,10 @@ or changing anything in Cliniko.
       return;
     }
     if (t.matches("[data-infoltr-tmpl]")) {
+      phInfoLtrFlush();   // the letter she is leaving keeps its last words
       if (t.value === "__doseadj") {
         phDoseAdjMode = true;
-        phInfoLtrBody = phDoseAdjCompose();
+        phDoseAdjLoad();
       } else {
         phDoseAdjMode = false;
         phInfoLtrTmplId = t.value;
@@ -114885,15 +114932,14 @@ or changing anything in Cliniko.
       return;
     }
     if (t.matches("[data-doseadj-supp]")) {
-      phDoseAdjSupp = t.value;
-      const def = PH_SUPPLEMENTS.find(s => s.id === phDoseAdjSupp);
-      if (!phDoseAdjOld && def) phDoseAdjOld = def.dose;
-      phInfoLtrBody = phDoseAdjCompose();
-      renderInfoLtrScreen();
+      phDoseAdjChange(() => {
+        phDoseAdjSupp = t.value;
+        phDoseAdjOld = phDoseAdjDoseOf(t.value); phDoseAdjNew = "";   // another supplement: never the last one's doses
+      });
       return;
     }
-    if (t.matches("[data-doseadj-old]")) { phDoseAdjOld = t.value; phInfoLtrBody = phDoseAdjCompose(); renderInfoLtrScreen(); return; }
-    if (t.matches("[data-doseadj-new]")) { phDoseAdjNew = t.value; phInfoLtrBody = phDoseAdjCompose(); renderInfoLtrScreen(); return; }
+    if (t.matches("[data-doseadj-old]")) { phDoseAdjChange(() => { phDoseAdjOld = t.value; }); return; }
+    if (t.matches("[data-doseadj-new]")) { phDoseAdjChange(() => { phDoseAdjNew = t.value; }); return; }
     // the period popover's Date row (existing entries only): held on the open
     // popover, applied on Update. No repaint here -- a date input fires change
     // per keystroke while she types the year, so only a complete, plausible,
@@ -198009,6 +198055,60 @@ Let me know if you have any questions or would like to book in before your colle
   // still fully editable in the textarea afterward like every other letter
   // here. ----
   let phDoseAdjMode = false, phDoseAdjSupp = "coq10", phDoseAdjOld = "", phDoseAdjNew = "";
+  // the dose letter keeps what she typed for this patient, like the other letters. rec.doseLtr is ONE string (JSON of { supp, old, new, body, at }):
+  // a merge between two devices takes a whole letter, never one's doses with the other's words
+  let phDoseAdjWho = "", phDoseAdjAt = 0, phDoseAdjWarn = false;   // whose letter, when it was last kept, "Check the dose" is showing
+  const phDoseAdjRead = nm => { try { const d = JSON.parse((phPatientPeek(nm) || {}).doseLtr || "null"); return d && d.body ? d : null; } catch (e) { return null; } };
+  const phDoseAdjDoseOf = id => { const x = ((phPatientPeek(phDoseAdjWho) || {}).supplements || {})[id], def = PH_SUPPLEMENTS.find(s => s.id === id); return (x && x.on && (x.dose || phSuppKindDose(id))) || (def && def.dose) || ""; };
+  // a letter not started: the supplement they take and its dose now, the new dose empty
+  function phDoseAdjPrefill() {
+    const sp = (phPatientPeek(phDoseAdjWho) || {}).supplements || {}, on = PH_SUPPLEMENTS.find(s => sp[s.id] && sp[s.id].on);
+    phDoseAdjSupp = on ? on.id : "coq10"; phDoseAdjOld = on ? phDoseAdjDoseOf(on.id) : ""; phDoseAdjNew = "";
+  }
+  function phDoseAdjLoad() {
+    const t = phScripts().find(x => x.id === phInfoLtrScriptId); phDoseAdjWho = t ? presPatientFor(t) || t.name || "" : ""; phDoseAdjWarn = false;
+    const d = phDoseAdjRead(phDoseAdjWho);
+    phDoseAdjAt = d ? d.at || 0 : 0; phDoseAdjWarn = !!(d && d.warn);   // it stays until she edits the words
+    if (d) { phDoseAdjSupp = d.supp || phDoseAdjSupp; phDoseAdjOld = d.old || ""; phDoseAdjNew = d.new || ""; } else phDoseAdjPrefill();
+    phInfoLtrBody = d ? d.body : phDoseAdjCompose();
+  }
+  function phDoseAdjSave() {
+    const rec = phDoseAdjWho ? phPatientRec(phDoseAdjWho) : null; if (!rec) return false;
+    const at = Date.now();
+    rec.doseLtr = JSON.stringify({ supp: phDoseAdjSupp, old: phDoseAdjOld, new: phDoseAdjNew, body: phInfoLtrBody, at, warn: phDoseAdjWarn });
+    if (savePharmacy() === false) { presSavedToast(PH_PAT_SAVE_FAIL); return false; }
+    phDoseAdjAt = at;
+    return true;
+  }
+  // a changed supplement or dose: each line still as the app wrote it is written again; in a line she reworded only the app's own phrases change
+  // ("your X dose", "from A to B", "dose: B"), never a bare number. Anything of the old dose or supplement left in her words = Check the dose
+  function phDoseAdjChange(set) {
+    const vals = () => ({ n: (PH_SUPPLEMENTS.find(s => s.id === phDoseAdjSupp) || PH_SUPPLEMENTS[0]).name, o: phDoseAdjOld.trim() || "your previous dose", w: phDoseAdjNew.trim() || "the new dose" });
+    const was = vals(), A = phDoseAdjCompose().split("\n");
+    set();
+    const now = vals(), B = phDoseAdjCompose().split("\n"), q = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), END = "(?![\\p{L}\\p{N}/]|[.,]\\d)";
+    const sw = (l, a, b) => a === b ? l : l.replace(new RegExp(q(a) + END, "gu"), () => b), left = (l, a, b) => a !== b && new RegExp("(?<![\\p{L}\\p{N}/]|\\d[.,])" + q(a) + END, "iu").test(l);
+    const mine = [], had = phInfoLtrBody.split("\n");
+    phInfoLtrBody = had.map(l => {
+      const i = l.trim() ? A.indexOf(l) : -1; if (i >= 0 && B[i] != null) return B[i];
+      l = sw(sw(sw(l, `your ${was.n} dose`, `your ${now.n} dose`), `from ${was.o} to ${was.w}`, `from ${now.o} to ${now.w}`), `dose: ${was.w}`, `dose: ${now.w}`);
+      if (l.trim()) mine.push(l);
+      return l;
+    }).join("\n");
+    // another supplement: the app's lines about the old one that she reworded cannot be known, so she looks
+    const lost = was.n !== now.n && A.some((l, i) => l.trim() && l !== B[i] && !had.includes(l) && !/^I'm writing|^New recommended/.test(l));
+    const bare = l => l.split(`from ${now.o} to ${now.w}`).join("").split(`dose: ${now.w}`).join("");   // the phrases just written are right
+    phDoseAdjWarn = phDoseAdjWarn || lost || !phInfoLtrBody.includes(now.n) || (phDoseAdjNew.trim() !== "" && !phInfoLtrBody.includes(now.w)) || mine.some(l => left(l, was.n, now.n) || left(bare(l), was.o, now.o) || left(bare(l), was.w, now.w));
+    phDoseAdjSave(); renderInfoLtrScreen();
+    if (phDoseAdjWarn) presSavedToast("Check the dose in the letter", { ms: 6000 });
+  }
+  function phDoseAdjFresh() {   // New letter: the app's words again, from what they take now; Undo brings hers back
+    const nm = phDoseAdjWho, r = nm ? phPatientRec(nm) : null; if (!r) return;
+    const was = r.doseLtr;
+    delete r.doseLtr; phDoseAdjAt = 0; phDoseAdjWarn = false; phDoseAdjPrefill(); phInfoLtrBody = phDoseAdjCompose();
+    savePharmacy(); renderInfoLtrScreen();
+    presSavedToast("New letter", { undo: () => { const r2 = phPatientRec(nm); if (!r2) return; if (was) r2.doseLtr = was; else delete r2.doseLtr; savePharmacy(); if (phInfoLtrScriptId && phDoseAdjMode && phDoseAdjWho === nm) { phDoseAdjLoad(); renderInfoLtrScreen(); } } });
+  }
   function phDoseAdjCompose() {
     const t = phScripts().find(x => x.id === phInfoLtrScriptId);
     const first = t ? phTpFirstName(presPatientFor(t) || t.name || "") : "";
@@ -198288,8 +198388,11 @@ Please let me know if you have any questions.`;
     document.getElementById("phInfoLtrModal").hidden = false;
     renderInfoLtrScreen();
   }
+  function phInfoLtrFlush() { if (phInfoLtrSaveT) { clearTimeout(phInfoLtrSaveT); phInfoLtrSaveT = null; if (phDoseAdjMode) phDoseAdjSave(); else phInfoLtrSaveDraft(); } }
+  window.addEventListener("pagehide", () => phInfoLtrFlush());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) phInfoLtrFlush(); });
   function phInfoLtrClose() {
-    if (phInfoLtrSaveT) { clearTimeout(phInfoLtrSaveT); phInfoLtrSaveT = null; phInfoLtrSaveDraft(); }
+    phInfoLtrFlush();
     document.getElementById("phInfoLtrBackdrop").hidden = true;
     document.getElementById("phInfoLtrModal").hidden = true;
     phInfoLtrScriptId = null;
@@ -198322,7 +198425,7 @@ Please let me know if you have any questions.`;
         ${!thumbs && !recChips ? `<span class="faint">${phInfoLtrPics.loaded ? "Nothing added yet — a photo you choose, the latest tongue photo or BBT chart can go in." : "…"}</span>` : ""}
       </div>
       ${phClinicLogo.loaded && !phClinicLogo.dataUrl ? `<p class="ph-infoltr-hint">No clinic logo yet.</p>` : ""}`;
-    modal.innerHTML = `<div class="ph-hx-head">
+    modal.innerHTML = `<div class="ph-hx-card"><div class="ph-hx-head">
         <div class="ph-hx-head-top"><div class="ph-hx-head-name">${phDoseAdjMode ? "<svg class=icn aria-hidden=true><use href=#i-pill></use></svg> Dose adjustment" : "<svg class=icn aria-hidden=true><use href=#i-book></use></svg> Information letter"} — ${esc(phTitle(name))}</div></div>
         <button type="button" class="ph-stocktake-close" data-infoltr-close="1" aria-label="Close">×</button>
       </div>
@@ -198342,11 +198445,11 @@ Please let me know if you have any questions.`;
           <button type="button" class="btn-save" data-infoltr-copy="1">${phDoseAdjMode ? "✓ Copy text" : "✓ Copy for email (with pictures)"}</button>
           ${phDoseAdjMode ? "" : `<button type="button" class="ph-load-btn" data-infoltr-copytext="1">Plain text</button>`}
           <button type="button" class="ph-load-btn" data-infoltr-print="1"><svg class=icn aria-hidden=true><use href=#i-print></use></svg> Print</button>
-          ${phDoseAdjMode ? "" : `<span class="faint" data-infoltr-autosaved="1" title="Saved for this patient only -- nobody else's letter changes">Drafts as you type</span>
+          ${phDoseAdjMode ? `<span class="faint" data-infoltr-autosaved="1">${phDoseAdjWarn ? "<b>Check the dose</b>" : phDoseAdjAt ? `Saved ${esc(phShortDate(keyOf(new Date(phDoseAdjAt))))}` : "Drafts as you type"}</span><button type="button" class="ph-load-btn" data-doseadj-fresh="1">New letter</button>` : `<span class="faint" data-infoltr-autosaved="1" title="Saved for this patient only -- nobody else's letter changes">Drafts as you type</span>
           <button type="button" class="ph-load-btn" data-infoltr-savewords="1" title="Push this wording to the template everyone sees">+ Save wording</button>`}
           <button type="button" class="ph-load-btn" data-infoltr-close="1">Close</button>
         </div>
-      </div>`;
+      </div></div>`;
     const body = modal.querySelector(".ph-hx-body"); if (body && prevScroll) body.scrollTop = prevScroll;
   }
 
