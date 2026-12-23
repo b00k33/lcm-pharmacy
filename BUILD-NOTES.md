@@ -26443,3 +26443,12 @@ Her words: "i dont like this big ticks, i dont want it anywhere in my apps"; "th
 ### 2026-12-23 Making sheet removed
 
 Her "i dont need a making sheet": the button in the formula recipe box (Inventory) and "Print making sheet" in Formula refill's ⋯ are gone, with `refPrintSheet` and its callers. The box keeps Move short and Order short. Do not re-add.
+
+## 2026-12-23 · SYNTH22: make a formula from anywhere, recipe first, Make last
+Her words: "let me easily make formulas on inventory page", "show herbs dosages etc then option to make at the end, not at the top", "i want to be able to stocktake that herb in case the inventory is wrong", "see label doesnt do anything i dont need it", "pills kept at bottom, separate from formulas", "make this more simple ... i am only looking to make the formula or check stoc[k]".
+- ONE recipe table (`phRcpBoxHtml(h, s, info, name, mode)`): Inventory row, shelf card, edit form (under the name), side panel. Herb, needed, clinic (CBD beside it when something is short), total, then × / grams / Make. `phRcpG` keeps the typed grams; `phRcpPaint()` redraws every open one.
+- Count: `phRcpCountSave` writes the picked clinic's shelf through `phShelfSet`, logged, with Undo. Offered on a short or uncounted herb in the table and on the weighing page (`phRcpShortHtml`), and on the formula's own jar in the side panel (`phRcpStockHtml`).
+- Make (`phRcpMake`) opens the weighing page with the grams; Back returns to Inventory when it came from there (`phRfcOneTab`). On the weighing page Make takes Weighed's place once every herb is in (500 ms guard against a double tap). The recipe page's Make goes there too when the formula has a jar.
+- Side panel (`phRfcFactsHtml`): stock, recipe, Later (the day bar), Make. Use chart, Who's on it, Treating and Batch left the panel; no data removed. A phone opens it full screen.
+- Recipe page: name, herbs, Make; Label preview and Calculate gone for a formula; stock is the clinic picked at the top (`presDispShelf`), it read CBD at Lotus.
+- Dashboard shelves: Pills have their own row under formulas and herbs.
