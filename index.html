@@ -127566,7 +127566,7 @@ Difficult to sweat|no_sweat_tend:r`;
       const given = ds.map(e => (phPatientKey(e.formula || e.what) === key ? "" : e.formula || e.what)), have = new Set(given.map(bare).filter(Boolean));
       const scr = srcDays(d).concat(d).map(y => phCxtScriptOnly(name, y)).filter(Boolean).join(" + "), lcmF = !!(given.some(Boolean) || scr), fromNote0 = !lcmF && v.some(y => String(y.hb || "").trim()), noteSrc = !a.some(y => String(y.comments || "").trim()) && v.some(y => String(y.pl || "").trim());
       const rc = rec.recheck && fileOf(rec.recheck.date) === d && ["better", "same", "worse"].indexOf(rec.recheck.change) >= 0 ? rec.recheck.change : "";
-      let rxF = "", fl = []; try { const A = phApptDays(name, rec), at = y => A.includes(y) ? y : phApptFile(name, rec, y); fl = d === today ? [] : phCxtRxList(name, d, at); rxF = fl.map(x => x.name).join(" · "); } catch (e) { rxF = ""; fl = []; }   // what the Complaints visit table shows for the day
+      let rxF = "", fl = []; try { const A = phApptDays(name, rec), at = y => A.includes(y) ? y : phApptFile(name, rec, y, A); fl = d === today ? [] : phCxtRxList(name, d, at); rxF = fl.map(x => x.name).join(" · "); } catch (e) { rxF = ""; fl = []; }   // what the Complaints visit table shows for the day
       return { id: d, date: d, fl: fl.map(x => ({ n: x.name, m: x.meta || "" })), cd: phCsmCycleDay(rec, d), pct: phCxOvPct(rec, d), overall: (phCxEntry(phCxDays(rec)[d], "main") || {}).vd ? phCxEntry(phCxDays(rec)[d], "main").vd : "overall" in m ? m.overall : a.map(y => y.outcome).filter(Boolean).pop() || rc, st, seen, sc: Object.assign({}, m.sc || {}, sc), x, words, na,
         f: rxF ? rxF : phVrOf(rec, d).hb ? phVrShow("hb", phVrOf(rec, d).hb) : [[...new Map(given.concat(lcmF ? [] : v.flatMap(y => String(y.hb || "").split(";")).filter(f => !have.has(bare(f)))).map(f => String(f || "").trim()).filter(Boolean).map(f => [bare(f), f])).values()].join(" · "), scr].filter(Boolean).join(" · "), fromNote: !rxF && fromNote0, noteSrc,
         pts: uniq(a.flatMap(y => [].concat(y.points || [], (y.mskAreas || []).flatMap(q => (q && q.pts) || []))).concat(a.some(y => y.ptsOwn || String(y.points || "").trim() || (y.mskAreas || []).some(q => q && q.pts && q.pts.length)) ? [] : v.map(y => y.pt), drawn).flatMap(t => String(phAcuPointsFix(t) || "").split(", "))), notes: phVrOf(rec, d).pl ? [phVrShow("pl", phVrOf(rec, d).pl)].filter(Boolean) : a.some(y => String(y.comments || "").trim()) ? uniq(a.map(y => y.comments)) : uniq(v.map(y => y.pl)) };   // a saved comment on the visit replaces the imported note's plan, as the Treat chart reads it
@@ -155515,7 +155515,7 @@ Difficult to sweat|no_sweat_tend:r`;
     let S = []; try { S = (schedPresForPatient(name) || []).filter(sc => sc && (presActualFormula(sc) || presRxHasIngs(sc))); } catch (e) { S = []; }
     const dayOf = t => t ? at(keyOf(new Date(t))) : "";
     const nm = sc => presActualFormula(sc) || (c => c + (c === 1 ? " herb" : " herbs"))((sc.ingredients || []).filter(i => i && i.herb).length);
-    const L = (PHARMACY.log || []).filter(e => e && (!e.kind || e.kind === "dispense") && at(e.date) === d && phPatientKey(e.patient) === key);
+    const L = (PHARMACY.log || []).filter(e => e && (!e.kind || e.kind === "dispense") && phPatientKey(e.patient) === key && at(e.date) === d);   // whose it is first: the day is asked only for this patient's few entries
     // dose and quantity beside the name (her 2026-12-22 "include dosage and quantity"): "3 spoons × 2 · 100 g"; the grams are what was dispensed, else the prescription's own
     // a dispense keeps the dose it went out with (the log entry's own words, "3 spoons provided, 2 times a day"); else the prescription's dose now
     const times = n => n === 1 ? "once a day" : n === 2 ? "twice a day" : n === 3 ? "three times a day" : `${n} times a day`;   // "50 g · 3 teaspoons twice a day", her words
@@ -157319,8 +157319,13 @@ Difficult to sweat|no_sweat_tend:r`;
     return E;
   }
   function phCxQlRows(name) { const M = phCxPrModel(name), past = phCxPastOf(name); return M.rows.filter(r => !past[r.key] && !r.bar); }
-  function phCxQlParse(name, q) {   // null = one plain search
+  var phCxQlMemo = { k: "", v: null };   // the list under the box and Enter ask the same line: worked out once until her records change
+  function phCxQlParse(name, q) {
     q = String(q || "").trim(); if (!q) return null;
+    const k = [phPatientKey(name), phCxDayOf(name), phDataRev || 0, q].join("|"); if (phCxQlMemo.k === k) return phCxQlMemo.v;
+    const v = phCxQlParse0(name, q); phCxQlMemo = { k, v }; return v;
+  }
+  function phCxQlParse0(name, q) {   // null = one plain search
     const many = /[,;]/.test(q), ps = q.split(/[,;]+/).map(phCxQlPart).filter(p => p.b); if (!ps.length) return null;
     if (!many && !ps[0].st && !ps[0].dur && ps[0].sc == null) return null;
     const rows = phCxQlRows(name), n = phDxNorm(q); if (rows.some(r => phCxQlNms(r).includes(n)) || phDxFind(q).some(e => e.rank === 0) || many && phCxsOptions(name, q).some(o => phDxNorm(phCxsTail(o)) === n)) return null;   // a name with a comma of its own
@@ -176452,7 +176457,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const pct = Math.max(0, Math.min(100, days / 280 * 100));
     const bar = ok ? `<div class="ph-tp-cbar-outer" data-space-keep><div class="ph-tp-cbar">${segs}</div><span class="mk" style="left:${pct}%"></span><span class="mkl${pct > 66 ? " r" : pct < 34 ? " l" : ""}" style="left:${pct}%">Today</span></div>` : "";
     const fld = (k, lab, v) => `<label class="f"><span>${lab}</span><input type="date" class="ph-cyc-in d" data-pgp="${k}" value="${esc(v || "")}" min="1900-01-01" max="2100-12-31" aria-label="${k === "due" ? "Due date" : "Last period"}"></label>`;
-    const A = phApptDays(name, rec), at = x => A.includes(x) ? x : phApptFile(name, rec, x), F = { tongue: [], pulse: [], abdomen: [] };
+    const A = phApptDays(name, rec), at = x => A.includes(x) ? x : phApptFile(name, rec, x, A), F = { tongue: [], pulse: [], abdomen: [] };
     const ds = start ? [...new Set((rec.acuSessions || []).filter(s => s && s.date && s.date >= start && s.date <= today && !s.noTreatment).map(s => at(s.date)).concat((rec.clinikoVisits || []).map(v => v && v.d).filter(d => d && d >= start && d <= today)))].sort() : [];
     const rows = ds.map(d => [d, phCxtVisit(name, rec, d, F).points]).filter(r => r[1]);
     const acu = `<h3 class="ph-pgp-h">Acupuncture</h3>` + (rows.length ? `<div class="ph-cxt back vis xtb nodx"><table><colgroup><col style="width:84px"><col></colgroup><tbody>${rows.map(([d, p]) => `<tr class="r xt"><td class="pr">${esc(phCycShortLbl(d))}</td><td>${phCxXFmt("points", p)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="gf-none">None yet</div>`);
