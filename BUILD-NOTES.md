@@ -26417,3 +26417,12 @@ Her "Yes, fix both", after "when i save treatment notes, it disappears. i dont l
 - **Dose adjustment letter:** kept per patient in `rec.doseLtr`, ONE string (JSON), so a merge between devices never mixes one letter's doses with another's words. The bottom line says the day it was saved. New letter starts from the supplement and dose they take now, with Undo.
 - **Doses are never guessed:** a changed dose or supplement rewrites the app's own lines; in a line she reworded only "your X dose", "from A to B" and "dose: B" change. Anything of the old dose or supplement left in her words shows "Check the dose" until she edits the letter. Another supplement clears the new dose and takes its own old dose.
 - The information letter window had lost its card (title at the side, top and buttons off the screen): wrapped in `ph-hx-card` like the others.
+
+### 2026-12-23 One diagnosis, first and everywhere
+
+Her "i need to start with patients diagnosis / why does diagnosis row let you select but doesnt look like it saves everywhere?". The pick saved, but nothing redrew and nothing said so, and the box and the Condition line read different places (a diagnosis typed as a complaint, a pain's Dx or an imported visit's Dx showed in Condition over an empty box).
+- **One read:** `phDxVisit(name, rec)` = the visit's own words (`phDxVisit0`), else `phDxGiven(rec)`: diagnoses on Complaints, a complaint's or pain's Dx, else the newest imported visit's. Rows finished in `ccTrack.past` are skipped. Read only: it never writes. `phDxShow(name, plan, rec)` is the same for a line that names a course.
+- **She empties the box:** `rec.dxHers = { text:"", at, none:true }`, so nothing is put back.
+- **Shows at once:** `phDxPaint(name)` changes every Diagnosis box and the Condition line in place (no redraw); toast "✓ Saved · Diagnosis" with Undo (Undo does nothing if the diagnosis changed since).
+- **First:** on Complaints the Diagnosis box is before Add or search. Its list: This patient, TCM patterns (body areas first with a pain), ticked signs last.
+- Same words now on Treat, Case, visit record, Copy notes, Summary and the booking card. `phPmComplaint` still reads only her own words for body areas.
