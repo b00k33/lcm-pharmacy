@@ -26426,3 +26426,13 @@ Her "i need to start with patients diagnosis / why does diagnosis row let you se
 - **Shows at once:** `phDxPaint(name)` changes every Diagnosis box and the Condition line in place (no redraw); toast "✓ Saved · Diagnosis" with Undo (Undo does nothing if the diagnosis changed since).
 - **First:** on Complaints the Diagnosis box is before Add or search. Its list: This patient, TCM patterns (body areas first with a pain), ticked signs last.
 - Same words now on Treat, Case, visit record, Copy notes, Summary and the booking card. `phPmComplaint` still reads only her own words for body areas.
+
+## 2026-12-23 Complaints: fast taps, one tap table, edit panel, quick line, no big ticks (her synth22)
+Her words: "i dont like this big ticks, i dont want it anywhere in my apps"; "the page being too slow and i can't note the signs and symptoms easily"; "when i click on the sign to edit it - i dont like this visual".
+- **Speed:** a tap took 0.5 to 2 s on her data. `phApptDays` ran about 14,000 times a redraw (the visit table's formula row asks it for every log entry): `phApptFile` now takes the days it already has. Gone / Better / Same / Worse light at once (`phCxTapSoon`); the writes, ONE save and one redraw follow 0.26 s after the last tap (`phCxTapFlush`), or before any other tap, a hidden page or a close. `phCxTogether(fn)` = many writes, one save, no redraw between.
+- **Table (computer, return visit):** a visit is a 30px square (letter or score, its day over its month), so every visit fits; the four words whole; a Note box a row from 960px (`M.pg.nt`).
+- **Treated** = a tap on a complaint's name (teal). The arrow at the row's end opens the details. `.ph-ep-tk` is gone; never bring back a tick in a big circle or box.
+- **Edit panel** (`phCx2DetHtml`): For, Often, Score, Note, Days, Goal, Goes with, each named, no tabs; the rest behind More. "Signs to check" there reads "On its own". On a phone + Sx is in the panel.
+- **Quick line** (`phCxQl*`): commas in Add or search note several at once: a word (gone / better / same / worse), a length (2 wk) and n/10 at the end of each part. The list shows where each goes before Enter. A sign is used only when every word of it is hers; else her own words.
+- Enter on "thirsty" ticked the sign "Thirst: None"; a sign with none / no / not is never taken unless she typed it (`PH_NOT_WORD`).
+- Steps on the Herbs page show a small green dot when done; the page steps keep their number.
