@@ -26398,3 +26398,14 @@ Her photo: the first box of a patient label came out narrow, slices of its lette
 - Treat, Label step (computer): the head's Print label button shows again beside Copy label. It prints, copies box 2 and ticks the step, as the foot bar's Print does; a second tap prints again (Undo on the Label line takes the tick off).
 - Complaints progress list: with many visits (9 in her screenshot) + Sx took the name's room and words broke in half. `rm` (+ Sx always beside the name) now needs 210px for the name cell; otherwise + Sx comes up on the row she is on. Name cell at least 156px.
 - Checked with Test Patient C, 9 visits: 1220, 1420, 1530, 1920, no broken words, no clipped cells.
+
+### 2026-12-23 Saved stays on the page: the Treat chart keeps the saved visit in its boxes
+
+Her words: "when i save treatment notes, it disappears. i dont like this anywhere in the app".
+- **Before:** Done filed the visit and emptied every box. More words typed the same day and a second Done said "Visit saved" but left them out of the visit.
+- **Now:** the chart's day has a saved visit = its points, therapies, her words, comments, None and formula pick are in the boxes (`phTxcSync`, on every draw). Typing there changes that visit as she types (`phTxcEdSave`, only the boxes she changed); never a draft beside it, never a second visit. No Save draft button on a saved visit. After Done on an earlier visit the chart stays on it.
+- `phTxcEd` = { pk, name, day, sid, ids, base }: `ids` are the only visits a save may touch. Any code that empties the presAcu* boxes calls `phTxcEdDrop()` first; any code that writes another day's boxes calls `phTxcDayGuard(name, day)` first.
+- `phTxcMergeDay` (words typed before the saved visit was in the boxes) joins therapies one by one, and runs for today too. `phAcuDraftFlush` keeps a waiting draft under its own patient when another is opened.
+- None keeps the points and therapies aside (`ntKeep`, `ntBy`), so taking None off brings them back.
+- A comment edited on an earlier visit writes `vrec[day].pl` with one amendment a sitting (`phTxcCmWrite`); the plan's visit editor updates it too.
+- **Elsewhere:** rewording Came for on a booking keeps the complaint's More info; a message with no phone or email on file stays in its box.

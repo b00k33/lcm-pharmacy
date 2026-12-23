@@ -61707,7 +61707,7 @@ body:has(#presPanel .ph-bn-bar) .ph-saved-toast { bottom: calc(72px + env(safe-a
     const el = e.target; if (!el || !el.matches || !el.matches("#pharmacyPage [data-appt-cc]")) return;
     const name = el.dataset.apptCc, it = phCcRibItems(name), text = String(el.value || "").trim();
     if (!text) return;
-    if (phCcSetWords(name, text, it && it.main.id ? it.main.id : undefined)) {
+    if (phCcSetWords(name, text, it && it.main.id ? it.main.id : undefined, undefined, true)) {
       presSavedToast("Saved · Came for");
       // her 2026-12-19: the List's Chief complaint reads these same words, so each row of this patient on screen is swapped in place
       // (never a page render: the card would close); a table with no Chief complaint column yet (every row was empty) is drawn again
@@ -90641,6 +90641,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         // inside Today's visit -- stop overriding what she's viewing AND
         // what she's treating together, or the acu editor is left pointed
         // at a phase no tab shows any more
+        phTxcEdDrop();   // a saved visit in the boxes is kept, not emptied
         presAcuPhaseId = null; presAcuPointsChecked = null; presAcuPressChecked = null; presAcuWatchChecked = []; presAcuAskNote = ""; presAcuComment = ""; presAcuTherapiesDraft = [];
         // review-caught bug: a partial repaint (phTpRepaintPhasePanel) never
         // touches the tab strip, which sits OUTSIDE .ph-tp-phasebody -- the
@@ -90979,7 +90980,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
           if (d.outcome) s.outcome = d.outcome; else delete s.outcome;
           if (pointsEl) s.points = pointsEl.value.trim();
           if (pressEl) { const v = pressEl.value.trim(); if (v) s.pressPoints = v; else delete s.pressPoints; }
-          if (commEl) { const v = commEl.value.trim(); if (v) s.comments = v; else delete s.comments; }
+          if (commEl) { const v = commEl.value.trim(); if (v) s.comments = v; else delete s.comments; if (phVrOf(rec, s.date).pl) phTxcCmWrite(rec, s.date, v, null); }
           // her mock's own wording, Part 2: "this will be noted on the
           // record" -- a plain stamp, not a full audit trail; the row's own
           // "✎ edited" tag (phTpPastRowHtml) is what shows it.
@@ -94639,6 +94640,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
           // treated phase's suggestFormula, so what's in her hand at home
           // doesn't stop being true just because she's treating a different
           // phase this visit (a patient: Ovulation phase, Luteal herbs).
+          phTxcEdDrop();   // a saved visit in the boxes is kept, not emptied
           presAcuPointsChecked = null; presAcuPressChecked = null; presAcuWatchChecked = []; presAcuAskNote = ""; presAcuComment = ""; presAcuTherapiesDraft = [];
           // presAcuPointsCustom is deliberately NOT reset here -- a point she
           // already typed in stays true regardless of which phase label this
@@ -95010,7 +95012,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       // her pick 4 (treatment-session audit, 2026-10-29): the one visit save lives in presAcuLogNow; Done saves through it
       { const vd = e.target.closest("[data-visit-done]"); if (vd) { phVisitDone(vd); return; } }
       { const ts = e.target.closest("[data-tv-same]"); if (ts) { const nm = phPfwName(); if (nm) phTodaySameAll(nm); return; } }   // her pick 3
-      if (e.target.closest("[data-pres-acu-log]")) { presAcuLogNow(); return; }
+      if (e.target.closest("[data-pres-acu-log]")) { phTxcEdDrop(); presAcuLogNow(); return; }   // another session starts from empty boxes, never a copy of the saved one
       // ---- Request 4: per-visit findings, draft state (the old chart panel is gone, law Phase 5; the exam pages borrow this draft) ----
       // all four handlers below patch just the .ph-visit-fnd wrapper in
       // place (presVisitFndRefresh) rather than renderPresPanel() -- same
@@ -104196,6 +104198,7 @@ or changing anything in Cliniko.
     presTreatOpen = false; presHistMoreOpen = false;
     presTpInlinePlanId = null; presTpInlineNew = false; presTpInlineLoose = false; presTpMainTab = null; presFlowMoreOpen = ""; presNavPick = null; presJsQ = "";
     phTpComboReset();   // the "treating more than one thing" switch starts off for every patient
+    phAcuDraftFlush(); phTxcEdDrop();   // the last patient's boxes are kept first
     presAcuOutcomeDraft = null; presAcuTicks = new Set();
     presAcuPhaseId = null; presAcuHerbInstruct = false;
     presAcuPointsChecked = null; presAcuPressChecked = null; presAcuWatchChecked = []; presAcuAskNote = ""; presAcuComment = "";
@@ -110845,8 +110848,9 @@ or changing anything in Cliniko.
       const name = phMsgDisplayName(phJourneyKey);
       const channel = phMsgContactPref(phJourneyKey) === "sms" ? "sms" : "email";
       const stats = phMsgPrepare({ names: [name], templateId: tmpl ? tmpl.id : null, subject: tmpl ? tmpl.subject : "", body, channel, context: null });
-      phJourneyTemplateId = null;
+      if (stats.ready.length) phJourneyTemplateId = null;
       phFlashShow(stats.ready.length ? "Message prepared" : `No ${channel === "sms" ? "phone" : "email"} on file for ${esc(phCkFirst(name))}`);
+      if (!stats.ready.length) { const b2 = document.getElementById("phJourneyBodyInput"); if (b2) b2.value = body; }   // nothing was prepared: her words stay in the box
       return;
     }
   });
@@ -151741,13 +151745,13 @@ Difficult to sweat|no_sweat_tend:r`;
   // (phCcGuessIds, then the first family the add box matches), else none yet -- Start Care Plan shows either way
   // the one writer for her words as the main concern, by patient name: the file's Came in for box and the booking card's
   // (her 2026-11-17 pick 1) both save through it. True when written.
-  function phCcSetWords(name, text, famId, signKey) {
+  function phCcSetWords(name, text, famId, signKey, keepNote) {   // keepNote: the same complaint reworded, its More info stays (her 2026-12-23 "it disappears")
     if (!name) return false;
     text = String(text || "").trim().slice(0, 140);
     const ok = text ? phCcAddOptions(text).map(o => o.f.id) : [];
     const fid = famId || phCcGuessIds(text).find(id => ok.includes(id)) || ok[0] || null;
     if (!fid && !text) return false;
-    if (!phCcWrite(name, c => { if (c.mainText !== text) delete c.note; c.main = fid; c.mainText = text; c.autoOff = !fid; if (signKey) c.mainFbrKey = signKey; else delete c.mainFbrKey; })) return false;
+    if (!phCcWrite(name, c => { if (c.mainText !== text && !keepNote) delete c.note; c.main = fid; c.mainText = text; c.autoOff = !fid; if (signKey) c.mainFbrKey = signKey; else delete c.mainFbrKey; })) return false;
     phCcFillCase(name); phCcFillAim(name);
     return true;
   }
@@ -155653,8 +155657,8 @@ Difficult to sweat|no_sweat_tend:r`;
   // the sessions the visit table shows under a day: its own, and an off day's filed under it (as phCxtVisit reads them)
   function phCxPtsSes(name, rec, day) { const A = phApptDays(name, rec); return (rec.acuSessions || []).filter(s => s && !s.noTreatment && (s.date === day || (!A.includes(s.date) && phApptFile(name, rec, s.date) === day))); }
   const phCxPtsFx = x => String(phAcuPointsFix(x) || "").split(", ").filter(Boolean);
-  function phCxPtsDay(name, day) {
-    const rec = phPatientPeek(name) || {}, ses = phCxPtsSes(name, rec, day);
+  function phCxPtsDay(name, day, ids) {   // ids: only these saved visits (the Treat chart's)
+    const rec = phPatientPeek(name) || {}, ses = phCxPtsSes(name, rec, day).filter(s => !ids || ids.includes(s.id));
     let l = ses.flatMap(s => [].concat(s.points || [], (s.mskAreas || []).flatMap(a => (a && a.pts) || []))).flatMap(phCxPtsFx);
     if (!l.length && !ses.some(s => s.ptsOwn)) { const cv = (rec.clinikoVisits || []).find(v => v && v.d === day); l = cv && cv.pt ? String(cv.pt).split(/\s*[·,]\s*/).filter(Boolean) : []; }   // ptsOwn: she edited this visit's points, so the imported note no longer fills in
     return [...new Set(l)];
@@ -155663,11 +155667,11 @@ Difficult to sweat|no_sweat_tend:r`;
     const day = phCxDayOf(name); if (day < keyOf(TODAY)) return phCxPtsDay(name, day);
     const M = phCxPrModel(name); return phCxRxParts(name, phCxPlanOf(phScripts().find(x => x.id === presOpenId) || {}, name), M, {}).drPts;
   }
-  function phCxPtsSet(name, list, dayArg) {   // dayArg: the date of the visit cell she is editing
+  function phCxPtsSet(name, list, dayArg, ids) {   // dayArg: the date of the visit cell she is editing
     const day = dayArg || phCxDayOf(name);
-    if (day < keyOf(TODAY)) {   // an earlier visit: filed under that day, never today's draft
+    if (day < keyOf(TODAY) || dayArg) {   // an earlier visit, or today's saved one (phTxcEdSave): filed under that day, never today's draft
       const rec = phPatientRec(name); if (!rec) return;
-      const ses = phCxPtsSes(name, rec, day).sort((a, b) => (a.at || 0) - (b.at || 0)), last = ses[ses.length - 1];
+      const ses = phCxPtsSes(name, rec, day).filter(s => !ids || ids.includes(s.id)).sort((a, b) => (a.at || 0) - (b.at || 0)), last = ses[ses.length - 1];
       const own = s => [].concat(s.points || []).flatMap(phCxPtsFx), imp = !!((rec.clinikoVisits || []).find(v => v && v.d === day) || {}).pt;
       if (last) {
         ses.forEach(s => (s.mskAreas || []).forEach(a => { if (a && Array.isArray(a.pts)) a.pts = a.pts.filter(p => phCxPtsFx(p).every(q => list.includes(q))); }));   // a point taken off goes from every session of the day
@@ -155685,6 +155689,7 @@ Difficult to sweat|no_sweat_tend:r`;
       savePharmacy();
       return;
     }
+    phTxcDayGuard(name, keyOf(TODAY));
     const planId = (phTpPlanForToday(name) || {}).id || null, ctx = presAcuCtx(name, planId), base = phAcuSplitList(ctx && ctx.treatedPhase && ctx.treatedPhase.points);
     const w = phTimers["acuDraft:" + name]; if (w) { clearTimeout(w.t); phTimers["acuDraft:" + name] = null; }
     presAcuPointsCustom = list.filter(p => !base.includes(p)); presAcuPointsChecked = new Set(list); if (list.length) presAcuNoTreatment = false;
@@ -156130,6 +156135,7 @@ Difficult to sweat|no_sweat_tend:r`;
   document.addEventListener("click", e => {
     const b = e.target instanceof Element && e.target.closest("#pharmacyPage [data-cx-samepts]"); if (!b) return;
     const name = phCxNameOf(b); if (!name) return;
+    phTxcDayGuard(name, keyOf(TODAY));
     const rec = phPatientRec(name), planId = (phTpPlanForToday(name) || {}).id || null, at = presOpenId, was = presAcuPointsCustom.slice(), ticked = presAcuPointsChecked ? new Set(presAcuPointsChecked) : null;
     const prev = rec.acuDraft ? JSON.parse(JSON.stringify(rec.acuDraft)) : null;
     // as the treatment chart's own last-visit copy: the plan's points are never listed twice, and only last visit's are ticked
@@ -156137,7 +156143,7 @@ Difficult to sweat|no_sweat_tend:r`;
     presAcuPointsCustom = list.filter(p => !base.includes(p)); presAcuPointsChecked = new Set(list); presAcuNoTreatment = false;
     presAcuDraftDo(name, planId); phCxRefresh(name);
     presSavedToast("✓ Points from last visit", { ms: 9000, undo: () => {
-      if (presOpenId === at) { presAcuPointsCustom = was; presAcuPointsChecked = ticked; presAcuDraftDo(name, planId); phCxRefresh(name); return; }
+      if (presOpenId === at) { phTxcDayGuard(name, keyOf(TODAY)); presAcuPointsCustom = was; presAcuPointsChecked = ticked; presAcuDraftDo(name, planId); phCxRefresh(name); return; }
       // another patient is open: only this patient's saved draft goes back, never the boxes on screen
       const r = phPatientRec(name); if (prev) r.acuDraft = prev; else delete r.acuDraft; savePharmacy();
     } });
@@ -156146,6 +156152,7 @@ Difficult to sweat|no_sweat_tend:r`;
   // draft's own autosave, at once on leaving the box). No repaint here: it would swallow the tap that took her out of the box
   function phCxPtsTake(el, now) {
     const name = phCxNameOf(el); if (!name) return;
+    phTxcDayGuard(name, keyOf(TODAY));
     const planId = (phTpPlanForToday(name) || {}).id || null;
     if (now) el.value = phAcuPointsFix(el.value);
     const list = [...new Set(phAcuSplitTyped(el.value))], ctx = presAcuCtx(name, planId), base = phAcuSplitList(ctx && ctx.treatedPhase && ctx.treatedPhase.points);
@@ -158912,7 +158919,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCnNoteText(name, rec, plan) {
     const today = keyOf(TODAY), out = [], add = v => { v = String(v || "").trim().replace(/\s*\n\s*/g, " · "); if (v && !out.includes(v)) out.push(v); };
     const s = (rec.acuSessions || []).filter(x => x && x.date === today && (!plan || !x.planId || x.planId === plan.id)).pop();
-    const ot = phScripts().find(x => x.id === presOpenId), live = !!(ot && phPatientKey(presPatientFor(ot) || "") === phPatientKey(name));
+    const ot = phScripts().find(x => x.id === presOpenId), live = !!(ot && phPatientKey(presPatientFor(ot) || "") === phPatientKey(name)) && !(phTxcEd && phTxcEd.day !== today);   // an earlier visit in the Treat boxes is not today's note
     const d = rec.acuDraft, dOk = !!(d && d.savedAt && keyOf(new Date(d.savedAt)) === today);
     if (s) { add(s.askNote); add(s.comments); }
     else { add(live && presAcuAskNote ? presAcuAskNote : dOk ? d.askNote : ""); add(live && presAcuComment ? presAcuComment : dOk ? d.comment : ""); }
@@ -159838,6 +159845,7 @@ Difficult to sweat|no_sweat_tend:r`;
     document.querySelectorAll("#pharmacyPage [data-visit-note]").forEach(el => { el.value = presAcuComment; });
   }
   function phLvApply(name) {
+    phTxcDayGuard(name, keyOf(TODAY));
     const rec = phPatientRec(name), d = rec ? phLvData(name, rec) : null;
     if (!d) return;
     const key = phPatientKey(name), sel = phLvSel[key] || {};
@@ -174057,6 +174065,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const carry = {};
     wrap.querySelectorAll("input[id]").forEach(inp => { carry[inp.id] = inp.value; });
     const tmp = document.createElement("div");
+    phTxcFill = false;
     tmp.innerHTML = wrap.dataset.acuChart ? phTxcHtml(name, sessions) : wrap.dataset.acuMerged
       ? phTpVisitTableHtml(name, sessions, { planId: activePlan && activePlan.id, meta: wrap.dataset.txMeta || "", phaseNote: (() => { const el = wrap.querySelector(".ph-tx-under .ph-tp-announce"); return el ? el.outerHTML : ""; })(), mid: (wrap.querySelector(":scope > .ph-tx-mid") || {}).innerHTML || "", linePhaseId: wrap.dataset.txLine || "" })
       : presAcuOpenHtml(name, sessions, { planId: activePlan && activePlan.id, compact: !!wrap.dataset.acuCompact });
@@ -174075,6 +174084,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // used only in the no-active-plan fallback, never swapped.
     const ACU_CARRY_ALIAS = { presAcuPressExtra: "presAcuPressFree", presAcuPressFree: "presAcuPressExtra" };
     Object.keys(carry).forEach(id => {
+      if (phTxcFill && wrap.dataset.acuChart && /^presAcu(Points[RL]?|AskNote|Comment)$/.test(id)) return;   // the chart just filled these from the saved visit
       const inp = next.querySelector("#" + id) || (ACU_CARRY_ALIAS[id] && next.querySelector("#" + ACU_CARRY_ALIAS[id]));
       if (inp) inp.value = carry[id];
     });
@@ -174130,6 +174140,12 @@ Difficult to sweat|no_sweat_tend:r`;
   }
   function presAcuDraftDo(name, planId) {
     if (!name) return;
+    if (phTxcEd && phTxcEd.pk === phPatientKey(name)) {   // the boxes hold a saved visit: it is kept there, never as a draft beside it
+      const ok = phTxcEdSave();
+      if (ok === null) { phTxcEdDrop(); return; }
+      presAcuDraftStatusPatch(ok ? "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Not saved", ok);
+      return ok;
+    }
     const rec = phPatientRec(name);
     const snap = presAcuDraftSnapshot();
     if (presAcuDraftIsEmpty(snap) && !(snap.pointsChecked && !snap.pointsChecked.length)) {   // every point unticked is kept too
@@ -174153,8 +174169,9 @@ Difficult to sweat|no_sweat_tend:r`;
   // her 2026-12-10 report: the tap saves in place. phFlashShow redrew the whole page (and said "Draft saved" even when nothing was)
   function presAcuDraftSaveNow(name, planId) {
     if (!name) return;
-    const ok = presAcuDraftDo(name, planId);
-    presSavedToast(ok ? "✓ Draft saved" : "Nothing to save yet");
+    const ok = presAcuDraftDo(name, planId), ed = !!phTxcEd && phTxcEd.pk === phPatientKey(name);
+    if (ed && !ok) return;   // the save failed and said so
+    presSavedToast(ed ? "✓ Saved" : ok ? "✓ Draft saved" : "Nothing to save yet");
   }
   function presAcuDraftClear(name) {
     if (!name) return;
@@ -174356,7 +174373,8 @@ Difficult to sweat|no_sweat_tend:r`;
     // her "yes" 2026-09-20: acupuncture not tracked for this patient = a
     // herbs-only visit every time -- Ask · Response · Herbs · Next · Log
     // check-in, no points, no toggle to turn acupuncture on from here
-    const herbsOnly = !((phPatientPeek(name) || {}).acuEnabled);
+    // a saved acupuncture visit in the Treat boxes stays one, tracking or not
+    const herbsOnly = !((phPatientPeek(name) || {}).acuEnabled) && !(!presAcuNoTreatment && phTxcEdOn(name, phTxcD(name)));
     if (herbsOnly) presAcuNoTreatment = true;
     const plans = phTpPlans(name);
     // her review-caught bug 2026-09-18: a patient can genuinely have TWO
@@ -175032,6 +175050,7 @@ Difficult to sweat|no_sweat_tend:r`;
   let phTxcChk = null;       // the Checks chip whose control is open: "av" | "rf" (view state)
   let phTxcChkPk = "";       // the patient it belongs to (another patient opens: closed)
   function phTxcHtml(name, sessions) {
+    try { phTxcSync(name); } catch (e) { console.warn("[treat]", e); }   // the day's saved visit is in the boxes
     const rec = phPatientPeek(name) || {};
     sessions = sessions || (rec.acuSessions || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.at || 0) - (a.at || 0));
     const tmp = document.createElement("div");
@@ -175144,7 +175163,9 @@ Difficult to sweat|no_sweat_tend:r`;
     // Save draft first, then the Next chips, the status last: the status word changes length ("Saving…", "Draft saved 2:14 pm") and must
     // never move a button under her pointer. The Points box tidies her words as the tap leaves it, which saves again: with the status
     // first, the button slid away between the press and the release and the tap was lost (her 2026-12-10 report, found testing the fix)
-    const foot = `<div class="ph-txc-ft">${oh(q(".ph-acu-savedraftbtn"))}${phMonthNextHtml(name, true)}${oh(q(".ph-acu-draftstatus"))}<span class="sp"></span>${oh(q(".ph-acu-logbtn"))}</div>`;
+    const edOn = phTxcEdOn(name, today), stat = q(".ph-acu-draftstatus");   // a saved visit keeps itself as she types: no Save draft
+    if (edOn && stat) { stat.textContent = "Saved"; stat.classList.add("saved"); }
+    const foot = `<div class="ph-txc-ft">${edOn ? "" : oh(q(".ph-acu-savedraftbtn"))}${phMonthNextHtml(name, true)}${oh(stat)}<span class="sp"></span>${oh(q(".ph-acu-logbtn"))}</div>`;
     const attrs = ["acuName", "acuPlan", "acuHerbsonly"].map(k => root.dataset[k] != null ? ` data-${k.replace(/[A-Z]/g, c => "-" + c.toLowerCase())}="${esc(root.dataset[k])}"` : "").join("");
     return `<div class="ph-acu-open ph-txc${L ? " has-l" : ""}"${attrs} data-acu-compact="1" data-acu-chart="1"><table class="ph-txc-t"><colgroup><col class="ck"><col>${L ? `<col class="cl">` : ""}</colgroup>${head}<tbody>${rows}</tbody></table>${foot}${phCcDxListHtml()}</div>`;
   }
@@ -175153,17 +175174,141 @@ Difficult to sweat|no_sweat_tend:r`;
   // an earlier visit opened on the Treat chart loads that visit's own comment into the Comments box (her 2026-12-20 "when i click on the 16th there is no way to edit the text"):
   // what it held (a saved session's comments, else the imported note's plan) is the text; Done writes her edit back to that visit, replacing it
   let phTxcCmLoad = null;   // { pk, day, text }
+  // SAVED STAYS ON THE PAGE (her 2026-12-23 "when i save treatment notes, it disappears. i dont like this anywhere in the app"): the chart's day has a saved
+  // visit = its points, therapies, her words, comments, None and formula pick are in the boxes, and typing there changes THAT visit (kept as she
+  // types, like the Advice box; no draft and never a second session). phTxcEd names the visit in the boxes and what it held, so only a box she
+  // changed is written, and a box she did not touch follows a change made on another page
+  let phTxcEd = null;      // { pk, name, day, sid, ids, base }: ids = every saved visit of the day the boxes show, and the only ones a save may touch
+  let phTxcFill = false;   // the boxes were just filled or emptied here: the repaint must not carry the old typed words over them
+  const phTxcThOn = l => (Array.isArray(l) ? l : []).filter(x => x && x.on);
+  const phTxcClone = x => JSON.parse(JSON.stringify(x));
+  function phTxcDaySes(name, rec, day) {
+    const plan = phTpPlanForToday(name, null);
+    const all = ((rec && rec.acuSessions) || []).filter(s => s && s.date === day && (!plan || !s.planId || s.planId === plan.id)).sort((a, b) => (a.at || 0) - (b.at || 0)), real = all.filter(s => !s.noTreatment);
+    const l = all[all.length - 1];
+    return real.length || !l ? real : all.filter(s => s === l || s.ntBy === l.id);   // ntBy: put on None together with it
+  }
+  // what the day's saved visit holds, one value a box
+  function phTxcHeld(name, rec, day, S) {
+    const t = S[S.length - 1], nt = !!t.noTreatment, keep = (nt && t.ntKeep) || {}, own = phVrOf(rec, day).pl;
+    const join = k => [...new Set(S.map(s => String(s[k] || "").trim()).filter(Boolean))].join("; ");
+    const ts = S.slice().reverse().find(s => phTxcThOn(s.treatmentTherapies).length);
+    return { pts: (nt ? phAcuSplitTyped(keep.points) : phCxPtsDay(name, day, S.map(s => s.id))).join(", "), th: phTxcClone((nt ? keep.th : ts && ts.treatmentTherapies) || []), ask: join("askNote"),
+      cm: own ? phVrShow("pl", own) : join("comments") || (day < keyOf(TODAY) && !nt ? phTxcOwnCm(name, rec, day) : ""), nt,
+      hb: day === keyOf(TODAY) && (!!t.herbInstructed || phHbsNow(name) === "cont"), fn: (t.fPick && t.fPick.n) || t.herbInstructedFormula || "", fs: (t.fPick && t.fPick.s) || "" };
+  }
+  const phTxcSame1 = (k, a, b) => k === "th" ? JSON.stringify(phTxcThOn(a)) === JSON.stringify(phTxcThOn(b)) : a === b;
+  function phTxcBoxes(name) {
+    return { pts: (presAcuPointsChecked ? [...presAcuPointsChecked] : presAcuPointsCustom || []).join(", "), th: phTxcClone(presAcuTherapiesDraft || []), ask: String(presAcuAskNote || "").trim(), cm: String(presAcuComment || "").trim(), nt: !!presAcuNoTreatment,
+      hb: !!presAcuHerbInstruct || phHbsNow(name) === "cont", fn: presAcuInstructFormula || "", fs: presAcuInstructSrc || "" };
+  }
+  function phTxcPut(k, v) {
+    if (k === "pts") { presAcuPointsCustom = phAcuSplitTyped(v); presAcuPointsChecked = null; }
+    else if (k === "th") presAcuTherapiesDraft = phTxcClone(v);
+    else if (k === "ask") presAcuAskNote = v;
+    else if (k === "cm") presAcuComment = v;
+    else if (k === "nt") presAcuNoTreatment = v;
+    else if (k === "hb") presAcuHerbInstruct = v;
+    else if (k === "fn") presAcuInstructFormula = v || null;
+    else if (k === "fs") presAcuInstructSrc = v || null;
+  }
+  const phTxcTyped = () => !!((presAcuPointsCustom || []).length || (presAcuPointsChecked && presAcuPointsChecked.size) || phTxcThOn(presAcuTherapiesDraft).length || String(presAcuAskNote || "").trim() || String(presAcuComment || "").trim());
+  function phTxcEmpty() {
+    presAcuPointsCustom = []; presAcuPointsChecked = null; presAcuTherapiesDraft = []; presAcuAskNote = ""; presAcuComment = "";
+    presAcuNoTreatment = false; presAcuHerbInstruct = false; presAcuInstructFormula = null; presAcuInstructSrc = null; phTxcCmLoad = null; phTxcFill = true;
+  }
+  // the visit's comment where Case and Complaints read it: an earlier day always (one amendment a sitting, however often it saves), today only when it is already kept there
+  function phTxcCmWrite(rec, day, val, ed) {
+    const past = day < keyOf(TODAY), cur0 = phVrOf(rec, day);
+    if (!past && !cur0.pl) return;
+    const was = phVrShow("pl", cur0.pl), v = val || (past ? { k: "x" } : "");
+    rec.vrec = rec.vrec || {}; const cur = rec.vrec[day] = rec.vrec[day] || {};
+    if (v) cur.pl = v; else delete cur.pl;
+    if (past) {
+      const am = cur.am || [], l = ed && ed.am && am.find(a => a.at === ed.am && a.k === "pl");
+      if (l) l.to = val; else { const at = Date.now(), from = was || (ed ? ed.base.cm : ""); if (from !== val) { cur.am = am.concat([{ at, k: "pl", from, to: val }]); if (ed) ed.am = at; } }
+    }
+    if (!Object.keys(cur).length) delete rec.vrec[day];
+  }
+  // true = kept (or nothing to keep), false = the save failed, null = the visit in the boxes is gone
+  function phTxcEdSave() {
+    const ed = phTxcEd; if (!ed) return null;
+    const r0 = phPatientPeek(ed.name); if (!r0 || !(r0.acuSessions || []).some(s => s && s.id === ed.sid)) return null;
+    const now = phTxcBoxes(ed.name), ch = Object.keys(now).filter(k => !phTxcSame1(k, now[k], ed.base[k]));
+    if (!ch.length) return true;
+    const rec = phPatientRec(ed.name), day = ed.day, t = rec.acuSessions.find(s => s && s.id === ed.sid), S = rec.acuSessions.filter(s => s && ed.ids.includes(s.id)), has = k => ch.includes(k);
+    if (has("nt")) {
+      if (now.nt) { S.forEach(s => { s.noTreatment = true; s.points = ""; delete s.treatmentTherapies; if (s !== t) s.ntBy = t.id; }); t.ntKeep = { points: now.pts, th: now.th }; }
+      else { S.forEach(s => { if (s === t || s.ntBy === t.id) { delete s.noTreatment; delete s.ntBy; } }); delete t.ntKeep; if (!rec.acuEnabled) rec.acuEnabled = true; if (!t.phaseLabel) { try { const P = phTpPlanForToday(ed.name, t.planId || null), p = P && phTpLivePhase(rec, P, day); if (p) t.phaseLabel = p.label; } catch (e) { /* no plan */ } } }
+    } else if (now.nt && (has("pts") || has("th"))) t.ntKeep = { points: now.pts, th: now.th };
+    if (!now.nt) {
+      if (has("pts") || has("nt")) {   // what she added and took off, over what the visit holds now (a point added on another device stays)
+        const fx = v => [...new Set(phAcuSplitTyped(v).flatMap(phCxPtsFx))], N = fx(now.pts), B = fx(ed.base.pts), cur = has("nt") ? [] : phCxPtsDay(ed.name, day, ed.ids);
+        phCxPtsSet(ed.name, [...new Set(has("nt") ? N : cur.filter(p => N.includes(p) || !B.includes(p)).concat(N.filter(p => !B.includes(p))))], day, ed.ids);
+      }
+      if (has("th") || has("nt")) { const h = S.slice().reverse().find(s => phTxcThOn(s.treatmentTherapies).length) || t; if (phTxcThOn(now.th).length) h.treatmentTherapies = phTxcClone(now.th); else delete h.treatmentTherapies; }
+    }
+    // several visits saved on one day show as one text: it is kept once, on the visit in the boxes
+    [["ask", "askNote"], ["cm", "comments"]].forEach(([k, f]) => { if (has(k)) S.concat(t).forEach(s => { if (s !== t || !now[k]) delete s[f]; else s[f] = now[k]; }); });
+    if (has("cm")) phTxcCmWrite(rec, day, now.cm, ed);
+    if (has("fn") || has("fs")) { if (now.fn) t.fPick = { n: now.fn, s: now.fs }; else delete t.fPick; }
+    if (day === keyOf(TODAY) && (has("hb") || (has("fn") && t.herbInstructed)) && !phAcuHerbsOn(ed.name, day)) {
+      if (now.hb) { t.herbInstructed = true; if (now.fn) t.herbInstructedFormula = now.fn; } else { delete t.herbInstructed; delete t.herbInstructedFormula; }
+    }
+    if (savePharmacy() === false) { presSavedToast(PH_PAT_SAVE_FAIL); return false; }
+    ed.base = now;
+    return true;
+  }
+  // the saved visit leaves the boxes (another patient, another day): what she changed is kept first
+  function phTxcEdDrop() {
+    if (!phTxcEd) return;
+    const k = "acuDraft:" + phTxcEd.name, w = phTimers[k]; if (w) { clearTimeout(w.t); phTimers[k] = null; }
+    try { phTxcEdSave(); } catch (e) { console.warn("[treat]", e); }
+    phTxcEd = null; phTxcEmpty();
+  }
+  // another page writes a day that is not the visit in the boxes (Complaints on Today after Treat on the 16th): that visit is put away first, and
+  // the day's own draft comes back, so one day's points or words never land on another
+  function phTxcDayGuard(name, day) {
+    if (!name || !phTxcEd || phTxcEd.pk !== phPatientKey(name) || phTxcEd.day === day) return;
+    phTxcEdDrop(); presAcuDraftRestore(name);
+  }
+  // a draft still waiting from her last key is kept under the patient it was typed for, before the boxes change hands
+  function phAcuDraftFlush() {
+    Object.keys(phTimers).forEach(k => { const p = phTimers[k]; if (!p || k.indexOf("acuDraft:") !== 0) return; clearTimeout(p.t); phTimers[k] = null; try { p.fn(); } catch (e) { console.warn("[draft]", e); } });
+  }
+  // on every draw of the chart, before it reads the boxes
+  function phTxcSync(name) {
+    const pk = phPatientKey(name), day = phTxcD(name);
+    if (phTxcEd && (phTxcEd.pk !== pk || phTxcEd.day !== day)) phTxcEdDrop();
+    const rec = phPatientPeek(name) || {}, S = phTxcDaySes(name, rec, day), t = S[S.length - 1];
+    if (phTxcEd && (!t || t.id !== phTxcEd.sid || S.map(s => s.id).join() !== phTxcEd.ids.join())) phTxcEdDrop();   // that visit was taken away, or a newer one was saved
+    if (!t) return;
+    const H = phTxcHeld(name, rec, day, S);
+    if (!phTxcEd) {
+      if (phTxcTyped() && !(phTxcCmLoad && phTxcCmLoad.pk === pk && !phTxcBoxesBut(phTxcCmLoad.text))) return;   // words not saved yet are never covered: Done adds them to the visit
+      phTxcEmpty();
+      Object.keys(H).forEach(k => phTxcPut(k, H[k]));
+      phTxcEd = { pk, name, day, sid: t.id, ids: S.map(s => s.id), base: phTxcBoxes(name) };
+      return;
+    }
+    const B = phTxcBoxes(name);
+    Object.keys(H).forEach(k => { if (phTxcSame1(k, B[k], phTxcEd.base[k]) && !phTxcSame1(k, H[k], phTxcEd.base[k])) { phTxcPut(k, H[k]); phTxcEd.base[k] = phTxcBoxes(name)[k]; phTxcFill = true; } });
+  }
+  // anything typed besides the comment that was loaded for her
+  const phTxcBoxesBut = tx => !!((presAcuPointsCustom || []).length || (presAcuPointsChecked && presAcuPointsChecked.size) || phTxcThOn(presAcuTherapiesDraft).length || String(presAcuAskNote || "").trim() || presAcuComment !== tx);
+  const phTxcEdOn = (name, day) => !!phTxcEd && phTxcEd.pk === phPatientKey(name) && phTxcEd.day === day && ((phPatientPeek(name) || {}).acuSessions || []).some(s => s && s.id === phTxcEd.sid);
   function phTxcOwnCm(name, rec, day) {
     const ses = (rec.acuSessions || []).filter(x => x && x.date === day && !x.noTreatment);
     return ses.map(x => String(x.comments || "").trim()).filter(Boolean).join("; ") || String((phVrCompose(name, rec, day) || {}).plan || "").trim();
   }
   function phTxcPick(host, day) {
     const name = host && host.dataset.acuName; if (!name) return;
+    phTxcEdDrop();   // the visit in the boxes keeps what she changed; its words never follow her to another day
     const pk = phPatientKey(name), rec = phPatientPeek(name);
     if (phTxcCmLoad && phTxcCmLoad.pk === pk && presAcuComment === phTxcCmLoad.text) presAcuComment = "";   // the old day's loaded text never follows her to another day
     phTxcCmLoad = null;
     phTxcSet(name, day);
-    if (day && rec && !presAcuComment) { const tx = phTxcOwnCm(name, rec, day); if (tx) { presAcuComment = tx; phTxcCmLoad = { pk, day, text: tx }; } }
+    if (day && rec && !presAcuComment && !phTxcDaySes(name, rec, day).length) { const tx = phTxcOwnCm(name, rec, day); if (tx) { presAcuComment = tx; phTxcCmLoad = { pk, day, text: tx }; } }
     host.querySelectorAll("input[id^='phTxcVr-']").forEach(el => el.removeAttribute("id"));   // the refresh must not carry the old day's typed box into the new day's
     presAcuOpenRefresh();
   }
@@ -175205,6 +175350,8 @@ Difficult to sweat|no_sweat_tend:r`;
     if (savePharmacy() === false) { presSavedToast(PH_PAT_SAVE_FAIL); return; }
     phTxcAfter(name, ids);
     presSavedToast(ids.length > 1 ? `✓ ${ids.length} from last visit` : "✓ From last visit", { ms: 9000, undo: () => {
+      if (phTxcD(name) !== today) phTxcPick(document.querySelector("#pharmacyPage .ph-txc"), today === keyOf(TODAY) ? "" : today);   // she moved to another visit: back to the one this undoes
+      if (phTxcD(name) !== today) return;
       const r2 = phPatientRec(name);
       if (ids.includes("cc")) { if (snap.cc) r2.complaint = snap.cc; else delete r2.complaint; }
       if (ids.includes("dx")) snap.dx();
@@ -183932,12 +184079,17 @@ Difficult to sweat|no_sweat_tend:r`;
     const all = (rec.acuSessions || []).filter(s => s && s.date === day && mine(s)).sort((a, b) => (a.at || 0) - (b.at || 0));
     const t = all.filter(s => !s.noTreatment).pop() || all.pop(); if (!t) return;
     const typed = (presAcuPointsCustom || []).slice(), have = phAcuSplitTyped(String(t.points || "")), add = typed.filter(p => !have.includes(p));
+    if (t.noTreatment && !presAcuNoTreatment && (add.length || phTxcThOn(presAcuTherapiesDraft).length)) { delete t.noTreatment; delete t.ntKeep; if (!rec.acuEnabled) rec.acuEnabled = true; }   // saved as herbs only, then points: an acupuncture visit
     if (add.length && !t.noTreatment) t.points = have.concat(add).join(", ");
     const more = (cur, v) => { v = String(v || "").trim(); cur = String(cur || "").trim(); return !v || cur.includes(v) ? cur : cur ? cur + "; " + v : v; };
     if (presAcuAskNote) t.askNote = more(t.askNote, presAcuAskNote);
     if (!presAcuComment && phTxcCmLoad && phTxcCmLoad.pk === phPatientKey(name) && phTxcCmLoad.day === day && phTxcCmLoad.cleared) t.comments = "";
     if (presAcuComment) t.comments = phTxcCmLoad && phTxcCmLoad.pk === phPatientKey(name) && phTxcCmLoad.day === day ? presAcuComment : more(t.comments, presAcuComment);   // a loaded text she edited replaces the old one
-    if (!t.noTreatment && !t.treatmentTherapies && presAcuTherapiesDraft.some(x => x && x.on)) t.treatmentTherapies = JSON.parse(JSON.stringify(presAcuTherapiesDraft));
+    { const pl = phVrOf(rec, day).pl; if (pl && presAcuComment && !(phTxcCmLoad && phTxcCmLoad.pk === phPatientKey(name) && phTxcCmLoad.day === day)) phTxcCmWrite(rec, day, more(phVrShow("pl", pl), presAcuComment)); }   // the visit's comment is kept there too
+    // each therapy she ticked joins the visit; one it already has gains her words
+    const thJoin = cur => { const out = phTxcClone(cur || []); phTxcThOn(presAcuTherapiesDraft).forEach(x => { const i = out.findIndex(y => y && y.key === x.key); if (i < 0) out.push(phTxcClone(x)); else { const y = out[i]; ["note", "both", "left", "right"].forEach(k => { if (x[k]) y[k] = y.on ? more(y[k], x[k]) : x[k]; }); if (x.side) y.side = x.side; y.on = true; } }); return out; };
+    if (phTxcThOn(presAcuTherapiesDraft).length && !t.noTreatment) t.treatmentTherapies = thJoin(t.treatmentTherapies);
+    if (t.noTreatment && (add.length || phTxcThOn(presAcuTherapiesDraft).length)) { const k0 = t.ntKeep || {}; t.ntKeep = { points: [...new Set(phAcuSplitTyped(k0.points).concat(typed))].join(", "), th: thJoin(k0.th) }; }   // both on None: kept for when None comes off
     presAcuPointsCustom = []; presAcuPointsChecked = null; presAcuAskNote = ""; presAcuComment = ""; presAcuTherapiesDraft = [];
     presAcuDraftClear(name); phTxcSet(name, null); savePharmacy();
   }
@@ -183951,17 +184103,20 @@ Difficult to sweat|no_sweat_tend:r`;
     const plan = (planId && phTpFindPlan(name, planId)) || phTpPlanForToday(name, null);
     // the Treat chart's Visit row: an earlier day files that day's visit (presAcuLogNow opts.date: its booking, its date); anywhere else it is today
     const D = btn && btn.closest(".ph-txc") ? phTxcSel(name) : null;
+    phTxcDayGuard(name, D || keyOf(TODAY));
     const cmL = D && phTxcCmLoad && phTxcCmLoad.day === D && phTxcCmLoad.pk === phPatientKey(name) ? phTxcCmLoad : null;   // never another patient's loaded text
     if (cmL) { if (presAcuComment === cmL.text) presAcuComment = ""; else { cmL.cleared = !presAcuComment; phVrWrite(name, D, "pl", presAcuComment); } }   // unchanged saves nothing; changed, even emptied, is that visit's comment everywhere (the case table reads it too)
     const today = D || keyOf(TODAY), mine = s => !!s && s.date === today && (!plan || !s.planId || s.planId === plan.id);
-    const rec0 = phPatientPeek(name) || {};
-    if (!(rec0.acuSessions || []).some(mine)) {
+    const rec0 = phPatientPeek(name) || {}, at0 = D && phTxcAt ? Object.assign({}, phTxcAt) : null;
+    if (phTxcEdOn(name, today)) { if (phTxcEdSave() === false) return; }   // the saved visit is in the boxes: her changes go into it
+    else if (!(rec0.acuSessions || []).some(mine)) {
       // a herbs-only booking, or acupuncture tracking off, saves as a herbs check-in unless she ticked or added points herself
       const ap = D ? phApptList().find(a => a.date === D && a.service !== "Break" && phPatientKey(a.patient) === phPatientKey(name)) : phApptNearestNow(name);
       if (!rec0.acuEnabled && phAcuTyped()) presAcuNoTreatment = false;   // tracking off forces the toggle on; it was never her choice
       if (!presAcuNoTreatment && (!rec0.acuEnabled || (ap && phApptHerbsOnly(ap))) && !phAcuSeen(name, rec0, plan)) presAcuNoTreatment = true;
       if (!presAcuLogNow({ name, planId: plan && plan.id, date: D || undefined, after: () => {} })) return;
-    } else if (D) phTxcMergeDay(name, D, mine);   // that visit already has its session: what she typed is added to it, no second session
+    } else phTxcMergeDay(name, today, mine);   // that visit already has its session (today's too, 2026-12-23): what she typed is added to it, no second session
+    phTxcCmLoad = null; if (at0) phTxcAt = at0;   // the chart stays on the visit she saved, its words in the boxes (phTxcSync)
     const s = ((phPatientPeek(name) || {}).acuSessions || []).filter(mine).pop();
     const nx = plan ? phTpNextDue(name, plan) : null, nap = nx && nx.k === "booked" ? phApptList().find(a => a.id === nx.id) : null;
     const when = nx ? `${nx.k === "booked" ? "" : "~"}${phTpDayLabel(nx.date)}${nap && nap.time ? " " + phCkTime12(nap.time) : ""}` : "";
@@ -200409,6 +200564,7 @@ Please let me know if you have any questions.`;
     presTreatOpen = false; presHistMoreOpen = false;
     presTpInlinePlanId = null; presTpInlineNew = false; presTpInlineLoose = false; presTpMainTab = null;
     phTpComboReset();   // the "treating more than one thing" switch starts off for every patient
+    phAcuDraftFlush(); phTxcEdDrop();   // the last patient's boxes are kept first
     presAcuOutcomeDraft = null; presAcuTicks = new Set();
     presAcuPhaseId = null; presAcuHerbInstruct = false;
     presAcuPointsChecked = null; presAcuPressChecked = null; presAcuWatchChecked = []; presAcuAskNote = ""; presAcuComment = "";
@@ -203092,6 +203248,7 @@ Then send:
         const pf = back ? [] : phPmPainsOf(rec).filter(p => Array.isArray(p.f) && p.f.length).map(p => ({ r: p.r, s: p.s, f: p.f.slice() }));
         if (pf.length) session.pains = pf;
       } catch (e) { /* the pain table never blocks logging */ }
+      if (!back && presAcuInstructFormula) session.fPick = { n: presAcuInstructFormula, s: presAcuInstructSrc || "" };   // the formula she picked shows again when the visit is on the chart
       rec.acuSessions.push(session);
       // her pick 2026-10-22 (progression tracking): snapshot dx pattern
       // state at session save time -- feeds the confidence rings, sign-
