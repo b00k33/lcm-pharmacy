@@ -47813,6 +47813,141 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
 @media (max-width: 640px) { body.ph-pnl-open #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl { left: 0; width: auto; box-shadow: none; } }
 
 </style>
+<script>/* SPEED, for every rule (her 2026-12-25 "this page feels laggy"): hundreds of :has() rules together make the browser restyle the whole
+   page on each change (about 65 ms, several times a tap). This reads the stylesheet above once and turns each :has(x) into an attribute (hs-1, hs-2, ...)
+   that it keeps right as the page changes, so a :has() can still be written as usual and costs little. Same meaning, same specificity.
+   Left native: a condition on hover, focus or an empty box, which the page is not told about. */
+(function () {
+  var LIVE = /:(?:hover|focus|active|checked|placeholder-shown|target|valid|invalid|indeterminate|open|modal|autofill|fullscreen|popover)/;
+  var conds = [], ids = new Map(), byKey = new Map(), odd = [], attrs = new Set(['class', 'id', 'hidden', 'disabled']), sib = new Set(), all = new Set();
+  function close(s, i) {   // the index after the bracket that opens at i
+    for (var d = 0, q = ''; i < s.length; i++) {
+      var c = s[i];
+      if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === '"' || c === "'") q = c; else if (c === '(' || c === '[') d++; else if ((c === ')' || c === ']') && !--d) return i + 1;
+    }
+    return i;
+  }
+  function parts(s) {   // the commas outside brackets
+    var out = [], a = 0;
+    for (var i = 0; i < s.length; i++) { if (s[i] === '(' || s[i] === '[') i = close(s, i) - 1; else if (s[i] === ',') { out.push(s.slice(a, i)); a = i + 1; } }
+    out.push(s.slice(a)); return out;
+  }
+  function spec(s) {   // specificity [ids, classes, tags] of one selector
+    var n = [0, 0, 0], best = function (l) { return l.map(spec).sort(function (a, b) { return b[0] - a[0] || b[1] - a[1] || b[2] - a[2]; })[0]; };
+    for (var i = 0; i < s.length;) {
+      var c = s[i], m;
+      if (c === '[') { n[1]++; i = close(s, i); }
+      else if ((m = /^[#.](?:\\.|[\w-]|[^\x00-\x7f])+/.exec(s.slice(i)))) { n[c === '#' ? 0 : 1]++; i += m[0].length; }
+      else if ((m = /^(::?)([\w-]+)/.exec(s.slice(i)))) {
+        i += m[0].length; var f = s[i] === '(' ? s.slice(i + 1, (i = close(s, i)) - 1) : null;
+        if (m[1] === '::') n[2]++; else if (f !== null && /^(not|is|has)$/.test(m[2])) { var b = best(parts(f)); n[0] += b[0]; n[1] += b[1]; n[2] += b[2]; } else if (m[2] !== 'where') n[1]++;
+      }
+      else if ((m = /^[a-zA-Z][\w-]*/.exec(s.slice(i)))) { n[2]++; i += m[0].length; } else i++;
+    }
+    return n;
+  }
+  function same(arg) {   // matches nothing, weighs what the condition weighed
+    var b = parts(arg).map(spec).sort(function (x, y) { return y[0] - x[0] || y[1] - x[1] || y[2] - x[2]; })[0];
+    return ('hs-0 '.repeat(b[2]) + (b[2] ? '' : ':where(hs-0)') + '#hs-0'.repeat(b[0]) + '.hs-0'.repeat(b[1])).replace(/ (?=[#.])/, '').replace(/ $/, '');
+  }
+  function anchor(s, i) {   // the element a :has at i is asked of: its own tag, id and classes
+    for (;;) {
+      var a = i, d = 0;
+      while (a > 0) { var c = s[a - 1]; if (c === ')' || c === ']') d++; else if (c === '(' || c === '[') { if (!d) break; d--; } else if (!d && /[\s>+~,]/.test(c)) break; a--; }
+      var out = '', rest = '', j = a, k, m;
+      while (j < s.length) {
+        if (s[j] === '[') { k = close(s, j); rest += s.slice(j, k); j = k; continue; }
+        if (/[\s>+~,)]/.test(s[j])) break;
+        if ((m = /^::?[\w-]+/.exec(s.slice(j)))) { k = j + m[0].length; if (s[k] === '(') k = close(s, k); if (m[0] === ':is' && !/:has\(/.test(s.slice(j, k)) && !LIVE.test(s.slice(j, k))) rest += s.slice(j, k); j = k; continue; }
+        out += s[j++];
+      }
+      out = out.replace(/^\*/, ''); if (out || rest) return out || rest;
+      if (s[a - 1] !== '(') return '';
+      m = /:(not|is|where)$/.exec(s.slice(0, a - 1)); if (!m) return '';
+      i = a - 1 - m[0].length;
+    }
+  }
+  function feet(arg) {   // the classes, ids, tags or attributes a change must touch to alter the answer; null = any change can
+    if (/:(?:first|last|nth|only)|[*+~]/.test(arg.replace(/\[[^\]]*\]/g, ''))) return null;
+    for (var i; (i = arg.indexOf(':not(')) >= 0;) arg = arg.slice(0, i) + ':no' + arg.slice(close(arg, i + 4));
+    var out = [], ok = arg.replace(/\[\s*([\w-]+)[^\]]*\]/g, '[$1]').split(/[\s>,()]+/).filter(Boolean).every(function (p) {
+      var m = /[#.][\w-]+/.exec(p) || /\[[\w-]+/.exec(p) || /^[a-zA-Z][\w-]*/.exec(p);
+      if (m) out.push(/^[#.[]/.test(m[0]) ? m[0] : m[0].toUpperCase()); return m || p === ':is' || p === ':where';
+    });
+    return ok && out.length ? out : null;
+  }
+  function turn(s) {
+    var out = '', a = 0, i;
+    while ((i = s.indexOf(':has(', a)) >= 0) {
+      var e = close(s, i + 4), arg = s.slice(i + 5, e - 1).trim(), an = LIVE.test(arg) ? '' : anchor(s, i);
+      out += s.slice(a, i);
+      if (!an) out += s.slice(i, e);
+      else {
+        var k = an + '|' + arg, c = ids.get(k);
+        if (!c) {
+          c = { a: an, h: ':has(' + arg + ')', n: 'hs-' + (conds.length + 1), z: same(arg), f: feet(arg) }; ids.set(k, c); conds.push(c); all.add(an);
+          if (parts(arg).some(function (p) { return /^\s*[+~]/.test(p); })) sib.add(an);
+          var key = /^[a-zA-Z][\w-]*$/.test(an) ? an.toUpperCase() : /^[\[:]/.test(an) ? '' : /[#.][^#.]+$/.exec(an)[0]; (key ? byKey.get(key) || byKey.set(key, []).get(key) : odd).push(c);
+          ((an + arg).match(/\[\s*[\w-]+/g) || []).forEach(function (x) { attrs.add(x.slice(1).trim()); });
+        }
+        out += ':is(:where([' + c.n + ']),' + c.z + ')';
+      }
+      a = e;
+    }
+    return out + s.slice(a);
+  }
+  (function walk(rules) {
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i], s = r.selectorText;
+      if (s && s.indexOf(':has(') >= 0) { try { var t = turn(s); if (t !== s) r.selectorText = t; } catch (e) { /* stays as written */ } }
+      if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+    }
+  })((document.currentScript ? document.currentScript.previousElementSibling : window.__hsStyle).sheet.cssRules);
+  if (!conds.length) return;
+  var ALL = Array.from(all).join(','), SIB = Array.from(sib).join(',');
+  function check(l, el, X) {
+    for (var i = 0; l && i < l.length; i++) {
+      var c = l[i]; if (X && c.f && !c.f.some(X.has, X)) continue;
+      var on = el.matches(c.a) && el.matches(c.h); if (el.hasAttribute(c.n) !== on) el.toggleAttribute(c.n, on);
+    }
+  }
+  function one(el, X) {   // X: only what these changes can alter
+    if (el.id) check(byKey.get('#' + el.id), el, X);
+    for (var i = 0, l = el.classList; i < l.length; i++) check(byKey.get('.' + l[i]), el, X);
+    check(byKey.get(el.tagName.toUpperCase()), el, X);
+    check(odd, el, X);
+  }
+  function mark(el, X) { for (var a = el.attributes, k = 0; k < a.length; k++) X.add('[' + a[k].name); X.add(el.tagName.toUpperCase()); if (el.id) X.add('#' + el.id); for (var i = 0, l = el.classList; i < l.length; i++) X.add('.' + l[i]); }
+  function sync(recs) {
+    var fresh = new Set(), up = new Set(), X = new Set(), i, j, k, n, r, L;
+    for (i = 0; i < recs.length; i++) {
+      r = recs[i]; n = r.target; if (n.nodeType !== 1) n = n.parentNode; if (!n) continue; if (n.nodeType === 1) mark(n, X);
+      if (r.type === 'attributes') { fresh.add(n); X.add('[' + r.attributeName); if (r.oldValue && r.attributeName === 'class') r.oldValue.split(/\s+/).forEach(function (c) { X.add('.' + c); }); else if (r.oldValue && r.attributeName === 'id') X.add('#' + r.oldValue); }
+      for (; n && !up.has(n); n = n.parentNode) up.add(n);
+      for (k = 0; k < 2; k++) for (L = k ? r.removedNodes : r.addedNodes, j = 0; j < L.length; j++) {
+        n = L[j]; if (n.nodeType !== 1 || (!k && fresh.has(n))) continue;
+        mark(n, X); for (var q = n.getElementsByTagName('*'), m = 0, e; (e = q[m]); m++) mark(e, X);
+        if (!k && n.isConnected) { fresh.add(n); n.querySelectorAll(ALL).forEach(function (e) { fresh.add(e); }); }
+      }
+    }
+    fresh.forEach(function (e) { one(e); });
+    up.forEach(function (e) { if (e.nodeType === 1 && !fresh.has(e)) one(e, X); });
+    if (SIB) up.forEach(function (p) { for (var c = p.firstElementChild; c; c = c.nextElementSibling) if (!fresh.has(c) && !up.has(c) && c.matches(SIB)) one(c, X); });
+    mo.takeRecords();   // its own marks
+  }
+  var mo = new MutationObserver(sync);
+  mo.observe(document.documentElement, { childList: true, characterData: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: Array.from(attrs).concat(conds.map(function (c) { return c.n; })) });
+  function now() { var r = mo.takeRecords(); if (r.length) sync(r); }
+  window.phHsNow = now;
+  // a script that measures what it has just drawn sees the marks in place, as it would with the browser's own :has()
+  [[Element.prototype, 'clientWidth clientHeight clientTop clientLeft scrollWidth scrollHeight scrollTop scrollLeft getBoundingClientRect getClientRects scrollIntoView scrollTo'], [HTMLElement.prototype, 'offsetWidth offsetHeight offsetTop offsetLeft offsetParent focus'], [SVGGraphicsElement.prototype, 'getBBox'], [Range.prototype, 'getBoundingClientRect getClientRects'], [window, 'getComputedStyle']].forEach(function (p) {
+    p[1].split(' ').forEach(function (k) {
+      var d = Object.getOwnPropertyDescriptor(p[0], k); if (!d || !d.configurable) return;
+      ['get', 'set', 'value'].forEach(function (g) { var f = d[g]; if (typeof f === 'function') d[g] = function () { now(); return f.apply(this, arguments); }; });
+      Object.defineProperty(p[0], k, d);
+    });
+  });
+})();</script>
 </head>
 <body>
   <!-- ================= APP SHELL (PASTE 1, 2026-08-15) =================
@@ -133762,13 +133897,12 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!fb) return;
     const s = presChartOn(), L = presLifeOn(), t = phScripts().find(x => x.id === presOpenId);
     let sh = fb.querySelector(":scope > .ph-chart-sheet");
-    fb.classList.remove("ph-chart", "s-today", "s-exam", "s-dx", "s-treat", "s-file", "bnd-cl-cbd", "bnd-cl-acupreg", "bnd-cl-lotus", "ph-life");
-    [...fb.classList].filter(c => /^lf-/.test(c)).forEach(c => fb.classList.remove(c));
-    const bc = presBndClinic(); if (bc) fb.classList.add("bnd-cl-" + bc);
-    if ((s || L) && t) {
-      fb.classList.add("ph-chart");
-      if (s) fb.classList.add("s-" + s.id);
-      fb.classList.add(...presLifeCls(L));
+    // the page's classes worked out first and written once, only when they changed: taking them off and putting them back restyled the whole page on every tap (2026-12-25)
+    const now = [...fb.classList], want = new Set(now.filter(c => !/^(?:ph-chart|s-(?:today|exam|dx|treat|file)|bnd-cl-(?:cbd|acupreg|lotus)|ph-life|lf-.*)$/.test(c))), bc = presBndClinic(), on = (s || L) && t;
+    if (bc) want.add("bnd-cl-" + bc);
+    if (on) { want.add("ph-chart"); if (s) want.add("s-" + s.id); presLifeCls(L).forEach(c => want.add(c)); }
+    if (want.size !== now.length || now.some(c => !want.has(c))) fb.className = [...want].join(" ");
+    if (on) {
       const H = ":scope > :is(.ph-chd, .ph-lf-jhd)";
       if (!sh) {
         sh = document.createElement("div"); sh.className = "ph-chart-sheet";
@@ -172105,15 +172239,19 @@ Difficult to sweat|no_sweat_tend:r`;
   // a row is finished when none of its signs is askable any more (answered here, on the lists, or settled by a link)
   const phQaRowOpen = (S, skip, sl) => sl.signs.some(s => phNqAskable(S, skip, s.kind, s.key));
   // the next row, chosen together with the rows on screen; null when nothing would narrow it further
+  // each sign's yes-chance per formula, kept with the state it was read for (its ids list): the next rows of the same draw ask again (2026-12-25)
+  const phNqYsKeep = new WeakMap(), phNqLg = x => x > 0 ? x * Math.log2(x) : 0;
   function phQaPickRow(S, skip, slots, kinds) {
     const dx = phNqDx(), tw = phFbrTwins(), cands = new Map();
+    let keep = phNqYsKeep.get(S.ids); if (!keep) phNqYsKeep.set(S.ids, keep = new Map());
     (kinds || ["p", "d"]).forEach(kind => (kind === "d" ? PH_BING_SIGNS : PH_REN_SIGNS).forEach(r => {
       const k = r[0];
       if (!phNqAskable(S, skip, kind, k)) return;
-      const ys = phNqYsOf(S, kind, k);
+      let K = keep.get(kind + ":" + k); if (!K) { const ys = phNqYsOf(S, kind, k); keep.set(kind + ":" + k, K = { ys, e: ys.map(y => phNqLg(y) + phNqLg(1 - y)) }); }
+      const ys = K.ys;
       let q = 0; ys.forEach((y, i) => { q += S.p[i] * y; });
       if (q < 1e-4 || q > 1 - 1e-4) return;
-      cands.set(kind + ":" + k, { kind, k, ys, dxf: dx.has(kind + ":" + k) ? 0.5 : 1, pb: kind === "p" ? 0.003 : 0 });
+      cands.set(kind + ":" + k, { kind, k, ys, e: K.e, lab: r[1], dxf: dx.has(kind + ":" + k) ? 0.5 : 1, pb: kind === "p" ? 0.003 : 0 });
     }));
     const onScreen = new Set();
     slots.forEach(sl => sl.signs.forEach(s => onScreen.add(s.kind + ":" + s.key)));
@@ -172122,16 +172260,23 @@ Difficult to sweat|no_sweat_tend:r`;
     slots.forEach(sl => { const s = sl.signs.find(x => phNqAskable(S, skip, x.kind, x.key)); if (s) pending.push(phNqYsOf(S, s.kind, s.key)); });
     // the same doubt phNqJointH measures, worked out once per outcome of the rows on screen, then split by each candidate
     const outs = phNqOutcomes(S.p, pending), base = outs.reduce((s, w) => s + phNqHw(w), 0);
-    const splitH = ys => outs.reduce((s, w) => s + phNqHw(w, ys, true) + phNqHw(w, ys, false), 0);
+    // the same sum as phNqHw(w, ys, true) + phNqHw(w, ys, false) over every outcome, with the logs taken once (2026-12-25: 130 ms to a few, on each row she opened)
+    const wS = S.p.map((x, i) => outs.reduce((s, w) => s + w[i], 0)), wL = S.p.map((x, i) => outs.reduce((s, w) => s + phNqLg(w[i]), 0)).reduce((s, x) => s + x, 0);
+    const splitH = c => {
+      let h = -wL;
+      for (let o = 0; o < outs.length; o++) { const w = outs[o], ys = c.ys; let y = 0, n = 0; for (let i = 0; i < w.length; i++) { const v = w[i] * ys[i]; y += v; n += w[i] - v; } h += phNqLg(y) + phNqLg(n); }
+      for (let i = 0; i < wS.length; i++) h -= wS[i] * c.e[i];
+      return h;
+    };
     let best = null;
     // two signs worded the same (a Bing and a Ren sign that are not twins) never sit on screen together: with 8 rows it showed "Pulse: faint?" twice
     const onLab = new Set(); slots.forEach(sl => sl.signs.forEach(s => onLab.add(phNqLabel(s.kind, s.key).toLowerCase())));
     cands.forEach(c => {
-      if (onScreen.has(c.kind + ":" + c.k) || onLab.has(phNqLabel(c.kind, c.k).toLowerCase())) return;
+      if (onScreen.has(c.kind + ":" + c.k) || (onLab.size && onLab.has(c.lab.toLowerCase()))) return;
       const twK = c.kind === "d" ? tw.b2r.get(c.k) : tw.r2b.get(c.k), twC = twK ? cands.get((c.kind === "d" ? "p:" : "d:") + twK) : null;
       // a Ren sign whose Bing twin can still be asked is asked through that twin's row
       if (c.kind === "p" && twC && !onScreen.has("d:" + twK)) return;
-      const gain = (base - splitH(c.ys)) * c.dxf + c.pb;
+      const gain = (base - splitH(c)) * c.dxf + c.pb;
       if (!best || gain > best.gain + 1e-9) best = { gain, c, twC: c.kind === "d" && twC && !onScreen.has("p:" + twK) ? twC : null };
     });
     if (!best || best.gain <= 0.005) return null;

@@ -26494,3 +26494,11 @@ Her words: "build all steps one after another" (plan and mock: mocks/herbs-stock
 - Herbs & stock, the one panel (Dashboard, Order, Inventory): on a phone the heading buttons (Details Open, History Open, a pill's Dispense Open, Recipe's Edit, Make's day button) fell back to the base `.ph-load-btn` look (a tint and a tinted line), beside Count's white box; the white chip box for `.ph-load-btn` is written inside the computer `@media` only. Now `.ph-pnl h4 > .ph-load-btn` is the one chip box at every width (white, 1px `--ph-line`, ink), with its hover line. CSS only, two lines after the panel's `h4 > button` rule. A computer looks as before.
 - Checked in the test copy with made-up stock (CBD and Lotus) at 1220 and 360, each of the three pages as drawn and with the panel on a picked thing: tap, style, voice, space and title bar empty, but for the phone Inventory's Phasing flag (a sand tint, `--ph-phaseout-tint`, there before; a colour pick, hers). Every other page was audited and left as it was.
 - Not tested: her real record; a real phone; the Recipe heading's Edit and a pill's Dispense Open were read in the code, not drawn.
+
+## Complaints page lag: `:has()` turned into marks (2026-12-25)
+Her "this page feels laggy". Cause, measured on a made-up record: 723 `:has()` rules together made the browser restyle the whole page on every change.
+- **`:has()` converter** (the script right after the main style): each condition becomes an `hs-N` attribute with the same specificity, kept by one MutationObserver; a script that measures sees the marks already in place.
+- **`phQaPickRow`**: same questions, the logs worked out once (80 of 80 picks the same as the old arithmetic, about 4 times quicker).
+- **`presChartSync`**: the page's classes are written once, only when they changed.
+Before / after on a busy laptop, ms: Better / Worse 92 / 19; open a row 445 / about 180; Treated 320 / about 150; Pain / Health 266 / about 225; the smallest change 70 / 2.
+Checked: every mark equals the browser's own `:has()` on 39 computer pages and 40 phone pages; computed styles and boxes the same as the old build on the computer (only the now line moved; the teapot, placed on an animation frame, came late in a hidden window). Not done: the old / new computed style comparison at 360, and the five audits (no look changed).
