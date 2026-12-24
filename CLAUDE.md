@@ -503,11 +503,20 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   page, so no number can change beside an open form), History and, for a single herb, Used by. A box of pills: Stock, Order, Dispense (its sheet).
   While the weighing bench is open the panel steps aside and, on a computer, comes back on the
   same jar. Empty
-  bottles are things like any other (no row of their own; both sizes in one panel, each clinic
-  its own Low at; the more menu's "Empty bottles" opens it). No chips row, no "All jars". A
-  phone draws the same shelves, three across. Never bring
+  bottles are things like any other (on the Dashboard no row of their own; both sizes in one
+  panel, each clinic its own Low at; the more menu's "Empty bottles" opens it). No chips row,
+  no "All jars". A phone draws the same shelves, three across. Never bring
   back the Urgent stock card, the two Order / Refill cards, a second listing of one herb
-  or buttons on a row without her word. NO patient lists, NO week calendar, no month view, no "Recent
+  or buttons on a Dashboard jar, bottle or box without her word. **The Order page (her
+  2026-12-23 plan, step 3):** four steps at every clinic, Low → On list → Ordered → Arrived; a
+  row has ONE button, its next step (an arrived row none); a supplier's head has ONE for its
+  group (+ Order all, Copy, All arrived; the more menu's "Copy ordered" copies an ordered list
+  again); a size of empty bottles is a row under Bottles (`phEbOrd` its one write); Total under
+  On list only; the top bar's Order count is what is still to order (`phOrdListN`); the facts
+  behind an order (supplier, bottle, price; at CBD Snooze and an arrival's grams and day) open
+  with Edit on the panel's Order, and a typed day is saved as she leaves its box, never on a
+  key. No row menu, no step chips, no Cost column and no Empty bottles strip there without her
+  word. NO patient lists, NO week calendar, no month view, no "Recent
   activity" feed, no Monday bands — several sections have been explicitly
   removed on her word (Communications-due strip, a day-list, a chart); don't
   add any section back without a mock and her sign-off. **Dashboard stays
