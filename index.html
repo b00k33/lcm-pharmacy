@@ -59312,6 +59312,13 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     // goes through (phCkTone), comes out a deep goldenrod (~#BFA418) --
     // "deep yellow" the way she asked, not hand-picked to look dark.
     ["Break", "#FFD700"],
+    // her yes 2026-12-24, passed on by the appointments session ("Yes, add it"): a treatment she gives another
+    // practitioner is its own service, picked from the list, not typed under Other… each time. Not a Cliniko type,
+    // so the colour is ours: orange, the one hue family no type above uses (red 0-7, gold 51, yellow 57-62, green
+    // 100-128, mint 166, cyan 177-189, blue 212-226, violet 258, pink 313-338), dark words on it at 5.4:1. On a
+    // clinic day the block keeps that clinic's colour like every booking there (her 2026-12-11 and 2026-12-14 picks);
+    // this colour is the dot beside the service in a patient's appointment lists and the block at a place with no colour.
+    ["Practitioner Treatment", "#E8710A"],
   ];
   // Is this one she has to travel to? Deliberately wider than the type name
   // above -- the table only catches a booking Cliniko named exactly, this
@@ -59336,6 +59343,12 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
   const PH_HOME_VISIT = { service: "Home Visit", mins: 120 };
   const phCkNorm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const PH_CLINIKO_TYPE_INDEX = PH_CLINIKO_TYPE_COLOURS.concat(PH_LCM_OWN_TYPE_COLOURS).map(([n, c]) => [phCkNorm(n), c]);
+  // Practitioner Treatment matches one way only: a booking whose words hold the whole name takes its colour (any
+  // capitals, a length after it), a shorter typed word that merely sits inside the name ("Treatment") does not
+  const PH_PT_KEY = phCkNorm("Practitioner Treatment");
+  // the list's own spelling of a typed service ("Practitioner treatment" is the list's "Practitioner Treatment"),
+  // so the Service picker opens on the list's line, not on a second "(as typed)" one
+  const phApptSvcName = s => PH_CLINIKO_TYPE_COLOURS.concat(PH_LCM_OWN_TYPE_COLOURS).map(([n]) => n).find(n => phCkNorm(n) === phCkNorm(s)) || s;
   // her synth22 ask 2026-09-16 ("include dropdown for service so i can
   // select"): the Edit-appointment Service field becomes a picker of these
   // same names -- her 21 Cliniko types plus Home Visit / Break -- so a typed
@@ -59381,7 +59394,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     const exact = PH_CLINIKO_TYPE_INDEX.find(([n]) => n === key);
     if (exact) hex = exact[1];
     else {
-      const part = PH_CLINIKO_TYPE_INDEX.find(([n]) => key.includes(n) || n.includes(key));
+      const part = PH_CLINIKO_TYPE_INDEX.find(([n]) => key.includes(n) || (n.includes(key) && n !== PH_PT_KEY));
       if (part) hex = part[1];
       else {
         const s = String(service).toLowerCase();
@@ -61799,7 +61812,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
   // Edit mode -- the same six fields the old below-the-grid panel had;
   // Reschedule is just Edit (same date/time fields), her 2026-09-06 call.
   function phApptPopEditHtml(a) {
-    const kind = phApptKind(a.service) || "";
+    const kind = phApptKind(a.service) || "", svc = phApptSvcName(a.service);
     return `<div class="ph-apptpop-tools"><button type="button" class="ph-apptpop-ic x" data-ph-apptpop-close="1" title="Close" aria-label="Close"><svg class="icn" aria-hidden="true"><use href="#i-x"/></svg></button></div>
       <div class="ph-apptpop-title"><span class="ph-apptpop-sq${kind ? " " + kind : ""}"${phCkStyle(a.service, a.date, a, true) ? ` style="${phCkStyle(a.service, a.date, a, true)}"` : ""}></span><h3>Edit appointment</h3></div>
       <div class="ph-apptpop-form">
@@ -61809,8 +61822,8 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
         <datalist id="phApptCalEditNameList">${phIntakeNameOptionsHtml()}</datalist></div>
         <div class="field full"><label>Service</label><select id="phApptCalEditService" data-ph-apptcal-service-sel="1" aria-label="Service">
           <option value=""${a.service ? "" : " selected"}>—</option>
-          ${a.service && !PH_APPTCAL_SERVICE_NAMES.includes(a.service) ? `<option value="${esc(a.service)}" selected>${esc(a.service)} (as typed)</option>` : ""}
-          ${PH_APPTCAL_SERVICE_NAMES.map(s => `<option value="${esc(s)}"${s === a.service ? " selected" : ""}>${esc(s)}</option>`).join("")}
+          ${svc && !PH_APPTCAL_SERVICE_NAMES.includes(svc) ? `<option value="${esc(svc)}" selected>${esc(svc)} (as typed)</option>` : ""}
+          ${PH_APPTCAL_SERVICE_NAMES.map(s => `<option value="${esc(s)}"${s === svc ? " selected" : ""}>${esc(s)}</option>`).join("")}
           <option value="__other">Other…</option>
         </select>
           <!-- her follow-up 2026-09-16 ("the Service picker is a strict list -
@@ -61819,7 +61832,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
                re-render), so a service that isn't one of her Cliniko types can
                still be written. A legacy free-typed value stays selectable as
                "(as typed)" above AND is offered here to edit. -->
-          <input type="text" id="phApptCalEditServiceOther" value="${esc(a.service && !PH_APPTCAL_SERVICE_NAMES.includes(a.service) ? a.service : "")}" placeholder="Service" aria-label="Other service" hidden></div>
+          <input type="text" id="phApptCalEditServiceOther" value="${esc(svc && !PH_APPTCAL_SERVICE_NAMES.includes(svc) ? svc : "")}" placeholder="Service" aria-label="Other service" hidden></div>
         <div class="field"><label>Duration (min)</label><input type="number" id="phApptCalEditDur" value="${phApptMins(a)}" min="5" step="5"${a.durationMin ? "" : ` title="Read from the service name — change it and it sticks"`}></div>
         <div class="field"><label>Phone</label><input type="text" id="phApptCalEditPhone" value="${esc(a.phone || "")}"></div>
         ${phApptClinFieldHtml(a)}${phApptPracFieldHtml(a)}
