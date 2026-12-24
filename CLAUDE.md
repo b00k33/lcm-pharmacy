@@ -67,7 +67,7 @@ Her 2026-12-03: "I keep finding this pattern of there's a lot of space and empty
 | **Font** | Inter only, words and numbers (the bottle label and monospace tokens kept apart; the patient letter prints in Inter too, her 2026-12-10 "keep same font here with the print version"; her own items too: the 2026-11-30 Comic Sans is retired, her 2026-12-03 pick B2 "Centred line" on the Appointments calendar, `.jnote`, and "yes match them" on My day's Week, `.ph-hub-blk.jn`) | Theme › Type |
 | **Sizes** | Computer: **20** titles · **18** big numbers · **13** text, names, rows, chips, every box · **11.5** small notes · **10.5** capital labels. Phone: **16** · **13** · **11.5** · **11**. A glyph alone (‹ › ⋯ ⋮ ✎ ×) = the big-number size (18, 16 on a phone) in the chip box | CSS "ONE TYPE SCALE"; STYLE-LCM |
 | **Weights** | **400** text and typed values · **600** names, chips, buttons · **700** titles, big numbers, capital labels. Never 500, 800 or 900 (her pick "Three", 2026-11-18) | CSS "ONE CHIP LOOK + THREE WEIGHTS" |
-| **Chip box** | ONE look for every chip, button, dropdown, box you type into and search box: **32px** tall (phone 28–32), **6px** corners, **white**, a **1px `--ph-line`**, **13px ink words at 600** (her pick "Semi-bold"; a typed value 400, 16px on a phone). Picked or the page's main action = **solid `--ph-herb`** (the Case colour on a Case page), white words, one main action a page. An icon alone = the same 32px box with 6px corners (her synth22 2026-12-03 item 8: no circle, pill or square chip). Its words sit on one line, whole (never cut off). One category = one joined bar (6px, segments edge to edge, a line between; in the Herbs & stock top band the page bar and the clinic bar are white joined bars with no line between the segments, the picked one solid: her 2026-12-23 mock); a bar that runs out of room wraps inside its one box, each row filled (the place bars' way), never into loose chips (her 2026-12-04 on Abdomen, "make it consistent with app"). | TAPPABLE THINGS; CSS "ONE CHIP LOOK" |
+| **Chip box** | ONE look for every chip, button, dropdown, box you type into and search box: **32px** tall (phone 28–32), **6px** corners, **white**, a **1px `--ph-line`**, **13px ink words at 600** (her pick "Semi-bold"; a typed value 400, 16px on a phone). Picked or the page's main action = **solid `--ph-herb`** (the Case colour on a Case page), white words, one main action a page (and one next step in the one panel of Herbs & stock). An icon alone = the same 32px box with 6px corners (her synth22 2026-12-03 item 8: no circle, pill or square chip). Its words sit on one line, whole (never cut off). One category = one joined bar (6px, segments edge to edge, a line between; in the Herbs & stock top band the page bar and the clinic bar are white joined bars with no line between the segments, the picked one solid: her 2026-12-23 mock); a bar that runs out of room wraps inside its one box, each row filled (the place bars' way), never into loose chips (her 2026-12-04 on Abdomen, "make it consistent with app"). | TAPPABLE THINGS; CSS "ONE CHIP LOOK" |
 | **Colours** | Four: **ink, white, teal, red** (red = empty, short, overdue only). Any other colour is a data mark: a dot, a chart stroke, cycle flow and LH, formula / pattern family colours, the Case colour on a Case page, calendar blocks, All templates' groups, the Guide **No beige, sand, parchment or brass on any page** (her 2026-12-07; Herbs & stock since 2026-12-23): pages white on a cool white ground (`#F7F8F8`), lines cool grey (`#E1E5E7`), table heads `#F1F4F5`. Pictures stay pictures: the wood planks, the kraft bag labels, the gold To make mark, the bottle, jar and box drawings, Lotus's red band with its gold title, All clinics' dark band. | "Shaded blocks, four colours" |
 | **Surfaces** | The page standard (58px bar, one left edge, white card with a soft shadow, card titles on a pale band in teal capitals, search first on the tool row, filters a joined bar); a group of rows = one pale block; no box in a box; **no side line** (a dot or a tint) | "One page standard", "No line on the side" |
 | **No big ticks** | Never a tick in a circle or box of 20px or more, on any page (her 2026-12-23 "i dont like this big ticks, i dont want it anywhere in my apps"): a mark is a 12px ring, done = the same ring filled; a step, phase or set keeps its number; a button says its word. The tap area stays 32px | CSS "NO BIG TICKS" |
@@ -163,7 +163,7 @@ reads it; do not render it again.
 is done when `off` is empty. It measures sizes, not crowding, so look at the page too (2026-11-08: every control was the right size
 while four table columns squeezed the words under them to 8px). A control that should keep its own size goes on the script's KEEP list in the same commit, with her word, never as a one-off. A new control takes an existing shape's class or its page's size block, never a height of its own; a rule written for what a box used to hold (a framed tab bar, a strip that scrolled sideways) is re-checked when what it holds changes (2026-11-08: the Guide's tabs became one Families ▾ dropdown and the old bar rules framed it twice and clipped its menu).
 1. **Chip = pick.** 6px corners, 32px tall, 13px text (14px on a phone, STYLE-LCM's label size), 1px `--ph-line` line, white. Picked = solid `--ph-herb`, white text. One size everywhere.
-2. **Button = act.** 6px corners, 32px, 13px bold, 1.5px `--ph-herb` line, white. ONE solid button per screen = the main step. An action is never an outlined pill.
+2. **Button = act.** 6px corners, 32px, 13px bold, 1.5px `--ph-herb` line, white. ONE solid button per screen = the main step (the one panel of Herbs & stock carries its own ONE solid next step beside the bar's). An action is never an outlined pill.
 3. **Dropdown = pick from many.** A chip ending ▾ that shows what is picked. **More than 6 options, or they wrap onto a second line at 375px = dropdown.** Several picks: ticks inside, the chip says "Build · 2" (picked answers may also show as chips under it). Stay chips: Mon–Sun toggles, calendars, stat strips, tab bars of 5 or fewer, the pulse brush bar.
 4. **Field = a value you edit.** Faint tint (`--ph-herb-tint`), 6px corners, no outline. A number, supplier or note you tap to edit is a field, never bare text (Inventory stock, low-at, notes).
 5. **Row = open something.** The whole row is the target, on a faint surface. A herb name or code in a list stays plain text inside its row (Dashboard, Inventory, Refill, To order).
@@ -211,7 +211,7 @@ dropdowns: A–Z. A new list is A–Z from its first build.
   is fixed. Never sort PH_REN_FAM_GROUPS itself (its order sets each formula's colour shade): sort a copy.
 - **Normal first, then A–Z** (her pick): a symptom list led by Normal / None keeps it first. In house leads a supplier list;
   Custom / Other / + New… stay last.
-- **Kept as they are:** a rank keeps its rank and uses A–Z for ties only (FBR fit, Quick assess, body charts, Dashboard urgency,
+- **Kept as they are:** a rank keeps its rank and uses A–Z for ties only (FBR fit, Quick assess, body charts,
   a search: starts-with matches first, then A–Z); time lists keep time order (prescriptions recent first, the Guide's tours oldest first (her 2026-11-14 "organise in chronological order for tours list", `phTcTourSort`), timelines, a cycle's
   days, Cycle & IVF messages, a course like Active treatment → In remission → Past → Monitoring); a document's own order (a
   letter's sections, a plan's phases, the Session grid, which is LOCKED); Stocktake opens in shelf order, A–Z is a view; the Guide's Herbs list opens A–Z with Most · Fewest formulas as her own view (her 2026-11-04 word).
@@ -493,16 +493,19 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   Appointments (her daily schedule check; on a phone that is the Today screen, law 7). The Dashboard is drastically
   simple and herbs-only (her 2026-09-15 "exclusive for herbal inventory
   management, i rely on appointments page to organise appointments"). **Since
-  her 2026-11-19 picks it is ONE table** ("make the dashboard more simple", pick A of
-  `mocks/dashboard-simple-mock-2026-11-19.html`, her 8 picks all the recommended one):
-  the search, the filters ONE joined bar (All · To order · To refill · Empty) and two
-  chips (Count formulas n · Count herbs) on one tool row; then one white card, Code ·
-  Herb · Kind · Left · Days · Next, **each herb once** (what Urgent stock, Order these
-  and Refill these formulas listed), empty first then fewest days, Next = Order (bought)
-  or Refill (made here); a row has no buttons and opens its **Plan line** under it (the
-  old Plan ▾ items as chips, Made [g] ✓ for a jar made here, Edit); Going out today is
-  a band on top of the table on days there are some; End of day is the bar's one
-  button from 4 pm. A phone draws the same table as Herb · Left · Next. Never bring
+  her 2026-12-23 plan (step 2) it is ONE sheet of shelves and ONE panel**: Formulas over Pills
+  and bottles on the left, Single herbs on the right (what is low or on its way, A to Z, each
+  head with its count), the Pickup cabinet under them, and Day end the bar's one button from
+  4 pm. A jar, bottle or box has no buttons of its own: a tap opens **the one panel** (docked on
+  the right on a computer, the whole screen on a phone; the same panel on Order and Inventory):
+  Stock with Count, then Recipe and Make or Order with its ONE next step, then Details (her edit
+  form, opened in place; while it is open the form is the whole panel and its backdrop covers the
+  page, so no number can change beside an open form), History and, for a single herb, Used by. A box of pills: Stock, Order, Dispense (its sheet).
+  While the weighing bench is open the panel steps aside and, on a computer, comes back on the
+  same jar. Empty
+  bottles are things like any other (no row of their own; both sizes in one panel, each clinic
+  its own Low at; the more menu's "Empty bottles" opens it). No chips row, no "All jars". A
+  phone draws the same shelves, three across. Never bring
   back the Urgent stock card, the two Order / Refill cards, a second listing of one herb
   or buttons on a row without her word. NO patient lists, NO week calendar, no month view, no "Recent
   activity" feed, no Monday bands — several sections have been explicitly
@@ -725,7 +728,9 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
 - Show the stock-level bar in its OWN column with a % label, never squashed
   under the stock number. % = stock vs the "low at" reorder line, capped at
   100%; teal at/above the line, red below it (THE LOOK's four colours; it read green / amber / red before 2026-11-18). Same treatment
-  on the main Herbal Inventory table. **To Order** (her Cliniko Products pick
+  on the main Herbal Inventory table (beside the docked one panel, on a computer, its Level and Origin columns rest and leave the
+  Columns list until the table's one layout of her 2026-12-23 plan, step 4: the grams say it; a clinic's own table, Acupreg or
+  Lotus, rests its Level and Low at the same way, the panel shows both for the picked row). **To Order** (her Cliniko Products pick
   4, 2026-11-02): the bar sits before the grams on one line in its Stock
   column, the % in the hover; never under the number.
 
