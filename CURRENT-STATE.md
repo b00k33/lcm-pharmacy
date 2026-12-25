@@ -841,7 +841,8 @@ inventory"): How it's used lives in the herb's Inventory drawer and Guide › He
 Log [Dispense: Log silently discarded a manual Grams figure]. A substitute picker includes stopped/phasing-out herbs when stock
 allows.
 
-**Formula refill** is one card grammar across To make / Below the line / Snoozed / All recipes. One list at every width (a phone
+**Formula refill** (since step 4 of her 2026-12-23 plan: opened from the more menu's "Formula refill" line; its old doors open
+Inventory on Formulas, `phFmlSet`, where a formula's row opens the panel with Make) is one card grammar across To make / Below the line / Snoozed / All recipes. One list at every width (a phone
 stacks each row: tick, jar, name + grams, then its week chips); To make is banded by week (Overdue / This week / Next
 week / Later / No week yet), a short row with "Fix short ▾". "When" is WEEKS ("Wk 39"; overdue = "last week" in amber, sorted first); Plan ▾ = This
 week / Next week / Pick a week. The date popover is mounted globally; no `window.prompt()` anywhere; its footers are chips

@@ -48055,7 +48055,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
           <button type="button" class="ph-nav-item" data-bk="work" data-ph-place="today" data-ph-tab="appointments" data-ph-tip="Calendar"><span class="ph-nav-ic"><svg class="icn"><use href="#i-cal"/></svg></span><span class="ph-nav-label">Calendar</span></button>
           <button type="button" class="ph-nav-item" data-ph-place="patients" data-ph-tab="prescriptions" data-ph-tip="Patients"><span class="ph-nav-ic"><svg class="icn"><use href="#i-user"/></svg></span><span class="ph-nav-label">Patients</span><span class="ph-nav-dot" hidden></span></button>
           <button type="button" class="ph-nav-item ph-sb-ph" data-ph-tab="dashboard" data-ph-tip="Dashboard"><span class="ph-nav-ic"><svg class="icn"><use href="#i-koda"/></svg></span><span class="ph-nav-label">Dashboard</span></button>
-          <button type="button" class="ph-nav-item ph-sb-ph" data-ph-tab="refill" data-ph-tip="Formula refill"><span class="ph-nav-ic"><svg class="icn"><use href="#i-jar"/></svg></span><span class="ph-nav-label">Formula refill</span></button>
+          <button type="button" class="ph-nav-item ph-sb-ph" data-ph-tab="inventory" data-ph-fml="1" data-ph-tip="Formula refill"><span class="ph-nav-ic"><svg class="icn"><use href="#i-jar"/></svg></span><span class="ph-nav-label">Formula refill</span></button>
           <button type="button" class="ph-nav-item ph-sb-ph" data-ph-tab="restock" data-ph-tip="To order"><span class="ph-nav-ic"><svg class="icn"><use href="#i-cart"/></svg></span><span class="ph-nav-label">To order</span></button>
           <button type="button" class="ph-nav-item ph-sb-ph" data-hab-go="" data-ph-tip="Habits"><span class="ph-nav-ic"><svg class="icn"><use href="#i-check"/></svg></span><span class="ph-nav-label">Habits</span></button>
           <button type="button" class="ph-nav-item" data-bk="guide" data-ph-place="guide" data-ph-tab="guide" data-gd-go="families" data-ph-tip="Study"><span class="ph-nav-ic"><svg class="icn"><use href="#i-book"/></svg></span><span class="ph-nav-label">Study</span></button>
@@ -52770,9 +52770,10 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     if (phKindFilter === "pill" && !phClinicSolo() && window.innerWidth <= 900) phKindFilter = "all";
     if (phInvAll() || phInvView === "shelf") { el.innerHTML = ""; return; }   // All clinics has its own All | Low bar; the shelf shows every jar
     const s = phClinicSolo(), k0 = phKindFilter; let H;
-    if (s) H = phShelfHerbs(s).filter(h => phClinPass(h, s, true)); else { phKindFilter = "all"; try { H = (PHARMACY.herbs || []).filter(phRowPasses); } finally { phKindFilter = k0; } }
-    const pbOn = !!s || window.innerWidth > 900, pb = pbOn ? phInvPb() : { pills: [], ebs: [] }, nP = pb.pills.length + pb.ebs.length, nF = H.filter(phIsFormula).length, cur = phInHouseOnly || phHHOnly ? "" : phKindFilter;
-    el.innerHTML = [["all", "All", H.length + nP], ["formula", "Formulas", nF], ["herb", "Herbs", H.length - nF], ...(pbOn ? [["pill", "Pills", nP]] : [])].map(([k, l, n]) => `<button type="button" class="ph-ltr-qual${cur === k ? " on" : ""}" aria-pressed="${cur === k}" data-inv-kind="${k}">${l}<span class="k">${n}</span></button>`).join("");
+    let nF0 = -1;
+    if (s) H = phShelfHerbs(s).filter(h => phClinPass(h, s, true)); else { phKindFilter = "all"; try { H = (PHARMACY.herbs || []).filter(phRowPasses); phKindFilter = "formula"; nF0 = (PHARMACY.herbs || []).filter(phRowPasses).length; } finally { phKindFilter = k0; } }
+    const pbOn = !!s || window.innerWidth > 900, pb = pbOn ? phInvPb() : { pills: [], ebs: [] }, nP = pb.pills.length + pb.ebs.length, nFa = H.filter(phIsFormula).length, nF = nF0 < 0 ? nFa : nF0, cur = phInHouseOnly || phHHOnly ? "" : phKindFilter;
+    el.innerHTML = [["all", "All", H.length + nP], ["formula", "Formulas", nF], ["herb", "Herbs", H.length - nFa], ...(pbOn ? [["pill", "Pills", nP]] : [])].map(([k, l, n]) => `<button type="button" class="ph-ltr-qual${cur === k ? " on" : ""}" aria-pressed="${cur === k}" data-inv-kind="${k}">${l}<span class="k">${n}</span></button>`).join("");
   }
   document.addEventListener("click", e => { const b = e.target instanceof Element ? e.target.closest("#pharmacyPage [data-inv-kind]") : null; if (b) phInvShowSet(b.dataset.invKind); });
   // a clinic's own filter: the search, the kind, and Zero / Low / Count first read from THAT shelf (never CBD's numbers)
@@ -52785,6 +52786,15 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     if (pk === "zero") return cnt && !uw && q <= 0;
     if (pk === "low") return cnt && !uw && q > 0 && q <= phShelfLow(h, s);
     return true;
+  }
+  // FORMULA REFILL FOLDS IN (her 2026-12-23 plan, step 4): every "make formulas" door opens Inventory on Formulas, with the everyday
+  // list (no search, no status pick). A formula's row opens the one panel: its recipe, the day, Make. The older page keeps its week
+  // plan and its tools behind one line in the more menu, "Formula refill".
+  function phFmlSet() {
+    PHARMACY.activeTab = "inventory"; phKindFilter = "formula"; phInHouseOnly = false; phHHOnly = false;
+    if (phClinicNow() === "all" && window.innerWidth <= 900) { phClinic = "cbd"; phInvPlace = phClinicNow(); }   // a phone's All clinics list has no kinds: the door lands on CBD, whose stock the Formula refill page read at All clinics
+    phSearch = ""; { const si = document.getElementById("phSearch"); if (si) si.value = ""; }
+    phStatusFilter = new Set(PH_DEFAULT_STATUSES); phListingOpen = null; phInvPage = 1;
   }
   function phInvShowSet(v) {
     phKindFilter = v === "herb" || v === "formula" || v === "pill" ? v : "all"; phInHouseOnly = v === "inhouse"; phHHOnly = v === "hh";
@@ -53982,6 +53992,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     if (phKeepVisible.has(h.id)) return true;
     if (phAllFull() && phStatusFilter.size === 1 && phStatusFilter.has("low")) return phAllAnyLow(h);   // her 2026-12-08 pick: Low at All clinics = red at any clinic
     const k = phHerbStatusKey(h);
+    if (phKindFilter === "formula" && k === "untracked" && phMadeInHouse(h) && phStatusFilter.size === PH_DEFAULT_STATUSES.length && PH_DEFAULT_STATUSES.every(x => phStatusFilter.has(x))) return true;   // the everyday list only: never under a status pick
     if (phStatusFilter.size && ![...phStatusFilter].includes(k)) return false;
     return true;
   }
@@ -57710,7 +57721,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     if (!pc || pc.place !== "stock" || pc.sub) return own;
     const web = phWebOnly(), L = [];
     const page = (id, icon, label) => { if (tab !== id && !(web && !PH_WEB_TABS.includes(id))) L.push({ icon, label, ghost: true, more: true, shared: "page", run: () => phPlaceGo(id, "stock") }); };
-    page("stats", "i-chart", "Statistics"); page("dispenses", "i-clipboard", "Dispense history"); page("log", "i-clipboard", "Movements"); page("suppliers", "i-truck", "Suppliers");
+    page("refill", "i-jar", "Formula refill"); page("stats", "i-chart", "Statistics"); page("dispenses", "i-clipboard", "Dispense history"); page("log", "i-clipboard", "Movements"); page("suppliers", "i-truck", "Suppliers");
     const tool = (icon, label, run) => L.push({ icon, label, ghost: true, more: true, shared: "tool", run });
     tool("i-plus", "Add herb", () => document.getElementById("phHerbAddBtn")?.click());
     tool("i-chart", "Low numbers", () => phLowOpen());
@@ -58124,10 +58135,10 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     // ONE TOP BAR (her 2026-12-23 "make all the pages and features belong to same app", step 1 of her approved plan): no second row of
     // chips. A page that is not one of the three (Statistics, Dispense history, Movements, Suppliers, Stocktake; Formula refill on a
     // computer) shows as ONE more chip, lit, after them (open:), and every page's ⋯ starts with the same lines (phStockShared).
-    stock: { label: "Herbs & stock", main: "dashboard", pages: [["dashboard", "Dashboard"], ["restock", "Order"], ["inventory", "Inventory"], ["refill", "Formula refill"]], wide: ["refill"],
+    stock: { label: "Herbs & stock", main: "dashboard", pages: [["dashboard", "Dashboard"], ["restock", "Order"], ["inventory", "Inventory"]],
       under: { stocktake: "inventory", stats: "inventory", dispenses: "inventory", log: "inventory", suppliers: "restock" },
       open: { refill: "Formula refill", stocktake: "Stocktake", stats: "Statistics", dispenses: "Dispense history", log: "Movements", suppliers: "Suppliers" },
-      more: [["stocktake", "Stocktake"], ["stats", "Statistics"], ["dispenses", "Dispense history"], ["log", "Movements"], ["suppliers", "Suppliers"]] }
+      more: [["refill", "Formula refill"], ["stocktake", "Stocktake"], ["stats", "Statistics"], ["dispenses", "Dispense history"], ["log", "Movements"], ["suppliers", "Suppliers"]] }
   };
   // the chip's count = the sidebar badge it always was (same read, same 100 cut-off); the badges stay in the hidden old rows
   const PH_PLACE_BADGE = { communications: "phCommNavBadge", intake: "phIntakeNavBadge", dashboard: "phDashFuBadge", refill: "phRefillBadge", restock: "phSideBadge" };
@@ -58371,7 +58382,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
       });
       const mRefill = document.getElementById("phMBarRefill");
       if (mRefill) mRefill.addEventListener("click", () => {
-        PHARMACY.activeTab = "refill";
+        phFmlSet();
         presOpenId = null; presEditId = null; presDraft = null;
         savePharmacy(); renderPharmacy();
       });
@@ -58395,7 +58406,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
       document.addEventListener("click", e => {
         const t = e.target.closest("#phSidebar [data-ph-tab], #phMobileTabbar [data-ph-tab]");
         if (!t) return;
-        PHARMACY.activeTab = t.dataset.phTab;
+        if (t.dataset.phFml) phFmlSet(); else PHARMACY.activeTab = t.dataset.phTab;
         if (t.dataset.gdGo) { phGdTab = t.dataset.gdGo === "tongue" ? "dx" : t.dataset.gdGo; phGdTabsOpen = false; if (phGdTab === "tourcases") { phGdTcMode = "tour"; phGdTcView = "list"; phCsFrom = "all"; phGdTcCf = false; } }   // Cases opens on its Shelf (her 2026-11-25)   // a Guide line opens its own tab (her 2026-11-18 sidebar)
         presOpenId = null; presEditId = null; presDraft = null;
         // mirrors the #pharmacyPage handler's own Restore-panel close, her 2026-11-09 "click restore and then
@@ -58419,7 +58430,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     document.getElementById("phAppShell")?.classList.toggle("ph-refill-active", tab === "refill");
     // Price review sits inside Suppliers since 2026-10-29: the menu lights Suppliers while it is open
     const navTab = tab === "pricereview" ? "suppliers" : tab;
-    document.querySelectorAll(".ph-nav-item[data-ph-tab]").forEach(el => el.classList.toggle("on", el.dataset.phTab === navTab && (!el.dataset.gdGo || el.dataset.gdGo === phSbGdKey())));
+    document.querySelectorAll(".ph-nav-item[data-ph-tab]").forEach(el => el.classList.toggle("on", (el.dataset.phFml ? (navTab === "inventory" && phKindFilter === "formula") || navTab === "refill" : el.dataset.phTab === navTab) && (!el.dataset.gdGo || el.dataset.gdGo === phSbGdKey())));
     phSbFoldsPaint(navTab);   // the sidebar's folds (her tidy-up): the one holding this page opens
     document.querySelectorAll(".ph-mtab[data-ph-tab]").forEach(el => el.classList.toggle("on", el.dataset.phTab === tab));
     const need = (PHARMACY.herbs || []).filter(phOnOrderList).length;
@@ -84495,7 +84506,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     let rf = []; try { rf = phRefillFlagged(); } catch (e) { rf = []; }
     const rfHtml = rf.map(h => {
       let pct = -1; try { const b = phRefillBatchFor(h, phRefillRecipe(h)); pct = b > 0 ? Math.max(0, Math.min(100, Math.round((+h.qty || 0) / b * 100))) : -1; } catch (e) { pct = -1; }
-      return `<div class="ph-pt-r"><span><b>${esc(h.name)}</b> <small>${esc(phFmtG(+h.qty || 0))} g</small></span>${pct < 0 ? "<span></span>" : `<span class="ph-pt-lvl" aria-hidden="true"><i style="width:${pct}%"></i></span>`}<button type="button" class="ph-pt-btn on" data-ph-tab="refill">Make</button></div>`;
+      return `<div class="ph-pt-r"><span><b>${esc(h.name)}</b> <small>${esc(phFmtG(+h.qty || 0))} g</small></span>${pct < 0 ? "<span></span>" : `<span class="ph-pt-lvl" aria-hidden="true"><i style="width:${pct}%"></i></span>`}<button type="button" class="ph-pt-btn on" data-ph-tab="inventory" data-ph-fml="1">Make</button></div>`;
     }).join("");
     const sec = (id, label, n, body, tail) => `<section class="ph-pt-sec" id="${id}"><div class="ph-pt-hd"><span>${label}</span><span>${n}${tail || ""}</span></div>${body}</section>`;
     return `<div class="ph-pt">${phPtHabHtml()}`
@@ -86419,7 +86430,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     trows.filter(r => r.next === "refill" && r.empty && !r.snz && !need.has(r.h.id)).forEach(r => need.set(r.h.id, { h: r.h, d: "" }));
     if (need.size) {
       const hs = [...need.values()].map(v => v.h).sort(phByName), ds = [...need.values()].map(v => v.d).filter(Boolean).sort();
-      rows.push({ key: "mk", d: ds[0] || "9991", o: 1, title: `Make ${hs.length} formula${hs.length === 1 ? "" : "s"}${ds[0] ? " before " + schedDateStr(ds[0]) : ""}`, sub: phNxNames(hs, 1), btns: [["Make", `data-ph-tab="refill"`]] });
+      rows.push({ key: "mk", d: ds[0] || "9991", o: 1, title: `Make ${hs.length} formula${hs.length === 1 ? "" : "s"}${ds[0] ? " before " + schedDateStr(ds[0]) : ""}`, sub: phNxNames(hs, 1), btns: [["Make", `data-ph-tab="inventory" data-ph-fml="1"`]] });
     }
     const bySup = new Map();
     trows.filter(r => r.next === "order" && !r.h.ordered && !r.snz).forEach(r => { const k = phNxSup(r.h); if (!bySup.has(k)) bySup.set(k, []); bySup.get(k).push(r.h); });
@@ -90415,7 +90426,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       // the [data-ph-inv-tile] handler uses to retarget the filter, then the
       // same tab switch as [data-ph-tab] below.
       if (e.target.closest("[data-ph-see-untracked]")) {
-        phStatusFilter = new Set(["untracked"]);
+        phStatusFilter = new Set(["untracked"]); phKindFilter = "all"; phInHouseOnly = false; phHHOnly = false;
         phListingOpen = null; phInvPage = 1; phSearch = "";
         PHARMACY.activeTab = "inventory";
         presOpenId = null; presEditId = null; presDraft = null;
@@ -90423,7 +90434,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       }
       const phTab = e.target.closest("[data-ph-tab]");
       if (phTab) {
-        PHARMACY.activeTab = phTab.dataset.phTab;   // sticks between visits
+        if (phTab.dataset.phFml) phFmlSet(); else PHARMACY.activeTab = phTab.dataset.phTab;   // sticks between visits; a "make formulas" door opens Inventory on Formulas (step 4)
         presOpenId = null; presEditId = null; presDraft = null;   // panels don't follow across tabs
         // her 2026-11-09 "when i click restore and then guide it always link the two pages": Restore sits in
         // normal page flow, not a modal, so leaving it open while switching tabs left it showing above whatever
@@ -90930,7 +90941,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
           PHARMACY.activeTab = "inventory"; phSearch = ""; phStatusFilter.clear();
           phStatusFilter.add("zero"); phStatusFilter.add("negative"); phStatusFilter.add("low");
         } else if (k === "torefill") {
-          PHARMACY.activeTab = "refill";
+          phFmlSet();
         } else {
           // the SAME status-filter Set the Inventory chips read (phRowPasses) —
           // one filter mechanism, not a second one built for this link
@@ -90938,6 +90949,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
           if (k === "zero" || k === "low") phStatusFilter.add(k);
           if (k === "zero") phStatusFilter.add("negative");
         }
+        if (k !== "torefill") { phKindFilter = "all"; phInHouseOnly = false; phHHOnly = false; }
         savePharmacy(); renderPharmacy();
         return;
       }

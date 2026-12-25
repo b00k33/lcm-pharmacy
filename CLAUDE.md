@@ -485,8 +485,8 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   7. **PHONE TODAY + PHONE MENU (her synth22 2026-12-05 picks: "A · Today screen", sort "as shown"; mock LCM Phone Plan).** At
      ≤640px the Appointments place opens on ONE Today screen (`phPhoneTodayHtml`): her habit ticks (square tick + name + time, one tap,
      time order), today's bookings (time · name · a camera each = `phCapOpenSheet`), pickups in the next 7 days (Prepare = the
-     Dashboard), formulas flagged to make (Make = Formula refill). "Day grid" shows law 6's grid for that visit; ☰ Today brings Today
-     back. The ☰ drawer holds only Today · Patients · Pickups · Formula refill · To order · Habits (`.ph-sb-ph`); Work, Guide, Herbs
+     Dashboard), formulas flagged to make (Make = Inventory on Formulas). "Day grid" shows law 6's grid for that visit; ☰ Today brings Today
+     back. The ☰ drawer holds only Today · Patients · Pickups · Formula refill (= Inventory on Formulas) · To order · Habits (`.ph-sb-ph`); Work, Guide, Herbs
      and Me hide on the phone (Find a page still reaches every page). Wider screens are untouched. Her sort for later: Boundaries,
      Review, Numbers & Stars and Money move to the laptop only (not uploaded), as the LAST step.
 - **Dashboard + landing laws** (phone AND desktop alike): the app OPENS on
@@ -522,7 +522,11 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   Count first; pills and empty bottles are rows in one last group, "Pills and bottles", and
   open the one panel; Move is on the panel's Details line; Stopped herbs, In house and HH herbs
   are lines in the more menu. No Level, Low at, Move or Label column in a clinic's table and
-  no Show select without her word; Origin, Bottle $ and Level wait in Columns. NO patient lists, NO week calendar, no month view, no "Recent
+  no Show select without her word; Origin, Bottle $ and Level wait in Columns. **Formula refill
+  folds in (step 4):** every "make formulas" door opens Inventory on Formulas (`phFmlSet`) and a
+  formula's row opens the panel (recipe, day, Make); the bar is Dashboard | Order | Inventory at
+  every width; the older page stays behind the more menu's "Formula refill" line until her pick
+  on the week plan. No Formula refill chip in the bar without her word. NO patient lists, NO week calendar, no month view, no "Recent
   activity" feed, no Monday bands — several sections have been explicitly
   removed on her word (Communications-due strip, a day-list, a chart); don't
   add any section back without a mock and her sign-off. **Dashboard stays
