@@ -516,7 +516,13 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   behind an order (supplier, bottle, price; at CBD Snooze and an arrival's grams and day) open
   with Edit on the panel's Order, and a typed day is saved as she leaves its box, never on a
   key. No row menu, no step chips, no Cost column and no Empty bottles strip there without her
-  word. NO patient lists, NO week calendar, no month view, no "Recent
+  word. **Inventory (her 2026-12-23 plan, step 4):** one row shape at every clinic, Name · From ·
+  Stock ("grams / its low line", both typed in place; the name cell carries Can make / Short n
+  and the order tag); the kind bar All | Formulas | Herbs | Pills; the status bar Zero | Low |
+  Count first; pills and empty bottles are rows in one last group, "Pills and bottles", and
+  open the one panel; Move is on the panel's Details line; Stopped herbs, In house and HH herbs
+  are lines in the more menu. No Level, Low at, Move or Label column in a clinic's table and
+  no Show select without her word; Origin, Bottle $ and Level wait in Columns. NO patient lists, NO week calendar, no month view, no "Recent
   activity" feed, no Monday bands — several sections have been explicitly
   removed on her word (Communications-due strip, a day-list, a chart); don't
   add any section back without a mock and her sign-off. **Dashboard stays

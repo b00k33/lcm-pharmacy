@@ -948,8 +948,13 @@ once a week has passed (hidden while the 3-week line shows) and "Herbs last coun
 A row in Urgent stock opens the edit drawer; the name is plain text.
 
 **Twin jars and batch makers (her 2026-11-01 data-check picks; BUILD-NOTES "Data check"):** Inventory's ⋯ shows "Twin jars · n" while a supplier code sits on two jars (`phTwinPairs`); the sheet lists each pair with the keeper by rule (not stopped, then stock on it, then the latest dispense) and Merge moves the twin's grams, its history (`herbId` / `targetId` in the log, stocktakes, price reviews, an open count) and its name (`h.aka`, read by `findHerbByName`) onto the keeper, with Undo in the one toast and one `herb-merge` log line. Stock movements' Source column reads the maker of every batch (`phRefillMaker`: the entry's own source, else the jar's, else In house; the three make paths record it from now); the CSV carries it too.
-**Inventory (her pick "Lean table, the row opens the rest"; LIVE, 81514da3):** Name · Supplier · Bottle $ · Stock (g) ·
-Level · ⋮; **each row washed by its active supplier** (her 2026-11-20 words: Koda faded green, GMP lighter green, KPC faded yellow,
+**Inventory (her pick "Lean table, the row opens the rest"; one table since her 2026-12-23 plan, step 4):** Name · From · Stock
+("grams / its low line", both typed in place) · ⋮ at CBD; a clinic's own table is the same three columns with no ⋮. Above it: Search,
+the kind bar All | Formulas | Herbs | Pills (`phInvKindPaint`), the status bar Zero | Low | Count first (a clinic's filters its own
+shelf: `phClinPass`). A row's name cell carries Can make / Short n and its order tag (`phInvTags`). Pills and empty bottles are rows
+in one last group, "Pills and bottles" (`phInvPb`), and open the one panel. Origin, Bottle $ and Level wait in Columns
+(`PH_INV_ONE_REST`). The more menu: Stocktake, Add herb, Select, Print labels, Low numbers, Overstock, Status, Stopped herbs,
+In house, HH herbs, Columns, Shelf view, Count history, Twin jars. Move stock is on the panel's Details line. **Each row washed by its active supplier** (her 2026-11-20 words: Koda faded green, GMP lighter green, KPC faded yellow,
 Evergreen faded orange, made in house white; any other supplier or none keeps the old look; `phInvSupRowCls`, the edit boxes a
 lighter shade of the row; phone rows too); the row opens the edit drawer, the name is plain text; the other columns wait in Columns (`PH_INV_LEAN_HIDDEN`; her
 saved set was moved once by `phMigrateInvLean`). The ⋮ menu holds Add to order. A Bottle $ worked out from $/g is plain
