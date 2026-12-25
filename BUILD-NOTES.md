@@ -26616,3 +26616,9 @@ No change to how a page looks.
 - **Checked** with made-up patients in a hidden browser: each fix by its own check, then Calendar, Herbs & stock, Guide, her own pages and the patient steps at 1220 and 360, with History (all, dispensed, counted, empty) and the phone Personal page's cycle row (log a period, CD 11 ten days later): no page errors and no console errors.
 - **Left as it is on purpose:** the half-second guard on the panel's step buttons also stops a different step, because the next step is drawn in the same place.
 - **Not tested:** her own record; a real phone; a truly full disk (the failure was made up); a pulse chart in the speed patient.
+
+## 2026-12-25 - Opening a patient file: two more speed fixes (no stamp bump)
+- Measured on the laptop copy with her data: opening a profile with 1140 scripts and 734 study files took over 5 seconds. Two fixes, same results checked against the old code on her real data and on made-up patients:
+- `phStudyByKey` scanned every study file on every call (hundreds of calls per open). It now looks each name up in a map, rebuilt only when her study files change, the same rebuild signal `phDashFuDue` and the herb search already use. About 25x faster in a straight comparison; cut the open from 5.6s to 3.2s on its own.
+- The Patients list's "no history taken" count ran a full sweep of her history questions twice for every script (a patient with several scripts was swept once per script). Its second sweep could never change the answer (it checked a value the code elsewhere has hardcoded to always off). It now sweeps once per distinct patient, not once per script.
+- Not changed: a further slow spot was found (`phHxFromCc`, called 53,000+ times reading one profile) but tracing it back live on the laptop was too unreliable with the machine under heavy load from several other sessions at once; left for a quieter check.

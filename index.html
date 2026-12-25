@@ -104067,7 +104067,17 @@ or changing anything in Cliniko.
     // once), excludes anyone already marked Not needed. Unchanged logic --
     // now feeds a filter chip instead of its own standalone button.
     const noHistNames = new Set();
-    all.forEach(t => { const nm = presPatientFor(t); if (nm && phHxProgress(nm).answeredN === 0 && !phHxProgress(nm).notNeeded) noHistNames.add(phPatientKey(nm)); });
+    // speed (2026-12-25): a thousand+ scripts can share far fewer patients; this ran phHxProgress (two sweeps of her history
+    // items) TWICE per script. Its notNeeded check is always false here (the comment just above phHxProgress, her synth22 item
+    // 21), so that second call never changed the answer; the first now runs once per distinct patient name, not once per script.
+    const noHistSeen = new Map();
+    all.forEach(t => {
+      const nm = presPatientFor(t); if (!nm) return;
+      const k = phPatientKey(nm);
+      let noHist = noHistSeen.get(k);
+      if (noHist === undefined) noHistSeen.set(k, noHist = phHxProgress(nm).answeredN === 0);
+      if (noHist) noHistNames.add(k);
+    });
     const isNoHist = t => noHistNames.has(phPatientKey(presPatientFor(t) || ""));
     if (presFilterChip === "noHist" && !noHistNames.size) presFilterChip = "all";   // nothing left to show -- quietly drop it
 
@@ -111898,12 +111908,21 @@ or changing anything in Cliniko.
     });
   }
   // speed (2026-12-17): a patient page asks this hundreds of times per switch; each study name is trimmed and lowercased once, not every time
-  var phStudyLow;
+  // speed (2026-12-25): a patient open called this thousands of times, each a loop over every study; it now looks each name up in a
+  // Map instead, rebuilt only when PHARMACY.studies changes (its own array, its length, or phDataRev -- the same signature phPatShelfMemo
+  // and phDashFuDueMemo already use for this), never once per call
+  let phStudyIdx = null;
   function phStudyByKey(k) {
-    const l = k && PHARMACY && PHARMACY.studies; if (!l) return null;
-    const low = phStudyLow || (phStudyLow = new WeakMap());
-    for (const s of l) { if (!s) continue; let c = low.get(s); if (!c || c.n !== s.name) low.set(s, c = { n: s.name, k: String(s.name || "").trim().toLowerCase() }); if (c.k === k) return s; }
-    return null;
+    if (!k) return null;
+    const l = PHARMACY && PHARMACY.studies;
+    if (!l || !l.length) return null;
+    let idx = phStudyIdx;
+    if (!idx || idx.list !== l || idx.n !== l.length || idx.rev !== phDataRev) {
+      const map = new Map();
+      for (const s of l) { if (s) map.set(String(s.name || "").trim().toLowerCase(), s); }
+      idx = phStudyIdx = { list: l, n: l.length, rev: phDataRev, map };
+    }
+    return idx.map.get(k) || null;
   }
   function phIsStudy(name) { return !!phStudyByKey(String(name || "").trim().toLowerCase()); }
   function phScripts() { const l = PHARMACY && PHARMACY.studies; return l && l.length ? PRESC.items.concat(...l.map(s => s.scripts || [])) : PRESC.items; }
