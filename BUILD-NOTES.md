@@ -26589,3 +26589,11 @@ Her words: "build all steps one after another" (the plan's last step: remove wha
 - **Review:** three readers (removed code; removed listeners and controls; removed style rules), each asked to find anything removed that is still reached: no findings.
 - **Checks** (made-up stock, the test copy on this computer): the app starts with no error; at 1280 and 360 every Herbs and stock page at CBD, Lotus, Acupreg and All clinics has the five audits and overflow empty (at 360 only the older Dashboard cabinet line); the step 3, 4a, 4b and 5 checks pass unchanged; **a fingerprint of every element's place, size, colours and type on 36 views (8 stock pages x 4 clinic views, Appointments, Patients, Settings, the one panel) is the same before and after at 1280 and at 360**.
 - **Not tested:** her own record; a real phone; pages outside Herbs and stock beyond opening Appointments, Patients, Photos, Settings and Day end.
+## 2026-12-25 · Phone Dashboard: the pickup cabinet's rows are a line of words with their button
+Her word: "Fix it" (the space audit's one older line on the phone Dashboard: a row holding only a button, her 2026-12-04 rule).
+- **Each cabinet row is words plus one button** (`phOnePhoneHtml`): the formula's name and "Scheduled" / "For a pickup" with **Make** beside them; a bag's name and its time with **Open** beside them. Before, the whole row was one button with no words of its own on the line.
+- **The row is a plain line** (a rule under it), not a box around the button; a long name is cut with dots so the button stays on the line.
+- The doors are the same (`data-one-make-now`, `data-one-phjob`), now on the button. Laptop pages are not touched (this list is drawn on a phone only).
+- **Checks** (made-up stock, the test copy on this computer, 360 wide): the Dashboard at CBD, Lotus, Acupreg and All clinics: the five audits and overflow empty, the older line gone; Make opens the weighing bench and Cabinet comes back.
+- **Not tested:** her own record; a real phone; a bag row's Open (the made-up stock has no bag in the cabinet; its door is the same code as before).
+- **Still open, hers:** the weighing bench on a phone has two older button rows (Tick all / Print label / Cancel, and Weighed).
