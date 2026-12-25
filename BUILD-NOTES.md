@@ -26571,3 +26571,10 @@ Her words: "build all steps one after another" (her pick 6 of the plan: Stocktak
 - **Rule lines changed in CLAUDE.md:** one sentence after the Formula refill sentence of the Inventory law. **CURRENT-STATE.md:** a History line before Stock movements.
 - **Checks** (made-up stock and made-up log lines, the test copy on this computer) at 1280, 1220 and 360: History at CBD, Lotus, Acupreg and All clinics, each of the six picks: the five audits and overflow empty; Dispensed lists the price; details open; the old `dispenses` id and a patient link land on Dispensed; the panel's History lists that item's 3 lines and typing clears it; delete then Undo puts the line back; Count history lands on Counted; an imported line has no buttons. Steps 3, 4a and 4b checks run again: unchanged (at 360 only the older Dashboard cabinet line).
 - **Not tested:** her own record; a real phone (History is not a phone page); deleting a real move between clinics (that code is unchanged).
+
+### 2026-12-25 The phone's Personal page: cycle day, Fasting, Weight, Habits
+
+Her "put cycle day at the top", "there's a lot of features I don't use" and "laptop version keep, change phone" (mocks/personal-page-slim-mock-2026-12-25.png). Phone width only; the laptop is unchanged.
+- **Cycle row** (`phTdyCdHtml`): CD and phase from `phMeCycleAt`. The website has no Cycle page for her record, so the chip opens one line in place: what is next, a day, Period started (`phCycleLogPeriod`, with Undo). Nothing to count from or three weeks overdue = Log period; cycle off or no My profile = no row.
+- **Gone from the phone page:** the Day / Week buttons and the To-do card. No data or calendar code removed (a jump to a booking still opens the calendar).
+- **Me** is in the page's ⋯ on a phone's Personal page, because nothing else there opened the Me panel, where her to-dos are.
