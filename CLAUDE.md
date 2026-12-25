@@ -526,7 +526,7 @@ rule in it, update STYLE-LCM.md in the same pass so future builds don't undo it.
   folds in (step 4):** every "make formulas" door opens Inventory on Formulas (`phFmlSet`) and a
   formula's row opens the panel (recipe, day, Make); the bar is Dashboard | Order | Inventory at
   every width; the older page stays behind the more menu's "Formula refill" line until her pick
-  on the week plan. No Formula refill chip in the bar without her word. NO patient lists, NO week calendar, no month view, no "Recent
+  on the week plan. No Formula refill chip in the bar without her word. **History, one page (step 5):** the `log` page is History: one joined bar All | Dispensed | Made | Counted | Arrived | Moved (`PH_LOG_KINDS`, `phLogKind`) over the same `PHARMACY.log` rows; the old `dispenses` id lands on History · Dispensed (price beside the patient, `phLogSrc`); the panel's History door lists one item by id (`phLogHerbId`); Count history opens History · Counted on a laptop. No second history page and no kind dropdown without her word. NO patient lists, NO week calendar, no month view, no "Recent
   activity" feed, no Monday bands — several sections have been explicitly
   removed on her word (Communications-due strip, a day-list, a chart); don't
   add any section back without a mock and her sign-off. **Dashboard stays
