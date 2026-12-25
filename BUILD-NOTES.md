@@ -26622,3 +26622,13 @@ No change to how a page looks.
 - `phStudyByKey` scanned every study file on every call (hundreds of calls per open). It now looks each name up in a map, rebuilt only when her study files change, the same rebuild signal `phDashFuDue` and the herb search already use. About 25x faster in a straight comparison; cut the open from 5.6s to 3.2s on its own.
 - The Patients list's "no history taken" count ran a full sweep of her history questions twice for every script (a patient with several scripts was swept once per script). Its second sweep could never change the answer (it checked a value the code elsewhere has hardcoded to always off). It now sweeps once per distinct patient, not once per script.
 - Not changed: a further slow spot was found (`phHxFromCc`, called 53,000+ times reading one profile) but tracing it back live on the laptop was too unreliable with the machine under heavy load from several other sessions at once; left for a quieter check.
+
+## 2026-12-25 · Design audit: Numbers & Stars readable on a phone, white buttons, Pulse bars filled
+CSS only; every sidebar page, the patient steps, her own record and Herbs & stock (made-up stock) at 1220 and 360 with made-up data.
+- **Numbers & Stars, phone:** the name, the picked tab and the foot tabs could not be read. The night rules asked for `.ph-pres-panel.ph-hs-ns`, but the mark `ph-hs-ns` sits on `#presPanel` (the panel is inside it). Seven selectors now read `#presPanel.ph-hs-ns .ph-pres-panel`. The other 13 `ph-hs-` marks were checked: each is asked for on the element that carries it.
+- **`.ph-load-btn`:** the white chip box (picked = solid teal) is the base rule, so it holds at every width; a phone fell back to the old tint (Photos: Select, All labelled; the visit summary: Print / PDF, Photo, No email). Backlog row.
+- **Her record, phone bar:** the name sits on the arrow's line (it was 6px high).
+- **Fitness:** a gap between Exercises and Workout Mode (they touched); "This week" and its dates stay on one line on a phone.
+- **Exam > Pulse:** a quality bar that wraps fills each row; More is as wide as its place; Referred is one line on both hands.
+- **Audits after, 1220 and 360:** no new line but one, Numbers & Stars' night head (the theme's own sky). Left as before: Today's 32px clock and Study's folder tabs (her picks), the round + and Edit on Complaints, short pages under Life, message template words.
+- **Not opened:** My valley, a real phone.
