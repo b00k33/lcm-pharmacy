@@ -86710,12 +86710,14 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       msg = `+${phFmtG(g)} g · ${nm} · ${cn}`; undo = false;
     } else if (act === "undo") {
       if (at.k !== "arrived") return false;
-      const n = Math.max(1, Math.round((+at.g || 0) / (phOrderPackFor(h) || 100)) || 1), d = at.d || now;
+      const pk = phOrderPackFor(h) || 100, one = +at.g > 0 && +at.g % pk !== 0 && !["cbd", "ac", "pp"].some(c => c !== s && (c === "cbd" ? h.order : h.ordS && h.ordS[c]));   // a one-off bottle size comes back as it was (1 × 250 g, never 3 × 100 g), unless another list is using the herb's own size
+      const n = one ? 1 : Math.max(1, Math.round((+at.g || 0) / pk) || 1), d = at.d || now;
       if (cbd) { phArriveUndo(h); h.order = true; h.orderOn = h.orderOn || d; h.ordered = true; h.orderedDate = d; h.orderQty = n; }   // one step back: it is Ordered again, the same bottles
       else { phShelfArriveUndo(h, s); mp("ordS")[s] = d; mp("ordSd")[s] = d; mp("ordSq")[s] = n; }
+      if (one) h.orderPack = +at.g;
       msg = `${nm} · Ordered · ${cn}`; undo = false;
     } else return false;
-    if (savePharmacy() === false) { presSavedToast("Not saved · see warning", 3200); return false; }
+    if (savePharmacy() === false) { if (act !== "arrived" && act !== "undo") back(); presSavedToast("Not saved · see warning", 3200); return false; }
     renderPharmacy();
     // the Arrived toast's Undo is exact: the grams and the Stock movements line go back, and the order is as it was (its days, bottles and size)
     if (msg) presSavedToast(msg, act === "arrived" ? { undo: () => { if (phOrdAt(h, s).k !== "arrived") return; if (cbd) phArriveUndo(h); else phShelfArriveUndo(h, s); back(); if (wasNull) h.qty = null; savePharmacy(); renderPharmacy(); } }
@@ -112600,6 +112602,7 @@ or changing anything in Cliniko.
       tx.objectStore(PH_REN_PHOTO_STORE).put(rec);
       tx.oncomplete = () => resolve(rec.id);
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error("not saved"));   // a full disk can abort with no error event: an answer that never came left phCapImportBusy on, and no photo came in until a reload
     });
   }
   async function phRenPhotoDelete(id) {
@@ -113249,6 +113252,8 @@ or changing anything in Cliniko.
   // deleted -- ONLY after the local save succeeded (same never-lose rule as
   // the manual inbox). Untagged files are left for the inbox flow.
   let phCapImportBusy = false;
+  // a photo that came down but could not be kept (a full disk) waits 1, 5, then 30 minutes: it was downloaded again every 10 seconds
+  const phCapWait = new Map(), PH_CAP_WAITS = [1, 5, 30];
   // her 2026-12-09: the laptop copy (localhost) is the photos' one home on a computer. The website open on a computer took phone photos
   // out of the cloud first, so they landed in the website's Chrome storage, not the laptop copy (774 copied across by hand that day).
   const phCapWebPc = () => phCapRole() === "desktop" && phWebOnly();
@@ -113271,8 +113276,10 @@ or changing anything in Cliniko.
         // from the phone sat in the cloud forever -- never filed, never deleted, no error.
         const m = /-cap_([A-Za-z0-9]+)_(\d{4}-\d{2}-\d{2})_/.exec(it.path);
         if (!m) { unfiled++; continue; }
+        const held = phCapWait.get(it.path); if (held && Date.now() < held.until) { errs++; continue; }
+        let got = false;
         try {
-          const blob = await phRenRelayDownload(it.path);
+          const blob = await phRenRelayDownload(it.path); got = true;
           // the trailing _s<shot> the phone adds to a tongue photo (2026-09-09) or a skin photo (2026-11-30). Read
           // separately from the main match so a file WITHOUT it -- anything sent by an older phone build -- still
           // imports exactly as before. Shot/area keys stay pure lowercase a-z on purpose (see PH_REN_SKIN_AREAS), so
@@ -113300,9 +113307,10 @@ or changing anything in Cliniko.
           // a rejected duplicate still counts as "handled" -- filed already,
           // or now correctly recognised as the same photo -- so its cloud
           // copy is cleaned up exactly like a genuinely new import
+          phCapWait.delete(it.path);
           imported.add(it.path); phCapImportedSave(imported);   // saved BEFORE the delete attempt -- a failed delete must never cause a re-import
           if (!(await phRenRelayDelete(it.path))) delFails++;
-        } catch (e) { errs++; window.__phCapImportErr = (e && e.message) || "unknown"; }   // stays in the cloud for the next poll -- now counted, not invisible
+        } catch (e) { if (got) { const k = held ? held.n + 1 : 0; phCapWait.set(it.path, { n: k, until: Date.now() + PH_CAP_WAITS[Math.min(k, PH_CAP_WAITS.length - 1)] * 60000 }); } errs++; window.__phCapImportErr = (e && e.message) || "unknown"; }   // stays in the cloud for the next poll -- now counted, not invisible
       }
       window.__phCapUnfiled = unfiled; window.__phCapImportErrs = errs;
       // forget any path no longer listed at all (deleted, successfully or by
@@ -126244,7 +126252,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const sec = l => O.at[l] || { sec: phCx2IsPain(s.rec, { kind: "cc", s: { text: l } }) ? 2 : 1, ord: 999 };
     const kept = rows.filter(r => { const d = /^diagnosis:\s*/i.exec(r.label); if (d) { said.push(r.label.slice(d[0].length)); return false; } return !O.dx[r.label.toLowerCase()]; });
     s.dxSigns = said;
-    const came = kept.filter(r => r.g === "Came for").map((r, i) => { const l = r.label.toLowerCase(), o = sec(l); r.sec = o.sec || (phCx2IsPain(s.rec, { kind: "cc", s: { text: l } }) ? 2 : 1); r.ord = (o.sec ? 1e6 : 0) + o.ord * 1000 + i; return r; })   // the main one first, in Health or Pain as Complaints has it.sort((a, b) => a.sec - b.sec || a.ord - b.ord);
+    const came = kept.filter(r => r.g === "Came for").map((r, i) => { const l = r.label.toLowerCase(), o = sec(l); r.sec = o.sec || (phCx2IsPain(s.rec, { kind: "cc", s: { text: l } }) ? 2 : 1); r.ord = (o.sec ? 1e6 : 0) + o.ord * 1000 + i; return r; }).sort((a, b) => a.sec - b.sec || a.ord - b.ord);   // the main one first, in Health or Pain as Complaints has it
     return came.concat(kept.filter(r => r.g !== "Came for"));
   }
   // where Complaints puts each complaint, by its words: sec 0 = Main, 1 = Health, 2 = Pain, in her order; dx = a diagnosis
@@ -126348,10 +126356,15 @@ Difficult to sweat|no_sweat_tend:r`;
   const phCsmGalFig = r => `<figure>${r.crop ? `<div class="cr ${r.crop}"><img src="${esc(r.objectUrl)}" alt="${esc(phCsmGalLabel(r))} photo"></div>` : `<img src="${esc(r.objectUrl)}" alt="${esc(phCsmGalLabel(r))} photo">`}<figcaption>${esc(phCsmGalLabel(r))}</figcaption></figure>`;
   // the photos arrive after the page is drawn: only the tongue cells are swapped, so a box being typed in is left alone.
   // A photo from a date with no column draws the page again, a new symptom's typed words carried over
+  var phCsmPhT = 0;
   function phCsmPhotosRefresh(patientKey) {
     const host = document.getElementById("phCsm"), s = host && phCsmStudy(); if (!s || phCsmPhotoKey(s) !== patientKey) return;
     if (phCsmShare) phCsmSharePaint();   // its Photos part lights once they are in
-    if (s.pt) { phCsmPaint(); return; }   // a photo can bring a row of its own (throat, eyelid)
+    if (s.pt) {   // a photo can bring a row of its own (throat, eyelid)
+      const a = document.activeElement, pop = host.querySelector(".csm-pop");   // never under her typing or an open popup: once she is done
+      if ((a && host.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (pop && !pop.hidden)) { clearTimeout(phCsmPhT); phCsmPhT = setTimeout(() => phCsmPhotosRefresh(patientKey), 800); return; }
+      phCsmPaint(); return;
+    }
     const g = host.querySelector(".csm-grid"), tmp = document.createElement("div"); tmp.innerHTML = phCsmHtml(s);
     const next = tmp.querySelector(".csm-grid"), ids = el => [...el.querySelectorAll(":scope > .csm-hd")].map(c => c.dataset.csmSes).join();
     if (ids(g) !== ids(next)) {
@@ -126984,7 +126997,7 @@ Difficult to sweat|no_sweat_tend:r`;
   window.addEventListener("resize", phCsmFit);
   function phCsmShow(s) {
     if (!s) return;
-    if (phCsmId !== s.id) { phCsmPanel = false; phCsmPick = ""; phCsmBy = "case"; phCsmSel = ""; phCsmFold = {}; phCsmEnds = false; }
+    if (phCsmId !== s.id) { phCsmPhotoData.clear(); phCsmPhotoDone.clear(); phCsmPanel = false; phCsmPick = ""; phCsmBy = "case"; phCsmSel = ""; phCsmFold = {}; phCsmEnds = false; }
     phCsmId = s.id;
     if (!s.pt && !phStudySig.has(s.id)) phStudySig.set(s.id, phStSigOf(s));
     let host = document.getElementById("phCsm");
@@ -127450,7 +127463,7 @@ Difficult to sweat|no_sweat_tend:r`;
       const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
       const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
       const g = cv.getContext("2d"); g.drawImage(im, 0, 0, w, h);
-      const d = cv.toDataURL("image/jpeg", .9); phCsmPhotoDone.set(url, d); return d;
+      const d = cv.toDataURL("image/jpeg", .9); if (phCsmPhotoData.has(url)) phCsmPhotoDone.set(url, d); return d;
     })().catch(e => { phCsmPhotoData.delete(url); throw e; }));
     return phCsmPhotoData.get(url);
   }
@@ -127892,7 +127905,7 @@ Difficult to sweat|no_sweat_tend:r`;
     ["hypothyroidism", "underactive thyroid", "Hypothyroidism"], ["hyperthyroidism", "overactive thyroid", "Hyperthyroidism"], ["bruxism", "teeth grinding", "Bruxism"],
     ["lumbago", "lower back pain", ""], ["cervicalgia", "neck pain", ""], ["plantar fasciitis", "heel pain", ""], ["lateral epicondylitis", "tennis elbow", "Lateral Epicondylitis"], ["medial epicondylitis", "golfer's elbow", "Medial Epicondylitis"],
     ["adhesive capsulitis", "frozen shoulder", "Adhesive Capsulitis"], ["myalgia", "muscle pain", ""], ["arthralgia", "joint pain", ""], ["(?:o)?edema", "swelling", ""]];
-  const phCsmDxRx = t => new RegExp("(?<![\p{L}])(?:" + t + ")(?![\p{L}])", "iu");
+  const phCsmDxRx = t => new RegExp("(?<![\\p{L}])(?:" + t + ")(?![\\p{L}])", "iu");
   function phCsmDxLay(t) {
     if (/[()=]/.test(t)) return t;   // she already wrote both
     for (const [med, lay, back] of PH_DX_LAY) {
@@ -155136,7 +155149,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const pin = cc ? 0 : Math.min(...(r.x.keys || [r.x.key]).map(k => (phCxSxPin(rec)[k] || {}).at || Infinity));
     // where the row begins: the day it was added; a pain off the map, a sign or an energy score with no such day begins at its first mark
     const from = cc ? S.at || "" : isFinite(pin) ? keyOf(new Date(pin)) : "", own = cc && !en && !S.pain && /^(main$|s:)/.test(r.key), marked = P.all.findIndex(d => mk[d]);
-    const ix = d => { if (d > M.today) return P.all.length; const i = P.all.indexOf(P.at(d)); return i < 0 ? 0 : i; };
+    const ix = d => { if (d > M.today) return M.work && M.today === M.work ? P.all.length - 1 : P.all.length;   /* no booking today: added now, it files under the visit she works in */ const i = P.all.indexOf(P.at(d)); return i < 0 ? 0 : i; };
     let i0 = from ? ix(from) : own ? 0 : P.all.length; if (marked >= 0 && marked < i0) i0 = marked;
     // "50% better" with no 0 to 10 score to start from: the start is a 10
     const H = cc && !en ? (S.hist || []).filter(h => h.v != null) : [], pct = H.length && H.every(h => h.pct != null || h.sc === "pct");
@@ -158068,7 +158081,7 @@ Difficult to sweat|no_sweat_tend:r`;
     if ((el = T.closest("[data-cxs-all]"))) { const name = phCxNameOf(el), pk = phPatientKey(name), i = document.querySelector("#pharmacyPage [data-cxs-in]"); phCxSqAll = pk + "|" + String(phCxSq[pk] || "").trim(); if (i) phCxsPaint(i); return true; }
     if ((el = T.closest("[data-cxs-pain]"))) { const name = phCxNameOf(el), pk = phPatientKey(name), q = phCxSq[pk] || ""; phCxSq[pk] = ""; phCxAddHl = -1; if (phCxPainAdd(name, q)) { phCxRefresh(name); try { phTodayTilesRefresh(name); } catch (e2) { /* Today's visit is not open */ } } else phCxSq[pk] = q; return true; }
     if ((el = T.closest("[data-cx-wch]"))) { const name = phCxNameOf(el); phCxWatchSet(name, el.dataset.cxWch, false); return true; }
-    if (!T.closest("[data-cx2-f]") && (el = T.closest("[data-cx-rn]") || (T.closest(".ph-cx.c2 .g :is(.tap, .pc)") && T.closest("[data-cx-row]").querySelector("[data-cx-rn]"))) && !T.closest("[data-cx-dd]")) {   // or an empty cell of the row
+    if (!T.closest("[data-cx2-f]") && (el = T.closest("[data-cx-rn]") || (T.closest(".ph-cx.c2 .g :is(.tap, .pc)") && T.closest("[data-cx-row]")?.querySelector("[data-cx-rn]"))) && !T.closest("[data-cx-dd]")) {   // or an empty cell of the row
       // a tap on a row's name (her pick g): its history drawer opens (a second tap closes it) and its chart line lights; on a complaint Quick assess
       // follows it too (the Fang Bing Ren "Looking at" pick); on a phone the row also opens its Note
       const host = el.closest("[data-cx-host]"), name = phCxNameOf(el), pk = phPatientKey(name), key = el.dataset.cxRn;
@@ -159480,7 +159493,7 @@ Difficult to sweat|no_sweat_tend:r`;
     { const gl = phCcGoalLines(rec); if (gl.length) L.push(`Goals: ${gl.join("; ")}`); }   // her synth22 2026-11-21 goals
     const sc = phCnScores(name, plan);
     if (sc) L.push(`Scores: ${sc}`);
-    { const B = phBpList(rec), b = B[B.length - 1], a = B[B.length - 2]; if (b && b.d === phCxDayOf(name)) L.push(`BP: ${b.s}/${b.di}${a ? ` (was ${a.s}/${a.di})` : ""}`); }
+    { const day = phCxDayOf(name), B = phBpList(rec).filter(x => x.d <= day), b = B[B.length - 1], a = B[B.length - 2]; if (b && b.d === day) L.push(`BP: ${b.s}/${b.di}${a ? ` (was ${a.s}/${a.di})` : ""}`); }
     { const D = ((rec.complaint || {}).secondary || []).filter(x => x && !x.main && phCxIsDx(x) && String(x.text || "").trim() && !phCxPastOf(name)["s:" + x.id]); if (D.length) L.push(`Diagnosed: ${D.map(x => { const w = Object.keys(phCx2DxGrp(rec)).filter(k => phCx2DxGrp(rec)[k] === "s:" + x.id).map(k => phSymLab(phSignLabel(k))); return phSymCase(x.text) + (x.since ? " · " + phCcRel(x.since) : "") + (w.length ? ", with " + w.join(", ") : ""); }).join("; ")}`); }
     if (phTodayDonePart(rec, "tongue")) { const s = phTng2Summary(rec.tongueExam); if (s) L.push(`Tongue: ${s}`); }
     if (!phHxConstitPulseStale(rec)) { const p = phHxConstitPulseRead(rec), m = (p && p.pulse) || {}, tx = Object.keys(m).length ? phVisitPulseNoteText(m, p.pulseRef || []) : ""; if (tx) L.push(`Pulse:\n${tx}`); }   // her 2026-12-03: a position a line, under its own "Pulse:"
@@ -199883,6 +199896,18 @@ Please let me know if you have any questions.`;
   function phChartLog(via) {
     if (phChartResult) phMsgLogSent({ name: String(phChartName || "").trim(), body: phChartMsgText(), via, type: "chart" });
   }
+  var phIntakeDoneDue = false;   // the reviewed list waits for Intake review to open
+  async function phIntakeDoneLoad(sb, uid) {   // her 2026-12-08 pick: the forms she applied in the last 30 days, newest first
+    phIntakeDoneDue = false;
+    try {
+      const rv = await sb.from("intake_forms").select("*").eq("owner", uid).eq("status", "applied").gte("applied_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("applied_at", { ascending: false }).limit(60);
+      phIntakeDoneRows = rv.error ? [] : (rv.data || []).map(phIntakeRowClean);
+    } catch (x) { phIntakeDoneRows = []; }
+  }
+  async function phIntakeDoneOnOpen() {
+    phIntakeDoneDue = false;
+    try { const sb = phRenRelayClient(), uid = sb && await phRenRelayUid(sb); if (!uid) return; await phIntakeDoneLoad(sb, uid); renderPhIntakePage(); } catch (e) { /* the waiting forms still show */ }
+  }
   async function phIntakeQueueLoad(force) {
     if (phIntakeQueueLoading) { if (force) phIntakeQueueAgain = true; return; }
     if (phIntakeQueueRows && !force) { renderPhIntakePage(); return; }
@@ -199903,10 +199928,7 @@ Please let me know if you have any questions.`;
       const fresh = [];
       for (const r of (data || []).map(phIntakeRowClean)) if (!phIntakeUnmarked(r) || !(await phIntakeMark(r))) fresh.push(r);   // one not marked before is marked now
       phIntakeQueueRows = await phCnpLinkApply(sb, fresh);
-      try {   // her 2026-12-08 pick: the forms she applied in the last 30 days, newest first
-        const rv = await sb.from("intake_forms").select("*").eq("owner", uid).eq("status", "applied").gte("applied_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("applied_at", { ascending: false }).limit(60);
-        phIntakeDoneRows = rv.error ? [] : (rv.data || []).map(phIntakeRowClean);
-      } catch (x) { phIntakeDoneRows = []; }
+      if (PHARMACY.activeTab === "intake") await phIntakeDoneLoad(sb, uid); else phIntakeDoneDue = true;   // whole forms, signatures too: read only while Intake review is open
       await phIntakeStatesLoad(sb, uid, gen);
     } catch (e) {
       phIntakeStates = null;
@@ -200026,6 +200048,7 @@ Please let me know if you have any questions.`;
   function renderPhIntakePage() {
     const wrap = document.getElementById("phIntakeWrap");
     if (!wrap) return;
+    if (phIntakeDoneDue && !phIntakeQueueLoading && PHARMACY.activeTab === "intake") phIntakeDoneOnOpen();
     const rows = phIntakeQueueRows || [];
     const body = phIntakeQueueLoading && !phIntakeQueueRows
       ? `<p class="ph-hx-constit-note">Loading…</p>`

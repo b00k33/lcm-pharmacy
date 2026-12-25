@@ -26597,3 +26597,22 @@ Her word: "Fix it" (the space audit's one older line on the phone Dashboard: a r
 - **Checks** (made-up stock, the test copy on this computer, 360 wide): the Dashboard at CBD, Lotus, Acupreg and All clinics: the five audits and overflow empty, the older line gone; Make opens the weighing bench and Cabinet comes back.
 - **Not tested:** her own record; a real phone; a bag row's Open (the made-up stock has no bag in the cabinet; its door is the same code as before).
 - **Still open, hers:** the weighing bench on a phone has two older button rows (Tick all / Print label / Cancel, and Weighed).
+
+## 2026-12-25 · Team fix run: twelve small fixes from the shared list, and the Complaints speed line
+No change to how a page looks.
+- **Case page order** (`phCsmRows`): inside Health and Pain the rows follow Complaints again; the sort had become part of a comment (fefc0467).
+- **An earlier visit's note keeps its BP** (the note's BP line): it reads the visit day's own reading and the one before it, not the newest one.
+- **Condition names inside other words** (`phCsmDxRx`): "Hot Flushes" no longer reads "Hot Influenzashes"; the whole-word check had lost a backslash.
+- **Case page while typing** (`phCsmPhotosRefresh`): photos that finish loading wait until the box or the popup is closed before the page is redrawn.
+- **A complaint added with no booking today** (`phCxPgLine`) shows its start on the open visit (display only).
+- **Overall %** (`phCxClick`): a click with no row above it is skipped safely.
+- **Case photo copies** are cleared from memory when another case opens (never the stored photos).
+- **Applied intake forms** (`phIntakeQueueLoad`) are read on Intake review only, not each time the calendar opens.
+- **Phone photos, a full disk** (`phCapAutoImport`): a photo that came down but could not be kept waits 1, 5, then 30 minutes before it is downloaded again (it was every 10 seconds). It stays in the cloud until it is kept. A download that fails (offline) is tried again as before.
+- **Photo save** (`phRenPhotoPut`): an aborted save now answers, so later photos still come in without a reload.
+- **Order panel, Undo after an arrival** (`phOrdAct`): a one-off bottle size comes back as it was (1 × 250 g; it came back as 3 × 100 g, so Arrived then added 300 g). Kept to the usual size when another clinic's list still holds the herb.
+- **Order panel, a save that fails** (`phOrdAct`): the herb goes back to the step it was on, as the "Not saved" line says. The Arrived and Undo steps are left as they were (they move grams).
+- **Complaints speed** (hidden browser, "Zz Speed Check": 6 visits, 17 secondary complaints, 25 rows, pain sites, tongue and abdomen; median of the runs, tap to the second frame), 25 Dec 23:00, laptop busy: before these fixes add a symptom 310 ms, Pain / Health 446 ms; with them 286 / 403 ms; the 12:30 build (7ac2ccb4) in the same half hour 260 / 358 ms. The runs overlap (170 to 348 ms for one build), so no growth is shown. On a quieter laptop at 12:30 it was 152 / 217 ms.
+- **Checked** with made-up patients in a hidden browser: each fix by its own check, then Calendar, Herbs & stock, Guide, her own pages and the patient steps at 1220 and 360, with History (all, dispensed, counted, empty) and the phone Personal page's cycle row (log a period, CD 11 ten days later): no page errors and no console errors.
+- **Left as it is on purpose:** the half-second guard on the panel's step buttons also stops a different step, because the next step is drawn in the same place.
+- **Not tested:** her own record; a real phone; a truly full disk (the failure was made up); a pulse chart in the speed patient.
