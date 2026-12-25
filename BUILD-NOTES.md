@@ -26632,3 +26632,11 @@ CSS only; every sidebar page, the patient steps, her own record and Herbs & stoc
 - **Exam > Pulse:** a quality bar that wraps fills each row; More is as wide as its place; Referred is one line on both hands.
 - **Audits after, 1220 and 360:** no new line but one, Numbers & Stars' night head (the theme's own sky). Left as before: Today's 32px clock and Study's folder tabs (her picks), the round + and Edit on Complaints, short pages under Life, message template words.
 - **Not opened:** My valley, a real phone.
+## 2026-12-25 · Weighing bench: no row of only buttons
+Her words: "fix the weighing bench button rows" (the space audit's two lines on a phone: Tick all / Print label / Cancel on their own row, and Weighed alone on its row; her 2026-12-04 rule).
+- **Weighed has its words beside it, at every width** (`phRfcMkHtml`, `.ft.mkw .mkn`): the herb she is weighing and its grams ("Ban Xia (Zhi) 18 g"), then the button. With every herb in it reads "All in 162 g" beside Make. On a phone the words sit left and the button right in the bar that stays under the thumb; on a computer the pair is centred as the button was.
+- **On a phone the head is two lines of words with their buttons** (CSS only, 640px and under): the formula's name with Order (when a herb is short) and Cancel; then the two boxes she types in (times, grams) with Tick all and Print label. Print label drops its icon there to fit. On a computer the head is as it was.
+- **The Short tag is 11px on a phone** (it was 10.5, under the phone's smallest size).
+- No door changes: the same buttons, the same attributes, the same order of steps.
+- **Checks** (made-up stock, the test copy on this computer): at 360 the bench from the phone Dashboard: the five audits and overflow empty at the start, with a herb short (Order shown), with every herb in (Make), and after Cancel; Weighed stepped through all seven herbs, the words following each one; a long formula name wraps beside its buttons. Every Herbs and stock page at the four clinic views at 360 and 1280: audits empty. At 1280 the bench beside the Dashboard: audits empty, the head unchanged.
+- **Not tested:** her own record; a real phone; the bench opened from the older Formula refill page and its pop-out window (the same markup).
