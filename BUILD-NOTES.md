@@ -26640,3 +26640,10 @@ Her words: "fix the weighing bench button rows" (the space audit's two lines on 
 - No door changes: the same buttons, the same attributes, the same order of steps.
 - **Checks** (made-up stock, the test copy on this computer): at 360 the bench from the phone Dashboard: the five audits and overflow empty at the start, with a herb short (Order shown), with every herb in (Make), and after Cancel; Weighed stepped through all seven herbs, the words following each one; a long formula name wraps beside its buttons. Every Herbs and stock page at the four clinic views at 360 and 1280: audits empty. At 1280 the bench beside the Dashboard: audits empty, the head unchanged.
 - **Not tested:** her own record; a real phone; the bench opened from the older Formula refill page and its pop-out window (the same markup).
+
+## 2026-12-26 13:00, debugger + optimiser: three small fixes (phone pages too)
+- Undo of an arrival keeps the bottle size: 3 × 250 g of a 100 g herb came back as 1 × 750 g. Arrival now keeps the size (`arrivedPack`; `arrS[s].pk`); an older arrival without it behaves as before.
+- Two studies with one name: `phStudyByKey` returns the first again (the 25 Dec index returned the last).
+- Photo relay look (every 10 s) reads the held sign-in (`getSession`) instead of asking the server (`getUser`).
+- Checked with made-up herbs and studies in a hidden browser; every page at 1220 and 360, no page errors. Signed-in relay not run.
+- Complaints speed ("Zz Speed Check", 25 rows, laptop CPU 73%), add a symptom / Pain-Health: 7ac2ccb4 264, 283 / 411, 402 ms; 37cb204c 280, 266 / 422, 405 ms; with these fixes 279, 304 / 399, 376 ms. Same across builds, so no growth.

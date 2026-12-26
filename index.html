@@ -52709,7 +52709,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
       const x = { herbId: h.id, name: h.name, grams: g, cost: phRound2(g * (h.cost || 0)), supplier: h.supplier || "", code: (a && a.code) || "", bottleCost: h.bottleCost != null ? h.bottleCost : null };
       if (!kept) x.fresh = 1;
       entry.added.push(x);
-      (h.arrS = h.arrS || {})[s] = { d: entry.date, g, log: entry.id };
+      (h.arrS = h.arrS || {})[s] = { d: entry.date, g, log: entry.id, pk: phOrderPackFor(h) };
       [h.ordS, h.ordSd, h.ordSq].forEach(o => { if (o) delete o[s]; });
       if (!h.order && !["ac", "pp"].some(c => h.ordS && h.ordS[c])) delete h.orderPack;   // a one-off bottle size ends with its order (CBD's rule, phArrive), unless another list still holds it
     });
@@ -57115,7 +57115,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
       // the merged status chip (her ask 2026-08-04) reads these two fields to show
       // "Arrived <date> · +Ng" in the Recently arrived group, and to know what to
       // undo if she corrects a mistake
-      h.arrivedDate = entry.date; h.arrivedGrams = totalG;
+      h.arrivedDate = entry.date; h.arrivedGrams = totalG; h.arrivedPack = pack;
       // STEP 8g (her ask 2026-08-11): "SAVE which supplier the order was placed
       // with on that restock event ... keep this as the herb's purchase/restock
       // history so I can see who I last bought each herb from and at what price"
@@ -86710,16 +86710,16 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   function phOrdAt(h, s, old) {   // old: any arrival the Arrived step still lists, however long ago (the panel opened from that step)
     const [k, d] = phOneStep(h, s);
     if (k !== "low") return { k, d: d || "" };
-    const a = s === "cbd" ? (h.arrivedDate && !phArrivalSettled(h) ? { d: h.arrivedDate, g: h.arrivedGrams } : null) : (h.arrS && h.arrS[s]) || null;
+    const a = s === "cbd" ? (h.arrivedDate && !phArrivalSettled(h) ? { d: h.arrivedDate, g: h.arrivedGrams, pk: h.arrivedPack } : null) : (h.arrS && h.arrS[s]) || null;
     const cut = new Date(TODAY); cut.setDate(cut.getDate() - 14);
-    return a && (old || String(a.d || "") >= keyOf(cut)) ? { k: "arrived", d: a.d, g: a.g } : { k: "low", d: "" };
+    return a && (old || String(a.d || "") >= keyOf(cut)) ? { k: "arrived", d: a.d, g: a.g, pk: a.pk } : { k: "low", d: "" };
   }
   // CBD's last arrival of one herb taken back: its grams, its line in Stock movements, its restock line (To order's "Undo arrival", the same write)
   function phArriveUndo(h) {
     h.qty = phRound2((h.qty || 0) - (h.arrivedGrams || 0));
     const e = phArrivalLogEntry(h);
     if (e) { e.added = e.added.filter(x => x.herbId !== h.id); e.cost = phRound2(e.added.reduce((a, x) => a + (x.cost || 0), 0)); if (!e.added.length) PHARMACY.log = PHARMACY.log.filter(x => x !== e); }
-    delete h.arrivedDate; delete h.arrivedGrams;
+    delete h.arrivedDate; delete h.arrivedGrams; delete h.arrivedPack;
     if (h.restockHistory && h.restockHistory.length) h.restockHistory.shift();
   }
   function phOrdAct(h, s, act, v) {
@@ -86741,11 +86741,13 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       msg = `+${phFmtG(g)} g · ${nm} · ${cn}`; undo = false;
     } else if (act === "undo") {
       if (at.k !== "arrived") return false;
-      const pk = phOrderPackFor(h) || 100, one = +at.g > 0 && +at.g % pk !== 0 && !["cbd", "ac", "pp"].some(c => c !== s && (c === "cbd" ? h.order : h.ordS && h.ordS[c]));   // a one-off bottle size comes back as it was (1 × 250 g, never 3 × 100 g), unless another list is using the herb's own size
-      const n = one ? 1 : Math.max(1, Math.round((+at.g || 0) / pk) || 1), d = at.d || now;
+      // the bottles come back the size they arrived (3 x 250 g never 1 x 750 g), unless another list is using the herb's own size; an older arrival kept only its grams
+      const own = phOrderPackFor(h) || 100, g = +at.g || 0, kp = +at.pk > 0 && g % +at.pk === 0 ? +at.pk : 0;
+      const free = !["cbd", "ac", "pp"].some(c => c !== s && (c === "cbd" ? h.order : h.ordS && h.ordS[c]));
+      const bt = free && g > 0 ? kp || (g % own ? g : own) : own, n = Math.max(1, Math.round(g / bt) || 1), d = at.d || now;
       if (cbd) { phArriveUndo(h); h.order = true; h.orderOn = h.orderOn || d; h.ordered = true; h.orderedDate = d; h.orderQty = n; }   // one step back: it is Ordered again, the same bottles
       else { phShelfArriveUndo(h, s); mp("ordS")[s] = d; mp("ordSd")[s] = d; mp("ordSq")[s] = n; }
-      if (one) h.orderPack = +at.g;
+      if (bt !== own) h.orderPack = bt;
       msg = `${nm} · Ordered · ${cn}`; undo = false;
     } else return false;
     if (savePharmacy() === false) { if (act !== "arrived" && act !== "undo") back(); presSavedToast("Not saved · see warning", 3200); return false; }
@@ -111950,7 +111952,7 @@ or changing anything in Cliniko.
     let idx = phStudyIdx;
     if (!idx || idx.list !== l || idx.n !== l.length || idx.rev !== phDataRev) {
       const map = new Map();
-      for (const s of l) { if (s) map.set(String(s.name || "").trim().toLowerCase(), s); }
+      for (const s of l) { if (!s) continue; const key = String(s.name || "").trim().toLowerCase(); if (!map.has(key)) map.set(key, s); }   // two of one name: the first, as before
       idx = phStudyIdx = { list: l, n: l.length, rev: phDataRev, map };
     }
     return idx.map.get(k) || null;
@@ -112751,8 +112753,8 @@ or changing anything in Cliniko.
   const PH_REN_BUCKET = "ren-photo-inbox";
   function phRenRelayClient() { return (window.__lcmGetClient && window.__lcmGetClient()) || null; }
   async function phRenRelayUid(sb) {
-    const { data } = await sb.auth.getUser();
-    return (data && data.user && data.user.id) || null;
+    const { data } = await sb.auth.getSession();   // the held sign-in: getUser() asked the server on every 10 s look
+    return (data && data.session && data.session.user && data.session.user.id) || null;
   }
   // her exact ask: upload from phone, desktop downloads it, desktop deletes
   // the cloud copy once ITS OWN local save has actually succeeded -- so a
