@@ -26655,3 +26655,9 @@ Her words: "fix the weighing bench button rows" (the space audit's two lines on 
 ## 2026-12-26 Faster opening: no merge when nothing changed (LCM optimizer)
 - On open the app merged this device's copy with the cloud copy even when both were still what they last agreed on: the record was read about 20 times over (about 1.5 s) and the sync notes written again (about 2 s). Both are now skipped only when nothing changed (every section equal on both sides and equal to the last agreement).
 - Checked on made-up data: identical sides give the same result as before; a change on either side merges exactly as before. Not run signed in on made-up data.
+
+## A new device stuck on "Loading your pharmacy" (2026-12-27)
+Her new phone stayed on the loading card. A device that holds nothing saved the whole cloud record in one write; the record is now bigger than a browser's box (about 5.2 million characters), the write threw inside the success handler, nothing caught it.
+- `firstSave(row)`: the save as before; only when it throws, `phArc.adopt` (`window.__lcmLogFit`) puts the dispensing rows older than 90 days into the larger store FIRST (read back), the save is tried again, the merge base is taken from the whole record, then the reload. If it still cannot save, a "Couldn't load" card with Try again, never an endless "Loading".
+- Tested on a made-up record her size with the same storage limit, at 360 and 768: the old build sticks as hers did; the new one opens with every row and patient, and what it sends back holds them all.
+- Rule: a first open must work on an empty device. Test a change to the record's size or to first sign in with a full-size made-up record under a 5.2M cap (the desktop app's test browser allows far more, so cap it in the harness, below the app's own storage wrappers).
