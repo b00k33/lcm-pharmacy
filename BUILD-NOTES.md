@@ -26661,3 +26661,12 @@ Her new phone stayed on the loading card. A device that holds nothing saved the 
 - `firstSave(row)`: the save as before; only when it throws, `phArc.adopt` (`window.__lcmLogFit`) puts the dispensing rows older than 90 days into the larger store FIRST (read back), the save is tried again, the merge base is taken from the whole record, then the reload. If it still cannot save, a "Couldn't load" card with Try again, never an endless "Loading".
 - Tested on a made-up record her size with the same storage limit, at 360 and 768: the old build sticks as hers did; the new one opens with every row and patient, and what it sends back holds them all.
 - Rule: a first open must work on an empty device. Test a change to the record's size or to first sign in with a full-size made-up record under a 5.2M cap (the desktop app's test browser allows far more, so cap it in the harness, below the app's own storage wrappers).
+
+## Fold phone: a desk for Today, and two layout faults (her 2026-12-27 "improve the fold view ... bland and boring"; "Yes, build it")
+- On the website, a touch screen up to 900 wide, Work + Today draws `phFoldHtml`: the day as a strip, patient file tabs, the picked
+  file on a clipboard (beside the tabs when open, inside the list when shut), formulas to make and lowest first on a shelf.
+  Reads only; "Grid" gives the calendar, "Cards" brings the desk back. The laptop copy is unchanged.
+- Faults fixed at 641-900 touch: the patient file's side bar squeezed complaint names to one letter a line and cut the Meals week
+  (the side bar now sits on top); the patient list takes two columns.
+- Tested on made up data at 360 and 780: taps, the fold change (typed words kept, no reload), the five audits empty on the new
+  view. Patient sweep at 780: no new tap or style lines; some space-audit loneRows notes, from the wider page.
