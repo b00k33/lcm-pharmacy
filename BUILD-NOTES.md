@@ -26647,3 +26647,7 @@ Her words: "fix the weighing bench button rows" (the space audit's two lines on 
 - Photo relay look (every 10 s) reads the held sign-in (`getSession`) instead of asking the server (`getUser`).
 - Checked with made-up herbs and studies in a hidden browser; every page at 1220 and 360, no page errors. Signed-in relay not run.
 - Complaints speed ("Zz Speed Check", 25 rows, laptop CPU 73%), add a symptom / Pain-Health: 7ac2ccb4 264, 283 / 411, 402 ms; 37cb204c 280, 266 / 422, 405 ms; with these fixes 279, 304 / 399, 376 ms. Same across builds, so no growth.
+
+## 2026-12-26 Faster after opening (LCM optimizer)
+- Weekly history roll: counts the waiting rows on the stored record first, and only then joins and checks the whole log. It was doing that heavy work on every open when fewer than 50 rows were waiting (about 0.5 s).
+- The two on-device backup lists are read at a quiet moment (after 10 s with 5 s untouched, 60 s at most, or on leaving the page) instead of at open (about 0.4 s). Copies taken before the read are kept; the daily list keeps one a day. Opening Restore reads them at once.

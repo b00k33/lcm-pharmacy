@@ -48904,12 +48904,15 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
         if (!force && n0.rolled != null && !(Date.now() - n0.rolled >= 7 * 86400000)) return false;   // rolled in the last 7 days
         const was = raw(PK), who = owner();
         let os, jl, o;
-        try { os = JSON.parse(was); jl = join(was, n0); o = JSON.parse(jl); } catch (e) { return false; }   // jl: the whole log as every reader has it
-        if (!os || !Array.isArray(os.log) || !o || !Array.isArray(o.log) || JSON.stringify(o) !== jl) return false;
+        try { os = JSON.parse(was); } catch (e) { return false; }
+        if (!os || !Array.isArray(os.log)) return false;
         const oldCut = mem.before || PH_ARC_BEFORE, newCut = dayBack(PH_ARC_KEEP_DAYS), cut = newCut > oldCut ? newCut : oldCut;
         let waiting = 0;
         os.log.forEach(r => { const d = r && typeof r.date === "string" ? r.date : ""; if (/^\d{4}-\d{2}-\d{2}/.test(d) && d < cut) waiting++; });
         if (!force && waiting < 50) return false;
+        // speed (2026-12-26): the join and its check only when there is enough to roll; before this every open paid them (about 0.5 s)
+        try { jl = join(was, n0); o = JSON.parse(jl); } catch (e) { return false; }   // jl: the whole log as every reader has it
+        if (!o || !Array.isArray(o.log) || JSON.stringify(o) !== jl) return false;
         // which rows go: exactly as move() does, over the whole joined log
         const L = o.log, count = new Map();
         L.forEach(r => { const id = rowId(r); if (id != null) count.set(id, (count.get(id) || 0) + 1); });
@@ -49351,7 +49354,10 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     const lsRolling = phReadJsonArray(PH_BACKUP_KEY), lsDaily = phReadJsonArray(PH_DAILY_KEY);
     // available synchronously right now, so a corrupt-read recovery during this
     // same boot still has something to reach for
-    PH_SNAP_ROLLING = lsRolling; PH_SNAP_DAILY = lsDaily;
+    // copies taken before this read (it now waits for a quiet moment) stay in the lists
+    const held = !!(PH_SNAP_ROLLING.length || PH_SNAP_DAILY.length);
+    const startR = PH_SNAP_ROLLING.length ? PH_SNAP_ROLLING.concat(lsRolling) : lsRolling, startD = PH_SNAP_DAILY.length ? PH_SNAP_DAILY.concat(lsDaily) : lsDaily;
+    PH_SNAP_ROLLING = startR; PH_SNAP_DAILY = startD;
     const needsMigrating = lsRolling.length || lsDaily.length;
     if (!phIDB.available) { PH_SNAPS_READY = true; return Promise.resolve(); }
     return Promise.all([phIDB.get(PH_BACKUP_KEY), phIDB.get(PH_DAILY_KEY)]).then(([r, d]) => {
@@ -49360,9 +49366,11 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
         const m = byTs(a); byTs(b).forEach((v, k) => { if (!m.has(k)) m.set(k, v); });
         return [...m.values()].sort((x, y) => y.ts.localeCompare(x.ts)).slice(0, cap);
       };
-      const early = PH_SNAP_ROLLING !== lsRolling || PH_SNAP_DAILY !== lsDaily;   // a copy was taken while these were being read
+      const early = held || PH_SNAP_ROLLING !== startR || PH_SNAP_DAILY !== startD;   // a copy was taken before or while these were read
       PH_SNAP_ROLLING = merge(Array.isArray(r) ? r : [], PH_SNAP_ROLLING, PH_ROLLING_CAP);
-      PH_SNAP_DAILY   = merge(Array.isArray(d) ? d : [], PH_SNAP_DAILY,   PH_DAILY_CAP);
+      // one a day, the day's first: a copy taken before this read must not push an older day off
+      const days = new Set(), firsts = merge(Array.isArray(d) ? d : [], PH_SNAP_DAILY, 1000).reverse().filter(s => { const k = String(s.ts).slice(0, 10); return days.has(k) ? false : !!days.add(k); });
+      PH_SNAP_DAILY = firsts.reverse().slice(0, PH_DAILY_CAP);
       PH_SNAPS_READY = true;
       // speed (2026-12-17): with nothing to move, writing the copies (about 190 MB) straight back only froze every open
       if (!needsMigrating && !early) return;
@@ -211034,6 +211042,7 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     // the list sits above every page, so the Appointments grid measures its room again when it opens, grows or closes
     setTimeout(() => { if (typeof phPinApptZones === "function") phPinApptZones(); }, 0);
     if (panel.hidden) { panel.innerHTML = ""; return; }
+    if (!PH_SNAPS_READY && window.__lcmSnapsNow) window.__lcmSnapsNow();   // the list is being read now: it fills in by itself
     const backups = phAllBackups();
     // a staged restore takes over the whole panel -- her report 2026-08-22:
     // the chooser used to render BELOW the 20 backup rows, off-screen, so
@@ -211128,7 +211137,13 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
   // Pull the snapshot history out of IndexedDB and migrate any older copies off
   // localStorage. Deliberately after first paint: the app is fully usable on the
   // localStorage copies while this runs, so nothing waits on it.
-  phSnapsLoad().then(() => {
+  // speed (2026-12-26): reading the two lists (about 67 MB) froze every open for about 0.4 s, so it waits for a quiet
+  // moment (60 s at most, or when she leaves the page). A copy taken before then is held and written once they are read.
+  // Older copies still on localStorage, or data that would not read, load them at once.
+  var phSnapsP = null;
+  window.__lcmSnapsNow = () => { phSnapsEnsure(); };
+  function phSnapsEnsure() {
+    return phSnapsP || (phSnapsP = phSnapsLoad().then(() => {
     const panel = document.getElementById("phRestorePanel");
     if (panel && !panel.hidden) phRenderRestorePanel();   // it was open — show the fuller history now
     // the rare case: boot hit a corrupt read and had no snapshot to reach for at
@@ -211148,7 +211163,23 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
         };
       }
     }
-  });
+    }));
+  }
+  if (PH_DATA_WARNING || phReadJsonArray(PH_BACKUP_KEY).length || phReadJsonArray(PH_DAILY_KEY).length) phSnapsEnsure();
+  else {
+    const from = Date.now();
+    let touched = from;
+    const seen = ["pointerdown", "keydown", "wheel", "touchstart"], touch = () => { touched = Date.now(); };
+    seen.forEach(t => window.addEventListener(t, touch, { capture: true, passive: true }));
+    const go = () => {
+      clearInterval(timer); document.removeEventListener("visibilitychange", away);
+      seen.forEach(t => window.removeEventListener(t, touch, { capture: true }));
+      phSnapsEnsure();
+    };
+    const away = () => { if (document.hidden) go(); };
+    const timer = setInterval(() => { const now = Date.now(); if (now - from >= 60000 || (now - from >= 10000 && now - touched >= 5000)) go(); }, 2000);
+    document.addEventListener("visibilitychange", away);
+  }
   setTimeout(phStorageWarnCheck, 900);   // boot-time storage check, off the critical render path
 
   /* ---- leftovers from the Book33 key-stealing bug (found + fixed 2026-08-15) ----
