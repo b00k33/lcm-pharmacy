@@ -213039,11 +213039,13 @@ else { var lcmBootAgain = false; try { lcmBootAgain = !sessionStorage.getItem("l
   }
   function recsKeep(s) { try { _setItem.call(localStorage, REC_KEY, s); } catch (e) { try { localStorage.removeItem(REC_KEY); } catch (e2) {} } }
   function saveRecs(sections) {
+    var at = recsAt({ pharmacy_core: hashStr(sections.pharmacy_core), pharmacy_log: hashStr(sections.pharmacy_log) });
+    var was = recsStored(), wasAt = was && was.__at;
+    if (wasAt === at && recsMem && recsMem.at === at) return;   // this agreement's notes are already kept and in hand (speed, 2026-12-26)
     var r = {};
     try { var core = JSON.parse(sections.pharmacy_core); coreIdKeys(core, null).forEach(function (k) { r[k] = recHashes(core[k]); }); } catch (e) {}
     try { var log = JSON.parse(sections.pharmacy_log); if (idSet(log)) r.__log = recHashes(log); } catch (e) {}
-    var rec = { at: recsAt({ pharmacy_core: hashStr(sections.pharmacy_core), pharmacy_log: hashStr(sections.pharmacy_log) }), r: r };
-    var was = recsStored(), wasAt = was && was.__at;
+    var rec = { at: at, r: r };
     recsMem = rec;
     recsKeep(JSON.stringify(Object.assign({ __at: rec.at }, r)));
     var db = window.__lcmIDB;
@@ -213160,6 +213162,12 @@ else { var lcmBootAgain = false; try { lcmBootAgain = !sessionStorage.getItem("l
   function mergeSections(localData, cloudData) {
     var L = sectionsFrom(localData), C = sectionsFrom(cloudData), base = loadBase();
     guideCut(L, C);
+    // speed (2026-12-26): both sides still exactly what they last agreed on (the usual open) = nothing to merge. Before
+    // this every open read the whole record about 20 times over to land on the same answer, a freeze of a few seconds.
+    if (SECTIONS.every(function (n) { return L[n] === C[n] && hashStr(L[n]) === base[n]; })) {
+      window.__lcmAllowShrinkOnce = false;
+      return { sections: L, changed: false, trimmed: false, cloudStale: false, conflicts: [], emptyGuarded: [] };
+    }
     var out = {}, changed = false, trimmed = false, cloudStale = false, conflicts = [], emptyGuarded = [];
     // item 11's loose end (her data-safety spec 2026-08-13): a deliberate
     // section-restore (e.g. "inventory only") can legitimately make a section

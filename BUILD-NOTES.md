@@ -26651,3 +26651,7 @@ Her words: "fix the weighing bench button rows" (the space audit's two lines on 
 ## 2026-12-26 Faster after opening (LCM optimizer)
 - Weekly history roll: counts the waiting rows on the stored record first, and only then joins and checks the whole log. It was doing that heavy work on every open when fewer than 50 rows were waiting (about 0.5 s).
 - The two on-device backup lists are read at a quiet moment (after 10 s with 5 s untouched, 60 s at most, or on leaving the page) instead of at open (about 0.4 s). Copies taken before the read are kept; the daily list keeps one a day. Opening Restore reads them at once.
+
+## 2026-12-26 Faster opening: no merge when nothing changed (LCM optimizer)
+- On open the app merged this device's copy with the cloud copy even when both were still what they last agreed on: the record was read about 20 times over (about 1.5 s) and the sync notes written again (about 2 s). Both are now skipped only when nothing changed (every section equal on both sides and equal to the last agreement).
+- Checked on made-up data: identical sides give the same result as before; a change on either side merges exactly as before. Not run signed in on made-up data.
