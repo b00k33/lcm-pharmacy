@@ -26682,3 +26682,9 @@ Checked with made-up data, old against new, at 360 and 1220: voice and title-bar
 ## Counts file for Foliohaven (2026-12-27)
 
 The laptop copy writes `lcm-local\counts\lcm-export.json` (`phCountsOut`, 30 s after opening, then every 5 minutes when something changed) through the helper's `/counts/put`: habit ticks for 8 days, the morning and night order, bookings per clinic per day for 7 days, the week's clinic keys, steps. Counts and status only: never a patient name, amount or note, and never a routine's title beyond the habit list. Reads memory only (no save, no download); the website never writes it. The helper takes the new route after its next start.
+
+## Patient checklist on Today (2026-12-27)
+
+Her ask and her "yes": each booking on Work Today shows Reminder, Follow up and Herbs, with All / To do (`phChk`, `phChkCell`, `.ph-chk`). Reads only. A text counts once logged in LCM: a reminder by its `apptDate`; a follow up by a label like Check-in, Follow up, Post or Transfer. Reminder due = the day before (Saturday for a Monday). Follow up only for a new patient (no earlier booking, session or dispense) with acupuncture (After acu that day, then 2 day) or a transfer day. Herbs: To make, To post, Ready, Picked up, Mailed, Dispensed, Empty (red, within 3 days). On the Fold / phone desk a Checklist chip opens it. The Today patients card is now full width with To-do under it. The counts export carries the same states without names (`checklist`).
+
+Checked with made-up data at 360, 780 and 1220: tap, voice, space and title-bar empty; the one style line (name over service on two lines) was there before.
