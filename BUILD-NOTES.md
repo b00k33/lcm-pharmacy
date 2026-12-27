@@ -26700,3 +26700,8 @@ Her "yes, build it" to the mock. Every logged reminder keeps `apptTime` (given, 
 ## Lotus income, by month (2026-12-27)
 
 Her ask: a breakdown of the Lotus income by month. Money page, `phHubLotusHtml` under CBD income, same table look (`ph-inc-t`): a month a row, earliest first, the year at the foot, Edit per row (`phHubLtSave`). Figures live in `d.lotm[<yyyy-mm>]`, a laptop only map (`PH_ME_LAPTOP` + `PH_HUB_MAPS`); no figure or rate is in the code, and the card is not drawn when there are no rows. A changed patient count moves that month's fee at its own rate.
+
+## Design audit: Order filter level with its bar, panel minus and plus centred (27 Dec, night)
+- Order page at computer width: the Filter box sat 12px under the step bar (centred against the bar plus its count line). Now `align-self: start`, both at the same top.
+- The one panel: the minus and plus sat against the left edge of their 30px boxes (0px left, 21px right). Now centred.
+- CSS only. Audits at 1220 and 360 on Dashboard, Order, Inventory with made-up stock: no new line (the phone Phasing flag colour waits on her word). Not published.
