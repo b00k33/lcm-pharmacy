@@ -3068,3 +3068,5 @@ Formula "Same as last" makes the prescription without leaving the page; + Sympto
 - **Counts file (laptop only, 2026-12-27):** `phCountsOut` writes counts and status for Foliohaven to `lcm-local\counts\lcm-export.json`. Never add a name, an amount, a note or free text of a booking to it.
 
 - **Checklist (2026-12-27):** Work Today and the Fold desk's Checklist chip show Reminder · Follow up · Herbs for each booking (`phChk`). A follow up counts only when its logged text carries a follow up label.
+
+- **Clinic wall list (laptop only, 2026-12-27):** today, first names only, fixed words only, in `%USERPROFILE%\foliohaven-private`. Never widen it without her word.

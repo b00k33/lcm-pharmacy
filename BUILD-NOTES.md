@@ -26688,3 +26688,7 @@ The laptop copy writes `lcm-local\counts\lcm-export.json` (`phCountsOut`, 30 s a
 Her ask and her "yes": each booking on Work Today shows Reminder, Follow up and Herbs, with All / To do (`phChk`, `phChkCell`, `.ph-chk`). Reads only. A text counts once logged in LCM: a reminder by its `apptDate`; a follow up by a label like Check-in, Follow up, Post or Transfer. Reminder due = the day before (Saturday for a Monday). Follow up only for a new patient (no earlier booking, session or dispense) with acupuncture (After acu that day, then 2 day) or a transfer day. Herbs: To make, To post, Ready, Picked up, Mailed, Dispensed, Empty (red, within 3 days). On the Fold / phone desk a Checklist chip opens it. The Today patients card is now full width with To-do under it. The counts export carries the same states without names (`checklist`).
 
 Checked with made-up data at 360, 780 and 1220: tap, voice, space and title-bar empty; the one style line (name over service on two lines) was there before.
+
+## Clinic wall list (2026-12-27)
+
+Her "Yes, first names". `phWallOut` sends today's checklist with first names to the laptop helper (`/wall/put`), which keeps it in `%USERPROFILE%\foliohaven-private\clinic-today.js`, outside OneDrive, and empties an older day's list. Laptop copy only. Names never go into the counts export, git, a board or a message. Tested on a spare server with made-up names.

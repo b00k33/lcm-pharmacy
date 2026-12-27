@@ -89353,7 +89353,32 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         .then(r => { if (r.ok) phCountsLast = body; }).catch(() => {});
     } catch (e) { console.warn("counts file not written", e); }
   }
-  setTimeout(() => { phCountsOut(); setInterval(phCountsOut, 300000); }, 30000);
+  setTimeout(() => { phCountsOut(); phWallOut(); setInterval(() => { phCountsOut(); phWallOut(); }, 300000); }, 30000);
+  // the clinic wall in her own game (her 2026-12-27 "Yes, first names"): today's checklist with FIRST names, sent to the
+  // laptop helper only, which keeps it in one private folder outside OneDrive. Never in the counts export
+  let phWallLast = "";
+  function phWallFirst(n) {
+    let s = String(n || "").trim();
+    if (s.includes(",")) s = s.slice(s.indexOf(",") + 1).trim();
+    return (s.replace(/^(mr|mrs|ms|miss|mx|dr|prof)\.?\s+/i, "").split(/\s+/)[0] || "").slice(0, 20);
+  }
+  function phWallBuild() {
+    const day = keyOf(new Date());
+    const rows = phTdyDay(day).filter(a => !phApptIsNs(a.service) && !phPersMine(a)).sort((a, b) => (phC22Min(a.time) || 0) - (phC22Min(b.time) || 0)).map(a => {
+      const x = phChk(a), m = phC22Min(a.time);
+      return { time: m == null ? "" : phLcmHm(m), clinic: phCountsClinic(a), name: phWallFirst(a.patient), tag: x.tag, reminder: x.r, follow: x.f, herbs: x.h, todo: x.todo };
+    });
+    return { day, rows };
+  }
+  function phWallOut() {
+    try {
+      if (phWebOnly() || location.hostname !== "localhost" || !phMeOk() || !phMeProfile() || !phApptList().length) return;
+      const body = JSON.stringify(phWallBuild());
+      if (body === phWallLast) return;
+      fetch("/wall/put", { method: "POST", headers: { "Content-Type": "application/json" }, body })
+        .then(r => { if (r.ok) phWallLast = body; }).catch(() => {});
+    } catch (e) { console.warn("wall list not written", e); }
+  }
   const phWebOnly = () => { try { if (localStorage.getItem("lcm-site-test") === "phone") return true; } catch (e) { /* none */ } return !/^(localhost|127.0.0.1|[::1])$/.test(location.hostname); };
   function renderPharmacy() {
     if (phWebOnly()) { document.documentElement.classList.add("lcm-web"); if (!PH_WEB_TABS.includes(PHARMACY.activeTab)) PHARMACY.activeTab = "appointments"; }
