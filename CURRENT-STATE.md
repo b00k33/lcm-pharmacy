@@ -3070,3 +3070,5 @@ Formula "Same as last" makes the prescription without leaving the page; + Sympto
 - **Checklist (2026-12-27):** Work Today and the Fold desk's Checklist chip show Reminder · Follow up · Herbs for each booking (`phChk`). A follow up counts only when its logged text carries a follow up label.
 
 - **Clinic wall list (laptop only, 2026-12-27):** today, first names only, fixed words only, in `%USERPROFILE%\foliohaven-private`. Never widen it without her word.
+
+- **Reminder states (2026-12-27):** `phMsgLogSent` stores `apptTime`; New time, No text and Cancelled come from it (`phChk`, `phChkGone`).

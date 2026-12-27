@@ -26692,3 +26692,7 @@ Checked with made-up data at 360, 780 and 1220: tap, voice, space and title-bar 
 ## Clinic wall list (2026-12-27)
 
 Her "Yes, first names". `phWallOut` sends today's checklist with first names to the laptop helper (`/wall/put`), which keeps it in `%USERPROFILE%\foliohaven-private\clinic-today.js`, outside OneDrive, and empties an older day's list. Laptop copy only. Names never go into the counts export, git, a board or a message. Tested on a spare server with made-up names.
+
+## Reminder states follow the booking (2026-12-27)
+
+Her "yes, build it" to the mock. Every logged reminder keeps `apptTime` (given, or the booked time that day). Reminder cell: Sent (date, time) · Due · New time + "told h:mm" when the booked time differs · No text (tap the cell, tap again to allow; `a.noText` = that date, other clinics `PHARMACY.noText`) · a struck "Cancelled" row for a day she told someone about but no longer holds a booking (`phChkGone`, from the reminder log only, so a name spelt differently or a booking this login does not hold shows there too). Tested with made-up data at 360 and 1220: audits empty but the older name-over-service line.
