@@ -26696,3 +26696,7 @@ Her "Yes, first names". `phWallOut` sends today's checklist with first names to 
 ## Reminder states follow the booking (2026-12-27)
 
 Her "yes, build it" to the mock. Every logged reminder keeps `apptTime` (given, or the booked time that day). Reminder cell: Sent (date, time) · Due · New time + "told h:mm" when the booked time differs · No text (tap the cell, tap again to allow; `a.noText` = that date, other clinics `PHARMACY.noText`) · a struck "Cancelled" row for a day she told someone about but no longer holds a booking (`phChkGone`, from the reminder log only, so a name spelt differently or a booking this login does not hold shows there too). Tested with made-up data at 360 and 1220: audits empty but the older name-over-service line.
+
+## Lotus income, by month (2026-12-27)
+
+Her ask: a breakdown of the Lotus income by month. Money page, `phHubLotusHtml` under CBD income, same table look (`ph-inc-t`): a month a row, earliest first, the year at the foot, Edit per row (`phHubLtSave`). Figures live in `d.lotm[<yyyy-mm>]`, a laptop only map (`PH_ME_LAPTOP` + `PH_HUB_MAPS`); no figure or rate is in the code, and the card is not drawn when there are no rows. A changed patient count moves that month's fee at its own rate.
