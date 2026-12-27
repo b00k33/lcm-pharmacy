@@ -2482,6 +2482,7 @@ Fitness + Exercises), the rest in Life.
   and the Breakfast meal = Care; money, code, travel and work never) + three that tick themselves: Steps (on goal), Fasting (a fast
   that met its goal; her aim days are its plan), Herbs (every dose taken, while she has a prescription). Her picks (`d.hab[id]`:
   group, `two`, `aft`, `wh`, `off`) win over the guess.
+- **Order** (her 2026-12-27): Morning, Afternoon, Night, Anytime on Today, the week list and Arrange, by what a habit is (`phHabOrd`): weigh in, breakfast, AM herbs, movement, steps; then fasting, care, PM herbs, sleep. A clock time of its own decides the part.
 - **A day** (`phHabSt`): done · two-minute (half dot, counts in the row) · missed · not planned · to come · before she started
   (`hubset.habAt`, never a miss). **Never miss twice:** a second miss in a row turns the tick red (`phHabWarn`). Due = a gold ring
   from the habit's time, or once its After habit is done (`phHabDue`).

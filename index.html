@@ -77945,6 +77945,23 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
      ============================================================ */
   const PH_HAB_G = [["mv", "Movement"], ["sl", "Sleep"], ["cr", "Care"]];
   const PH_HAB_AUTO = [["steps", "Steps", "mv", "var(--hab-stp)"], ["fast", "Fasting", "cr", "var(--hub-fast, #3C4470)"], ["doses", "Herbs", "cr", PH_HB_COL]];   // [what, name, group, colour]
+  // her routine order (her 2026-12-27): a morning list and a night list, told by what a habit is, never by a made-up time.
+  // [part, place in it]; a thing with a clock time of its own lands in that part of the day. o: {wt, herb: "AM"|"PM", au, ml, g, m, ap}
+  const PH_HAB_PARTS = ["Morning", "Afternoon", "Night", "Anytime"];
+  function phHabOrd(o) {
+    if (o.wt) return [0, 0];
+    if (o.herb) return o.herb === "PM" ? [2, 8] : [0, 2];
+    if (o.au) return o.au === "steps" ? [0, 4] : o.au === "fast" ? [2, 1] : [0, 2];
+    if (o.ml === "b") return [0, 1];
+    const by = o.m == null ? null : o.m < 720 ? 0 : o.m < 1020 ? 1 : 2;
+    if (o.ml) return [by != null ? by : o.ml === "l" ? 1 : 2, 5];
+    if (o.g === "mv") return [by != null ? by : o.ap === "pm" ? 2 : 0, 3];
+    if (o.g === "sl") return [by != null ? by : 2, 9];
+    if (by != null) return [by, 5];
+    if (o.ap) return [o.ap === "am" ? 0 : 2, 5];
+    return o.g === "cr" ? [2, 6] : [3, 7];
+  }
+  const phHabOrdH = h => h.nt ? [3, 7] : phHabOrd({ au: h.au, ml: h.ml, g: h.g, m: h.s, ap: h.ap });
   const phHabG = g => PH_HAB_G.some(x => x[0] === g) ? g : "";
   const phHabTk = () => keyOf(new Date());
   const phStpFmt = n => Math.round(+n || 0).toLocaleString("en-AU");
@@ -78614,12 +78631,11 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
       const ms = []; keys.forEach(k => G.forEach(x => { if (phHrRtDay(x, k, tk, nowMin)) ms.push(phHrCalMin(x, k)); }));
       rows.push({ id: G[0].id, nm: G[0].t, m: phHrMn(G[0]) < 0 ? null : usual(ms), cells });
     });
-    const part = m => m == null ? 3 : m < 720 ? 0 : m < 1020 ? 1 : 2, partR = r => r.m == null && r.h && r.h.ap ? (r.h.ap === "am" ? 0 : 2) : part(r.m);   // no time: its AM / PM pick sets the part of the day
-    const parts = ["Morning", "Afternoon", "Evening", "Anytime"];
-    const live = rows.filter(r => r.cells.some(Boolean)).sort((a, b) => partR(a) - partR(b) || (a.m == null ? 0 : a.m) - (b.m == null ? 0 : b.m) || String(a.nm).localeCompare(String(b.nm)));
+    const ordR = r => r.h ? phHabOrdH(r.h) : phHabOrd({ g: items[r.id] ? phHabGuess(items[r.id]) : "", m: r.m });
+    const live = rows.filter(r => r.cells.some(Boolean)).map(r => Object.assign(r, { o: ordR(r) })).sort((a, b) => a.o[0] - b.o[0] || a.o[1] - b.o[1] || (a.m == null ? 0 : a.m) - (b.m == null ? 0 : b.m) || String(a.nm).localeCompare(String(b.nm)));
     const head = `<div class="hd"><span class="gut"></span>${keys.map(k => { const d = parseKey(k), b = bands[k]; return `<span class="dy${k === tk ? " td" : ""}">${DOW_SHORT[d.getDay()]}<b>${d.getDate()}</b>${b ? `<em title="${esc(b.tip)}">${esc(b.nm)}<span> · ${b.n}</span></em>` : ""}</span>`; }).join("")}</div>`;
     const row = r => { const nm = phHrNoEmo(r.nm), t = r.hb ? r.tm : r.m; return `<div class="any${r.hb ? " hb" : ""}" style="--rc:${phHrRc(r.id, r.h)}"><span class="gut"><button type="button" class="anm" ${r.hb ? `data-ph-hb-open="1" title="${esc(nm)} · Herbs page"` : `data-hr-open="${esc(r.id)}" title="${esc(nm)}"`} data-keep-size="1" data-voice-skip="1">${r.hb ? "<svg class=icn aria-hidden=true><use href=#i-leaf></use></svg>" : ""}${esc(nm)}</button>${t == null ? "" : `<small>${esc(phMeRtHm(t) + phMeRtAp(t))}</small>`}</span>${r.cells.map((c, i) => `<span class="cell${keys[i] === tk ? " td" : ""}">${c}</span>`).join("")}</div>`; };
-    const body = parts.map((p, pi) => { const G = live.filter(r => partR(r) === pi); return G.length ? `<div class="grp" role="heading" aria-level="3">${p}</div>${G.map(row).join("")}` : ""; }).join("");
+    const body = PH_HAB_PARTS.map((p, pi) => { const G = live.filter(r => r.o[0] === pi); return G.length ? `<div class="grp" role="heading" aria-level="3">${p}</div>${G.map(row).join("")}` : ""; }).join("");
     return `<div class="ph-hr-cal trk">${head}${body}</div>
       ${L.length ? phHrFootHtml(L, keys, tk, from) : ""}${phHabVtOpen && L.length ? phHabVotesHtml(L, Object.fromEntries(PH_HAB_G.map(([g]) => [g, L.filter(h => h.g === g).reduce((s, h) => s + phHabVotes(h), 0)]))) : ""}`;
   }
@@ -78704,7 +78720,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
   }
   function phHrArrHtml(L, R) {
     const head = `<div class="a hd" role="row" data-space-keep><span class="sg"></span><span class="f-t">Name</span><span class="kd">Kind</span><span class="f-s">Start</span><span class="f-e">End</span><span class="dys" aria-label="Days">${PH_HR_DL.map(l => `<i>${l}</i>`).join("")}</span><span class="gp">Group</span><span class="mo"></span></div>`;
-    const habits = PH_HR_TG.map(([g, w]) => { const G = L.filter(h => phHrTg(h) === g); return G.length ? phHrSec(w, G.length) + G.map(h => phHrArrRow(h.id)).join("") : ""; }).join("");
+    const habits = PH_HAB_PARTS.map((w, pi) => { const G = L.filter(h => phHabOrdH(h)[0] === pi).sort((a, b) => phHabOrdH(a)[1] - phHabOrdH(b)[1]); return G.length ? phHrSec(w, G.length) + G.map(h => phHrArrRow(h.id)).join("") : ""; }).join("");
     const cats = phHrRtCats(R);
     const row = G => {   // the same name more than once: one row that opens into its times
       if (G.length === 1) return phHrArrRow(G[0].id);
@@ -83495,15 +83511,23 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     const { G, top, clock, usual, edit } = phHabCalRows(days), last = days.length - 1, all = c => c.every(x => x.done);
     let n = 0, of = 0;
     const wr = phTdyWtRow(k), st = phStpLine(k);
-    const stRow = st ? `<div class="ph-tdy-row ph-tdy-hab ph-tdy-stp${st.met ? " done" : ""}"><span class="ph-tdy-tick${st.met ? " on" : ""}" aria-hidden="true">${st.met ? PH_TDY_OK : ""}</span><${phStpTap() ? `button type="button" data-ph-lf-edit="stp"` : "span"} class="nm" title="${esc(st.lab)}"><span>Steps</span><small>${esc(st.txt)}</small></${phStpTap() ? "button" : "span"}>${st.marks}` : "";
-    const body = ["Any", "AM", "Times", "PM"].map(g => {
-      const L = [...G[g].values()].filter(r => r.cells[last].length);
-      L.forEach(r => { r.u = g === "Times" ? usual(r.at) : null; });
-      if (g === "AM" && wr) L.push({ nm: "Weigh in", wt: true, cells: [], u: null });
-      L.sort((a, b) => (a.u || 0) - (b.u || 0) || phAz(a.nm, b.nm));
-      const sr = g === "Times" ? stRow : "";
-      if (!L.length && !sr) return "";
-      return `<div class="ph-tdy-part" role="heading" aria-level="3">${g}</div>` + sr + L.map(r => {
+    const stRow = st ? `<div class="ph-tdy-row ph-tdy-hab ph-tdy-stp${st.met ? " done" : ""}"><span class="ph-tdy-tick${st.met ? " on" : ""}" aria-hidden="true">${st.met ? PH_TDY_OK : ""}</span><${phStpTap() ? `button type="button" data-ph-lf-edit="stp"` : "span"} class="nm" title="${esc(st.lab)}"><span>Steps</span><small>${esc(st.txt)}</small></${phStpTap() ? "button" : "span"}>${st.marks}<b class="run"></b></div>` : "";
+    const L = [];
+    ["Any", "AM", "Times", "PM"].forEach(g => [...G[g].values()].filter(r => r.cells[last].length).forEach(r => {
+      r.u = g === "Times" ? usual(r.at) : null;
+      const id = [...r.ids.keys()][0], it = id ? (phMeD().items || {})[id] : null, e = id ? phHrEnt(id) : null;
+      if (r.herb) r.nm = g === "PM" ? "Herbs PM" : "Herbs AM";
+      r.o = phHabOrd({ herb: r.herb ? (g === "PM" ? "PM" : "AM") : "", m: r.u, ap: g === "AM" ? "am" : g === "PM" ? "pm" : "", ml: r.herb ? "" : phMealSlot(it || { t: r.nm }), g: phHabG(e && e.g) || (it ? phHabGuess(it) : r.fit ? "mv" : "") });
+      L.push(r);
+    }));
+    if (wr) L.push({ nm: "Weigh in", wt: true, cells: [], u: null, o: phHabOrd({ wt: 1 }) });
+    if (stRow) L.push({ nm: "Steps", row: stRow, u: null, o: phHabOrd({ au: "steps" }) });
+    L.sort((a, b) => a.o[0] - b.o[0] || a.o[1] - b.o[1] || (a.u || 0) - (b.u || 0) || phAz(a.nm, b.nm));
+    const body = PH_HAB_PARTS.map((p, pi) => {
+      const P = L.filter(r => r.o[0] === pi);
+      if (!P.length) return "";
+      return `<div class="ph-tdy-part" role="heading" aria-level="3">${p}</div>` + P.map(r => {
+        if (r.row) return r.row;
         if (r.wt) { of++; if (wr.done) n++; return wr.html; }
         const now = r.cells[last], done = all(now), pick = now.find(x => !x.done) || now[0], act = edit(r);
         let run = 0;

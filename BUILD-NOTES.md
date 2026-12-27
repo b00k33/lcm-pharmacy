@@ -26670,3 +26670,11 @@ Her new phone stayed on the loading card. A device that holds nothing saved the 
   (the side bar now sits on top); the patient list takes two columns.
 - Tested on made up data at 360 and 780: taps, the fold change (typed words kept, no reload), the five audits empty on the new
   view. Patient sweep at 780: no new tap or style lines; some space-audit loneRows notes, from the wider page.
+
+## Habits in routine order: Morning, Night (2026-12-27)
+
+Today's Habits card, the week list and Arrange now read Morning, Afternoon, Night, Anytime, in the order of a day, told by what a habit is (`phHabOrd`), never by a made-up time; a thing with its own clock time lands in that part of the day. Today shows herbs as two rows, Herbs AM and Herbs PM. No reminders, no new data. The week list's herbs block above the grid and Arrange's one Herbs row are unchanged.
+
+Fixed on the way: the Steps row on Today was never closed, so every row after it sat inside it and printed on top of each other.
+
+Checked with made-up data, old against new, at 360 and 1220: voice and title-bar empty on Today; no new tap, style or space line from this change.
