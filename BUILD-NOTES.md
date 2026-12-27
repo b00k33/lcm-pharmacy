@@ -26678,3 +26678,7 @@ Today's Habits card, the week list and Arrange now read Morning, Afternoon, Nigh
 Fixed on the way: the Steps row on Today was never closed, so every row after it sat inside it and printed on top of each other.
 
 Checked with made-up data, old against new, at 360 and 1220: voice and title-bar empty on Today; no new tap, style or space line from this change.
+
+## Counts file for Foliohaven (2026-12-27)
+
+The laptop copy writes `lcm-local\counts\lcm-export.json` (`phCountsOut`, 30 s after opening, then every 5 minutes when something changed) through the helper's `/counts/put`: habit ticks for 8 days, the morning and night order, bookings per clinic per day for 7 days, the week's clinic keys, steps. Counts and status only: never a patient name, amount or note, and never a routine's title beyond the habit list. Reads memory only (no save, no download); the website never writes it. The helper takes the new route after its next start.

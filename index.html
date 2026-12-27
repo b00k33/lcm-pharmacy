@@ -89195,6 +89195,62 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   // localStorage "lcm-site-test" = "phone" makes a laptop copy behave like the website (tests only).
   const PH_WEB_ME = ["diet", "fasting", "hub-hab"];   // her own record on the website: Meals, Fasting, Habits & routines (her 2026-12-09 picks; Habits alone before)
   const PH_WEB_TABS = ["appointments", "prescriptions", "photos", "dashboard", "refill", "restock", "inventory", "stocktake", "settings"];   // Settings: the photo relay, Back up and Restore (step 3 fix)
+  // Foliohaven's way in (her 2026-12-27, one flow): the laptop copy writes one small file, counts and status only. Never a
+  // patient's name, an amount or a note; read-only here (nothing is saved or fetched); the website never writes it
+  let phCountsLast = "";
+  function phCountsClinic(a) {
+    const n = String(phApptDc(a) || phApptOwnClin(a) || a.place || "").toLowerCase();
+    if (/lotus/.test(n)) return "lotus";
+    if (/acupreg|acupuncture pregnancy/.test(n)) return "acupreg";
+    if (/living/.test(n)) return "living_chi";
+    if (/cbd|sydney acu/.test(n)) return "cbd";
+    if (a.feed) return a.feed === "zanda" ? "acupreg" : a.feed === "halaxy" ? "lotus" : "cbd";
+    const d = PH_CLIN_DOW[parseKey(a.date).getDay()];
+    return d === "pp" ? "lotus" : d === "ac" ? "acupreg" : d === "cbd" ? "cbd" : "other";
+  }
+  function phCountsBuild() {
+    const tk = keyOf(new Date()), from = phHabFrom(), herbs = phHbRows().length > 0;
+    const habits = phHabList().filter(h => h.au !== "doses");
+    const list = habits.map(h => ({ id: h.id, label: String(h.t).slice(0, 40), o: phHabOrdH(h) }));
+    if (herbs) ["AM", "PM"].forEach(sl => list.push({ id: "herbs-" + sl.toLowerCase(), label: "Herbs " + sl, o: phHabOrd({ herb: sl }) }));
+    list.sort((a, b) => a.o[0] - b.o[0] || a.o[1] - b.o[1] || a.label.localeCompare(b.label));
+    const routine = { morning: [], afternoon: [], night: [], anytime: [] };
+    list.forEach(x => routine[PH_HAB_PARTS[x.o[0]].toLowerCase()].push(x.id));
+    const days = [], steps = [], week = [], bookings = [];
+    for (let i = 7; i >= 0; i--) {
+      const date = phHubAdd(tk, -i), r = { date, done: [], part: [], open: [] };
+      habits.forEach(h => { const s = phHabSt(h, date, from, tk); if (s === 2) r.done.push(h.id); else if (s === 1) r.part.push(h.id); else if (s === 0 || s === -2) r.open.push(h.id); });
+      if (herbs) phHbDoses(date).forEach(sl => (phHbHas(date, sl) ? r.done : r.open).push("herbs-" + sl.toLowerCase()));
+      days.push(r);
+      const n = phStpOf(date);
+      if (n != null) steps.push({ date, count: n });
+    }
+    for (let i = 0; i < 7; i++) {
+      const date = phHubAdd(tk, i), by = {};
+      phApptFor(date).concat(phOthFor(date)).forEach(a => {
+        if (!a.patient || a.service === "Break" || phApptIsNs(a.service) || phApptIsNonClinical(a.service) || phPersMine(a)) return;
+        const c = phCountsClinic(a); by[c] = (by[c] || 0) + 1;
+      });
+      Object.keys(by).sort().forEach(clinic => bookings.push({ date, clinic, count: by[clinic] }));
+      const places = new Set(Object.keys(by));
+      phMeLive(phMeD().items).filter(it => it.rep && phMeRtCat(it) === "Work" && phMeOccurs(it, date)).forEach(it => {
+        const m = /lotus|acupreg|living ?chi|\bcbd\b/i.exec(String(it.t || ""));   // only the clinic's key leaves, never the title
+        if (m) places.add(m[0].toLowerCase().replace(/living ?chi/, "living_chi"));
+      });
+      week.push({ date, day: DOW_SHORT[parseKey(date).getDay()], places: [...places].sort() });
+    }
+    return { v: 1, day: tk, habits: { list: list.map(({ id, label }) => ({ id, label })), days }, routine, week, bookings, steps };
+  }
+  function phCountsOut() {
+    try {
+      if (phWebOnly() || location.hostname !== "localhost" || !phMeOk() || !phMeProfile() || !phHabList().length) return;
+      const o = phCountsBuild(), body = JSON.stringify(o);
+      if (body === phCountsLast) return;
+      fetch("/counts/put", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ updated: new Date().toISOString() }, o)) })
+        .then(r => { if (r.ok) phCountsLast = body; }).catch(() => {});
+    } catch (e) { console.warn("counts file not written", e); }
+  }
+  setTimeout(() => { phCountsOut(); setInterval(phCountsOut, 300000); }, 30000);
   const phWebOnly = () => { try { if (localStorage.getItem("lcm-site-test") === "phone") return true; } catch (e) { /* none */ } return !/^(localhost|127.0.0.1|[::1])$/.test(location.hostname); };
   function renderPharmacy() {
     if (phWebOnly()) { document.documentElement.classList.add("lcm-web"); if (!PH_WEB_TABS.includes(PHARMACY.activeTab)) PHARMACY.activeTab = "appointments"; }

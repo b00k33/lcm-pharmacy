@@ -3064,3 +3064,5 @@ Formula "Same as last" makes the prescription without leaving the page; + Sympto
 - Photos: comparison table only (no By visit / By type / Pair / sizes); Throat kind with Colour · Swelling · Coat. Signs: the duplicate pairs are merged (tired on waking; pulse forceful = strong, excessive).
 
 **Stay on the page + formulas over time (2026-12-17):** on Complaints, Herbs (the Formula row), Similar cases and Fang Bing Ren open in one right-hand panel with Full page; the Tongue pop-up shows last, today and under-tongue photos; Pulse is a percent-of-normal line; Points is its own row that opens in place. Treat: History opens the Formulas view (every herb by dispense date); one row a bottle under the head (letter, formula, state, its own Repeat / Remove, "+ Bottle" on the last row; 2026-12-18); the split control reads Labels 1 | 2 | 3.
+
+- **Counts file (laptop only, 2026-12-27):** `phCountsOut` writes counts and status for Foliohaven to `lcm-local\counts\lcm-export.json`. Never add a name, an amount, a note or free text of a booking to it.
