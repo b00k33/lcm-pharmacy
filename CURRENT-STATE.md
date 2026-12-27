@@ -3072,3 +3072,5 @@ Formula "Same as last" makes the prescription without leaving the page; + Sympto
 - **Clinic wall list (laptop only, 2026-12-27):** today, first names only, fixed words only, in `%USERPROFILE%\foliohaven-private`. Never widen it without her word.
 
 - **Reminder states (2026-12-27):** `phMsgLogSent` stores `apptTime`; New time, No text and Cancelled come from it (`phChk`, `phChkGone`).
+
+**Money page (27 Dec, night):** top table Earned · Paid · Owed · Not recorded, then This week, Due grouped, a list per clinic; the old sheets behind "Sheet". Laptop only, not on the website. BUILD-NOTES "Money page: what she earned, said plainly".

@@ -26705,3 +26705,12 @@ Her ask: a breakdown of the Lotus income by month. Money page, `phHubLotusHtml` 
 - Order page at computer width: the Filter box sat 12px under the step bar (centred against the bar plus its count line). Now `align-self: start`, both at the same top.
 - The one panel: the minus and plus sat against the left edge of their 30px boxes (0px left, 21px right). Now centred.
 - CSS only. Audits at 1220 and 360 on Dashboard, Order, Inventory with made-up stock: no new line (the phone Phasing flag colour waits on her word). Not published.
+
+## Money page: what she earned, said plainly (her 2026-12-27 "i want my earnings to be clear", pick A)
+Her words: "i want my earnings to be clear", and of the week view "its hard for me to make sense of this". Mock first (before and after, made-up figures), then her pick: A, a table on top.
+- **Page order:** My money table (All, CBD, Lotus, Acupreg, Readings when any; Earned, Paid, Owed, Not recorded; month and year, one at a time at 1100px and under) · This week · Due · a list per clinic (CBD weeks under months, Lotus and Acupreg months), each leading with what she earned, the working under a tap. Code: `phHubMm*` above `phHubMoneyHtml`.
+- **This week** shows every line that counts, so they add to the total (the Lotus line had been missing). "Not entered" for a price or rate never typed, never $0.00. Empty lines fold into "Nothing: ...". Lotus is before the clinic fee.
+- **Paid note** (`phHubWkPay`): counted as paid only when the note says paid; blank or "Away" = not recorded; says not paid = owed; "$N short" = N owed; "short" with no amount = not recorded. No amount is worked out that the note does not give.
+- **Due:** anything due since Monday or in the next 7 days on top; older ones one line a kind, "Mark done" asked twice (a double tap is ignored), "Done" rows stay a week to undo.
+- Her full sheets (CBD income, Lotus income) are unchanged behind **Sheet**. Nothing stored changes by itself. Laptop only (the website has no Money page).
+- **Tested** (headless, made-up data): taps, edit and save, unset rates, an Acupreg login, past year, Show $ off; five audits empty at 1220 and 360 (780 keeps the two lines the old page had). Three review agents plus three verifiers; their 17 findings fixed. NOT tested: her real figures, the 28-30 June year edge (by reading only).
