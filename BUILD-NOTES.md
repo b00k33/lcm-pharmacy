@@ -26714,3 +26714,12 @@ Her words: "i want my earnings to be clear", and of the week view "its hard for 
 - **Due:** anything due since Monday or in the next 7 days on top; older ones one line a kind, "Mark done" asked twice (a double tap is ignored), "Done" rows stay a week to undo.
 - Her full sheets (CBD income, Lotus income) are unchanged behind **Sheet**. Nothing stored changes by itself. Laptop only (the website has no Money page).
 - **Tested** (headless, made-up data): taps, edit and save, unset rates, an Acupreg login, past year, Show $ off; five audits empty at 1220 and 360 (780 keeps the two lines the old page had). Three review agents plus three verifiers; their 17 findings fixed. NOT tested: her real figures, the 28-30 June year edge (by reading only).
+
+## Debugger run 28 Dec: checklist, wall list and week pay note fixes (no look change)
+- Week Paid note: a note that starts "Paid" with "$N owing / owed / outstanding" = N owed; "Paid (was due Fri)" = paid; "Paid half, rest owing" = not recorded.
+- Checklist reminder: the latest one sent is read; a time told for another booking that day no longer shows "New time".
+- Wall list, counts file, checklist wall rows and "Cancelled": read the other clinic's bookings even when it is hidden on screen (`phOthAll`). The Today list itself still follows the Show toggle.
+- "New": earlier bookings in the other clinic calendars count (`phOthSeen`).
+- Checklist builds the prescription list once per booking, not once per scheduled job. Hinge redraw comment now matches the code.
+- Tested on made-up data in a hidden browser; every page opened at 1220 and 360, no page errors. Not published.
+- Complaints speed ("Zz Speed Check", 25 rows), add a symptom / Pain-Health: this build 212, 232, 200, 240 / 364, 374, 398, 357 ms; 401b159a same hour 169, 177, 227, 224 / 305, 363, 376, 362 ms; 06a50a60 264, 184 / 373, 350 ms. Same within the laptop's noise.

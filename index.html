@@ -72287,6 +72287,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
   const phOthHas = () => { const O = phOthV(); return !!(O && O.list.length); };
   const phOthOn = () => phOthHas() && phOthPref();
   const phOthFor = dayKey => (phOthOn() ? phOthV().list.filter(a => a.date === dayKey) : []).concat(phFeedFor(dayKey));
+  const phOthAll = dayKey => (phOthHas() ? phOthV().list.filter(a => a.date === dayKey) : []).concat(phFeedFor(dayKey));   // hidden on screen or not: still booked
   const phOthFind = id => { const f = phFeedFind(id), O = f ? null : phOthV(); return f || (O ? O.list.find(a => a.id === id) || null : null); };
   const phOthNm = a => a && a.feed ? phFeedName(a) : phOthV().name;
   /* ============================================================
@@ -75063,10 +75064,12 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
   function phHubWkPay(w) {
     const note = String((phHubWkTyped(w.mon) || {}).paid || "").trim(), e = w.any ? w.tot : 0, o = { note, e, p: 0, o: 0, n: 0, s: "n" };
     if (!note || /^away\b/i.test(note)) { o.n = e; return o; }
-    if (/unpaid|not paid|not yet|not received|owed|owing|pending|waiting|\bdue\b/i.test(note)) { o.o = e; o.s = "o"; return o; }
-    const m = /\$\s?([\d,]+(?:\.\d+)?)\s*short|short\s*(?:by\s*)?\$\s?([\d,]+(?:\.\d+)?)/i.exec(note);
-    if (!/\bpaid\b/i.test(note) || (/short/i.test(note) && !m)) { o.n = e; o.s = /short/i.test(note) ? "o" : "n"; return o; }   // the note does not say what arrived
-    o.o = m ? Math.min(e, +String(m[1] || m[2]).replace(/,/g, "")) : 0; o.p = phHubC(e - o.o); o.s = o.o ? "o" : "p";
+    const paidFirst = /^paid\b/i.test(note) && !/unpaid|not paid|not yet|not received/i.test(note);   // "Paid, $20 owing" is a paid week with $20 to come
+    if (!paidFirst && /unpaid|not paid|not yet|not received|owed|owing|pending|waiting|\bdue\b/i.test(note)) { o.o = e; o.s = "o"; return o; }
+    const m = /(?:short|owing|owed)\s*(?:by\s*)?\$\s?([\d,]+(?:\.\d+)?)/i.exec(note) || /\$\s?([\d,]+(?:\.\d+)?)\s*(?:short|owing|owed|outstanding)/i.exec(note);
+    const more = /short|owed|owing|outstanding|pending|waiting|\bdue\b/i.test(note.replace(/\bwas due\b/gi, ""));
+    if (!/\bpaid\b/i.test(note) || (more && !m)) { o.n = e; o.s = more ? "o" : "n"; return o; }   // the note does not say what arrived
+    o.o = m ? Math.min(e, +m[1].replace(/,/g, "")) : 0; o.p = phHubC(e - o.o); o.s = o.o ? "o" : "p";
     return o;
   }
   const phHubMmAdd = L => L.reduce((a, x) => ({ e: phHubC(a.e + x.e), p: phHubC(a.p + x.p), o: phHubC(a.o + x.o), n: phHubC(a.n + x.n) }), { e: 0, p: 0, o: 0, n: 0 });
@@ -83681,7 +83684,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
       } });
     }
   });
-  // shut and open are two drawings: redraw on the hinge, only this page and only when nothing is being typed
+  // shut and open are two drawings: redraw on the hinge, only this page
   window.addEventListener("resize", () => { const h = document.querySelector("#phAppointments .pfd"); if (h && h.dataset.shut !== String(window.innerWidth <= 640)) renderPhAppointmentsPage(); });
 
   function phBkTbHtml() {
@@ -83816,7 +83819,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   }
   // today's patients: ticked by her (a.seen), or by itself once the visit is written up or dispensed
   // her own bookings, and the other clinic's / a calendar feed's (read only: their tick is kept here, by id)
-  const phTdyDay = k => phApptFor(k).concat(phOthFor(k)).filter(a => a.patient && a.service !== "Break");
+  const phTdyDay = (k, all) => phApptFor(k).concat((all ? phOthAll : phOthFor)(k)).filter(a => a.patient && a.service !== "Break");
   const phTdySeen = a => a.oth ? (PHARMACY.tdySeen || {})[a.id] === a.date : a.seen === a.date;   // the tick is that day's: a moved booking starts unticked
   const phTdyLogged = a => !!(presDispenseOnDay(phPatientKey(a.patient), a.date) || (a.date <= keyOf(TODAY) && phApptSessionFor(a)));
   // the patient checklist (her 2026-12-27): beside each booking, the reminder text, the follow up text where one is owed,
@@ -83834,29 +83837,41 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   function phChkGone(k) {
     const tk = keyOf(TODAY);
     if (k < tk) return [];
-    const here = new Set(phTdyDay(k).map(a => phPatientKey(a.patient))), seen = new Set();
+    const here = new Set(phTdyDay(k, true).map(a => phPatientKey(a.patient))), seen = new Set();
     return phMsgPrepared().filter(m => m.type === "reminder" && m.status === "sent" && m.apptDate === k && !here.has(m.patientKey) && !seen.has(m.patientKey) && seen.add(m.patientKey)).map(m => {
       let next = "";
-      for (let i = 0; i <= 21 && !next; i++) { const d = phHubAdd(tk, i); if (d !== k && phTdyDay(d).some(a => phPatientKey(a.patient) === m.patientKey)) next = d; }
+      for (let i = 0; i <= 21 && !next; i++) { const d = phHubAdd(tk, i); if (d !== k && phTdyDay(d, true).some(a => phPatientKey(a.patient) === m.patientKey)) next = d; }
       return { name: m.patientName, time: phC22Min(m.apptTime), on: m.sentAt ? keyOf(new Date(m.sentAt)) : "", next };
     });
+  }
+  let phOthFirstMemo = null;
+  function phOthSeen(key, date) {
+    const O = phOthV(), M = phFeedMap();
+    if (!phOthFirstMemo || phOthFirstMemo.O !== O || phOthFirstMemo.M !== M) {
+      const first = new Map(), add = a => { if (!a.patient || a.service === "Break") return; const k = phPatientKey(a.patient); if (!first.has(k) || a.date < first.get(k)) first.set(k, a.date); };
+      if (O) O.list.forEach(add);
+      if (M) M.forEach(L => L.forEach(add));
+      phOthFirstMemo = { O, M, first };
+    }
+    const d = phOthFirstMemo.first.get(key);
+    return !!d && d < date;
   }
   function phChk(a) {
     if (phApptIsNs(a.service)) return { r: null, f: null, h: null, tag: "", todo: false };
     const key = phPatientKey(a.patient), tk = keyOf(TODAY), D = a.date, recent = D >= phHubAdd(tk, -7);
     const sent = phMsgPrepared().filter(m => m.patientKey === key && m.status === "sent" && m.sentAt).map(m => ({ type: m.type, label: m.label, apptDate: m.apptDate, apptTime: m.apptTime, at: new Date(m.sentAt), on: keyOf(new Date(m.sentAt)) }));
     // reminder: the day before (Saturday for a Monday)
-    const rm = sent.find(m => m.type === "reminder" && m.apptDate === D);
+    const rm = sent.filter(m => m.type === "reminder" && m.apptDate === D).sort((x, y) => y.at - x.at)[0];   // the latest one sent
     let r = null;
     const nowM = phC22Min(a.time), toldM = rm ? phC22Min(rm.apptTime) : null;
-    if (rm && D >= tk && toldM != null && nowM != null && toldM !== nowM) r = { s: "due", t: "New time", told: phApptCalClock(toldM) };
+    if (rm && D >= tk && toldM != null && nowM != null && toldM !== nowM && !phTdyDay(D, true).some(x => phPatientKey(x.patient) === key && phC22Min(x.time) === toldM)) r = { s: "due", t: "New time", told: phApptCalClock(toldM) };
     else if (rm) r = { s: "done", t: "Sent", on: rm.on, at: phApptCalClock(rm.at.getHours() * 60 + rm.at.getMinutes()) };
     else if (D >= tk) { let on = phHubAdd(D, -1); if (parseKey(on).getDay() === 0) on = phHubAdd(on, -1); r = { s: on <= tk ? "due" : "later", t: "Due", on }; }
     if (phChkNoText(a) && !(r && r.t === "Sent")) r = { s: "done", t: "No text" };
     // follow up: transfer care on the transfer day; a new patient's after-acupuncture text that day and the 2 day one
     const rec = phPatientPeek(a.patient);
     const seenBefore = phApptList().some(x => x.date < D && x.service !== "Break" && x.patient && phPatientKey(x.patient) === key)
-      || !!(rec && (rec.acuSessions || []).some(s => s.date && s.date < D)) || PHARMACY.log.some(e => e.date && e.date < D && e.patient && phPatientKey(e.patient) === key);
+      || !!(rec && (rec.acuSessions || []).some(s => s.date && s.date < D)) || PHARMACY.log.some(e => e.date && e.date < D && e.patient && phPatientKey(e.patient) === key) || phOthSeen(key, D);
     const isNew = !seenBefore, transfer = /transfer/i.test(String(a.service || "")) || phApptIvfTag(a) === "ET";
     const texts = sent.filter(m => m.type !== "reminder" && m.on >= D && m.on <= phHubAdd(D, 6) && PH_CHK_FU.test(m.label || ""));
     let f = null;
@@ -83869,7 +83884,8 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     }
     // herbs: an open job first, else the last dispense
     const forKey = t => t && phPatientKey(presPatientFor(t) || t.name) === key;
-    const jobs = (PRESC.scheduled || []).filter(x => forKey(phScripts().find(p => p.id === x.prescriptionId)));
+    const sch = PRESC.scheduled || [], byId = sch.length ? new Map(phScripts().map(p => [p.id, p])) : null;
+    const jobs = sch.filter(x => forKey(byId.get(x.prescriptionId)));
     let h = null;
     if (jobs.some(x => !x.dispensedAt)) h = { s: "due", t: "To make" };
     else if (jobs.some(x => x.method !== "pickup" && !x.mailedAt && !x.pickedUpAt)) h = { s: "due", t: "To post" };
@@ -89599,7 +89615,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     }
     for (let i = 0; i < 7; i++) {
       const date = phHubAdd(tk, i), by = {};
-      phApptFor(date).concat(phOthFor(date)).forEach(a => {
+      phApptFor(date).concat(phOthAll(date)).forEach(a => {
         if (!a.patient || a.service === "Break" || phApptIsNs(a.service) || phApptIsNonClinical(a.service) || phPersMine(a)) return;
         const c = phCountsClinic(a); by[c] = (by[c] || 0) + 1;
       });
@@ -89613,7 +89629,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
     }
     // the patient checklist without any name: time, clinic and the three states, for the same list elsewhere
     const checklist = [];
-    for (let i = 0; i < 7; i++) phTdyDay(phHubAdd(tk, i)).filter(a => !phApptIsNs(a.service) && !phPersMine(a)).sort((a, b) => (phC22Min(a.time) || 0) - (phC22Min(b.time) || 0)).forEach(a => {
+    for (let i = 0; i < 7; i++) phTdyDay(phHubAdd(tk, i), true).filter(a => !phApptIsNs(a.service) && !phPersMine(a)).sort((a, b) => (phC22Min(a.time) || 0) - (phC22Min(b.time) || 0)).forEach(a => {
       const x = phChk(a);
       checklist.push({ date: a.date, time: a.time, clinic: phCountsClinic(a), tag: x.tag, reminder: x.r, follow: x.f, herbs: x.h, todo: x.todo });
     });
@@ -89639,7 +89655,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
   }
   function phWallBuild() {
     const day = keyOf(new Date());
-    const rows = phTdyDay(day).filter(a => !phApptIsNs(a.service) && !phPersMine(a)).sort((a, b) => (phC22Min(a.time) || 0) - (phC22Min(b.time) || 0)).map(a => {
+    const rows = phTdyDay(day, true).filter(a => !phApptIsNs(a.service) && !phPersMine(a)).sort((a, b) => (phC22Min(a.time) || 0) - (phC22Min(b.time) || 0)).map(a => {
       const x = phChk(a), m = phC22Min(a.time);
       return { time: m == null ? "" : phLcmHm(m), clinic: phCountsClinic(a), name: phWallFirst(a.patient), tag: x.tag, reminder: x.r, follow: x.f, herbs: x.h, todo: x.todo };
     });
