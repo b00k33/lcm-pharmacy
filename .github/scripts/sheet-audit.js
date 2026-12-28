@@ -35,7 +35,7 @@
     const hr = hd.getBoundingClientRect(), pr = pg.getBoundingClientRect(), ps = W.getComputedStyle(pg);
     if (Math.abs(pr.top - hr.bottom) > 1) add("frame", `a ${Math.round(pr.top - hr.bottom)}px gap under the title bar`);
     const phone = W.innerWidth <= 640;   // the phone page runs edge to edge under the bar (her 2026-12-08): no frame lines to check there
-    if (!phone) for (const k of ["Left", "Right", "Bottom"]) if (parseFloat(ps["border" + k + "Width"]) < 1.4) add("frame", `no ${k.toLowerCase()} line`);
+    if (!phone) for (const k of ["Left", "Right", "Bottom"]) if (parseFloat(ps["border" + k + "Width"]) < 0.9) add("frame", `no ${k.toLowerCase()} line`);
     if (Math.abs(pr.left - hr.left) > 1 || Math.abs(pr.right - hr.right) > 1) add("frame", "its sides do not meet the title bar's");
     if (!phone && ps.borderLeftColor !== W.getComputedStyle(hd).borderTopColor) add("frame", `its line ${ps.borderLeftColor} is not the title bar's ${W.getComputedStyle(hd).borderTopColor}`);
     const lines = cs => ["Top", "Right", "Bottom", "Left"].filter(k => parseFloat(cs["border" + k + "Width"]) > 0 && cs["border" + k + "Style"] !== "none" && cs["border" + k + "Color"] !== "rgba(0, 0, 0, 0)").length;

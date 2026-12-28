@@ -26723,3 +26723,10 @@ Her words: "i want my earnings to be clear", and of the week view "its hard for 
 - Checklist builds the prescription list once per booking, not once per scheduled job. Hinge redraw comment now matches the code.
 - Tested on made-up data in a hidden browser; every page opened at 1220 and 360, no page errors. Not published.
 - Complaints speed ("Zz Speed Check", 25 rows), add a symptom / Pain-Health: this build 212, 232, 200, 240 / 364, 374, 398, 357 ms; 401b159a same hour 169, 177, 227, 224 / 305, 363, 376, 362 ms; 06a50a60 264, 184 / 373, 350 ms. Same within the laptop's noise.
+
+## Design audit 28 Dec night: Formula refill, Money on a phone
+- Formula refill: the row's pick ring keeps its 12px ring with a 32px tap area; the side panel's close is the 6px-corner box; "Refill history" stays on one line.
+- Phone refill bench (after Make): search, close crosses and the make button are the standard 32px box; the button says "Make refill"; 12px inset from the screen edges.
+- Money on a phone: a row with "Not entered" no longer spills; "2 not entered" stays on one line.
+- sheet-audit accepts a frame line drawn at 1px (a 1x hidden browser draws 1.5px as 1px).
+- Checked on made-up data in a hidden browser at 1220 and 360, the refill bench for the first time. Left: "Enter grams · no recipe, nothing deducted" (a warning). Phone pages too: waits for the next push live.
