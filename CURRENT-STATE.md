@@ -2807,6 +2807,9 @@ bold, so a paste into Cliniko's note keeps them readable (her 2026-10-29 ask; `p
 is that fact's own read; a part with nothing today is left out; the formula = dispensed today, else the one
 Dispense opens. Doors: the Today's visit step bar, Done · Copy for Cliniko, the ⋯ menus (Care Plan / Treatment / Dispense), the
 toast after "add another session".
+**When a copy says more (2026-12-29):** the Essentials tab beside a visit copies Herbs only when something was dispensed or
+prescribed that day; with a prescription on file and none today its toast ends "no herbs, none dispensed today". A clipboard
+the browser refuses is tried the old way (`phCopyOld`, every `phCkCopy` button) before it says blocked.
 **Ending a visit (her treatment-session audit picks, 2026-10-29; BUILD-NOTES "Treatment session: one button ends the visit"):**
 Start visit (Up next, the booking popup; `phVisitStart`) opens today's booking where an open lands (Today's visit for a return
 patient with a plan); a herbs-only booking (`phApptHerbsOnly`) opens on Dispense. **Herbs at the start of a visit** (her 2026-11-19 picks; BUILD-NOTES "Herbs at

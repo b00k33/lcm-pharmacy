@@ -26756,3 +26756,12 @@ Complaints speed, "Zz Speed Check" 25 rows, build 72a898cd: add a symptom 162 ms
 - Left out so nothing later comes along: later visits' columns, the Overall row, rows first recorded after the 1st visit (`phCsmAt1`), medicines dated after it, a later note's diagnosis (`sum.dx1` = the 1st visit note's own diagnosis when it has one). Head line reads "1st visit".
 - Limit: an item with no dated record at any visit (a complaint or sign ticked but never scored or noted), a medicine with no date, the complaint's goal words, and the case Condition when the 1st note names none, cannot be dated and stay.
 - Tested on a made-up 3-visit case at 360, 780, 1220: taps, PDF text, Photo; tap, style and voice audits empty; the space audit lists the same lines in all three views (older). NOT checked: her real cases.
+
+## Essentials copy: say when herbs are left out, and a second way to copy (2026-12-29)
+
+Her report from clinic: the Essentials copy did not give the herbal prescription when pasted. Reproduced with a made-up
+patient: a prescription dispensed on an earlier day is left out (her 2026-12-12 rule, unchanged) and the toast still said
+"Essentials copied". Now the toast says herbs were left out. `phCkCopy` also had no second try when the clipboard was
+refused, and its words ("select the text") did not fit a button with no text on screen: `phCopyOld` tries the old copy.
+Tested with stand-in clipboards only, so hers was never overwritten; the old copy path was not run against a real clipboard.
+Not changed: the Done and Copy buttons on the Copy for Cliniko page say nothing new about herbs.

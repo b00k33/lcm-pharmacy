@@ -61609,7 +61609,9 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     const name = b.dataset.phCnEss, t = phApptScriptFor(phPatientKey(name));
     let txt = ""; try { txt = phCnText(name, t, "ess"); } catch (x) { console.warn("[appt copy]", x); txt = ""; }
     if (!txt) { presSavedToast("Nothing recorded today"); return; }
-    phCkCopy(txt, "✓ Essentials copied", b, phCnHtml(txt));
+    // Herbs are copied only when dispensed that day (her 2026-12-12): with a prescription on file and none today, the toast says so
+    const noHerbs = !/(^|\n)Herbs\n/.test(txt) && (schedPresForPatient(name) || []).some(s => presEffectiveIngs(s).some(i => i && (i.herb || i.name)));
+    phCkCopy(txt, [noHerbs ? "✓ Essentials copied · no herbs, none dispensed today" : "✓ Essentials copied", undefined, undefined, "Copy blocked · tap Essentials again"], b, phCnHtml(txt));
   });
   function phApptPopHtml(a) {
     // a BREAK block is a schedule gap, not a patient (her ask 2026-09-10) --
@@ -108884,12 +108886,26 @@ or changing anything in Cliniko.
     const blocked = "Copy blocked — select the text and copy it";
     if (!text) { presSavedToast("Nothing to copy yet"); return; }
     // okMsg may be [message, toast options, after-copy fn] (Done · Copy for Cliniko, her treatment-session pick 4); a blocked copy keeps the options
-    const okO = Array.isArray(okMsg) ? okMsg : [okMsg], fail = () => presSavedToast(blocked, okO[1]);
+    // a refused clipboard is tried the old way first; only then does she hear it is blocked (okO[3]: the words for a button with no text to select)
+    const okO = Array.isArray(okMsg) ? okMsg : [okMsg], done = () => { presSavedToast(okO[0], okO[1]); if (typeof okO[2] === "function") okO[2](); phCopyTick(btn); };
+    const fail = () => phCopyOld(text, html) ? done() : presSavedToast(okO[3] || blocked, okO[1]);
     if (!(navigator.clipboard && navigator.clipboard.writeText)) { fail(); return; }
-    const done = () => { presSavedToast(okO[0], okO[1]); if (typeof okO[2] === "function") okO[2](); phCopyTick(btn); }, plain = () => navigator.clipboard.writeText(text).then(done, fail);
+    const plain = () => navigator.clipboard.writeText(text).then(done, fail);
     // formatted text beside the plain (Copy notes' bold labels, her 2026-10-29): a box that takes formatting gets it, any other the text
     if (html && navigator.clipboard.write && window.ClipboardItem) navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([text], { type: "text/plain" }), "text/html": new Blob([html], { type: "text/html" }) })]).then(done, plain);
     else plain();
+  }
+  // the old copy, for when the browser refuses the clipboard (the window without focus, another program holding it): the same
+  // words, formatted ones too; true only once the copy really happened
+  function phCopyOld(text, html) {
+    let ok = false;
+    const put = e => { e.clipboardData.setData("text/plain", text); if (html) e.clipboardData.setData("text/html", html); e.preventDefault(); ok = true; };
+    const ta = document.createElement("textarea"), was = document.activeElement;
+    ta.value = text; ta.readOnly = true; ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    try { document.body.appendChild(ta); ta.select(); document.addEventListener("copy", put); document.execCommand("copy"); } catch (e) { ok = false; }
+    document.removeEventListener("copy", put); ta.remove();
+    try { if (was && was !== document.body) was.focus({ preventScroll: true }); } catch (e) { /* the button may be gone */ }
+    return ok;
   }
   // The tapped button becomes a tick for a moment, then goes back (her 2026-10-13 "use animations").
   // Icon-only buttons (`.sq`, `[data-tick="icon"]`) swap just the icon; a labelled one says "Copied" at
