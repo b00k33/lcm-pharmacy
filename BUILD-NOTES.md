@@ -26730,3 +26730,16 @@ Her words: "i want my earnings to be clear", and of the week view "its hard for 
 - Money on a phone: a row with "Not entered" no longer spills; "2 not entered" stays on one line.
 - sheet-audit accepts a frame line drawn at 1px (a 1x hidden browser draws 1.5px as 1px).
 - Checked on made-up data in a hidden browser at 1220 and 360, the refill bench for the first time. Left: "Enter grams · no recipe, nothing deducted" (a warning). Phone pages too: waits for the next push live.
+
+
+## The laptop copy saves online less often (2026-12-29)
+The free online store ran out of disk on 2026-12-28: every send rewrites the whole record, and the laptop sent 2 s after each
+change. Now, on the laptop copy only (`PUSH_LAPTOP`: host localhost), a send goes after 10 s of quiet and at most 90 s after the
+first unsent change. The website keeps 2 s and 30 s (the phones: a separate step, needs a publish). Unchanged: saving on the
+device is instant; hiding, closing, reloading, switching and signing out send at once; a tab closed first sends at the next open.
+What differs on screen: the foot of the page says "sending…" for up to about 10 s instead of 2; another device sees a laptop
+change that much later (up to 90 s while typing without a pause). No page is drawn differently, so the five audits were not run.
+**Tested** on a scratch copy with a made-up store (nothing reaches the real one): 12 changes 3 s apart = 12 sends before, 1 after;
+36 changes over 105 s = 2 sends (at 90 s, then 10 s after the last); page hidden = sent at once; reload with a change waiting =
+sent after reload, store equal to the device.
+**Not tested:** her real devices; a second device editing during the longer wait (the item-by-item merge is unchanged).
