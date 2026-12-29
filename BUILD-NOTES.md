@@ -26743,3 +26743,10 @@ change that much later (up to 90 s while typing without a pause). No page is dra
 36 changes over 105 s = 2 sends (at 90 s, then 10 s after the last); page hidden = sent at once; reload with a change waiting =
 sent after reload, store equal to the device.
 **Not tested:** her real devices; a second device editing during the longer wait (the item-by-item merge is unchanged).
+
+## To-do inbox reads less (2026-12-29, debugger + optimiser)
+`phInboxRead` asked for the last 30 days of rows every 5 minutes. Now the first read of an open page (and a forced one) does
+that; later reads ask from 10 minutes before the newest row already taken in (`phInboxMark`, this page only). A failed save
+does not move the mark. Tested on the function alone with made-up rows. Laptop copy and phone pages; phone waits for push live.
+Complaints speed, "Zz Speed Check" 25 rows, build 72a898cd: add a symptom 162 ms, Pain / Health 222 ms; a497cd0b same hour
+187 / 245 ms. No growth.

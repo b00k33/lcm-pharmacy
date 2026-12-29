@@ -72451,7 +72451,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
      twice, and one she deleted stays deleted (a tombstone keeps the id). A row only ever adds; nothing is read back out,
      marked or removed here. Offline, signed out, no table, any error: nothing changes. No words on screen.
      ============================================================ */
-  let phInboxBusy = false, phInboxAt = 0;
+  let phInboxBusy = false, phInboxAt = 0, phInboxMark = 0;   // newest row taken in since this page opened: later reads ask from 10 min before it
   async function phInboxRead(force) {
     if (phInboxBusy || !navigator.onLine) return;
     if (!force && Date.now() - phInboxAt < 120000) return;
@@ -72459,8 +72459,9 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     if (!sb || !phMeOwnerOk() || !phMeOk()) return;
     phInboxBusy = true; phInboxAt = Date.now();
     try {
-      const r = await sb.from("lcm_todo_inbox").select("id, title, day, area, created_at").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: true }).limit(200);
+      const r = await sb.from("lcm_todo_inbox").select("id, title, day, area, created_at").gte("created_at", new Date(Math.max(Date.now() - 30 * 864e5, force ? 0 : phInboxMark - 600000)).toISOString()).order("created_at", { ascending: true }).limit(200);
       if (r.error || !Array.isArray(r.data) || !r.data.length) return;
+      const newest = Date.parse(r.data[r.data.length - 1].created_at) || 0;
       const have = phMeD().todos || {}, areas = new Set(["work", "money", "code", "fit", "home"]);
       const add = r.data.filter(x => x && x.id && String(x.title || "").trim() && !have["in-" + x.id]).map(x => {
         const ts = Date.parse(x.created_at), at = isNaN(ts) ? Date.now() : ts;
@@ -72469,8 +72470,8 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
         if (areas.has(x.area)) o.a = x.area;
         return o;
       });
-      if (!add.length) return;
-      if (phMeSave(d => { add.forEach(o => { if (!d.todos[o.id]) d.todos[o.id] = o; }); })) { try { phMeRepaint(false); } catch (e) {} }
+      if (!add.length) { phInboxMark = newest; return; }
+      if (phMeSave(d => { add.forEach(o => { if (!d.todos[o.id]) d.todos[o.id] = o; }); })) { phInboxMark = newest; try { phMeRepaint(false); } catch (e) {} }
     } catch (e) {} finally { phInboxBusy = false; }
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") phInboxRead(false); });
