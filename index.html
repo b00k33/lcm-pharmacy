@@ -126976,9 +126976,13 @@ Difficult to sweat|no_sweat_tend:r`;
   const phCsmCopy = x => JSON.parse(JSON.stringify(x));
   const phCsmFirstDay = s => ({ id: "s1", date: keyOf(new Date(s.at || Date.now())), overall: "", st: {}, sc: {}, notes: "" });
   const phCsmAll = s => (s.sum && s.sum.list && (s.sum.list.length || s.pt) ? s.sum.list : [phCsmFirstDay(s)]);
-  // her 2026-12-22 "give option to filter case with 1st and last visit": a patient's page (its PDF and Photo too) with only those two; .full = every visit
-  let phCsmEnds = false;
-  const phCsmList = s => { const l = phCsmAll(s); if (!phCsmEnds || !s.pt || s.id !== phCsmId || l.length < 3) return l; const two = [l[0], l[l.length - 1]]; two.pt = l.pt; two.full = l; return two; };
+  // her 2026-12-22 "give option to filter case with 1st and last visit": a patient's page (its PDF and Photo too) with only those two; .full = every visit.
+  // "f" = the first visit alone (to share with a colleague): .first, so nothing noted later comes along
+  let phCsmEnds = "";   // "" all, "1" 1st + last, "f" 1st only
+  const phCsmList = s => { const l = phCsmAll(s), f = phCsmEnds === "f"; if (!phCsmEnds || !s.pt || !s.al || s.id !== phCsmId || l.length < (f ? 2 : 3)) return l; const cut = f ? [l[0]] : [l[0], l[l.length - 1]]; cut.pt = l.pt; cut.full = l; cut.first = f; return cut; };
+  // 1st only: a row stays if the first visit holds it, or no visit holds any record of it (the page reads it as present at the 1st)
+  const phCsmAt1 = (rows, l) => rows.filter(r => { const a = l[0], v = (a.st || {})[r.k]; if (v === "gone") return false; if (v || (a.sc || {})[r.k] != null) return true; return r.k.indexOf("cv:") !== 0 && r.k.indexOf("x:") !== 0 && !l.some(x => (x.st || {})[r.k] || (x.sc || {})[r.k] != null); });
+  const phCsmDx = s => { const l = phCsmList(s); return (l.first && s.sum.dx1) || (s.sum && s.sum.dx) || ""; };
   const phCsmNo = (list, i) => phCsmOrd(list.full ? list.full.indexOf(list[i]) : i);   // a visit keeps its own number: 1st, 4th
   const phCsmLive = s => { if (s.pt) return ""; const l = phCsmList(s); return s.sum && l.some(x => x.id === s.sum.live) ? s.sum.live : l[l.length - 1].id; };
   function phCsmEnsure(s) {
@@ -127443,8 +127447,9 @@ Difficult to sweat|no_sweat_tend:r`;
     const t = String(v || ""); if (part === "p") { const k = t.toLowerCase().replace(/\s*×.*$/, "").split(/[\s,]+/).find(w => PH_CSM_PLAIN_P[w]); return k ? `${t} (${PH_CSM_PLAIN_P[k]})` : t; }
     return t.split("\n").map(l => l.split("; ").map(x => { const h = /[()]/.test(x) ? null : PH_CSM_PLAIN.find(p => new RegExp("(?<![a-z])(?:" + p[0] + ")(?![a-z])", "i").test(x)); return h && (PH_CMP_TCM_RE.test(x) || /\b(damp|phlegm|stasis|deficiency|stagnation|heat|fire|wind|cold)\b.*\b(in|of|the|liver|spleen|kidney|lung|heart|stomach|intestines?)\b/i.test(x)) ? `${x} (${h[1]})` : x; }).join("; ")).join("\n");
   }
+  const phCsmViews = s => [["", "All visits"], ["1", "1st + last"], ["f", "1st only"]].filter(([v]) => v !== "1" || phCsmAll(s).length > 2);
   function phCsmHtml(s, sh) {
-    const list = phCsmList(s), n = list.length, rows = phCsmRows(s), r = s.rec || {}, ph = !sh && phCsmPhone();
+    const list = phCsmList(s), n = list.length, rows = list.first ? phCsmAt1(phCsmRows(s), list.full) : phCsmRows(s), r = s.rec || {}, ph = !sh && phCsmPhone();
     const P = s.pt ? (sh ? sh.on : phCsmInc()) : null, has = !s.pt ? null : sh ? sh.has : phCsmShareHas(s), tx = v => (s.pt ? phCsmScrub(v, s.name) : String(v || "")), pl = (v, part) => (P && P.pe ? phCsmPlain(v, part) : v);   // P: a patient's Include ticks, the page and the copy alike
     const nc = `<span class="csm-w csm-soft">Not charted</span>`, naT = `<span class="csm-w csm-soft">Not assessed</span>`;
     const from0 = sh ? sh.from : 0, cols = sh ? Math.min(sh.per || 2, n - from0) : n;   // a shared copy: per = sessions across (all for the preview and Photo, 2 for the PDF's A4 pages)
@@ -127486,15 +127491,15 @@ Difficult to sweat|no_sweat_tend:r`;
     // history, medication, diagnosis: the label beside its words; on a phone on a short line above, so the words get the full width
     const factCol = ph ? "1 / -1" : span;
     const fact = (name, attr) => { if (ph) put("1 / -1", line(attr ? "32px" : "22px"), "csm-k csm-fk", name, attr); const at1 = line("minmax(min-content,auto)"); if (!ph) put("1 / span 2", at1, "csm-k", name); return at1; };
-    if (P ? P.dx && s.sum.dx && !from0 : !sh || (sh.on.dx && sh.has.dx && !from0)) {
+    if (P ? P.dx && phCsmDx(s) && !from0 : !sh || (sh.on.dx && sh.has.dx && !from0)) {
       {
-        const v = s.pt ? `<span class="csm-dxl" data-voice-skip>${esc(pl(tx(s.sum.dx)))}</span>` : sh ? ed("dx", phCsmDxOrder(s.sum.dx), "csm-ed") : `<textarea class="csm-fl" rows="1" data-csm-dx aria-label="Condition">${esc((s.sum && s.sum.dx) || "")}</textarea>`;
+        const v = s.pt ? `<span class="csm-dxl" data-voice-skip>${esc(pl(tx(phCsmDx(s))))}</span>` : sh ? ed("dx", phCsmDxOrder(s.sum.dx), "csm-ed") : `<textarea class="csm-fl" rows="1" data-csm-dx aria-label="Condition">${esc((s.sum && s.sum.dx) || "")}</textarea>`;
         if (ph) put(factCol, fact("Condition"), "csm-cv csm-c2", v);
         else { const at1 = line("minmax(min-content,auto)"); put(1, at1, "csm-k", "Condition"); put("2 / span " + (cols + 1), at1, "csm-cv csm-c2", v); }
       }
     }
     const head = line("32px"); put("1 / span 2", head, "csm-k csm-top", "");
-    const overall = symOn ? line(ph ? "minmax(min-content,auto)" : "34px") : 0; if (overall) label(overall, "Overall");
+    const overall = symOn && !list.first ? line(ph ? "minmax(min-content,auto)" : "34px") : 0; if (overall) label(overall, "Overall");
     const cdRow = symOn && s.pt && list.some(x => x.cd) ? line("32px") : 0; if (cdRow) label(cdRow, "Cycle day");
     const symAt = {};
     const symLine = x => {
@@ -127585,7 +127590,8 @@ Difficult to sweat|no_sweat_tend:r`;
     const nRow = wordRow("n", "Notes");
     // History, one row: the medical history and, under it (her 2026-12-13 "include medication"), the medicines she is taking
     const hx = phHxItems(r).map(x => (x.fam ? "Family " : "") + x.label);
-    const medL = (P ? !P.h : sh && !sh.on.h) ? phMedsTaking(r).map(m => m.name + (m.dose ? " " + m.dose : "")) : phCsmMeds(r);   // the history notes leave the laptop only with History on
+    const meds1 = list.first ? { meds: phMeds(r).filter(m => !m.since || m.since <= list[0].date) } : null;   // 1st only: no medicine dated after that visit
+    const medL = meds1 || (P ? !P.h : sh && !sh.on.h) ? phMedsTaking(meds1 || r).map(m => m.name + (m.dose ? " " + m.dose : "")) : phCsmMeds(r);   // the history notes leave the laptop only with History on
     if (!open("hx")) {
       const at1 = line("minmax(min-content,auto)"), sum = [hx.length ? hx.length + " history" : "", medL.length ? medL.length + (medL.length === 1 ? " medication" : " medications") : ""].filter(Boolean).join(" · ");
       if (ph) put("1 / span 2", at1, "csm-k", "History", fold("hx"));
@@ -127733,13 +127739,13 @@ Difficult to sweat|no_sweat_tend:r`;
       panel = `<aside class="csm-panel"><div class="csm-ph">Formulas<button type="button" class="csm-chip ico" data-csm-panel aria-label="Close">×</button></div>${recs}<div class="csm-list">${body || `<div class="csm-none">No match</div>`}</div></aside>`;
     }
     // one line about the case: how many visits over how long, and where the complaints stand at the last one
-    const who = [r.sex, phCsmAgeBand(r.dob)].filter(Boolean).join(s.pt ? ", " : " · "), tl = s.pt ? (P.dx && phCsmCondOf(s) ? tx(phCsmCondOf(s)) : "Case") : "Case";
+    const who = [r.sex, phCsmAgeBand(r.dob)].filter(Boolean).join(s.pt ? ", " : " · "), tl = s.pt ? (P.dx && phCsmDx(s) ? tx(String(phCsmDx(s)).split("\n")[0].trim()) : "Case") : "Case";
     const lastV = came.map(y => phCsmVal(list, y.k, n - 1)), cnt = w => lastV.filter(v => v === w).length, dayN = s.pt && n > 1 ? Math.round((parseKey(list[n - 1].date) - parseKey(list[0].date)) / 864e5) : 0;
-    const line1 = s.pt ? [n === 1 ? "1 visit" : `${phCsmAll(s).length} visits over ${dayN} ${dayN === 1 ? "day" : "days"}`].concat(n > 1 ? [["gone", "gone"], ["better", "better"], ["same", "same"], ["worse", "worse"], ["new", "new"]].map(([k, l]) => (cnt(k) ? cnt(k) + " " + l : "")) : []).filter(Boolean).join(" · ") : "";
+    const line1 = s.pt ? [list.first ? "1st visit" : n === 1 ? "1 visit" : `${phCsmAll(s).length} visits over ${dayN} ${dayN === 1 ? "day" : "days"}`].concat(n > 1 ? [["gone", "gone"], ["better", "better"], ["same", "same"], ["worse", "worse"], ["new", "new"]].map(([k, l]) => (cnt(k) ? cnt(k) + " " + l : "")) : []).filter(Boolean).join(" · ") : "";
     if (sh) return `<div class="csm-page"><div class="csm-shhead"><h1>${esc(tl)}</h1><span>${esc(who)}</span>${line1 ? `<span class="csm-soft" data-voice-skip>${esc(line1)}</span>` : ""}</div><div class="csm-grid" style="grid-template-columns:104px 220px repeat(${cols},372px);grid-template-rows:${lines.join(" ")}">${cells.join("")}</div></div>`;
     const age = phAgeOf(r.dob);
     const title = phCsmTitle(rows);
-    if (s.pt) return `<div class="csm-bar pt"><button type="button" class="csm-chip" data-csm-close>‹ Back</button><h1>${esc(tl)}</h1><strong class="csm-wh">${esc(who)}</strong><span class="csm-soft" data-voice-skip>${esc(line1)}</span><span class="csm-sp"></span>${phCsmAll(s).length > 2 ? `<span class="csm-seg" role="group" aria-label="Visits">${[["", "All visits"], ["1", "1st + last"]].map(([v, l]) => `<button type="button" data-csm-ends="${v}" class="${!!v === phCsmEnds ? "on" : ""}" aria-pressed="${!!v === phCsmEnds}">${l}</button>`).join("")}</span>` : ""}<button type="button" class="csm-chip wd" data-csm-incb aria-haspopup="true">Include ▾</button><button type="button" class="csm-chip wd" data-csm-out="photo">Photo</button><button type="button" class="csm-chip wd pri" data-csm-out="pdf">PDF</button><button type="button" class="csm-chip ico" data-csm-more aria-label="More actions" title="More actions">⋯</button></div>`
+    if (s.pt) return `<div class="csm-bar pt"><button type="button" class="csm-chip" data-csm-close>‹ Back</button><h1>${esc(tl)}</h1><strong class="csm-wh">${esc(who)}</strong><span class="csm-soft" data-voice-skip>${esc(line1)}</span><span class="csm-sp"></span>${phCsmAll(s).length > 1 ? `<span class="csm-seg" role="group" aria-label="Visits">${phCsmViews(s).map(([v, l]) => `<button type="button" data-csm-ends="${v}" class="${v === phCsmEnds ? "on" : ""}" aria-pressed="${v === phCsmEnds}">${l}</button>`).join("")}</span>` : ""}<button type="button" class="csm-chip wd" data-csm-incb aria-haspopup="true">Include ▾</button><button type="button" class="csm-chip wd" data-csm-out="photo">Photo</button><button type="button" class="csm-chip wd pri" data-csm-out="pdf">PDF</button><button type="button" class="csm-chip ico" data-csm-more aria-label="More actions" title="More actions">⋯</button></div>`
       + `<div class="csm-work"><div class="csm-grid pt" style="grid-template-columns:${ph ? `52px 104px repeat(${n},192px)` : `104px 220px repeat(${n},372px)`};grid-template-rows:${lines.join(" ")}">${cells.join("")}</div>${panel}</div><div class="csm-pop" hidden></div>`;
     const bar = `<div class="csm-bar"><button type="button" class="csm-chip" data-csm-close>‹ Back</button><h1 title="${esc(title)}">${esc(title)}</h1>${phCsmTitleRows(rows).length ? `<span class="csm-soft">Case</span>` : ""}
       ${s.pt ? `<strong class="csm-who">${esc(phPtLabel({ name: s.name }))}</strong><span class="csm-soft">${esc([r.sex, age != null && age !== "" ? age + " yrs" : ""].filter(Boolean).join(" · "))}</span>` : `<span class="csm-seg">${["F", "M"].map(x => `<button type="button" data-csm-sex="${x}" class="${r.sex === x ? "on" : ""}">${x}</button>`).join("")}</span>
@@ -127784,7 +127790,7 @@ Difficult to sweat|no_sweat_tend:r`;
   window.addEventListener("resize", phCsmFit);
   function phCsmShow(s) {
     if (!s) return;
-    if (phCsmId !== s.id) { phCsmPhotoData.clear(); phCsmPhotoDone.clear(); phCsmPanel = false; phCsmPick = ""; phCsmBy = "case"; phCsmSel = ""; phCsmFold = {}; phCsmEnds = false; }
+    if (phCsmId !== s.id) { phCsmPhotoData.clear(); phCsmPhotoDone.clear(); phCsmPanel = false; phCsmPick = ""; phCsmBy = "case"; phCsmSel = ""; phCsmFold = {}; phCsmEnds = ""; }
     phCsmId = s.id;
     if (!s.pt && !phStudySig.has(s.id)) phStudySig.set(s.id, phStSigOf(s));
     let host = document.getElementById("phCsm");
@@ -127946,7 +127952,7 @@ Difficult to sweat|no_sweat_tend:r`;
       return;
     }
     if ((el = T.closest("[data-csm-ends]"))) {
-      const v = el.dataset.csmEnds; phCsmEnds = !!v; phCsmPopClose(); phCsmPaint();
+      const v = el.dataset.csmEnds; phCsmEnds = v; phCsmPopClose(); phCsmPaint();
       const b = document.querySelector(`#phCsm .csm-bar [data-csm-ends="${v}"]`); if (b) b.focus({ preventScroll: true });
       return;
     }
@@ -128029,7 +128035,7 @@ Difficult to sweat|no_sweat_tend:r`;
     }
     if (T.closest("[data-csm-more]")) { const r = phCsmStudy().rec, age = phAgeOf(r.dob);
       const small = !phCsmPhone() ? "" : `<button type="button" class="csm-opt" data-csm-panel>Formulas</button><button type="button" class="csm-opt" data-csm-share>Share</button><div class="csm-scores"><span class="csm-seg">${["F", "M"].map(x => `<button type="button" data-csm-sex="${x}" class="${r.sex === x ? "on" : ""}">${x}</button>`).join("")}</span><input class="csm-age" data-csm-age inputmode="numeric" value="${age == null || age === "" ? "" : esc(age)}" aria-label="Age" title="Age"><span class="csm-soft">yrs</span></div>`;
-      phCsmPop(T.closest("[data-csm-more]"), phCsmStudy().pt ? `${phCsmPhone() ? `${phCsmAll(phCsmStudy()).length > 2 ? `<button type="button" class="csm-opt" data-csm-ends="${phCsmEnds ? "" : "1"}">${phCsmEnds ? "All visits" : "1st + last"}</button>` : ""}<button type="button" class="csm-opt" data-csm-incb>Include</button><button type="button" class="csm-opt" data-csm-out="photo">Photo</button><button type="button" class="csm-opt" data-csm-out="pdf">PDF</button>` : ""}<button type="button" class="csm-opt" data-csm-panel>Formulas</button><button type="button" class="csm-opt" data-csm-full>Open profile</button>` : `<div class="csm-scores"><input class="csm-name" data-csm-name value="${esc(phStLabel(phCsmStudy().name))}" aria-label="Name" autocomplete="off"></div>${small}${phCsmPhone() ? `<div class="csm-scores">${phCsFromSel(phCsmStudy())}</div>` : ""}<button type="button" class="csm-opt" data-csm-full>Full file</button>`); return; }
+      phCsmPop(T.closest("[data-csm-more]"), phCsmStudy().pt ? `${phCsmPhone() ? `${phCsmAll(phCsmStudy()).length > 1 ? phCsmViews(phCsmStudy()).filter(([v]) => v !== phCsmEnds).map(([v, l]) => `<button type="button" class="csm-opt" data-csm-ends="${v}">${l}</button>`).join("") : ""}<button type="button" class="csm-opt" data-csm-incb>Include</button><button type="button" class="csm-opt" data-csm-out="photo">Photo</button><button type="button" class="csm-opt" data-csm-out="pdf">PDF</button>` : ""}<button type="button" class="csm-opt" data-csm-panel>Formulas</button><button type="button" class="csm-opt" data-csm-full>Open profile</button>` : `<div class="csm-scores"><input class="csm-name" data-csm-name value="${esc(phStLabel(phCsmStudy().name))}" aria-label="Name" autocomplete="off"></div>${small}${phCsmPhone() ? `<div class="csm-scores">${phCsFromSel(phCsmStudy())}</div>` : ""}<button type="button" class="csm-opt" data-csm-full>Full file</button>`); return; }
     if ((el = T.closest('input[type="date"]'))) { if (el.showPicker) try { el.showPicker(); } catch (x) {} return; }
     phCsmPopClose();
     if ((el = T.closest("[data-csm-ses]")) && !T.closest("input, button")) { phCsmSel = el.dataset.csmSes; if (phCsmPanel) phCsmPaint(); }
@@ -128140,7 +128146,7 @@ Difficult to sweat|no_sweat_tend:r`;
   function phCsmShareHas(s) {
     const list = phCsmList(s), r = s.rec || {}, fromF = phCsmFromF(s), some = f => list.some((x, i) => String(f(x, i) || "").trim());
     const exam = part => list.some(x => phCsmPart(phCsmExam(s, x), part) || (s.pt && ((x.words || {})[part] || (x.na && x.na[part]))));
-    return { ph: !!s.pt && list.some(x => phCsmPhoto(s, x.date)), pha: !!s.pt && list.some(x => phCsmPhotosMore(s, x.date).length), h: phHxItems(r).length > 0, med: (phCsmShare && !phCsmShare.on.h ? phMedsTaking(r) : phCsmMeds(r)).length > 0, dx: !!String((s.sum && s.sum.dx) || "").trim(), sym: phCsmRows(s).length > 0 || some(x => x.overall),
+    return { ph: !!s.pt && list.some(x => phCsmPhoto(s, x.date)), pha: !!s.pt && list.some(x => phCsmPhotosMore(s, x.date).length), h: phHxItems(r).length > 0, med: (phCsmShare && !phCsmShare.on.h ? phMedsTaking(r) : phCsmMeds(r)).length > 0, dx: !!String(phCsmDx(s)).trim(), sym: (list.first ? phCsmAt1(phCsmRows(s), list.full) : phCsmRows(s)).length > 0 || some(x => x.overall),
       t: exam("t"), p: exam("p"), a: exam("a"), f: some((x, i) => (x.f != null ? x.f : i ? "" : fromF)), pts: some(x => x.pts), n: some((x, i) => (s.pt || i ? x.notes : r.medicalHistoryNotes)) };
   }
   function phCsmShareHtml(s, per) {
@@ -128669,6 +128675,8 @@ Difficult to sweat|no_sweat_tend:r`;
     const track = {}; Object.keys(rowOf).forEach(k => { if (!track[rowOf[k]]) track[rowOf[k]] = k; });
     const out = phCsmJoin({ id: "pt:" + key, pt: true, fileOf, key, name, rec, cvLab, track, own, org, about: phCsmAbout(name, rec, cx, pst, pains), hidden: cx.filter(it => pst && pst.hide.has(it.key)).map(it => String(it.text || "").trim().toLowerCase()), pains: pains.map(p => p.text), painAt: pains.reduce((m, p) => { m[p.key] = { pid: p.pain.pid, idx: p.pain.idx }; return m; }, {}), sum: { dx: "", extra: marks.extra || [], live: "", list } });
     // Condition: the diagnoses said on the visits and complaints, then Complaints' Diagnosis rows; each once
+    const day1 = days[0], dx1 = [...new Set(ck.filter(y => y.d === day1 && y.dx).map(y => String(y.dx).trim().replace(/\.+$/, "")))].join("; ");   // the 1st visit note's own diagnosis, for 1st only
+    out.sum.dx1 = dx1 ? phCsmDxOrder(dx1) : "";
     const dxAll = String(dxSaid).split(";").concat([cc0.dx], (cc0.secondary || []).map(x => x && x.dx), pains.map(p => p.pain.p && p.pain.p.dx), Object.values(org.dx), out.dxSigns || []).map(t => String(t || "").trim().replace(/\.+$/, "")).filter(Boolean);
     const dxOnce = [...new Map(dxAll.map(t => [t.toLowerCase(), t])).values()];
     out.sum.dx = phCsmDxOrder(dxOnce.filter(t => !dxOnce.some(o => o !== t && o.toLowerCase().indexOf(t.toLowerCase()) >= 0)).join("; "));

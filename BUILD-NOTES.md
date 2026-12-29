@@ -26750,3 +26750,9 @@ that; later reads ask from 10 minutes before the newest row already taken in (`p
 does not move the mark. Tested on the function alone with made-up rows. Laptop copy and phone pages; phone waits for push live.
 Complaints speed, "Zz Speed Check" 25 rows, build 72a898cd: add a symptom 162 ms, Pain / Health 222 ms; a497cd0b same hour
 187 / 245 ms. No growth.
+
+## Case page: "1st only", to share a first visit (2026-12-29, her "sometimes i want to share a case with colleagues and i cant just show first visit findings")
+- Third choice beside All visits and 1st + last (patient case page; also in the phone ⋯ menu). Shows from 2 visits; 1st + last still from 3. The screen, Photo and PDF follow it (`phCsmEnds` "f", `phCsmList` returns `.first`).
+- Left out so nothing later comes along: later visits' columns, the Overall row, rows first recorded after the 1st visit (`phCsmAt1`), medicines dated after it, a later note's diagnosis (`sum.dx1` = the 1st visit note's own diagnosis when it has one). Head line reads "1st visit".
+- Limit: an item with no dated record at any visit (a complaint or sign ticked but never scored or noted), a medicine with no date, the complaint's goal words, and the case Condition when the 1st note names none, cannot be dated and stay.
+- Tested on a made-up 3-visit case at 360, 780, 1220: taps, PDF text, Photo; tap, style and voice audits empty; the space audit lists the same lines in all three views (older). NOT checked: her real cases.
