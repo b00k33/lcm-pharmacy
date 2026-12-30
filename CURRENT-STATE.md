@@ -2799,10 +2799,10 @@ values) without the price, date, time, use-before and patient lines (`phCnLabelT
 grams. **The Copy for Cliniko page has two copies** (her 2026-12-03 "I want 2 copy options", then "make the copy chips more terse
 and space saving"): ONE joined bar on the card's head, the app's `.ph-tng2-seg`, **[⧉ Essentials | All]** (Essentials the solid
 segment: Zanda's headings, no date line, `phCnText(name, t, "ess")`; a heading with nothing under it is left out,
-Homework/Future plans included, her 2026-12-14; All = everything); both save the visit as Done · Copy for
-Cliniko does (`data-visit-done`, `data-cn-set="ess"`). Each row's NAME is its own copy chip ([⧉ Tongue], `data-cn-one`, the tick
+Homework/Future plans included, her 2026-12-14; All = everything); both are a copy only, on today as on an earlier day (`data-cn-past`), no visit saved (her 2026-12-18 "Done only"; from
+that day to 2026-12-30 today's two had wrongly read "Done" and copied nothing). Each row's NAME is its own copy chip ([⧉ Tongue], `data-cn-one`, the tick
 swaps the icon only); no column of copy circles; the name column is as wide as its widest chip (`width: 1%`, nowrap), the words
-take the rest; the words cell is `data-voice-skip` (her record, not app wording). Done · Copy for Cliniko itself copies all. The clipboard gets the text and a formatted copy with every label (the word before the colon: Tongue, Pulse, …) in
+take the rest; the words cell is `data-voice-skip` (her record, not app wording).. The clipboard gets the text and a formatted copy with every label (the word before the colon: Tongue, Pulse, …) in
 bold, so a paste into Cliniko's note keeps them readable (her 2026-10-29 ask; `phCnHtml`); the box shows them bold too. Every line
 is that fact's own read; a part with nothing today is left out; the formula = dispensed today, else the one
 Dispense opens. Doors: the Today's visit step bar, Done · Copy for Cliniko, the ⋯ menus (Care Plan / Treatment / Dispense), the
@@ -2810,6 +2810,9 @@ toast after "add another session".
 **When a copy says more (2026-12-29):** the Essentials tab beside a visit copies Herbs only when something was dispensed or
 prescribed that day; with a prescription on file and none today its toast ends "no herbs, none dispensed today". A clipboard
 the browser refuses is tried the old way (`phCopyOld`, every `phCkCopy` button) before it says blocked.
+**A copy that did not land never passes for one (2026-12-30):** blocked or empty shows a red toast that stays until OK
+(`phCopyWarn`), takes any "Copied" tick off the button and says which it was. With nothing to copy from today's notes the
+clipboard is emptied (`phCnCopyNone`), so an earlier patient's text cannot paste into this record.
 **Ending a visit (her treatment-session audit picks, 2026-10-29; BUILD-NOTES "Treatment session: one button ends the visit"):**
 Start visit (Up next, the booking popup; `phVisitStart`) opens today's booking where an open lands (Today's visit for a return
 patient with a plan); a herbs-only booking (`phApptHerbsOnly`) opens on Dispense. **Herbs at the start of a visit** (her 2026-11-19 picks; BUILD-NOTES "Herbs at
