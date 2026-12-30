@@ -155,6 +155,16 @@ self.addEventListener("fetch", function (e) {
   // browser's own way, never stored: every app on this origin shares one storage quota.
   if (/\.mp4(\?|$)/.test(req.url)) return;
 
+  // The weather (2026-12-30): its address never changes, so cache-first would answer it with the first forecast until the next
+  // version. Network first; the last good one only when there is no line.
+  if (req.url.indexOf("https://api.open-meteo.com/") === 0) {
+    e.respondWith(fetch(req).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); caches.open(CACHE_VERSION).then(function (c) { c.put(req, copy); }); }
+      return res;
+    }).catch(function () { return caches.match(req); }));
+    return;
+  }
+
   // Navigations (the app HTML itself): network-first, always -- an update
   // must be visible the moment it's live, never masked by a stale cached
   // copy while online. Cache is a pure offline fallback, refreshed

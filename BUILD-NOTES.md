@@ -26775,10 +26775,12 @@ Not changed: the Done and Copy buttons on the Copy for Cliniko page say nothing 
 - All five audits run at 1220 and 360 before and after: no new lines. CSS only. Not pushed live; Fitness is a phone page,
   so it reaches her phone at the next push live.
 
-## A failed or empty copy cannot pass for a copy (2026-12-30)
-
-Her 29 Dec paste gave an older copy. `phCkCopy`: blocked and empty are red, stay until OK, never tick; the old-way copy
-counts only when the browser says it ran. Today's Essentials and All on the Copy notes page had read "Done" and copied
-nothing since 18 Dec (their builder replaced a label that no longer existed): now plain copy buttons. The box of copied
-notes opens only once the copy landed. Tested with made-up patients and a stand-in clipboard; not run on a real clipboard
-or her devices.
+## Debugger + optimiser (2026-12-30): five small fixes from the team backlog
+- "Paid the $300 outstanding" (or "paid off the $300 owing") in a CBD week note counts as paid, not $300 still owed.
+- A booking held in both the other clinic's login and its calendar is listed and counted once (`phOthAll`).
+- Dates on her own notes and the backup file name use the local day, not yesterday in a Sydney morning (`keyOf`).
+- Patient cycle chart: taps made while a save is going stay on screen and can be saved (`edits` counter in `saveNow`).
+- Service worker: the weather is fetched fresh, the last good copy only with no line (it was frozen until the next version).
+Tested on a copy with made-up data (the functions, the chart page in its walk-through, the worker on stand-ins). Not pushed live.
+Complaints speed, "Zz Speed Check" 25 rows, 7077b04f with these fixes: add a symptom 104 ms, Pain / Health 135 ms (100 / 144 in
+the run before it). No growth.

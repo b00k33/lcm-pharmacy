@@ -23896,7 +23896,6 @@
   /* with an Undo (the cycle log, the session planner, the refill page): a button on the pill's right */
   .ph-saved-toast.undo { padding-right: 6px; text-align: left; }
   .ph-saved-toast.undo.on { pointer-events: auto; }   /* only while it shows: a faded toast kept its buttons under her tap */
-  .ph-saved-toast.warn { background: #B3174A; color: #fff; border-color: #fff; border-radius: 14px; }   /* a copy that did not land */
   .ph-saved-toast .m { min-width: 0; }
   .ph-saved-toast .u { flex: none; border: 0; border-radius: 999px; padding: 5px 14px; background: rgba(255,255,255,.16); color: #fff; font: inherit; font-weight: 700; cursor: pointer; min-height: 0; }
   .ph-saved-toast .u:hover { background: rgba(255,255,255,.28); }
@@ -61616,10 +61615,10 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     const b = e.target instanceof Element ? e.target.closest("[data-ph-cn-ess]") : null; if (!b) return;
     const name = b.dataset.phCnEss, t = phApptScriptFor(phPatientKey(name));
     let txt = ""; try { txt = phCnText(name, t, "ess"); } catch (x) { console.warn("[appt copy]", x); txt = ""; }
-    if (!txt) { phCnCopyNone(b); return; }
+    if (!txt) { presSavedToast("Nothing recorded today"); return; }
     // Herbs are copied only when dispensed that day (her 2026-12-12): with a prescription on file and none today, the toast says so
     const noHerbs = !/(^|\n)Herbs\n/.test(txt) && (schedPresForPatient(name) || []).some(s => presEffectiveIngs(s).some(i => i && (i.herb || i.name)));
-    phCkCopy(txt, [noHerbs ? "✓ Essentials copied · no herbs, none dispensed today" : "✓ Essentials copied", undefined, undefined, "Tap Essentials again"], b, phCnHtml(txt));
+    phCkCopy(txt, [noHerbs ? "✓ Essentials copied · no herbs, none dispensed today" : "✓ Essentials copied", undefined, undefined, "Copy blocked · tap Essentials again"], b, phCnHtml(txt));
   });
   function phApptPopHtml(a) {
     // a BREAK block is a schedule gap, not a patient (her ask 2026-09-10) --
@@ -72301,7 +72300,10 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
   const phOthHas = () => { const O = phOthV(); return !!(O && O.list.length); };
   const phOthOn = () => phOthHas() && phOthPref();
   const phOthFor = dayKey => (phOthOn() ? phOthV().list.filter(a => a.date === dayKey) : []).concat(phFeedFor(dayKey));
-  const phOthAll = dayKey => (phOthHas() ? phOthV().list.filter(a => a.date === dayKey) : []).concat(phFeedFor(dayKey));   // hidden on screen or not: still booked
+  const phOthAll = dayKey => {   // hidden on screen or not: still booked; one held by both the login and a calendar counts once
+    const L = phOthHas() ? phOthV().list.filter(a => a.date === dayKey) : [], own = L.filter(o => o.patient && o.service !== "Break");
+    return L.concat(phFeedFor(dayKey).filter(a => { const lo = String(a.sum || "").toLowerCase(); return !own.some(o => o.time === a.time && (phPatientKey(o.patient) === phPatientKey(a.patient) || lo.includes(phPatientKey(o.patient)))); }));
+  };
   const phOthFind = id => { const f = phFeedFind(id), O = f ? null : phOthV(); return f || (O ? O.list.find(a => a.id === id) || null : null); };
   const phOthNm = a => a && a.feed ? phFeedName(a) : phOthV().name;
   /* ============================================================
@@ -75081,6 +75083,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     if (!note || /^away\b/i.test(note)) { o.n = e; return o; }
     const paidFirst = /^paid\b/i.test(note) && !/unpaid|not paid|not yet|not received/i.test(note);   // "Paid, $20 owing" is a paid week with $20 to come
     if (!paidFirst && /unpaid|not paid|not yet|not received|owed|owing|pending|waiting|\bdue\b/i.test(note)) { o.o = e; o.s = "o"; return o; }
+    if (paidFirst && /^paid\s+(?:off\s+)?the\s+\$\s?\d+(?:,\d{3})*(?:\.\d+)?\s+(?:outstanding|owing|owed)\s*[.!]?$/i.test(note)) { o.p = e; o.s = "p"; return o; }   // "Paid the $300 outstanding": it arrived
     const m = /(?:short|owing|owed)\s*(?:by\s*)?\$\s?([\d,]+(?:\.\d+)?)/i.exec(note) || /\$\s?([\d,]+(?:\.\d+)?)\s*(?:short|owing|owed|outstanding)/i.exec(note);
     const more = /short|owed|owing|outstanding|pending|waiting|\bdue\b/i.test(note.replace(/\bwas due\b/gi, ""));
     if (!/\bpaid\b/i.test(note) || (more && !m)) { o.n = e; o.s = more ? "o" : "n"; return o; }   // the note does not say what arrived
@@ -95140,7 +95143,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
         const formulas = wrap.querySelector("[data-gd-pulse-formulas]").value.trim();
         const points = wrap.querySelector("[data-gd-pulse-points]").value.trim();
         if (!quality || !meaning || !PH_PULSE_KB_WHERES.includes(where)) return;
-        phPulseNotesOwn().push({ id: uid(), w: [where], q: [quality], quality, meaning, patterns: "", formulas, points, source: { type: "own", who: "", date: new Date().toISOString().slice(0, 10), quote: "" } });
+        phPulseNotesOwn().push({ id: uid(), w: [where], q: [quality], quality, meaning, patterns: "", formulas, points, source: { type: "own", who: "", date: keyOf(new Date()), quote: "" } });
         phGdPulseSec = phPulseKbSecOf(where); phGdToday = false;
         savePharmacy(); phGdLinkRefresh("pulse", true); return;
       }
@@ -95164,7 +95167,7 @@ return {html, mount, mountMini, stop, act, input, setDays, setConfig, redraw, ch
           id: uid(), name,
           conditions: conditions ? conditions.split(",").map(s => s.trim()).filter(Boolean) : [],
           note,
-          source: { type: "own", who: "", date: new Date().toISOString().slice(0, 10), quote: "" },
+          source: { type: "own", who: "", date: keyOf(new Date()), quote: "" },
         });
         savePharmacy(); renderPhGdBody(); return;
       }
@@ -108891,11 +108894,12 @@ or changing anything in Cliniko.
   // (the tapped button, the message box and the folds all rebuilt for a copy), and the patient profile
   // has no flash slot, so the line sat waiting and popped up later on some other page.
   function phCkCopy(text, okMsg, btn, html) {
+    const blocked = "Copy blocked — select the text and copy it";
+    if (!text) { presSavedToast("Nothing to copy yet"); return; }
     // okMsg may be [message, toast options, after-copy fn] (Done · Copy for Cliniko, her treatment-session pick 4); a blocked copy keeps the options
     // a refused clipboard is tried the old way first; only then does she hear it is blocked (okO[3]: the words for a button with no text to select)
     const okO = Array.isArray(okMsg) ? okMsg : [okMsg], done = () => { presSavedToast(okO[0], okO[1]); if (typeof okO[2] === "function") okO[2](); phCopyTick(btn); };
-    const fail = () => phCopyOld(text, html) ? done() : phCopyWarn(`Not copied. Your last copy is still on the clipboard. ${okO[3] || "Tap again, or select the text and copy it"}`, btn);
-    if (!String(text || "").trim()) { phCopyWarn("Nothing to copy. Your last copy is still on the clipboard", btn); return; }
+    const fail = () => phCopyOld(text, html) ? done() : presSavedToast(okO[3] || blocked, okO[1]);
     if (!(navigator.clipboard && navigator.clipboard.writeText)) { fail(); return; }
     const plain = () => navigator.clipboard.writeText(text).then(done, fail);
     // formatted text beside the plain (Copy notes' bold labels, her 2026-10-29): a box that takes formatting gets it, any other the text
@@ -108909,23 +108913,10 @@ or changing anything in Cliniko.
     const put = e => { e.clipboardData.setData("text/plain", text); if (html) e.clipboardData.setData("text/html", html); e.preventDefault(); ok = true; };
     const ta = document.createElement("textarea"), was = document.activeElement;
     ta.value = text; ta.readOnly = true; ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
-    try { document.body.appendChild(ta); ta.select(); document.addEventListener("copy", put); ok = document.execCommand("copy") && ok; } catch (e) { ok = false; }
+    try { document.body.appendChild(ta); ta.select(); document.addEventListener("copy", put); document.execCommand("copy"); } catch (e) { ok = false; }
     document.removeEventListener("copy", put); ta.remove();
     try { if (was && was !== document.body) was.focus({ preventScroll: true }); } catch (e) { /* the button may be gone */ }
     return ok;
-  }
-  // a copy that did not land never passes for one (her 2026-12-29 clinic report: an older patient's text pasted): red, its own
-  // words, stays until she closes it, and any "Copied" tick comes off the button
-  function phCopyWarn(msg, btn) {
-    if (btn && btn._phUntick) btn._phUntick();
-    presSavedToast(msg, { ms: 12000, warn: true, acts: [{ label: "OK", fn: () => {} }] });
-  }
-  // nothing to put in today's notes: the clipboard is emptied, so what was copied before cannot be pasted into this record
-  function phCnCopyNone(btn) {
-    const say = emptied => phCopyWarn(emptied ? "Nothing to copy for this patient. Clipboard emptied, so nothing old can paste"
-      : "Nothing to copy for this patient. Your last copy is still on the clipboard", btn);
-    if (!(navigator.clipboard && navigator.clipboard.writeText)) { say(false); return; }
-    navigator.clipboard.writeText("").then(() => say(true), () => say(false));
   }
   // The tapped button becomes a tick for a moment, then goes back (her 2026-10-13 "use animations").
   // Icon-only buttons (`.sq`, `[data-tick="icon"]`) swap just the icon; a labelled one says "Copied" at
@@ -108938,8 +108929,7 @@ or changing anything in Cliniko.
     if (iconOnly) btn.innerHTML = btn.innerHTML.replace(/<svg[\s\S]*?<\/svg>/, tick);
     else { btn.style.minWidth = w + "px"; btn.style.justifyContent = "center"; btn.innerHTML = `${tick}Copied`; }
     btn.classList.add("copied");
-    const back = () => { btn._phUntick = null; clearTimeout(btn._phTick); if (!btn.isConnected) return; btn.innerHTML = was; btn.classList.remove("copied"); btn.style.minWidth = ""; btn.style.justifyContent = ""; };
-    btn._phUntick = back; btn._phTick = setTimeout(back, 1600);
+    setTimeout(() => { if (!btn.isConnected) return; btn.innerHTML = was; btn.classList.remove("copied"); btn.style.minWidth = ""; btn.style.justifyContent = ""; }, 1600);
   }
   /* ＋ Save mine (her "yes", 2026-09-09, to making this ADD a wording rather
      than overwrite one). It used to write straight over the built-in row she
@@ -120792,7 +120782,7 @@ or changing anything in Cliniko.
   function phGdfAddNote() {
     const inp = document.getElementById("phGdfNewNoteName"), name = inp ? inp.value.trim() : "";
     if (!name) { if (inp) inp.focus(); return; }
-    const rec = { id: uid(), name, conditions: [], note: "", source: { type: "own", who: "", date: new Date().toISOString().slice(0, 10), quote: "" } };
+    const rec = { id: uid(), name, conditions: [], note: "", source: { type: "own", who: "", date: keyOf(new Date()), quote: "" } };
     phFormulaNotesOwn().push(rec);
     if (savePharmacy() === false) { PHARMACY.formulaNotes = phFormulaNotesOwn().filter(n => n.id !== rec.id); presSavedToast(PH_PAT_SAVE_FAIL); return; }
     phGdfNewNote = false; phGdfSel = "n:" + rec.id; phGdfMode = "edit"; phGdfQuiz = null;
@@ -160345,7 +160335,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const P = L.slice(1), ess = PH_CN_ESS.flatMap(k => P.filter(b => phCnLab(b) === k));   // her 2026-12-03 order first, the rest after as they were
     return [L[0]].concat(ess, P.filter(b => !ess.includes(b)));
   }
-  // the Copy for Cliniko page: the visit's date line, its copies (Essentials | All | Medical, a copy only), then each part
+  // the Copy for Cliniko page: the visit's date line, Copy all (saves the visit as Done · Copy for Cliniko does), then each part
   // a row: its label, its words, its own copy
   function phCnPageHtml(name, t) {
     const day = phCnShownDay(name);
@@ -160362,7 +160352,7 @@ Difficult to sweat|no_sweat_tend:r`;
     }).join("");
     // the two copies are one joined bar, one word each, the copy mark once at its start: [⧉ Essentials | All]
     const cp = `<svg class="icn" aria-hidden="true"><use href="#i-copy"/></svg>`;
-    return `<div class="ph-cn-page" data-cn-page="${esc(name)}" data-cn-day="${day}"><div class="ph-cn-hd">${nav}<span>${esc(head)}</span><span class="ph-tng2-seg ph-cn-bts"><button type="button" class="ph-ltr-qual on ph-cn-all" data-cn-past="ess" title="Copy for Zanda: Pulse, Tongue, Diagnosis, Acupuncture, Herbs">${cp}Essentials</button><button type="button" class="ph-ltr-qual ph-cn-all" data-cn-past="all" title="Copy all">All</button><button type="button" class="ph-ltr-qual ph-cn-all" data-cn-med="1" title="Copy medical summary">Medical</button></span></div>${rows ? `<table class="ph-cn-tbl"><tbody>${rows}</tbody></table>` : ""}</div>`;
+    return `<div class="ph-cn-page" data-cn-page="${esc(name)}" data-cn-day="${day}"><div class="ph-cn-hd">${nav}<span>${esc(head)}</span><span class="ph-tng2-seg ph-cn-bts">${day ? `<button type="button" class="ph-ltr-qual on ph-cn-all" data-cn-past="ess" title="Copy for Zanda: Pulse, Tongue, Diagnosis, Acupuncture, Herbs">${cp}Essentials</button><button type="button" class="ph-ltr-qual ph-cn-all" data-cn-past="all" title="Copy all">All</button>` : phVisitDoneBtnHtml("ph-ltr-qual on ph-cn-all", name).replace(/>Done · Copy for [\s\S]*<\/button>$/, `>${cp}Essentials</button>`).replace(/ title="[^"]*"/, ' title="Copy for Zanda: Pulse, Tongue, Diagnosis, Acupuncture, Herbs"').replace(" data-visit-done=", ' data-cn-set="ess" data-visit-done=')}${day ? "" : phVisitDoneBtnHtml("ph-ltr-qual ph-cn-all", name).replace(/>Done · Copy for [\s\S]*<\/button>$/, ">All</button>").replace(/ title="[^"]*"/, ' title="Copy all"')}<button type="button" class="ph-ltr-qual ph-cn-all" data-cn-med="1" title="Copy medical summary">Medical</button></span></div>${rows ? `<table class="ph-cn-tbl"><tbody>${rows}</tbody></table>` : ""}</div>`;
   }
   document.addEventListener("click", e => {
     const b = e.target && e.target.closest ? e.target.closest("[data-cn-one]") : null; if (!b) return;
@@ -160424,7 +160414,7 @@ Difficult to sweat|no_sweat_tend:r`;
     const b = e.target && e.target.closest ? e.target.closest("[data-cn-med]") : null; if (!b) return;
     const pg = b.closest("[data-cn-page]"), t = phScripts().find(x => x.id === presOpenId); if (!pg) return;
     let txt = ""; try { txt = phCnMedParts(pg.dataset.cnPage, t).join("\n"); } catch (x) { console.warn("[copy notes]", x); txt = ""; }
-    if (!txt) { phCnCopyNone(b); return; }
+    if (!txt) { presSavedToast("Nothing recorded"); return; }
     phCkCopy(txt, "✓ Copied", b, phCnHtml(txt));   // a copy only: no visit is saved or marked
   });
   // ---- her 2026-12-15 pick: the date switcher. An earlier visit shows only what was stored for that day; nothing is written ----
@@ -160522,7 +160512,7 @@ Difficult to sweat|no_sweat_tend:r`;
       return;
     }
     let txt = ""; try { txt = phCnText(name, t, b.dataset.cnPast === "ess" ? "ess" : "", pg.dataset.cnDay); } catch (x) { console.warn("[copy notes]", x); txt = ""; }
-    if (!txt) { phCnCopyNone(b); return; }
+    if (!txt) { presSavedToast("Nothing recorded"); return; }
     phCkCopy(txt, "✓ Copied", b, phCnHtml(txt));   // a copy only: no visit is saved or marked
   });
   // the label before a colon in bold (her 2026-10-29 "i want the words before colon like pulse tongue etc to be bold so my notes
@@ -160538,8 +160528,9 @@ Difficult to sweat|no_sweat_tend:r`;
     const t = phScripts().find(x => x.id === presOpenId), name = t ? presPatientFor(t) : "";
     let text = "";
     try { text = name ? phCnText(name, t) : ""; } catch (e) { console.warn("[copy notes]", e); text = ""; }
-    if (!text) { phCnCopyNone(anchor); return; }
-    phCkCopy(text, ["✓ Notes copied", undefined, () => phCnShow(text, anchor)], anchor && anchor.classList.contains("ph-cn-btn") ? anchor : null, phCnHtml(text));   // the box of copied text only once it landed
+    if (!text) { presSavedToast("Nothing recorded today"); return; }
+    phCkCopy(text, "✓ Notes copied", anchor && anchor.classList.contains("ph-cn-btn") ? anchor : null, phCnHtml(text));
+    phCnShow(text, anchor);
   }
   function phCnClose() { const p = document.getElementById("phCnPop"); if (p) p.remove(); phCnAnchor = null; }
   function phCnShow(text, anchor) {
@@ -207337,7 +207328,6 @@ Made in house${shelf ? ` · ${shelf}` : ""}`;
     ab.hidden = !acts.length;
     ab.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const fn = acts[+b.dataset.i].fn; presSavedToastHide(); fn(); }));
     el.classList.toggle("undo", !!o.undo || !!acts.length);
-    el.classList.toggle("warn", !!o.warn);
     presToastUndo = o.undo || null;
     el.classList.add("on");
     clearTimeout(presToastTimer);
@@ -215227,7 +215217,7 @@ else { var lcmBootAgain = false; try { lcmBootAgain = !sessionStorage.getItem("l
       var blob = new Blob([JSON.stringify({ app: "LCM - Linh Chinese Medicine", exported: new Date().toISOString(), data: data || gather() }, null, 1)], { type: "application/json" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "LCM-pharmacy-" + (label || "before-restore") + "-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.download = "LCM-pharmacy-" + (label || "before-restore") + "-" + keyOf(new Date()) + ".json";
       document.body.appendChild(a); a.click(); a.remove();
       return true;
     } catch (e) { return false; }
