@@ -26765,3 +26765,12 @@ patient: a prescription dispensed on an earlier day is left out (her 2026-12-12 
 refused, and its words ("select the text") did not fit a button with no text on screen: `phCopyOld` tries the old copy.
 Tested with stand-in clipboards only, so hers was never overwritten; the old copy path was not run against a real clipboard.
 Not changed: the Done and Copy buttons on the Copy for Cliniko page say nothing new about herbs.
+
+## Design audit: Communications empty row and search box, phone Fitness week head (2026-12-30)
+
+- Computer, Communications with nothing due: the sheet's column lines ran through "Nothing due" (a later rule had made the
+  empty row see-through). It is white again, so it covers them.
+- Computer, Communications search: the white field covered its box's top and bottom line. The field is now see-through.
+- Phone, Fitness "This week": the next-week arrow was cut off at 360. Tighter gap and right inset in that head.
+- All five audits run at 1220 and 360 before and after: no new lines. CSS only. Not pushed live; Fitness is a phone page,
+  so it reaches her phone at the next push live.
