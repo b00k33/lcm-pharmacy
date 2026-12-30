@@ -26799,3 +26799,13 @@ symptom 295 ms (317, 295, 238), Pain / Health 433 ms (median of 6: 382 to 504). 
 gave 104 / 135 ms. Laptop busy at the time (CPU 59%, 2.9 GB free), and the board asked for no heavy runs tonight, so no
 older build was timed beside it: the switch time is over the 330 ms line but NOT shown to be the app. Next run: time this
 build and 7077b04f in turn on a quiet laptop before changing anything.
+
+## 2026-12-30 night design audit: the red "not copied" message, Copy notes label line
+Every page at 1220 and 360 in a hidden browser, one at a time, made-up data, build 58c8a5ec: no new audit line since the
+last sweep (the lines left are the needs-her-word rows of the team list). Two slips seen in pictures, CSS only:
+- `.ph-saved-toast.warn` (the 30 Dec red message for a copy that did not land) used the cycle chart's crimson `#B3174A`
+  and 14px corners. Now the app's red (`--ph-low`, with its literal for the body-level toast) and 16px, on the corner scale.
+- Copy notes page: `.ph-listing th` drew a line under each label cell only, so a short line sat under the last label and
+  stopped at the words. `.ph-cn-tbl th` now has no bottom line; the row lines (top of each row) run the full width.
+Checked: patient and own-record sweeps and Today read the same before and after at both widths; pictures at 1220 and 360.
+The audits do not see either (a toast on the body, a table line). Not pushed live; both are on phone pages.
