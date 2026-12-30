@@ -26792,3 +26792,10 @@ counts only when the browser says it ran. Today's Essentials and All on the Copy
 nothing since 18 Dec (their builder replaced a label that no longer existed): now plain copy buttons. The box of copied
 notes opens only once the copy landed. Tested with made-up patients and a stand-in clipboard; not run on a real clipboard
 or her devices.
+
+## 2026-12-30 21:30 fix run: Complaints speed, no code change
+Only the build number changed since the 18:00 run (a8ba4e35). "Zz Speed Check", 25 rows, hidden browser, one run: adding a
+symptom 295 ms (317, 295, 238), Pain / Health 433 ms (median of 6: 382 to 504). The 18:00 run on the same Complaints code
+gave 104 / 135 ms. Laptop busy at the time (CPU 59%, 2.9 GB free), and the board asked for no heavy runs tonight, so no
+older build was timed beside it: the switch time is over the 330 ms line but NOT shown to be the app. Next run: time this
+build and 7077b04f in turn on a quiet laptop before changing anything.
