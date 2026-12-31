@@ -26915,3 +26915,11 @@ Her words: "i want the tongue page to change to tongue photos page and display e
 - Fixed on the way, on the Photos table too: a table told to open at its newest dates could be recorded as "left the end" when the page's width settled between the scroll and its event (`_galEnd`). The Tongue page's table also re-settles on a width change (`phTngpSettle`, a ResizeObserver).
 - No photo is moved, renamed or deleted. Nothing stored changes.
 - Tested on a made up patient with drawn pictures (no real photo), at 1254 and 360, before and after the date: open, scrolled, many dates, no photo, a man's file, Old page and back with leaving between, the Photos chip, Compare, the Jiao tab; the five audits empty on the page in every state. Left as found: "Semen analysis" is cut in its rail tab, and the Jiao tab's zone lines trip the tap audit; both are the same on the page of before.
+
+## First visit: More info box there from the first paint (2026-12-31)
+
+On a first visit the blank More info box was drawn only when the card width passed to the draw was over 670 (700px card),
+and a first paint guesses that width, so it could be missing until the next repaint. It is now drawn on every first visit
+row and the card's own width shows it or the plain tap space (`.fv`, container query). No second draw, nothing stored.
+Checked with a made-up patient at 1220, 1100, 1000 and 360; audits show nothing new (space-audit still lists the header
+rows that were there before). Phones were not affected.
