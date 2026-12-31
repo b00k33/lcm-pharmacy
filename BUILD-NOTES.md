@@ -26936,3 +26936,26 @@ Her yes to the picture. A note copy (Essentials, All, a row) shows under its tit
 three lines, cut with an ellipsis, for 5 seconds (`phCnPeek`, `.pk`). It shows what the app put on the clipboard, so it
 cannot see something else replacing the clipboard afterwards. Blocked and empty copies show the red warning only.
 Tested with made-up patients and a stand-in clipboard at 1220 and 360.
+
+## Said once: design audit against "simple outside" (2026-12-31; on from 2027-01-03)
+
+Her words (passed on by the lead seat): "analyse lcm and c7 designs and audit it to be consistent with the philosophy"
+(a calm, simple surface; the system stays underneath; the same on every build).
+- **Measured** on a made-up patient, first screen only, 1220 x 900 and 360 x 780: buttons seen round the page (side bar,
+  Open patient card, spine, binder tabs) and on it; a word or number shown twice; machine words; button heights and
+  corners from page to page. Round / on the page at 1220: Today 25 / 20, Complaints 31 / 32, Tongue (new page) 38 / 10,
+  Pulse 38 / 71, Abdomen 38 / 61, Fang Bing Ren 35 / 25, Diagnosis 32 / 21, Treat 32 / 15. The phone pages carry 7 to 13
+  controls above the page. Heights and corners are the same from page to page (32px boxes, 30px inside a joined bar).
+- **Fixed, a rule already covers them** (`phCalmOn()`: the same rest day date as the Tongue photos page, no switch of
+  its own): Today's card heading says "Patients" (the All chip beside it carries the count); on the Treat card the
+  Diagnosis, Advice, Her words and Comments boxes are empty until typed in (CLAUDE.md, Example text: a placeholder is
+  "empty when its label is already visible"). Their aria-labels stay.
+- **Left for her pick** (both are earlier picks of hers; pictures on the audit page): the four steps shown in the Open
+  patient card and on the binder tabs at once while the file is open; the phone Herbs foot bar, where the lit step's word
+  is cut at 360 and the next button says the same word.
+- **Folded into open jobs:** Complaints' lower rows, where the label and the button say the same word (the one visit
+  design); the Clues / Level / Agree / Hide rows on Diagnosis (the Fang Bing Ren page).
+- **Not counted by the five audits yet:** buttons round a page, a word or number shown twice across frame and page,
+  machine words. The measuring harness is not in the repo.
+- Checked: Today and Treat at 1220 and 360, before and after the date; the five audits read the same as before (Today
+  keeps its one older line, a booking name on two lines). Not checked: her records, a real phone, Money, File, Comms.
