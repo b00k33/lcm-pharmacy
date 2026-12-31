@@ -26809,3 +26809,38 @@ last sweep (the lines left are the needs-her-word rows of the team list). Two sl
   stopped at the words. `.ph-cn-tbl th` now has no bottom line; the row lines (top of each row) run the full width.
 Checked: patient and own-record sweeps and Today read the same before and after at both widths; pictures at 1220 and 360.
 The audits do not see either (a toast on the body, a table line). Not pushed live; both are on phone pages.
+
+## Money page: money in by month, bars and one table (her ask28, 2026-12-31 "i want my money page to communicate succinctly visually")
+
+Her picks, 16 popup questions each with a picture, then one full mock and "Yes, build it": see Earned first; too many numbers and
+"Not recorded" made the page hard to read; Earned means money in; a bar a month; nothing shown that has no paid note; a table of
+month rows with a column a clinic; CBD weeks and Lotus months stay; This week and Due leave the page; no Spent column until real
+clinic figures exist; the year is one bottom row; CBD week rows show Sent and Paid; whole dollars; one Due button opens the Due list.
+She said no to folding the lower blocks to one line each ("i dont like that i want table"). Supersedes the top table of the
+2026-12-27 note above; the lists, the sheets and every stored figure are unchanged. Laptop only (not a website page).
+
+- **Money in** (`phHubMmTop(M, dueN)`): the month's money in as one number, `Owed $x` under it when anything in the year is owed,
+  a bar a month (`.ph-mm-bars`, the current month solid, the others faint; all one height while `Hide $` is on, so the shape
+  tells nothing), then `.ph-mm-t`: a row a month, newest first, a column a clinic, `In` last, an `Owed` row only when something
+  is owed, `Year` in the foot. Money in is `pay.p`: what a CBD week's Paid note says arrived (`phHubWkPay`) and a Lotus row's
+  billed less unpaid, fee and email. A week with no Paid note is in no total. A clinic with no money in and none owed in the
+  year has no column (Acupreg and Readings have no paid record today). Cells are rounded to the dollar first and the totals are
+  sums of the rounded cells, so every row and column adds up as shown.
+- A week's money sits in the month its week ends in, as before: no paid day is stored. This is the known limit of "money in by
+  month" until a paid day exists.
+- **Whole dollars** (`phHubW`): every amount on the Money page but the two full sheets behind `Sheet`, which keep cents.
+- **CBD weeks** (`phHubMmCbd`): `Week to · Invoice · Sent · Paid`. A week is named by its last day. Sent = the tick on that
+  week's Due line (`phHubMmSent`, key `wk|<the Monday after>`); it reads `Sent`, or the day when the tick holds `sd`
+  (`YYYY-MM-DD`, the day it was sent; nothing writes `sd` yet, it is there for the evening invoice check). Paid = the week's
+  Paid note in its own words, coloured by what it says; no note and sent = `Not checked`; no note and not sent = a dash.
+  A month row says `Owed $x` or `Paid` (only when every week in it is paid). Nothing says "Not recorded".
+- **Lotus months** (`phHubMmLot`): `Month · Patients · In · Owed`; **Acupreg** (`phHubMmAcu`): `Month · Hours · Invoice · Sent`
+  (Sent = the tick on `acu|<month>`). At 520px and under, Patients and Hours stay in the row's working only.
+- **Due** is off the page until its button in the Money in head is tapped (`data-hub-dueon`, `phHubDueOn`, this visit only);
+  it then opens full width under Money in, the same card as before. The button reads `Due · n` for the n due this week.
+  **This week** shows with the sheets (`Sheet`). The Month / Year switch is gone (`phHubMmYr` removed).
+
+Tested on a made-up record at 1220 and 360, one hidden browser at a time: amounts hidden and shown, a month open, Due open, Sheet,
+the year before. Tap, style, voice, space and title-bar audits: empty lists in every state at both widths; no cut-off text, no
+sideways scroll, no script errors; rows and columns add up. NOT tested: her real figures (read no real data), the Edit rows'
+saves (not changed), and nothing writes Sent or a paid day yet: that is the next piece, with the evening invoice check.

@@ -3081,4 +3081,4 @@ Formula "Same as last" makes the prescription without leaving the page; + Sympto
 
 - **Reminder states (2026-12-27):** `phMsgLogSent` stores `apptTime`; New time, No text and Cancelled come from it (`phChk`, `phChkGone`).
 
-**Money page (27 Dec, night):** top table Earned · Paid · Owed · Not recorded, then This week, Due grouped, a list per clinic; the old sheets behind "Sheet". Laptop only, not on the website. BUILD-NOTES "Money page: what she earned, said plainly".
+**Money page (31 Dec, her ask28 picks):** Money in = one number for the month, a bar a month, then a row a month with a column a clinic, an Owed row and a Year row; whole dollars; nothing shown without a paid note. Under it CBD weeks (Week to · Invoice · Sent · Paid), Lotus months, Acupreg. Due opens from its button in the Money in head; This week and the old sheets are behind "Sheet". Laptop only, not on the website. BUILD-NOTES "Money page: money in by month, bars and one table" (the 27 Dec note "what she earned, said plainly" is the build before it).
