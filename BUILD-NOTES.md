@@ -26923,3 +26923,9 @@ and a first paint guesses that width, so it could be missing until the next repa
 row and the card's own width shows it or the plain tap space (`.fv`, container query). No second draw, nothing stored.
 Checked with a made-up patient at 1220, 1100, 1000 and 360; audits show nothing new (space-audit still lists the header
 rows that were there before). Phones were not affected.
+
+## 2026-12-31 Faster store save (unseen, laptop copy only)
+- savePharmacyWrite hands setItem a carrier that holds the live record; the older notes split (phNArc) and the old log split (phArc) now cut their moved rows out of a copy of the object and the record is turned to text once, in place of three times with two parses. The live record is never touched; anything odd (a hole, a toJSON, a non finite key, a throw) falls back to the old text path. Stored record, both notes, the joined record, the cloud row and the backups are character for character what they were (46 scenarios compared byte for byte with the old page).
+- A save whose final text equals what is stored writes nothing (the sync push call is untouched). Still synchronous: nothing is delayed or batched.
+- Real size made up store (5.6 M chars): save with a change median 0.133 s to 0.057 s (worst 0.172 to 0.075); a save with no change (patient open) 0.128 s to 0.037 s.
+- Limit: a browser holding no moves cannot save a 5.5 M record (box 5.24 M); only adopt() through __lcmLogFit guards the first save, unchanged.

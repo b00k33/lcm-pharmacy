@@ -48995,6 +48995,16 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
      ("log-arc-pre:<at>", read back equal), then a new complete copy ("log-arc:<at>", every row before the new cut, the old ones too),
      then the note and the shorter record, and the whole record read back through the join must match character for character,
      else the old record and note are put back. No older copy is ever deleted. window.__lcmLogRoll.run() forces one (tests). */
+  /* Faster save (2026-12-31): savePharmacyWrite hands setItem this carrier instead of the record text. toString() gives the very same
+     text the app always stored, so anything that treats it as text (the sync hook, the browser itself, the text path below) is
+     unchanged. phNArc and phArc, when their copy is ready, cut the moved rows out of the OBJECT (copies where a list is cut, the live
+     record is never touched) and stringify once, instead of stringify, parse, stringify, parse, stringify. Anything odd (a list with
+     holes, a toJSON, a key that does not survive text) falls back to the text path, which is the old code untouched.
+     pend: notes the first layer decided to write, written by the last layer just before the record (same order as before). */
+  function PhSaveVal(o) { this.o = o; this.t = null; this.pend = null; }
+  PhSaveVal.prototype.toString = function () { if (this.t === null) this.t = JSON.stringify(this.o); return this.t; };
+  PhSaveVal.prototype.flush = function (get, put, ls) { if (this.pend) { String(this); const p = this.pend; this.pend = null; p.forEach(w => { if (get.call(ls, w[0]) !== w[1]) put.call(ls, w[0], w[1]); }); } };   // a note that is already stored word for word is not written again
+  function phSvOdd(x) { return !!x && typeof x === "object" && typeof x.toJSON === "function"; }
   const PH_ARC_NOTE = "lcm-log-arc", PH_ARC_IDB = "log-arc:", PH_ARC_BEFORE = "2025-01-01", PH_ARC_KEEP_DAYS = 90, PH_ARC_PRE = "log-arc-pre:";
   const phArc = (function () {
     const SP = Storage.prototype, getB = SP.getItem, setB = SP.setItem, delB = SP.removeItem, PK = "daybook-pharmacy";
@@ -49047,12 +49057,46 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
       if (memo && memo[0] === s && memo[1] === nr) return memo[2];
       try { const j = join(s, n); memo = [s, nr, j]; return j; } catch (e) { return s; }
     };
+    function splitObj(o, n) {   // split() on the live object: it is never changed, a copy is made where the log is cut
+      if (!o || typeof o !== "object" || phSvOdd(o) || !Array.isArray(o.log)) return null;
+      const L = o.log, count = new Map();
+      for (let i = 0; i < L.length; i++) {
+        if (!(i in L)) return null;
+        const r = L[i];
+        if (r && typeof r === "object") {
+          if (phSvOdd(r)) return null;
+          const q = r.id;
+          if (q !== null && q !== undefined && typeof q !== "string" && typeof q !== "boolean" && !(typeof q === "number" && isFinite(q))) return null;
+        }
+        const id = rowId(r);
+        if (id != null && mem.ids.has(id)) count.set(id, (count.get(id) || 0) + 1);
+      }
+      const out = L.filter(r => { const id = rowId(r); return !(id != null && count.get(id) === 1 && JSON.stringify(r) === mem.ids.get(id)); });
+      const was = (n.gone || []).filter(id => !count.has(id)), wasSet = new Set(was), fresh = [];
+      mem.ids.forEach((x, id) => { if (!count.has(id) && !wasSet.has(id)) fresh.push(id); });
+      const gone = fresh.length > 25 ? was : was.concat(fresh);
+      let o2 = o;
+      if (out.length !== L.length) { o2 = Object.assign({}, o); o2.log = out; }
+      return { o: o2, gone, changed: JSON.stringify(gone) !== JSON.stringify(n.gone || []) };
+    }
     SP.setItem = function (k, v) {
+      const pv = v instanceof PhSaveVal ? v : null;   // the save's own object (savePharmacyWrite); every other caller passes text
       if (k === PK && isLs(this)) {
         const n = note();
         if (ready(n)) {
+          let fx = null;
+          if (pv) { try { fx = splitObj(pv.o, n); } catch (e) { fx = null; } }
+          if (fx) {
+            const text = JSON.stringify(fx.o);
+            pv.flush(getB, setB, this);
+            if (fx.changed) { const nt = JSON.stringify(Object.assign({}, n, { gone: fx.gone })); if (getB.call(this, PH_ARC_NOTE) !== nt) setB.call(this, PH_ARC_NOTE, nt); }
+            if (getB.call(this, k) !== text) setB.call(this, k, text);   // already stored word for word (a save with no change): nothing to write
+            memo = null;
+            return;
+          }
           let sp = null; try { sp = split(String(v), n); } catch (e) { sp = null; }
           if (sp) {
+            if (pv) pv.flush(getB, setB, this);
             if (sp.changed) setB.call(this, PH_ARC_NOTE, JSON.stringify(Object.assign({}, n, { gone: sp.gone })));
             setB.call(this, k, sp.s);
             memo = null;
@@ -49060,6 +49104,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
           }
         }
       }
+      if (pv) pv.flush(getB, setB, this);
       return setB.call(this, k, v);
     };
     SP.removeItem = function (k) {
@@ -49366,10 +49411,70 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
       if (memo && memo[0] === s && memo[1] === nr) return memo[2];
       try { const j = join(s, n); memo = [s, nr, j]; return j; } catch (e) { return s; }
     };
+    const FP = { cv: "id", tr: "createdAt", cp: "at", ab: "at" };   // the field each list's key is read from
+    function splitObj(o, n) {   // split() on the live object: it is never changed, copies are made where a list is cut
+      const P = o && typeof o === "object" && !phSvOdd(o) ? o.patients : null;
+      if (!isObj(P) || phSvOdd(P) || Object.prototype.hasOwnProperty.call(P, "__proto__")) return null;
+      const gone = new Set(n.gone || []), goneP = new Set(n.goneP || []), fresh = [], freshP = [], here = new Set();
+      let P2 = null;
+      const ptKeys = Object.keys(mem.pts);
+      for (let pi = 0; pi < ptKeys.length; pi++) {
+        const pt = ptKeys[pi];
+        if (goneP.has(pt)) continue;
+        const rec = P[pt];
+        if (!isObj(rec)) { freshP.push(pt); continue; }
+        if (phSvOdd(rec) || Object.prototype.hasOwnProperty.call(rec, "__proto__")) return null;
+        let rec2 = null;
+        for (let fi = 0; fi < FD.length; fi++) {
+          const fd = FD[fi], ar = mem.pts[pt][fd.f];
+          if (!ar) continue;
+          const A = fd.arr(rec), cnt = new Map();
+          if (Array.isArray(A)) {
+            if (!fd.cont(rec) || (fd.f === "cp" && phSvOdd(rec.constitPulse)) || (fd.f === "ab" && phSvOdd(rec.abdomen))) return null;
+            const pn = FP[fd.f];
+            for (let i = 0; i < A.length; i++) {
+              if (!(i in A)) return null;
+              const x = A[i];
+              if (x && typeof x === "object") {
+                if (phSvOdd(x)) return null;
+                const q = x[pn];
+                if (phSvOdd(q) || (typeof q === "number" && !isFinite(q))) return null;
+              }
+              const k = fd.key(x);
+              if (k != null) cnt.set(String(k), (cnt.get(String(k)) || 0) + 1);
+            }
+            const A2 = A.filter(x => { const k = fd.key(x); if (k == null) return true; const ks = String(k); return !(cnt.get(ks) === 1 && ar.ids.has(ks) && JSON.stringify(x) === ar.ids.get(ks)); });
+            if (A2.length !== A.length) {
+              if (!rec2) rec2 = Object.assign({}, rec);
+              if (fd.f === "cv") rec2.clinikoVisits = A2;
+              else if (fd.f === "tr") rec2.tongueReviews = A2;
+              else if (fd.f === "cp") { if (rec2.constitPulse === rec.constitPulse) rec2.constitPulse = Object.assign({}, rec.constitPulse); rec2.constitPulse.hist = A2; }
+              else { if (rec2.abdomen === rec.abdomen) rec2.abdomen = Object.assign({}, rec.abdomen); rec2.abdomen.hist = A2; }
+            }
+          }
+          ar.ids.forEach((w, k) => { const g = pt + SEP + fd.f + SEP + k; if (cnt.has(k)) here.add(g); else if (!gone.has(g)) fresh.push(g); });
+        }
+        if (rec2) { if (!P2) P2 = Object.assign({}, P); P2[pt] = rec2; }
+      }
+      const was = (n.gone || []).filter(g => !here.has(g)), wasP = (n.goneP || []).slice();
+      const ng = fresh.length > 25 ? was : was.concat(fresh), ngP = freshP.length > 5 ? wasP : wasP.concat(freshP);
+      let o2 = o;
+      if (P2) { o2 = Object.assign({}, o); o2.patients = P2; }
+      return { o: o2, gone: ng, goneP: ngP, changed: JSON.stringify(ng) !== JSON.stringify(n.gone || []) || JSON.stringify(ngP) !== JSON.stringify(n.goneP || []) };
+    }
     SP.setItem = function (k, v) {
       if (k === PK && isLs(this)) {
         const n = note();
         if (ready(n)) {
+          if (v instanceof PhSaveVal) {
+            let fx = null; try { fx = splitObj(v.o, n); } catch (e) { fx = null; }
+            if (fx) {
+              const nv = new PhSaveVal(fx.o);
+              if (fx.changed) nv.pend = [[PH_NARC_NOTE, JSON.stringify(Object.assign({}, n, { gone: fx.gone, goneP: fx.goneP }))]];
+              memo = null;
+              return setP.call(this, k, nv);
+            }
+          }
           let sp = null; try { sp = split(String(v), n); } catch (e) { sp = null; }
           if (sp) {
             if (sp.changed) setP.call(this, PH_NARC_NOTE, JSON.stringify(Object.assign({}, n, { gone: sp.gone, goneP: sp.goneP })));
@@ -49911,7 +50016,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     try { phLapGuard(PHARMACY.studies); } catch (e) {}
     phLapKeep();   // the seminar cases that changed, to this laptop's own store (whether or not the main write fits)
     try {
-      localStorage.setItem(PHARMACY_KEY, phGuideSaveStr());
+      localStorage.setItem(PHARMACY_KEY, new PhSaveVal(phGuideSaveObj()));
       phIdSnapTake();
       phSavedCounts.herbs = PHARMACY.herbs.length; phSavedCounts.log = PHARMACY.log.length;
       phMaybeBackup();
@@ -49945,12 +50050,13 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
   }
   const phLoadPharmacyBase = loadPharmacy;
   loadPharmacy = function () { const p = phLoadPharmacyBase(); try { phGuideAttach(p); } catch (e) { } return p; };
-  function phGuideSaveStr() {
-    if (!PHARMACY.guideOnPc) return JSON.stringify(PHARMACY);
+  function phGuideSaveObj() {
+    if (!PHARMACY.guideOnPc) return PHARMACY;
     const o = Object.assign({}, PHARMACY); PH_GUIDE_KEYS.forEach(k => { delete o[k]; });
     if (phGuidePc && phGuideReady) { phGuideMem = phGuidePick(PHARMACY); clearTimeout(phGuideTimer); phGuideTimer = setTimeout(phGuideKeep, 300); }
-    return JSON.stringify(o);
+    return o;
   }
+  function phGuideSaveStr() { return JSON.stringify(phGuideSaveObj()); }
   function phGuideKeep() {
     if (!phGuidePc || !phGuideReady || !phGuideMem) return;
     const j = JSON.stringify(phGuideMem); if (j === phGuideLast) return;
