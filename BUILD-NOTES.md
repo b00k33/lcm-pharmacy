@@ -26866,3 +26866,9 @@ the column, the rows adding up, Sent / Paid / Not checked, amounts hidden. Tap, 
 widths; space audit empty at 360 and in the plain state at 1220, and one line at 1220 with Acupreg rows seeded (the CBD column
 was 177px shorter than Lotus plus Acupreg: the two columns' heights follow her data). NOT tested: her real figures; a write by the
 money check (none exists yet).
+
+**Acupreg list, an hour later (found by the money desk after its first write):** the list read "Nothing yet" with payments stored,
+because it listed only months with Acupreg days on the calendar, and those days are counted on the Acupreg login only. Now a month is
+listed when it has Acupreg days here OR a payment whose `for` is that month. With no days here its Invoice is a dash and its working
+holds only the payments. Tested at 1220 and 360 on made-up data with and without Acupreg days: five audits empty in the plain state.
+A payment with no `for` shows in Money in only.
