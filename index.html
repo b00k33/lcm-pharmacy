@@ -63819,7 +63819,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
      shopping, exercise plans. The laptop copy takes them out of the row only after it has them: written on this laptop
      first and a copy of the row kept in IndexedDB lcm-me-backup. The website never adds or removes them: it sends the row's own back
      unchanged. A device on an older build may put them back; the laptop copy takes them out again on its next sync. ---- */
-  const PH_ME_LAPTOP = ["todos", "bdays", "pre", "trips", "tplan", "tnotes", "price", "bills", "taxp", "plans", "jn", "dueT", "hlth", "hlim", "nsme", "nsrd", "nsdl", "shop", "fex", "ftp", "fsp", "fgl", "fdk", "fdx", "fxt", "fbt", "wkinc", "lotm"];
+  const PH_ME_LAPTOP = ["todos", "bdays", "pre", "trips", "tplan", "tnotes", "price", "bills", "taxp", "plans", "jn", "dueT", "hlth", "hlim", "nsme", "nsrd", "nsdl", "shop", "fex", "ftp", "fsp", "fgl", "fdk", "fdx", "fxt", "fbt", "wkinc", "lotm", "acup"];
   function phMeOnWebsite() { try { if (localStorage.getItem("lcm-site-test") === "phone") return true; } catch (e) { /* none */ } return !/^(localhost|127.0.0.1|[::1])$/.test(location.hostname); }
   const phMeHasLaptop = raw => !!raw && typeof raw === "object" && PH_ME_LAPTOP.some(k => raw[k] && typeof raw[k] === "object" && Object.keys(raw[k]).length > 0);
   const phMeCloudView = d => { const o = Object.assign({}, d); PH_ME_LAPTOP.forEach(k => { o[k] = {}; }); return o; };
@@ -73975,7 +73975,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
      - Workouts, rehab, code and travel are her routines read by their titles (PH_HUB_RX); an untimed code routine
        counts as one hour.
      ============================================================ */
-  const PH_HUB_MAPS = ["price", "hubset", "bills", "taxp", "plans", "jn", "dueT", "hlth", "hlim", "hab", "stp", "idn", "fex", "ftp", "fwo", "fpl", "fsp", "fgl", "fdn", "fdk", "fdx", "fxt", "fbt", "nsme", "nsrd", "nsdl", "wtd", "wkinc", "lotm"];   // wkinc: CBD INCOME typed weeks; hlth + hlim: Health (HEALTH, below); hab + stp + idn: HABITS + STEPS; fex … fsp: FITNESS + EXERCISES; nsme + nsrd + nsdl: NUMBERS & STARS
+  const PH_HUB_MAPS = ["price", "hubset", "bills", "taxp", "plans", "jn", "dueT", "hlth", "hlim", "hab", "stp", "idn", "fex", "ftp", "fwo", "fpl", "fsp", "fgl", "fdn", "fdk", "fdx", "fxt", "fbt", "nsme", "nsrd", "nsdl", "wtd", "wkinc", "lotm", "acup"];   // wkinc: CBD INCOME typed weeks; hlth + hlim: Health (HEALTH, below); hab + stp + idn: HABITS + STEPS; fex … fsp: FITNESS + EXERCISES; nsme + nsrd + nsdl: NUMBERS & STARS
   const PH_HUB_AREAS = [["work", "Work"], ["money", "Money"], ["code", "Code"], ["fit", "Fit"], ["home", "Home"], ["travel", "Travel"]];
   const PH_HUB_STAGES = ["Idea", "Asking", "Mocked", "Built", "Live"];
   const PH_HUB_APPS = ["LCM", "C22", "C7", "MSK", "C5", "My Cycle"];
@@ -75094,18 +75094,22 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     return o;
   }
   const phHubMmAdd = L => L.reduce((a, x) => ({ e: phHubC(a.e + x.e), p: phHubC(a.p + x.p), o: phHubC(a.o + x.o), n: phHubC(a.n + x.n) }), { e: 0, p: 0, o: 0, n: 0 });
+  // ACUPREG PAYMENTS (her 2026-12-31 "include acupreg payments in lcm"): d.acup[<id>] = { id, d: the day it landed (yyyy-mm-dd),
+  // amt, for: the work month it pays (yyyy-mm, when known), up }. The money check writes them from the bank; nothing here works
+  // an amount out. Money in counts a payment in the month it landed; the Acupreg list shows it against the month it pays
+  const phHubAcPays = () => (phMeOk() ? Object.values(phMeD().acup || {}) : []).filter(x => x && !x.del && /^\d{4}-\d\d-\d\d$/.test(x.d || "") && phHubIsNum(x.amt) && +x.amt > 0).sort((a, b) => a.d < b.d ? -1 : 1);
   function phHubMmData() {
     const tk = keyOf(TODAY), y = phHubFyNow(), end = phHubMonOf(keyOf(new Date(y + 1, 6, 1))), weeks = [];
     for (let m = phHubMonOf(keyOf(new Date(y, 6, 1))); m < end && m <= tk; m = phHubAdd(m, 7)) { const w = phHubWkInc(m); weeks.push(Object.assign(w, { pay: phHubWkPay(w), ym: phHubAdd(m, 6).slice(0, 7) })); }
     const lot = phHubLtRows().map(x => { const e = phHubC((+x.inc || 0) - (+x.fee || 0) - (+x.mail || 0)), o = phHubC(Math.min(Math.max(+x.due || 0, 0), Math.max(e, 0))); return { x, ym: x.id, pay: { e, o, p: phHubC(e - o), n: 0 } }; });
-    const days = [];
+    const days = [], pays = phHubAcPays();
     for (let i = 0; i < 12; i++) {
       const d0 = new Date(y, 6 + i, 1), ym = keyOf(d0).slice(0, 7), n = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
       if (keyOf(d0) > tk) break;
       const S = phHubIncSum(Array.from({ length: n }, (_, j) => keyOf(new Date(d0.getFullYear(), d0.getMonth(), j + 1))).filter(k => k <= tk));
-      days.push({ ym, S, acu: { e: phHubC(S.acu), p: 0, o: 0, n: phHubC(S.acu) }, rd: { e: phHubC(S.rd), p: 0, o: 0, n: phHubC(S.rd) } });
+      days.push({ ym, S, acu: { e: phHubC(S.acu), p: phHubC(pays.reduce((t, x) => t + (x.d.slice(0, 7) === ym ? +x.amt : 0), 0)), o: 0, n: phHubC(S.acu) }, rd: { e: phHubC(S.rd), p: 0, o: 0, n: phHubC(S.rd) } });
     }
-    return { y, ym: phHubIncFy ? "" : tk.slice(0, 7), weeks, lot, days };
+    return { y, ym: phHubIncFy ? "" : tk.slice(0, 7), weeks, lot, days, pays };
   }
   const phHubMoLbl = ym => MONTHS[+ym.slice(5) - 1];
   // MONEY IN (her 2026-12-31 picks): one number for the month, a bar a month, then a row a month with a column a clinic.
@@ -75214,11 +75218,12 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
   }
   function phHubMmAcu(M) {
     const R = phHubRate(), L = M.days.filter(d => d.S.acuN).reverse(), open = phHubAcOpen == null ? (L[0] || {}).ym : phHubAcOpen;
-    const body = L.map(({ ym, S, acu }) => { const on = ym === open, ne = !R.typed.acu && !acu.e;
-      return `<tr data-hub-acrow="${on ? "" : ym}" tabindex="0" aria-expanded="${on}" class="mo"><th scope="row">${phHubMmCr(on)}${phHubMoLbl(ym)}</th><td class="n">${phHubH(S.acuM)}</td><td class="v">${ne ? phHubNe("acu") : phHubW(acu.e)}</td><td class="s">${phHubMmSent("acu|" + ym) || "–"}</td></tr>`
-        + (on ? phHubMmWork([["Hours", `${phHubH(S.acuM)}${R.typed.acu ? ` · ${phHubW(S.acuM / 60 * R.acu)}` : " · rate not entered"}`], ["On call", `${S.acuN} day${S.acuN === 1 ? "" : "s"}${R.typed.oncall ? ` · ${phHubW(S.acuN * R.oncall)}` : ""}`]]) : "");
+    const body = L.map(({ ym, S, acu }) => { const on = ym === open, ne = !R.typed.acu && !acu.e, P = M.pays.filter(x => x.for === ym), sent = phHubMmSent("acu|" + ym), day = x => phHubDueDay(x.d).replace(/^\S+ /, "");
+      const paid = P.length ? phHubStTag("p", `Paid ${esc(day(P[P.length - 1]))}`) : sent ? phHubStTag("n", "Not checked") : "–";   // the same words a CBD week's Paid note uses
+      return `<tr data-hub-acrow="${on ? "" : ym}" tabindex="0" aria-expanded="${on}" class="mo"><th scope="row">${phHubMmCr(on)}${phHubMoLbl(ym)}</th><td class="v">${ne ? phHubNe("acu") : phHubW(acu.e)}</td><td class="s">${sent || "–"}</td><td class="s">${paid}</td></tr>`
+        + (on ? phHubMmWork([["Hours", `${phHubH(S.acuM)}${R.typed.acu ? ` · ${phHubW(S.acuM / 60 * R.acu)}` : " · rate not entered"}`], ["On call", `${S.acuN} day${S.acuN === 1 ? "" : "s"}${R.typed.oncall ? ` · ${phHubW(S.acuN * R.oncall)}` : ""}`]].concat(P.map(x => [`Paid ${esc(day(x))}`, phHubW(+x.amt)]))) : "");
     }).join("");
-    return phHubMmCard("acu", "Acupreg", [["Month", ""], ["Hours", "n"], ["Invoice", "v"], ["Sent", "s"]], body);
+    return phHubMmCard("acu", "Acupreg", [["Month", ""], ["Invoice", "v"], ["Sent", "s"], ["Paid", "s p"]], body);
   }
   function phHubMoneyHtml() {
     phHubSeed(true);

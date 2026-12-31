@@ -26844,3 +26844,25 @@ Tested on a made-up record at 1220 and 360, one hidden browser at a time: amount
 the year before. Tap, style, voice, space and title-bar audits: empty lists in every state at both widths; no cut-off text, no
 sideways scroll, no script errors; rows and columns add up. NOT tested: her real figures (read no real data), the Edit rows'
 saves (not changed), and nothing writes Sent or a paid day yet: that is the next piece, with the evening invoice check.
+
+## Money page: Acupreg payments (her 2026-12-31 "include acupreg payments in lcm")
+
+Her words came through 33 the same afternoon as the build above. Acupreg had no paid record at all, so its column in Money in
+never showed. Facts from the money desk: one invoice a month, made early the month after the work, paid into the business account
+about mid month; what lands can differ from hours x rate, and credits exist, so nothing is worked out in the app.
+
+- **Store** `d.acup[<id>] = { id, d, amt, for, up }` (in `PH_HUB_MAPS` and `PH_ME_LAPTOP`: laptop only, never on the website row):
+  `d` the day it landed (`yyyy-mm-dd`), `amt` what landed, `for` the work month it pays (`yyyy-mm`, when known). Read by
+  `phHubAcPays()`. Nothing in the app writes it and there is no editor: the money check writes it from the bank, on her yes.
+- **Money in**: a payment counts in the month it landed (`phHubMmData` puts it in that month's `acu.p`), so the Acupreg column
+  shows by itself once one payment exists. This is the first clinic whose money in uses a real paid day.
+- **Acupreg list** (`phHubMmAcu`): `Month · Invoice · Sent · Paid`, the same four columns as CBD weeks (Hours left the row and
+  stays in its working). Paid = `Paid 17 Dec` from the last payment whose `for` is that month; sent with no payment = `Not checked`;
+  neither = a dash. The open month's working lists each payment for it. Invoice is still hours x rate plus on call, worked out.
+- No Owed is worked out for Acupreg.
+
+Tested on a made-up record at 1220 and 360 (three payments, one with no work month; Acupreg days seeded on a test location):
+the column, the rows adding up, Sent / Paid / Not checked, amounts hidden. Tap, style, voice and title-bar audits empty at both
+widths; space audit empty at 360 and in the plain state at 1220, and one line at 1220 with Acupreg rows seeded (the CBD column
+was 177px shorter than Lotus plus Acupreg: the two columns' heights follow her data). NOT tested: her real figures; a write by the
+money check (none exists yet).
