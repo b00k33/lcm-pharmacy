@@ -2813,6 +2813,8 @@ toast after "add another session".
 **When a copy says more (2026-12-29):** the Essentials tab beside a visit copies Herbs only when something was dispensed or
 prescribed that day; with a prescription on file and none today its toast ends "no herbs, none dispensed today". A clipboard
 the browser refuses is tried the old way (`phCopyOld`, every `phCkCopy` button) before it says blocked.
+**The copied message shows what was copied (2026-12-31):** note copies only, a line a heading (else three lines), 5 s
+(`phCnPeek`).
 **A copy that did not land never passes for one (2026-12-30):** blocked or empty shows a red toast that stays until OK
 (`phCopyWarn`), takes any "Copied" tick off the button and says which it was. With nothing to copy from today's notes the
 clipboard is emptied (`phCnCopyNone`), so an earlier patient's text cannot paste into this record.

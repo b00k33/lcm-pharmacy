@@ -26929,3 +26929,10 @@ rows that were there before). Phones were not affected.
 - A save whose final text equals what is stored writes nothing (the sync push call is untouched). Still synchronous: nothing is delayed or batched.
 - Real size made up store (5.6 M chars): save with a change median 0.133 s to 0.057 s (worst 0.172 to 0.075); a save with no change (patient open) 0.128 s to 0.037 s.
 - Limit: a browser holding no moves cannot save a 5.5 M record (box 5.24 M); only adopt() through __lcmLogFit guards the first save, unchanged.
+
+## The copied message shows what was copied (2026-12-31)
+
+Her yes to the picture. A note copy (Essentials, All, a row) shows under its title one line a heading, else the first
+three lines, cut with an ellipsis, for 5 seconds (`phCnPeek`, `.pk`). It shows what the app put on the clipboard, so it
+cannot see something else replacing the clipboard afterwards. Blocked and empty copies show the red warning only.
+Tested with made-up patients and a stand-in clipboard at 1220 and 360.
