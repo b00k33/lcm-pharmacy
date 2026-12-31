@@ -535,6 +535,7 @@ Phases 0-6 were built on 2026-10-10 and confirmed on `origin/main` 2026-10-18 (t
 - **Findings:** `phExamMirrorToday`'s known edge: a part cleared after it was mirrored stays in that day's dated copy.
 - **Left on purpose:** the stored default plan title "New treatment plan" (code compares to it); letters, printed
   plan records and message templates keep "treatment plan".
+- **Tongue is a photos page from 2027-01-03 (her 2026-12-31 "i want the tongue page to change to tongue photos page and display everything"; this replaces her 2026-12-04 one top row wherever she has a tongue photo):** every tongue photo by date on top (Natural light, Flash, Sublingual), the chart and the findings under it on the same page, one long page, no tab for it. Tongue photos are shown on Tongue; Photos' Tongue chip opens it. "Old page" on the page brings the top row back and the device remembers it. The Exam rail's parts carry a picture each; Tongue, Pulse, Abdomen and Cycle are a deeper green (her "highlight the ones i use most often"). Never a side line on a rail tab.
 A new phase-sized change: build in the sandbox, show her, check 360px + desktop, push only on her "push live".
 
 <!-- ===================== END OF THE LAW ====================== -->
