@@ -284,6 +284,8 @@ time it is open anywhere. The device needs both logins saved. Code: "BOTH CLINIC
 **The 60-day appointment prune is gone permanently** (her "stop pruning, keep everything"); if the ~5MB quota is ever hit, the fix
 is a slim stub, never a cutoff.
 
+**Phone, Work + Today (2026-12-31, her "I liked the calendar more"):** the calendar opens, every time. The Fold desk of 2026-12-27 (`phFoldHtml`: day strip, file tabs, clipboard, shelf; website, touch, up to 900 wide) shows only after "Cards" (a third view beside Grid and List in the phone's date menu; a row in Show from 641 wide), for that visit; its "Grid" returns (`phFoldGrid` starts true; `phFoldBackHtml`). BUILD-NOTES "Phone: the calendar opens first again".
+
 ## Treatment Care Plan
 **One-month rhythm (2026-12-03, WORKFLOW-LAW "One-month rhythm", BUILD-NOTES "One-month rhythm"):** most patients have no plan now.
 Old non-fertility plans (made before 4 Dec 2026) are hidden from every reader (`phTpHiddenPlan` in `phTpPlans`) and listed on File ›

@@ -26886,3 +26886,11 @@ equal it; changing the words drops it, which makes the note hers. Tested on a ma
 - Never sent to the cloud row: phMeCloudView and phMeCloudOut leave every carried part out (a new part may be laptop only and private). The website sends the row's own unknown keys back unchanged.
 - Tested on a scratch build, made up data: read, save, storage re read, merge, cloud view and output, a full fake pull merge push cycle; the old build imitation loses acup, the fixed one keeps it; known parts byte identical to before.
 - Limit: it cannot protect a page that was already open on an older build before this one is installed; the gold Update and a reload take it.
+
+## Phone: the calendar opens first again (her 2026-12-31 "I liked the calendar more")
+
+- The Fold desk (phFoldHtml, 2026-12-27) took the calendar's place on a touch screen up to 900 wide, and its way back ("Grid") was forgotten at every open and at every tap on Today or Week, so the desk kept returning.
+- Now phFoldGrid starts true: Work + Today opens on the calendar. "Cards" shows the desk for this visit; the desk's "Grid" returns. The toolbar no longer brings the desk up.
+- "Cards" moved from a row of its own above the calendar (the space audit flags a row that holds one button): on a phone it is a third view beside Grid and List in the date menu; from 641 wide it is a row in Show. Show now opens inside the page at 641 to 900 (it ran off the right edge).
+- No data, no new look: both views and both buttons are the ones already there. The laptop copy never drew the desk.
+- Tested on made up bookings at 360 and 780, touch: open, the menu open, Cards, Grid, a toolbar view tap, leave and come back.
