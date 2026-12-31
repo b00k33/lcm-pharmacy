@@ -26872,3 +26872,10 @@ because it listed only months with Acupreg days on the calendar, and those days 
 listed when it has Acupreg days here OR a payment whose `for` is that month. With no days here its Invoice is a dash and its working
 holds only the payments. Tested at 1220 and 360 on made-up data with and without Acupreg days: five audits empty in the plain state.
 A payment with no `for` shows in Money in only.
+
+**A week's Paid note written by the money check keeps its mark (2026-12-31, from the money desk's review):** the daily invoice
+run writes a CBD week's Paid note with `paidRun` = the same words, and only ever updates a note whose words still equal `paidRun`
+(a note she typed is never touched). `phHubWkSave` and the Auto button rebuilt the week row without `paidRun`, so a run note such
+as "Not paid yet" would freeze once she saved the week for another reason. Both now keep `paidRun` when the saved Payment words
+equal it; changing the words drops it, which makes the note hers. Tested on a made-up week at 1220: save with only Herbs changed
+(kept), save with new Payment words (dropped), Auto (kept); five audits empty. No look change.
