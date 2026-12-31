@@ -26894,3 +26894,11 @@ equal it; changing the words drops it, which makes the note hers. Tested on a ma
 - "Cards" moved from a row of its own above the calendar (the space audit flags a row that holds one button): on a phone it is a third view beside Grid and List in the date menu; from 641 wide it is a row in Show. Show now opens inside the page at 641 to 900 (it ran off the right edge).
 - No data, no new look: both views and both buttons are the ones already there. The laptop copy never drew the desk.
 - Tested on made up bookings at 360 and 780, touch: open, the menu open, Cards, Grid, a toolbar view tap, leave and come back.
+
+## 2026-12-31 Patient open and back to Complaints: drawn once (LCM optimizer, job from 22 LCM Design)
+- Her go: "Yes, start" on the two slow parts (unseen only). The save is another session's part.
+- A return visit guessed the Complaints card's width before its box was on the page (930 where it was 712 at 1220), drew the card, measured it and drew it all again, on every open and every way back. The last real width is now kept on the device (`lcm-cx-w`, per window width and rail, never synced) and used for return visits (`phCxWSeen` / `phCxWKeep`). First visits keep the guess.
+- The clinic name in the switcher is read from the open copy, not by parsing the stored copy after each save (`currentLocationLabel`).
+- Checked on a made-up store (737 patients, 4,000 log rows): same page as before at 1220 and 360 for a return and a first visit (open, Exam, back, open again), focus and scroll the same; the only differences are the morph's own data-sig marks and the sync dot, which depends on timing. Open 551 to 387 ms, back to Complaints 322 to 269 ms (hidden pane, medians of 9).
+- The five audits were not re-run: the drawn page is unchanged.
+- Seen, not changed: on a first visit the wrong guess (658 where it is 682) leaves the More info box off the main complaint until the next repaint.

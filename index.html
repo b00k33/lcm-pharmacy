@@ -156266,15 +156266,16 @@ Difficult to sweat|no_sweat_tend:r`;
     if (!name || presIsFormula(t)) return "";
     const rec = phPatientPeek(name) || {};
     if (!phPfGate(rec, name)) return "";
+    const guessed = !w;
     if (!w) {
       const sb = document.querySelector("#pharmacyPage .ph-pres-stage-body"), pp = document.getElementById("presPanel");
-      w = sb && sb.clientWidth ? sb.clientWidth - ((cs => parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight))(getComputedStyle(sb)) || 0)
+      w = sb && sb.clientWidth ?sb.clientWidth - ((cs => parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight))(getComputedStyle(sb)) || 0)
         : pp && pp.clientWidth > 640 && (window.innerWidth || 0) > 640 ? pp.clientWidth - (presRailMini() ? 72 : 228) - 32   // before the stage body is on the page: the panel less the rail (the teal rail: 212 or 56 + 16)
         : Math.min(920, (window.innerWidth || 920) - (window.innerWidth <= 640 ? 44 : 380));
     }
     w = Math.max(300, Math.min(1100, w - 30));
-    const narrow = w + 30 <= 640;   // the same cut as the card's container query
-    const wide = w + 30 >= phCxCut();     // her 2026-10-26 pick B (a computer window): the table and the asked row's panel side by side
+    let narrow = w + 30 <= 640;   // the same cut as the card's container query
+    let wide = w + 30 >= phCxCut();     // her 2026-10-26 pick B (a computer window): the table and the asked row's panel side by side
     // an earlier visit picked on the Scoring bar belongs to this patient, on a computer (her pick 2026-10-23: a phone always scores today)
     if (phCxAt && (narrow || phCxAt.pk !== phPatientKey(name))) phCxAt = null;
     phEpSweep(name);
@@ -156284,6 +156285,9 @@ Difficult to sweat|no_sweat_tend:r`;
     M.ph = narrow;   // a phone row's line 2 = G·B·S·W + /10; wider keeps the slider (her pick 2026-12-14)
     // a first paint only estimates the width: a Dx column that turns out not to fit crushes the names, so redraw once without it
     // no chief complaint yet: the Came in for card (with its "What brought her in?" box) stands in until she types one
+    // a return visit drawn before its box is on the page: the width it really had last time (first visits keep the guess)
+    const seenW = guessed && M.back && window.innerWidth > 640 ? phCxWSeen() : 0;
+    if (seenW) { w = Math.max(300, Math.min(1100, seenW - 30)); narrow = w + 30 <= 640; wide = w + 30 >= phCxCut(); M.dxCol = phCxDxRoom(w + 30); M.ph = narrow; }
     if (M.series.length) return phCx2CardHtml(t, plan, name, M, w, wide);
     // her 2026-12-01 ("this energy box is awkward. i dont need it viewed here, only when i search for energy related
     // symptoms"): dropped from this empty-complaint fallback. It still appears the moment a tracked row is an energy one
@@ -157544,6 +157548,15 @@ Difficult to sweat|no_sweat_tend:r`;
   // the card's width from which it draws as the table: 665 on a computer window (the binder's sheet is about 710px at 1220, 670 at 1180;
   // at 730 the page had fallen back to the sliders; under 665 the Today column wraps, so the sliders stand), 900 below a computer window
   function phCxCut() { return (window.innerWidth || 0) >= 901 ? 665 : 900; }
+  // speed (2026-12-31): the card's real width, kept for this window and rail, so it is drawn right the first time. A wrong
+  // guess drew the whole card, measured it and drew it again, on every open and every way back. Device-only, never synced.
+  const PH_CX_W = "lcm-cx-w", phCxWKey = () => window.innerWidth + "|" + (presRailMini() ? 1 : 0);
+  function phCxWSeen() { try { const o = JSON.parse(localStorage.getItem(PH_CX_W)); return o && o.k === phCxWKey() && o.w > 0 ? o.w : 0; } catch (e) { return 0; } }
+  function phCxWKeep(host) {
+    const cw = host.clientWidth;
+    if (!cw || cw === phCxWSeen() || window.innerWidth <= 640 || !host.classList.contains("back") || host.closest(".ph-tvs")) return;
+    try { localStorage.setItem(PH_CX_W, JSON.stringify({ k: phCxWKey(), w: cw })); } catch (e) { /* storage full: the guess is used as before */ }
+  }
   function phCxSettle() {
     const host = document.querySelector("#pharmacyPage [data-cx-host]"); if (!host || host.dataset.cxSet) return;
     host.dataset.cxSet = "1";
@@ -157552,6 +157565,7 @@ Difficult to sweat|no_sweat_tend:r`;
     // the layout her real width wants (the table + panel from 900px, her 2026-10-26 pick B): a guess made before the page was drawn is put right
     // once, in place (phCxRefresh measures the card itself)
     const cw = host.clientWidth;
+    phCxWKeep(host);
     if (cw && !phCxModeFix && !host.classList.contains("c2") && !host.classList.contains("empty") && !host.closest(".ph-tvs") && host.classList.contains("b") !== (cw >= phCxCut())) {
       phCxModeFix = true; setTimeout(() => { phCxModeFix = false; }, 400);
       phCxRefresh(host.dataset.cxName || "");
@@ -214765,6 +214779,8 @@ else { var lcmBootAgain = false; try { lcmBootAgain = !sessionStorage.getItem("l
   var locLabelRaw = null, locLabelVal = "";
   function currentLocationLabel() {
     try {
+      // speed (2026-12-31): the open copy holds the name; the stored copy was parsed whole after every save just to print it
+      if (typeof PHARMACY === "object" && PHARMACY && typeof PHARMACY.locName === "string") return PHARMACY.locName.trim();
       var raw = localStorage.getItem(PH_KEY);
       if (raw !== locLabelRaw) { var ph = JSON.parse(raw); locLabelVal = ph && ph.locName && String(ph.locName).trim() ? String(ph.locName).trim() : ""; locLabelRaw = raw; }
       return locLabelVal;
