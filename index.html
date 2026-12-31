@@ -63658,6 +63658,12 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
   const PH_ME_KEY = "lcm-me", PH_ME_ROW = "linh";
   let phMeCache = null, phMeAt = 0, phMePushT = 0, phMeBusy = false, phMeAgain = false;
   const phMeBlank = () => ({ v: 1, items: {}, todos: {}, bdays: {}, pre: {}, modes: [], modesUp: 0, brought: 0, profile: "", profileUp: 0 });   // profile = the name of HER OWN patient record (ONE CALENDAR: the cycle day reads it)
+  // KEEP WHAT THIS BUILD DOES NOT KNOW: a top level key of the row that no part of this build owns (a newer build's new part) rides along on d
+  // untouched, named in d.xk (recomputed on every read, never trusted from storage), so an older tab never drops it on its next save.
+  // It is laptop kept: phMeCloudView / phMeCloudOut keep it out of the cloud row.
+  let phMeKnownKeys = null;
+  const phMeKnown = () => phMeKnownKeys || (phMeKnownKeys = new Set(Object.keys(phMeNormData({}))));
+  const phMeUnk = o => o && typeof o === "object" ? Object.keys(o).filter(k => k !== "xk" && k !== "__proto__" && !phMeKnown().has(k)) : [];
   function phMeNormData(v) {
     const d = phMeBlank();
     if (!v || typeof v !== "object") v = {};   // a blank row still gets every part's maps (a new device's first write met no d.hubset)
@@ -63671,6 +63677,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     phHubNorm(v, d);   // her week, money and code plans (MINE HUB)
     phHbNorm(v, d);   // her herb doses (HERBS · HER OWN DOSES)
     d.self = v.self && v.self.rec && typeof v.self.rec === "object" && !Array.isArray(v.self.rec) ? { rec: v.self.rec, up: +v.self.up || 0 } : null;   // her own file (HER OWN FILE IN BOTH LOCATIONS)
+    const xk = phMeUnk(v); if (xk.length) { xk.forEach(k => { d[k] = v[k]; }); d.xk = xk; }   // parts a newer build added: carried, never dropped
     return d;
   }
   // read once, then kept: this tab's own writes update it, another tab's write clears it (the storage listener)
@@ -63797,6 +63804,13 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     phHubMerge(a, b, out);   // her week, money and code plans (MINE HUB)
     phHbMerge(a, b, out);   // her herb doses (HERBS · HER OWN DOSES)
     out.self = phSelfMergeMe(a.self, b.self);   // her own file (HER OWN FILE IN BOTH LOCATIONS)
+    const xk = Array.from(new Set(phMeUnk(a).concat(phMeUnk(b))));   // parts this build does not know: a plain carry (this device first); maps of stamped entries meet entry by entry
+    xk.forEach(k => {
+      const x = a[k], y = b[k], map = o => o && typeof o === "object" && !Array.isArray(o) && Object.keys(o).every(id => o[id] && typeof o[id] === "object" && "up" in o[id]);
+      if (x !== undefined && y !== undefined && map(x) && map(y)) { out[k] = {}; Object.keys(x).concat(Object.keys(y).filter(id => !(id in x))).forEach(id => { out[k][id] = phMeNewer(x[id], y[id]); }); }
+      else out[k] = x !== undefined ? x : y;
+    });
+    if (xk.length) out.xk = xk;
     return out;
   }
   // does `mine` hold anything `theirs` has not seen yet
@@ -63808,6 +63822,7 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
     if (phHubAhead(mine, theirs)) return true;   // her week, money and code plans (MINE HUB)
     if (phHbAhead(mine, theirs)) return true;   // her herb doses (HERBS · HER OWN DOSES)
     if (mine.self && (!theirs.self || (mine.self.up || 0) > (theirs.self.up || 0))) return true;   // her own file
+    if (phMeUnk(mine).some(k => { const m = mine[k], t = theirs ? theirs[k] : undefined, map = o => o && typeof o === "object" && !Array.isArray(o); return t === undefined ? !!m && (!map(m) || Object.keys(m).length > 0) : map(m) && map(t) && Object.keys(m).some(id => !t[id] || ((m[id] || {}).up || 0) > (t[id].up || 0)); })) return true;   // parts this build does not know
     if ((mine.modesUp || 0) > (theirs.modesUp || 0) || (mine.brought || 0) > (theirs.brought || 0) || (mine.profileUp || 0) > (theirs.profileUp || 0)) return true;
     return ["items", "todos", "bdays", "pre"].some(k => Object.keys(mine[k] || {}).some(id => { const y = (theirs[k] || {})[id]; return !y || (mine[k][id].up || 0) > (y.up || 0); }));
   }
@@ -63822,10 +63837,12 @@ body:not(.ph-pnl-over) #pharmacyPage#pharmacyPage#pharmacyPage .ph-pnl > .hd > .
   const PH_ME_LAPTOP = ["todos", "bdays", "pre", "trips", "tplan", "tnotes", "price", "bills", "taxp", "plans", "jn", "dueT", "hlth", "hlim", "nsme", "nsrd", "nsdl", "shop", "fex", "ftp", "fsp", "fgl", "fdk", "fdx", "fxt", "fbt", "wkinc", "lotm", "acup"];
   function phMeOnWebsite() { try { if (localStorage.getItem("lcm-site-test") === "phone") return true; } catch (e) { /* none */ } return !/^(localhost|127.0.0.1|[::1])$/.test(location.hostname); }
   const phMeHasLaptop = raw => !!raw && typeof raw === "object" && PH_ME_LAPTOP.some(k => raw[k] && typeof raw[k] === "object" && Object.keys(raw[k]).length > 0);
-  const phMeCloudView = d => { const o = Object.assign({}, d); PH_ME_LAPTOP.forEach(k => { o[k] = {}; }); return o; };
+  const phMeCloudView = d => { const o = Object.assign({}, d); PH_ME_LAPTOP.forEach(k => { o[k] = {}; }); phMeUnk(d).forEach(k => { o[k] = {}; }); delete o.xk; return o; };
   function phMeCloudOut(merged, raw) {
     const o = Object.assign({}, merged), web = phMeOnWebsite();
     PH_ME_LAPTOP.forEach(k => { if (web && raw && raw[k] !== undefined) o[k] = raw[k]; else delete o[k]; });
+    phMeUnk(merged).forEach(k => { delete o[k]; }); delete o.xk;   // never send a part this build does not know
+    if (web && raw) phMeUnk(raw).forEach(k => { o[k] = raw[k]; });   // the website sends the row's own back unchanged
     return o;
   }
   function phMeKeepCopy(raw) {

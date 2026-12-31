@@ -26879,3 +26879,10 @@ run writes a CBD week's Paid note with `paidRun` = the same words, and only ever
 as "Not paid yet" would freeze once she saved the week for another reason. Both now keep `paidRun` when the saved Payment words
 equal it; changing the words drops it, which makes the note hers. Tested on a made-up week at 1220: save with only Herbs changed
 (kept), save with new Payment words (dropped), Auto (kept); five audits empty. No look change.
+
+## 2026-12-31 Me data: a part this build does not know is kept, not dropped
+- Cause of the lost Acupreg payments: an LCM page on a build from before 6664f704 did not know the part "acup", dropped it on read and saved her Me data without it.
+- Now phMeNormData carries any top level part it does not own through read, save, merge and the backup, named in d.xk (recomputed on every read). phMeMerge carries them (stamped maps meet entry by entry); phMeAhead counts them.
+- Never sent to the cloud row: phMeCloudView and phMeCloudOut leave every carried part out (a new part may be laptop only and private). The website sends the row's own unknown keys back unchanged.
+- Tested on a scratch build, made up data: read, save, storage re read, merge, cloud view and output, a full fake pull merge push cycle; the old build imitation loses acup, the fixed one keeps it; known parts byte identical to before.
+- Limit: it cannot protect a page that was already open on an older build before this one is installed; the gold Update and a reload take it.
